@@ -49,7 +49,7 @@
       <div class="astra-kicker">Robotics · Embedded Systems · HarmonyOS</div>
       <h1>Astra<span>Plus</span>Car</h1>
       <p class="astra-lead">A smart vehicle built across sensors, device software, and a phone interface. The device gathers camera and lidar data and controls the chassis through an ESP32; a HarmonyOS app previews the camera and sends driving commands over the local network.</p>
-      <div class="astra-actions"><a href="https://github.com/Rayawa/AstraPlusCar-device" target="_blank" rel="noopener"><i class="fab fa-github"></i> Device code</a><a href="https://github.com/Rayawa/AstraPlusCar-HarmonyOS" target="_blank" rel="noopener"><i class="fab fa-github"></i> HarmonyOS app</a></div>
+      <div class="astra-actions"><a href="https://github.com/Rayawa/AstraPlusCar-device" target="_blank" rel="noopener"><i class="fab fa-github"></i> Device code</a><a href="https://github.com/Rayawa/AstraPlusCar-HarmonyOS" target="_blank" rel="noopener"><i class="fab fa-github"></i> HarmonyOS app</a><a href="#office-scan"><i class="fas fa-cube"></i> 704 3D scan</a></div>
     </header>
     <img class="astra-visual" src="../../static/resources/main_page/astracar.svg" alt="Diagram of the AstraPlusCar vehicle and phone controller">
     <section class="astra-section" id="overview">
@@ -61,19 +61,45 @@
       </div>
     </section>
     <section class="astra-section" id="office-scan">
-      <h2>704 office scan reconstruction</h2>
-      <p class="astra-intro">On the afternoon of 13 December 2026 the vehicle's lidar and camera captured eight real scans of the 704 office and fused them into one interactive scene: measured surface, dense point cloud and a 2D floor plan switch within the same page, with orbit view, first-person walkthrough and height clipping.</p>
+      <h2>704 office scan reconstruction (704SDI)</h2>
+      <p class="astra-intro">On the afternoon of 13 December 2026, the vehicle's lidar and camera captured eight baseline scans (<code>s1</code>–<code>s8</code>) of the 704 office and overlaid three scoped supplement scans (<code>n08</code>–<code>n10</code>) plus local detail passes (<code>s11</code>–<code>s12</code>), fused into the self-contained WebGL2 interactive scene <code>704SDI</code> with hybrid mesh/point-cloud rendering, auto-translucent outer walls, a 2D floor plan, and desktop/mobile navigation.</p>
       <figure class="astra-figure">
-        <a href="../../static/resources/astrapluscar/room.html"><img src="../../static/resources/astrapluscar/room-preview.jpg" alt="South-east overview of the reconstructed 704 office, rendered as a hybrid surface and point cloud" loading="lazy" width="1020" height="785"></a>
-        <figcaption>Hybrid surface and point cloud rendering from the south-east; open the image or the button below for the interactive preview.</figcaption>
+        <a class="astra-scan-stage" href="../../static/resources/astrapluscar/room.html" target="_blank" rel="noopener">
+          <img src="../../static/resources/astrapluscar/room-preview.png" alt="South-east overview of the reconstructed 704SDI office, rendered as a hybrid surface and point cloud with translucent outer walls" loading="lazy" decoding="async" width="1600" height="1040">
+          <span class="astra-scan-badge">WebGL2 · 3D / 2D</span>
+          <span class="astra-scan-cta"><i class="fas fa-cube"></i> Open interactive 3D preview <i class="fas fa-arrow-up-right-from-square"></i></span>
+        </a>
+        <figcaption>South-east overview in hybrid surface + dense point-cloud mode with translucent outer walls; click the preview or the button below to open in a new tab.</figcaption>
       </figure>
-      <div class="astra-grid astra-grid--3">
-        <article class="astra-card"><h3><i class="fas fa-cubes"></i> Data scale</h3><p>Eight scans fused per submap, with 5–17 accepted submaps per scan. The mesh holds about 1.4 million vertices and 2.65 million triangles; the point cloud about 1.06 million points. The floor is levelled to Z=0 with a residual mean of 0.1 mm and a standard deviation of 1.71 mm.</p></article>
-        <article class="astra-card"><h3><i class="fas fa-vector-square"></i> Orientation and size</h3><p>Aligned to true north–south with the TV facing north and the door facing east. The room measures about 9.3 m east–west by 6.4 m north–south, including the glass room, honour wall, sofa and the west-window desks.</p></article>
-        <article class="astra-card"><h3><i class="fas fa-user-shield"></i> Privacy</h3><p>Seated people receive two-layer 2D and 3D face blurring while their full 3D body geometry is preserved, so the space can be read at real scale without exposing faces.</p></article>
+      <div class="astra-metrics" aria-label="704 office 3D reconstruction key metrics">
+        <div class="astra-metric"><strong>3.21M</strong><span>Measured triangles</span><small>~1.72M vertices</small></div>
+        <div class="astra-metric"><strong>1.43M</strong><span>Dense points</span><small>Includes floor &amp; hole fill</small></div>
+        <div class="astra-metric"><strong>9.3 × 6.4 m</strong><span>Measured footprint</span><small>3.28 m main ceiling</small></div>
+        <div class="astra-metric"><strong>0.25 mm</strong><span>Z=0 floor mean residual</span><small>±2.27 mm std</small></div>
       </div>
-      <div class="astra-actions"><a href="../../static/resources/astrapluscar/room.html"><i class="fas fa-cube"></i> Open the interactive 3D preview</a></div>
-      <div class="astra-note">The preview is a single HTML file that embeds the full mesh and point cloud (about 22 MB), so the first visit downloads it; the preview interface itself is in Chinese.</div>
+      <div class="astra-grid">
+        <article class="astra-card">
+          <h3><i class="fas fa-cubes"></i> Multi-pass scan fusion</h3>
+          <p>Eight baseline scans (<code>s1</code>–<code>s8</code>, 5–17 accepted submaps each) form the primary geometry, layered with three scoped supplements (<code>n08</code>–<code>n10</code>) and <code>s11</code>–<code>s12</code> local detail scans (east door lower edge, TV shelf, SW wall desk, walnut cabinet; 1.81–1.97 cm RMSE), plus a continuous floor slab and ceiling lights with zero fake columns or wall overwrites.</p>
+        </article>
+        <article class="astra-card">
+          <h3><i class="fas fa-vector-square"></i> Alignment and dimensions</h3>
+          <p>Aligned to true north–south with the TV facing north (<code>+Y</code>), the entrance facing east (<code>+X</code>) and vertical up (<code>+Z</code>). The main room measures about 9.3 m east–west by 6.4 m north–south, with a 3.28 m main ceiling and 2.91 m east soffit, capturing the glass room, award wall, sofa, multi-zone desks and half-open east door.</p>
+        </article>
+        <article class="astra-card">
+          <h3><i class="fas fa-sliders"></i> Two-pass rendering &amp; controls</h3>
+          <p>Two-pass WebGL2 rendering turns exterior walls semi-transparent from outside so the interior stays unobstructed. Switch between hybrid, mesh and point-cloud layers, perspective/orthographic projection, 0–3.40 m height clipping, 2D floor-plan pan/zoom, desktop <code>WASD</code>/<code>Space</code>/<code>Shift</code>/mouse navigation, and mobile touch gestures with a collapsible HUD.</p>
+          <div class="astra-chips" aria-label="Built-in camera presets">
+            <span>SE overview</span><span>Window desks</span><span>Wall desks</span><span>Solo desk</span><span>Glass room</span><span>Award wall</span><span>Entrance</span>
+          </div>
+        </article>
+        <article class="astra-card">
+          <h3><i class="fas fa-user-shield"></i> Privacy handling</h3>
+          <p>Seated people receive two-layer 2D and 3D head-only face blurring while preserving sharp body and clothing geometry, so the space can be inspected at real scale without exposing faces.</p>
+        </article>
+      </div>
+      <div class="astra-actions"><a class="astra-btn-primary" href="../../static/resources/astrapluscar/room.html" target="_blank" rel="noopener"><i class="fas fa-cube"></i> Open the 704SDI interactive 3D preview</a></div>
+      <div class="astra-note">The preview is a single offline HTML file embedding the compressed full mesh, dense point cloud and 2D floor plan (about 33 MB), requiring a WebGL2 browser (with automatic static fallback); the first visit downloads the full file, and the preview interface itself is in Chinese.</div>
     </section>
     <section class="astra-section" id="scenes">
       <h2>Three autonomous modes</h2>

@@ -55,6 +55,7 @@
       <div class="astra-actions">
         <a href="https://github.com/Rayawa/AstraPlusCar-device" target="_blank" rel="noopener"><i class="fab fa-github"></i> 设备端代码</a>
         <a href="https://github.com/Rayawa/AstraPlusCar-HarmonyOS" target="_blank" rel="noopener"><i class="fab fa-github"></i> HarmonyOS 应用</a>
+        <a href="#office-scan"><i class="fas fa-cube"></i> 704 实景重建</a>
       </div>
     </header>
 
@@ -70,19 +71,45 @@
     </section>
 
     <section class="astra-section" id="office-scan">
-      <h2>704 办公室实景重建</h2>
-      <p class="astra-intro">2026-12-13 下午，我们用小车搭载的激光雷达与相机对 704 办公室做了 8 次真实扫描，并融合成一个可交互的三维场景：实测曲面、高密点阵与 2D 平面图可在同一页面切换，支持轨道全景、第一人称漫游与高度剖切。</p>
+      <h2>704 办公室实景重建（704SDI）</h2>
+      <p class="astra-intro">2026-12-13 下午，小车搭载的激光雷达与相机对 704 办公室完成了 8 次基线扫描（<code>s1</code>–<code>s8</code>），并叠加 3 次区域补扫（<code>n08</code>–<code>n10</code>）与局部细节补全（<code>s11</code>–<code>s12</code>），融合成独立可交互的 WebGL2 三维场景 <code>704SDI</code>：支持实测曲面与高密点阵混合渲染、外侧视角自动半透明外墙、2D 平面图切换，以及桌面与移动端多视角漫游。</p>
       <figure class="astra-figure">
-        <a href="../static/resources/astrapluscar/room.html"><img src="../static/resources/astrapluscar/room-preview.jpg" alt="704 办公室扫描重建的东南侧全景，曲面与点阵混合渲染" loading="lazy" width="1020" height="785"></a>
-        <figcaption>东南全景下的“曲面+点阵”混合渲染；点击图片或下方按钮进入可交互预览。</figcaption>
+        <a class="astra-scan-stage" href="../static/resources/astrapluscar/room.html" target="_blank" rel="noopener">
+          <img src="../static/resources/astrapluscar/room-preview.png" alt="704SDI 办公室三维扫描重建的东南全景，采用曲面与点阵混合渲染及外墙半透明视效" loading="lazy" decoding="async" width="1600" height="1040">
+          <span class="astra-scan-badge">WebGL2 · 3D / 2D</span>
+          <span class="astra-scan-cta"><i class="fas fa-cube"></i> 打开交互式三维预览 <i class="fas fa-arrow-up-right-from-square"></i></span>
+        </a>
+        <figcaption>东南全景下的「曲面+点阵」混合渲染与外墙半透明视效；点击画面或下方按钮在新标签页打开交互预览。</figcaption>
       </figure>
-      <div class="astra-grid astra-grid--3">
-        <article class="astra-card"><h3><i class="fas fa-cubes"></i> 数据规模</h3><p>8 次扫描按子图融合，单次接受 5–17 个子图。网格约 140 万顶点、265 万三角面，点云约 106 万点；地面经 Z=0 校平，残差均值 0.1 mm、标准差 1.71 mm。</p></article>
-        <article class="astra-card"><h3><i class="fas fa-vector-square"></i> 朝向与尺寸</h3><p>以电视朝北、门朝东对齐正南正北。房间东西向约 9.3 米、南北向约 6.4 米，包含玻璃房、荣誉墙、沙发与西窗工位。</p></article>
-        <article class="astra-card"><h3><i class="fas fa-user-shield"></i> 隐私处理</h3><p>对坐着的人做 2D 与 3D 双层人脸模糊，同时保留完整的三维身体几何，便于按真实尺度查看空间而不暴露面部。</p></article>
+      <div class="astra-metrics" aria-label="704 办公室三维重建关键指标">
+        <div class="astra-metric"><strong>321 万</strong><span>实测三角面</span><small>约 172 万顶点</small></div>
+        <div class="astra-metric"><strong>143 万</strong><span>高密点云</span><small>含地面与孔洞补全</small></div>
+        <div class="astra-metric"><strong>9.3 × 6.4 m</strong><span>实测空间尺度</span><small>主吊顶 3.28 m</small></div>
+        <div class="astra-metric"><strong>0.25 mm</strong><span>Z=0 地面残差均值</span><small>标准差 2.27 mm</small></div>
       </div>
-      <div class="astra-actions"><a href="../static/resources/astrapluscar/room.html"><i class="fas fa-cube"></i> 打开交互式三维预览</a></div>
-      <div class="astra-note">预览为单个 HTML 文件，内含完整网格与点云（约 22 MB），首次打开需要下载，移动网络下请注意流量。</div>
+      <div class="astra-grid">
+        <article class="astra-card">
+          <h3><i class="fas fa-cubes"></i> 多轮扫描与细节融合</h3>
+          <p>8 次基线扫描（<code>s1</code>–<code>s8</code>，单次接受 5–17 个子图）构建主体几何，叠加 3 次区域补扫（<code>n08</code>–<code>n10</code>）与 <code>s11</code>–<code>s12</code> 局部补全（东门下沿、电视货架、西南工位、胡桃木柜，配准误差 1.81–1.97 cm），并补齐连续地面与吊顶灯具，不伪造柱体或覆盖墙面。</p>
+        </article>
+        <article class="astra-card">
+          <h3><i class="fas fa-vector-square"></i> 朝向对齐与空间结构</h3>
+          <p>以电视朝北（<code>+Y</code>）、东门朝东（<code>+X</code>）、竖直向上（<code>+Z</code>）对齐正南正北。主区域东西约 9.3 m、南北约 6.4 m，主吊顶 3.28 m、东侧吊顶 2.91 m，完整还原玻璃房、奖状墙、沙发、多区工位与实测半开东门。</p>
+        </article>
+        <article class="astra-card">
+          <h3><i class="fas fa-sliders"></i> 双通道渲染与多端交互</h3>
+          <p>WebGL2 双通道渲染在外侧观察时自动半透明化外墙，不遮挡室内；支持「曲面+点阵 / 实测曲面 / 高密点阵」三图层、透视/正交切换、0–3.40 m 高度剖切（拉满可看吊顶）、2D 平面图缩放平移与右键/滚轮/<code>WASD</code>/<code>Space</code>/<code>Shift</code> 漫游，并适配手机单指旋转、双指缩放平移与可收起面板。</p>
+          <div class="astra-chips" aria-label="内置视角预设">
+            <span>东南全景</span><span>靠窗工位</span><span>靠墙工位</span><span>独立工位</span><span>玻璃房</span><span>奖状墙</span><span>门口</span>
+          </div>
+        </article>
+        <article class="astra-card">
+          <h3><i class="fas fa-user-shield"></i> 隐私脱敏处理</h3>
+          <p>针对室内坐姿入镜人员实施 2D 与 3D 双层头部人脸模糊，同时保留完整的身体与衣物三维几何细节，兼顾真实空间尺度与隐私保护。</p>
+        </article>
+      </div>
+      <div class="astra-actions"><a class="astra-btn-primary" href="../static/resources/astrapluscar/room.html" target="_blank" rel="noopener"><i class="fas fa-cube"></i> 打开 704SDI 交互式三维预览</a></div>
+      <div class="astra-note">预览为单文件离线 HTML，内嵌压缩后的完整三维网格、高密点云与 2D 平面图（约 33 MB），需支持 WebGL2 的浏览器（不支持时自动回退静态剖视图）；首次打开需要下载完整文件，移动网络下请注意流量。</div>
     </section>
 
     <section class="astra-section" id="scenes">

@@ -49,7 +49,7 @@
       <div class="astra-kicker">Robotique · Systèmes embarqués · HarmonyOS</div>
       <h1>Astra<span>Plus</span>Car</h1>
       <p class="astra-lead">Une voiture intelligente reliant capteurs, logiciel embarqué et interface mobile. L’appareil collecte les données de la caméra et du lidar, puis pilote le châssis via un ESP32 ; une application HarmonyOS affiche l’image et envoie les commandes sur le réseau local.</p>
-      <div class="astra-actions"><a href="https://github.com/Rayawa/AstraPlusCar-device" target="_blank" rel="noopener"><i class="fab fa-github"></i> Code embarqué</a><a href="https://github.com/Rayawa/AstraPlusCar-HarmonyOS" target="_blank" rel="noopener"><i class="fab fa-github"></i> Application HarmonyOS</a></div>
+      <div class="astra-actions"><a href="https://github.com/Rayawa/AstraPlusCar-device" target="_blank" rel="noopener"><i class="fab fa-github"></i> Code embarqué</a><a href="https://github.com/Rayawa/AstraPlusCar-HarmonyOS" target="_blank" rel="noopener"><i class="fab fa-github"></i> Application HarmonyOS</a><a href="#office-scan"><i class="fas fa-cube"></i> Scan 3D 704</a></div>
     </header>
     <img class="astra-visual" src="../../static/resources/main_page/astracar.svg" alt="Schéma de la voiture AstraPlusCar et de son contrôleur mobile">
     <section class="astra-section" id="overview">
@@ -61,19 +61,45 @@
       </div>
     </section>
     <section class="astra-section" id="office-scan">
-      <h2>Reconstruction 3D du bureau 704</h2>
-      <p class="astra-intro">Le 13 décembre 2026 après-midi, le lidar et la caméra embarqués ont réalisé huit scans réels du bureau 704, fusionnés en une scène interactive : surface mesurée, nuage de points dense et plan 2D se basculent dans la même page, avec vue orbitale, déambulation à la première personne et coupe en hauteur.</p>
+      <h2>Reconstruction 3D du bureau 704 (704SDI)</h2>
+      <p class="astra-intro">Le 13 décembre 2026 après-midi, le lidar et la caméra embarqués ont réalisé huit scans de base (<code>s1</code>–<code>s8</code>) du bureau 704, complétés par trois scans ciblés (<code>n08</code>–<code>n10</code>) et des passes de détail locales (<code>s11</code>–<code>s12</code>), fusionnés en une scène interactive WebGL2 autonome <code>704SDI</code> : rendu hybride surface/nuage de points, murs extérieurs semi-transparents, plan 2D et navigation bureau et mobile.</p>
       <figure class="astra-figure">
-        <a href="../../static/resources/astrapluscar/room.html"><img src="../../static/resources/astrapluscar/room-preview.jpg" alt="Vue d'ensemble sud-est du bureau 704 reconstruit, rendu hybride surface et nuage de points" loading="lazy" width="1020" height="785"></a>
-        <figcaption>Rendu hybride surface et nuage de points vu du sud-est ; ouvrez l'image ou le bouton ci-dessous pour l'aperçu interactif.</figcaption>
+        <a class="astra-scan-stage" href="../../static/resources/astrapluscar/room.html" target="_blank" rel="noopener">
+          <img src="../../static/resources/astrapluscar/room-preview.png" alt="Vue d'ensemble sud-est du bureau 704SDI reconstruit, rendu hybride surface et nuage de points avec murs extérieurs semi-transparents" loading="lazy" decoding="async" width="1600" height="1040">
+          <span class="astra-scan-badge">WebGL2 · 3D / 2D</span>
+          <span class="astra-scan-cta"><i class="fas fa-cube"></i> Ouvrir l'aperçu 3D interactif <i class="fas fa-arrow-up-right-from-square"></i></span>
+        </a>
+        <figcaption>Vue sud-est en rendu hybride « surface + nuage de points » avec transparence automatique des murs extérieurs ; cliquez sur l'image ou le bouton ci-dessous pour l'ouvrir dans un nouvel onglet.</figcaption>
       </figure>
-      <div class="astra-grid astra-grid--3">
-        <article class="astra-card"><h3><i class="fas fa-cubes"></i> Volume de données</h3><p>Huit scans fusionnés par sous-carte, avec 5 à 17 sous-cartes acceptées par scan. Le maillage compte environ 1,4 million de sommets et 2,65 millions de triangles ; le nuage de points environ 1,06 million de points. Le sol est calé sur Z=0 avec un résidu moyen de 0,1 mm et un écart-type de 1,71 mm.</p></article>
-        <article class="astra-card"><h3><i class="fas fa-vector-square"></i> Orientation et dimensions</h3><p>Alignement sur le nord-sud réel, télévision au nord et porte à l'est. La pièce mesure environ 9,3 m d'est en ouest et 6,4 m du nord au sud, avec la salle vitrée, le mur d'honneur, le canapé et les postes près de la fenêtre ouest.</p></article>
-        <article class="astra-card"><h3><i class="fas fa-user-shield"></i> Confidentialité</h3><p>Les personnes assises font l'objet d'un flou de visage 2D et 3D à deux couches, tout en conservant la géométrie complète du corps, afin de lire l'espace à l'échelle réelle sans exposer les visages.</p></article>
+      <div class="astra-metrics" aria-label="Chiffres clés de la reconstruction 3D du bureau 704">
+        <div class="astra-metric"><strong>3,21 M</strong><span>Triangles mesurés</span><small>~1,72 M sommets</small></div>
+        <div class="astra-metric"><strong>1,43 M</strong><span>Points denses</span><small>Sol et comblement inclus</small></div>
+        <div class="astra-metric"><strong>9,3 × 6,4 m</strong><span>Emprise mesurée</span><small>Plafond 3,28 m</small></div>
+        <div class="astra-metric"><strong>0,25 mm</strong><span>Résidu moyen sol Z=0</span><small>Écart-type 2,27 mm</small></div>
       </div>
-      <div class="astra-actions"><a href="../../static/resources/astrapluscar/room.html"><i class="fas fa-cube"></i> Ouvrir l'aperçu 3D interactif</a></div>
-      <div class="astra-note">L'aperçu est un fichier HTML unique intégrant le maillage et le nuage de points complets (environ 22 Mo) : le premier chargement télécharge l'ensemble, et l'interface de l'aperçu est en chinois.</div>
+      <div class="astra-grid">
+        <article class="astra-card">
+          <h3><i class="fas fa-cubes"></i> Fusion multi-passes</h3>
+          <p>Huit scans de base (<code>s1</code>–<code>s8</code>, 5 à 17 sous-cartes retenues chacun) forment la géométrie principale, enrichie par trois compléments ciblés (<code>n08</code>–<code>n10</code>) et les détails locaux <code>s11</code>–<code>s12</code> (bas de porte est, meuble TV, bureau mur sud-ouest, armoire noyer ; RMSE 1,81–1,97 cm), avec dalle de sol continue et luminaires sans colonnes ni murs factices.</p>
+        </article>
+        <article class="astra-card">
+          <h3><i class="fas fa-vector-square"></i> Alignement et dimensions</h3>
+          <p>Aligné sur le nord-sud réel : télévision au nord (<code>+Y</code>), porte à l'est (<code>+X</code>) et verticale vers le haut (<code>+Z</code>). L'espace principal mesure environ 9,3 m d'est en ouest pour 6,4 m du nord au sud (plafond 3,28 m, soffite est 2,91 m), avec la salle vitrée, le mur de prix, le canapé, les bureaux et la porte est entrouverte.</p>
+        </article>
+        <article class="astra-card">
+          <h3><i class="fas fa-sliders"></i> Rendu double passe et contrôles</h3>
+          <p>Le rendu WebGL2 à deux passes rend les murs extérieurs semi-transparents vus de l'extérieur pour dégager l'intérieur. Basculez entre mode hybride, maillage ou nuage de points, projection perspective/orthogonale, coupe en hauteur 0–3,40 m, plan 2D avec zoom/pan, navigation <code>WASD</code>/<code>Space</code>/<code>Shift</code>/souris et gestes tactiles avec panneau repliable.</p>
+          <div class="astra-chips" aria-label="Préréglages de caméra intégrés">
+            <span>Vue SE</span><span>Postes fenêtre</span><span>Postes mur</span><span>Poste isolé</span><span>Salle vitrée</span><span>Mur de prix</span><span>Entrée</span>
+          </div>
+        </article>
+        <article class="astra-card">
+          <h3><i class="fas fa-user-shield"></i> Confidentialité</h3>
+          <p>Les personnes assises bénéficient d'un floutage 2D et 3D à deux couches limité au visage tout en conservant la géométrie du corps et des vêtements, afin de lire l'espace à l'échelle réelle sans exposer les visages.</p>
+        </article>
+      </div>
+      <div class="astra-actions"><a class="astra-btn-primary" href="../../static/resources/astrapluscar/room.html" target="_blank" rel="noopener"><i class="fas fa-cube"></i> Ouvrir l'aperçu 3D interactif 704SDI</a></div>
+      <div class="astra-note">L'aperçu est un fichier HTML autonome intégrant le maillage complet compressé, le nuage de points dense et le plan 2D (environ 33 Mo), nécessitant WebGL2 (avec repli statique automatique) : le premier chargement télécharge l'ensemble, et l'interface est en chinois.</div>
     </section>
     <section class="astra-section" id="scenes">
       <h2>Trois modes autonomes</h2>
