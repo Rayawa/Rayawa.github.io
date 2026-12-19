@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>AstraPlus智能小车 | Ray Chen</title>
-  <meta name="description" content="AstraPlusCar 智能小车项目：昇腾设备端、ESP32 底盘与 HarmonyOS 手机控制端协作，实现相机预览、雷达状态、手动驾驶和安全停车。">
-  <meta name="keywords" content="AstraPlusCar · 智能小车, Ray Chen, Rayawa">
+  <meta name="description" content="AstraPlusCar 是一台基于 Orange Pi AI Pro（Ascend）、Astra Plus RGB-D、二维激光雷达、四轮麦克纳姆轮底盘与 HarmonyOS（Astra Plus Drive）的多模式室内移动机器人，覆盖建图、手动、地图、语音与巡检五种模式，并附 704SDI 交互式 2D/3D 实景重建。">
+  <meta name="keywords" content="AstraPlusCar, 智能小车, 室内移动机器人, Orange Pi AI Pro, Ascend, RGB-D, Astra Plus, HarmonyOS, 704SDI, Ray Chen, Rayawa">
   <meta name="author" content="Ray Chen">
   <meta name="robots" content="index, follow">
   <meta name="googlebot" content="index, follow">
@@ -20,18 +20,18 @@
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://rayawa.top/projects/AstraPlusCar.html">
   <meta property="og:title" content="AstraPlus智能小车 | Ray Chen">
-  <meta property="og:description" content="连接昇腾设备、ESP32 底盘与 HarmonyOS 手机的智能小车项目。">
-  <meta property="og:image" content="https://rayawa.top/ray.jpg">
-  <meta property="og:image:width" content="480">
-  <meta property="og:image:height" content="480">
+  <meta property="og:description" content="从实车硬件、RGB-D 三维重建到无 ROS2 轻量化自主引擎与 HarmonyOS 原生控制端的多模式室内移动机器人，附 704SDI 实景地图。">
+  <meta property="og:image" content="https://rayawa.top/static/resources/astrapluscar/vehicle.jpg">
+  <meta property="og:image:width" content="1024">
+  <meta property="og:image:height" content="768">
   <meta property="og:locale" content="zh_CN">
   <meta property="og:site_name" content="Ray Chen's Website">
 
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:url" content="https://rayawa.top/projects/AstraPlusCar.html">
   <meta name="twitter:title" content="AstraPlus智能小车 | Ray Chen">
-  <meta name="twitter:description" content="连接昇腾设备、ESP32 底盘与 HarmonyOS 手机的智能小车项目。">
-  <meta name="twitter:image" content="https://rayawa.top/ray.jpg">
+  <meta name="twitter:description" content="从实车硬件、RGB-D 三维重建到无 ROS2 轻量化自主引擎与 HarmonyOS 原生控制端的多模式室内移动机器人，附 704SDI 实景地图。">
+  <meta name="twitter:image" content="https://rayawa.top/static/resources/astrapluscar/vehicle.jpg">
 
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <link rel="stylesheet" href="/static/css/common.css">
@@ -47,118 +47,322 @@
   <div id="particles-js"></div>
   <main class="page project-page astra-page">
     <header class="project-intro astra-hero">
-
-      <span class="project-category">鸿蒙与昇腾</span>
-      <div class="astra-kicker">机器人 · 嵌入式 · HarmonyOS</div>
-      <h1>AstraPlus<span>智能小车</span></h1>
-      <p class="astra-lead">一辆从传感器到手机界面贯通的智能小车：设备端汇集相机和雷达数据，通过 ESP32 控制底盘；HarmonyOS 手机应用在同一局域网内预览画面并发送驾驶指令。</p>
-      <div class="astra-actions">
-        <a href="https://github.com/Rayawa/AstraPlusCar-device" target="_blank" rel="noopener"><i class="fab fa-github"></i> 设备端代码</a>
-        <a href="https://github.com/Rayawa/AstraPlusCar-HarmonyOS" target="_blank" rel="noopener"><i class="fab fa-github"></i> HarmonyOS 应用</a>
-        <a href="#office-scan"><i class="fas fa-cube"></i> 704 实景重建</a>
+      <div class="astra-hero-grid">
+        <div>
+          <span class="project-category">鸿蒙与昇腾</span>
+          <div class="astra-kicker">室内移动机器人 · Orange Pi AI Pro · RGB-D · HarmonyOS</div>
+          <h1>AstraPlus<span>智能小车</span></h1>
+          <p class="astra-lead">把分散的传感器示例脚本，收拢成一台真正能遥控、能建图、能避障寻路的室内机器人。车端由 <strong>Orange Pi AI Pro</strong> 统一调度双摄、激光雷达与全向麦轮底盘；手机端以原生 HarmonyOS 应用 <strong>Astra Plus Drive</strong> 经局域网协同操控，无需任何云端依赖。</p>
+          <div class="astra-actions">
+            <a class="astra-btn-primary" href="#office-scan"><i class="fas fa-cube"></i> 浏览 704SDI 实景地图</a>
+            <a href="https://github.com/Rayawa/AstraPlusCar-device" target="_blank" rel="noopener"><i class="fab fa-github"></i> 车端仓库</a>
+            <a href="https://github.com/Rayawa/AstraPlusCar-HarmonyOS" target="_blank" rel="noopener"><i class="fab fa-github"></i> 鸿蒙应用</a>
+          </div>
+          <nav class="astra-toc" aria-label="章节导航">
+            <a href="#office-scan"><b>01</b> 实景地图</a>
+            <a href="#modes"><b>02</b> 五种模式</a>
+            <a href="#hardware"><b>03</b> 硬件与架构</a>
+            <a href="#vehicle-stack"><b>04</b> 车端算法</a>
+            <a href="#harmonyos"><b>05</b> 鸿蒙与安全</a>
+            <a href="#milestones"><b>06</b> 难点与进展</a>
+          </nav>
+        </div>
+        <figure class="astra-hero-photo">
+          <img src="../static/resources/astrapluscar/vehicle.jpg" alt="AstraPlusCar 实车照片：顶部 Orange Pi 摄像头、中层 Orbbec Astra Plus 深度相机、中部激光雷达与四轮麦克纳姆轮底盘" width="1024" height="768" fetchpriority="high">
+          <figcaption>摄于 704 办公室：由上至下依次为偏上视角 Orange Pi 摄像头、前向 Orbbec Astra Plus RGB-D 相机、中部激光雷达与四轮麦克纳姆轮全向底盘。</figcaption>
+        </figure>
+      </div>
+      <div class="astra-glance" aria-label="项目核心指标一览">
+        <div class="astra-glance-item"><strong>5 种模式</strong><span>建图 · 手动 · 地图 · 语音 · 巡检</span></div>
+        <div class="astra-glance-item"><strong>321 万面 / 143 万点</strong><span>704 办公室 12 轮 RGB-D 重建</span></div>
+        <div class="astra-glance-item"><strong>29.99 FPS 双摄流</strong><span>3 路短段 MJPEG + 帧序号隔离</span></div>
+        <div class="astra-glance-item"><strong>600 ms / 1200 ms</strong><span>手动与自动任务独立看门狗</span></div>
       </div>
     </header>
 
-    <img class="astra-visual" src="../static/resources/main_page/astracar.svg" alt="AstraPlusCar 小车及手机控制示意图">
-
-    <section class="astra-section" id="overview">
-      <h2>项目概览</h2>
-      <p class="astra-intro">项目由两个独立仓库组成。设备端运行在昇腾开发者套件上，负责相机与雷达数据、模型推理和车辆控制，并对外提供 HTTP 接口；手机端用 ArkTS 构建驾驶界面。设备端除基础的车控能力外，还包含巡线模型训练、车道线自动标注与激光雷达建图等配套模块。</p>
-      <div class="astra-grid">
-        <article class="astra-card"><h3><i class="fas fa-microchip"></i> 设备与底盘</h3><p>设备端管理相机、雷达和车辆控制。高层动作通过串口传给 ESP32，由它负责电机和舵机等硬件动作，底盘为麦克纳姆轮结构，支持侧移与原地旋转。</p></article>
-        <article class="astra-card"><h3><i class="fas fa-mobile-screen-button"></i> 手机控制</h3><p>HarmonyOS 应用提供视频预览、三向雷达、方向控制、速度调节、停车急停、截图与本地图库。</p></article>
-      </div>
-    </section>
-
     <section class="astra-section" id="office-scan">
-      <h2>704 办公室实景重建（704SDI）</h2>
-      <p class="astra-intro">2026-12-13 下午，小车搭载的激光雷达与相机对 704 办公室完成了 8 次基线扫描（<code>s1</code>–<code>s8</code>），并叠加 3 次区域补扫（<code>n08</code>–<code>n10</code>）与局部细节补全（<code>s11</code>–<code>s12</code>），融合成独立可交互的 WebGL2 三维场景 <code>704SDI</code>：支持实测曲面与高密点阵混合渲染、外侧视角自动半透明外墙、2D 平面图切换，以及桌面与移动端多视角漫游。</p>
+      <div class="astra-sec-head">
+        <span class="astra-sec-num">01</span>
+        <h2>实景成果：704 办公室 3D 重建与 2D 地图</h2>
+        <span class="astra-sec-kicker">704SDI</span>
+      </div>
+      <p class="astra-intro">上面那张实车照片拍的地方，就是下面这座三维场景。借助建图模式的 SSH <code>scan</code> 流程，我们用 Astra Plus 与激光雷达对 704 办公室做了 12 轮高低位扫描（<code>s1</code>–<code>s12</code>），经 RGB-D 里程计与 2.7 cm TSDF 体素融合，以 <strong>1.81–1.97 cm</strong> 的局部配准 RMSE 拼合出交互式 <code>704SDI</code> 场景，并自动投影为 5 cm 分辨率的候选占据栅格地图（<code>704sdi-final-v1</code>，194×138 栅格）。</p>
       <figure class="astra-figure">
         <a class="astra-scan-stage" href="../static/resources/astrapluscar/room.html" target="_blank" rel="noopener">
           <img src="../static/resources/astrapluscar/room-preview.png" alt="704SDI 办公室三维扫描重建的东南全景，采用曲面与点阵混合渲染及外墙半透明视效" loading="lazy" decoding="async" width="1600" height="1040">
           <span class="astra-scan-badge">WebGL2 · 3D / 2D</span>
           <span class="astra-scan-cta"><i class="fas fa-cube"></i> 打开交互式三维预览 <i class="fas fa-arrow-up-right-from-square"></i></span>
         </a>
-        <figcaption>东南全景下的「曲面+点阵」混合渲染与外墙半透明视效；点击画面或下方按钮在新标签页打开交互预览。</figcaption>
+        <figcaption>东南全景下的「曲面+点阵」混合渲染与外墙半透明视效；点击画面或下方按钮在新标签页打开。</figcaption>
       </figure>
-      <div class="astra-metrics" aria-label="704 办公室三维重建关键指标">
+      <div class="astra-metrics" aria-label="704SDI 三维重建关键指标">
         <div class="astra-metric"><strong>321 万</strong><span>实测三角面</span><small>约 172 万顶点</small></div>
         <div class="astra-metric"><strong>143 万</strong><span>高密点云</span><small>含地面与孔洞补全</small></div>
         <div class="astra-metric"><strong>9.3 × 6.4 m</strong><span>实测空间尺度</span><small>主吊顶 3.28 m</small></div>
-        <div class="astra-metric"><strong>0.25 mm</strong><span>Z=0 地面残差均值</span><small>标准差 2.27 mm</small></div>
+        <div class="astra-metric"><strong>0.25 mm</strong><span>Z=0 地面残差均值</span><small>标准差 σ 2.27 mm</small></div>
       </div>
-      <div class="astra-grid">
+      <div class="astra-grid astra-grid--3">
         <article class="astra-card">
-          <h3><i class="fas fa-cubes"></i> 多轮扫描与细节融合</h3>
-          <p>8 次基线扫描（<code>s1</code>–<code>s8</code>，单次接受 5–17 个子图）构建主体几何，叠加 3 次区域补扫（<code>n08</code>–<code>n10</code>）与 <code>s11</code>–<code>s12</code> 局部补全（东门下沿、电视货架、西南工位、胡桃木柜，配准误差 1.81–1.97 cm），并补齐连续地面与吊顶灯具，不伪造柱体或覆盖墙面。</p>
+          <h3><i class="fas fa-cubes"></i> 12 轮配准与 5 cm 栅格</h3>
+          <p><code>s1</code>–<code>s8</code> 基线扫描叠加 <code>n08</code>–<code>n10</code> 与 <code>s11</code>/<code>s12</code> 补扫（东门下沿、电视货架、西南工位、胡桃木柜，RMSE 1.81–1.97 cm）。地图脚本按 0.08–0.65 m 车体高度切片，并强制「障碍物优先于地面、未知默认不可通行」。</p>
         </article>
         <article class="astra-card">
-          <h3><i class="fas fa-vector-square"></i> 朝向对齐与空间结构</h3>
-          <p>以电视朝北（<code>+Y</code>）、东门朝东（<code>+X</code>）、竖直向上（<code>+Z</code>）对齐正南正北。主区域东西约 9.3 m、南北约 6.4 m，主吊顶 3.28 m、东侧吊顶 2.91 m，完整还原玻璃房、奖状墙、沙发、多区工位与实测半开东门。</p>
-        </article>
-        <article class="astra-card">
-          <h3><i class="fas fa-sliders"></i> 双通道渲染与多端交互</h3>
-          <p>WebGL2 双通道渲染在外侧观察时自动半透明化外墙，不遮挡室内；支持「曲面+点阵 / 实测曲面 / 高密点阵」三图层、透视/正交切换、0–3.40 m 高度剖切（拉满可看吊顶）、2D 平面图缩放平移与右键/滚轮/<code>WASD</code>/<code>Space</code>/<code>Shift</code> 漫游，并适配手机单指旋转、双指缩放平移与可收起面板。</p>
+          <h3><i class="fas fa-sliders"></i> WebGL2 双通道交互体验</h3>
+          <p>外侧观察时自动半透明化外墙，支持混合/曲面/点阵三图层、0–3.40 m 高度剖切、2D 平面图缩放平移与桌面/触控漫游：</p>
           <div class="astra-chips" aria-label="内置视角预设">
             <span>东南全景</span><span>靠窗工位</span><span>靠墙工位</span><span>独立工位</span><span>玻璃房</span><span>奖状墙</span><span>门口</span>
           </div>
         </article>
         <article class="astra-card">
-          <h3><i class="fas fa-user-shield"></i> 隐私脱敏处理</h3>
-          <p>针对室内坐姿入镜人员实施 2D 与 3D 双层头部人脸模糊，同时保留完整的身体与衣物三维几何细节，兼顾真实空间尺度与隐私保护。</p>
+          <h3><i class="fas fa-user-shield"></i> 隐私脱敏与展示边界</h3>
+          <p>对坐姿入镜人员执行 2D+3D 头部双层模糊，保留完整身体三维几何。可视化总图含 60,690 地面补点、26,441 玻璃补点与 125,306 空洞插值点，严格区分于实车现场校验后的导航地图。</p>
         </article>
       </div>
       <div class="astra-actions"><a class="astra-btn-primary" href="../static/resources/astrapluscar/room.html" target="_blank" rel="noopener"><i class="fas fa-cube"></i> 打开 704SDI 交互式三维预览</a></div>
-      <div class="astra-note">预览为单文件离线 HTML，内嵌压缩后的完整三维网格、高密点云与 2D 平面图（约 33 MB），需支持 WebGL2 的浏览器（不支持时自动回退静态剖视图）；首次打开需要下载完整文件，移动网络下请注意流量。</div>
+      <div class="astra-note">预览为单文件离线 HTML（内嵌压缩网格、点云与 2D 平面图，约 33 MB），需 WebGL2 浏览器（不支持时自动回退静态剖视图）；首次打开请留意流量。该成果为原型地图参考与坐标标定基准，<strong>不作为实车自主导航或目标检测已完成验收的证明</strong>。</div>
     </section>
 
-    <section class="astra-section" id="scenes">
-      <h2>三套自动驾驶场景</h2>
-      <p class="astra-intro">设备端内置三种行为模式，均可由外部指令切换；另有手动模式用于直接操控。</p>
-      <div class="astra-grid">
-        <article class="astra-card"><h3><i class="fas fa-signs-post"></i> 路标辅助</h3><p>加载 YOLOv5 离线模型识别左转、右转与掉头路标，依据检测框中心位置与面积阈值触发对应的原地转向动作。</p></article>
-        <article class="astra-card"><h3><i class="fas fa-road"></i> 巡线</h3><p>由回归网络对画面输出一个转向数值，再分段映射为直行、左转或右转，使车辆沿车道线行进。</p></article>
-        <article class="astra-card"><h3><i class="fas fa-crosshairs"></i> 目标追踪</h3><p>根据目标框大小调整速度，依据偏离画面中心的方向决定转向，接近到阈值距离时停车。</p></article>
-        <article class="astra-card"><h3><i class="fas fa-keyboard"></i> 手动模式</h3><p>键盘直接控制前后左右、原地旋转与左右平移，可随时加减速、停车并保存当前画面。</p></article>
+    <section class="astra-section" id="modes">
+      <div class="astra-sec-head">
+        <span class="astra-sec-num">02</span>
+        <h2>五种模式：从远程探查到室内自主服务</h2>
+        <span class="astra-sec-kicker">Operating Modes</span>
+      </div>
+      <p class="astra-intro">一套底盘与两套软件仓库，支撑五种清晰分工的室内工作模式。每张卡片明确标出当前真实进度与下一阶段边界——不把仿真演示写成实车已验收，也不把规划能力混同为现成功能。</p>
+      <div class="astra-mode-grid">
+        <article class="astra-card astra-mode-card">
+          <div class="astra-mode-head">
+            <h3><i class="fas fa-map-marked-alt"></i> 建图模式</h3>
+            <span class="astra-badge astra-badge--done">已实现 · SSH 离线管线</span>
+          </div>
+          <p>通过 SSH <code>scan</code> 连续采集约 120 秒对齐 RGB-D 序列（640×480 彩色 + 16 位深度，实测落盘 7.25–8.18 帧对/秒），离线用 Open3D 完成 TSDF 融合与多轮配准，输出 PLY、交互式 HTML 与 5 cm 候选栅格。</p>
+          <div class="astra-mode-foot"><strong>当前 / 远期：</strong>保留现有 SSH 测绘并展示终版 <code>704SDI</code> 资产；远期升级为 App 内行进中实时建模。</div>
+        </article>
+
+        <article class="astra-card astra-mode-card">
+          <div class="astra-mode-head">
+            <h3><i class="fas fa-gamepad"></i> 手动模式</h3>
+            <span class="astra-badge astra-badge--done">主体已实车验证</span>
+          </div>
+          <p>全向双组操控同时覆盖常规行进转向与麦轮原地旋转/横移，配合 0–100 运动中连续调速、视频叠加三向迫近雷达环、分级触感振动以及 720p 截图私有图库，让远程探查和狭小空间微调都干脆顺手。</p>
+          <div class="astra-mode-foot"><strong>当前 / 远期：</strong>新增 Astra Plus ↔ Orange Pi 双摄独立切换，模拟联调已通过，待完成双摄实车接线核验。</div>
+        </article>
+
+        <article class="astra-card astra-mode-card">
+          <div class="astra-mode-head">
+            <h3><i class="fas fa-route"></i> 地图模式</h3>
+            <span class="astra-badge astra-badge--stage">地图就绪 · 模拟联调通过</span>
+          </div>
+          <p>在固定裁切的 <code>704sdi-final-v1</code> 2D 地图上实时追踪小车位姿与朝向，轻点目标点即可下发导航任务，途中支持 0–100 调速（置 0 暂停）、切换目标与急停。当前刻意不在 App 绘制规划路线，也不在线改写底层地图。</p>
+          <div class="astra-mode-foot"><strong>当前 / 远期：</strong>实车自动定位、避障与寻路待现场标定验收；远期拓展定点呼叫、轻载置物筐配送与展馆自主导览。</div>
+        </article>
+
+        <article class="astra-card astra-mode-card">
+          <div class="astra-mode-head">
+            <h3><i class="fas fa-microphone"></i> 语音模式</h3>
+            <span class="astra-badge astra-badge--done">离线本地指令已实现</span>
+          </div>
+          <p>基于 Core Speech Kit 离线中文识别与本地语法解析，支持常见同义词、0.5–10 秒定时动作及最多 8 步 / 30 秒的连续组合计划——例如一句「速度 100 前进三秒再右转」，逐步校验确认后顺序执行，无需云端大模型。</p>
+          <div class="astra-mode-foot"><strong>当前 / 远期：</strong>协议已预留可选 <code>/api/v1/voice/parse</code>；远期接入大模型实现环境问答与多模态动作完成度核验。</div>
+        </article>
+
+        <article class="astra-card astra-mode-card">
+          <div class="astra-mode-head">
+            <h3><i class="fas fa-shield-halved"></i> 巡检模式</h3>
+            <span class="astra-badge astra-badge--stage">最小闭环模拟通过</span>
+          </div>
+          <p>App 侧保持克制的一键启停设计，运行期间以全窗 HDS 双边流光提示自主状态，并对异常事件按 <code>eventId</code> 去重弹窗。车端解耦的 <code>DetectionWorker</code> 允许新训练的板端目标检测模型即插即用，不必改动导航或界面代码。</p>
+          <div class="astra-mode-foot"><strong>当前 / 远期：</strong>检测模型与路线策略待实车联调验收；远期开放独立巡检配置页，自定义路线、目标阈值与地图增量更新。</div>
+        </article>
       </div>
     </section>
 
-    <section class="astra-section" id="architecture">
-      <h2>控制链路</h2>
-      <p class="astra-intro">手机和小车位于同一 WLAN。手机发送高层命令；设备端确认并执行，再由串口驱动 ESP32。相机和雷达数据沿相反方向提供给界面。</p>
-      <div class="astra-flow"><div>HarmonyOS 手机应用</div><span>→</span><div>局域网 HTTP API</div><span>→</span><div>昇腾设备端</div><span>→</span><div>串口 · ESP32 · 底盘</div></div>
+    <section class="astra-section" id="hardware">
+      <div class="astra-sec-head">
+        <span class="astra-sec-num">03</span>
+        <h2>硬件平台与三层系统架构</h2>
+        <span class="astra-sec-kicker">Hardware &amp; Architecture</span>
+      </div>
+      <p class="astra-intro">整个系统零云端依赖，按「应用交互层—通信协同层—车端执行层」三层解耦，代码分布在 <code>AstraPlusCar-device</code> 与 <code>AstraPlusCar-HarmonyOS</code> 两个独立仓库中。除离线测绘保留 SSH <code>scan</code> 外，所有移动端联动全部收口在单一入口 <code>python3 main.py --mode=phone</code>。</p>
+      <div class="astra-flow" aria-label="三层系统架构">
+        <div><strong>应用交互层</strong><small>HarmonyOS App（Astra Plus Drive）<br>规划中：Vue.js Web 控制台</small></div>
+        <span>→</span>
+        <div><strong>通信协同层</strong><small>局域网 HTTP :8080 <code>/api/v1</code><br>有界短段 MJPEG · 独立租约</small></div>
+        <span>→</span>
+        <div><strong>车端执行层</strong><small>Orange Pi AI Pro · <code>main.py --mode=phone</code><br>双摄 · 激光雷达 · I²C 四轮麦轮底盘</small></div>
+      </div>
+      <div class="astra-table-wrap">
+        <table class="astra-table">
+          <thead>
+            <tr>
+              <th>子系统</th>
+              <th>核心部件</th>
+              <th>关键接口与已知规格</th>
+              <th>核对状态</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>控制系统</td>
+              <td>Orange Pi AI Pro（Ascend）</td>
+              <td>Linux / Python 3.9 / CANN ACL；前序记录 20 TOPS；部署 <code>astra-phone.service</code> 并禁用休眠</td>
+              <td><span class="astra-badge astra-badge--stage">版本待核对</span></td>
+            </tr>
+            <tr>
+              <td>运动系统</td>
+              <td>四轮麦克纳姆轮 + 编码电机驱动板</td>
+              <td>I²C 总线 7，地址 <code>0x34</code>；代码参数 <code>a=110 mm</code>、<code>b=97.5 mm</code>、<code>D=96.5 mm</code>、7832 ppr</td>
+              <td><span class="astra-badge astra-badge--stage">型号待核对</span></td>
+            </tr>
+            <tr>
+              <td>主深度相机</td>
+              <td>Orbbec Astra Plus（RGB-D）</td>
+              <td>USB <code>2bc5:0536/0636</code>；1280×720@30fps 彩色预览/截图、640×480 对齐 16 位深度建图</td>
+              <td><span class="astra-badge astra-badge--done">已核对</span></td>
+            </tr>
+            <tr>
+              <td>辅助摄像头</td>
+              <td>Orange Pi USB 摄像头（Q8）</td>
+              <td>V4L2 独立取流，视角偏上用于人机交互与高位观察；与主摄互不阻塞</td>
+              <td><span class="astra-badge astra-badge--stage">规格待核对</span></td>
+            </tr>
+            <tr>
+              <td>激光雷达</td>
+              <td>Slamtec 二维激光雷达</td>
+              <td>CP2102 USB 转串口，<code>115200 bps</code>；<code>ultra_simple</code> 360° 扫描兼顾告警与定位</td>
+              <td><span class="astra-badge astra-badge--stage">型号待核对</span></td>
+            </tr>
+            <tr>
+              <td>车体结构</td>
+              <td>铝合金分层车架 + 传感器支架</td>
+              <td>底盘、主控、雷达平台与双摄由下至上错层布置，保障视场无遮挡；预留轻载置物框</td>
+              <td><span class="astra-badge astra-badge--plan">尺寸待实测</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="astra-note">注：控制板卡确切版本、电机/减速比、激光雷达具体型号及 Wi-Fi 频段等未核实参数，不以猜测填补，待实车验收前对照铭牌与实测补齐。</div>
     </section>
 
-    <section class="astra-section" id="device">
-      <h2>设备端工程</h2>
-      <p class="astra-intro">设备端基于昇腾官方 E2E 样例构建，并保留一份原版工程用于对照。</p>
+    <section class="astra-section" id="vehicle-stack">
+      <div class="astra-sec-head">
+        <span class="astra-sec-num">04</span>
+        <h2>车端算法：无 ROS2 的轻量化自主引擎</h2>
+        <span class="astra-sec-kicker">Vehicle Stack</span>
+      </div>
+      <p class="astra-intro">为了在资源受限的边缘开发板上摆脱重型中间件开销与多脚本抢占问题，车端用一套纯 Python 统一主程序串联了硬件仲裁、雷达定位、路径规划、动态避障与目标检测。</p>
       <div class="astra-grid">
-        <article class="astra-card"><h3><i class="fas fa-code-compare"></i> 原版与改造版对照</h3><p>原版工程与官方样例逐字节一致；早期改造版曾接入 3D 结构光相机并测试 1920×1080 采集。当前手机联调使用的采集、预览与截图规格见下方，不能把早期相机改造规格视作当前运行参数。</p></article>
-        <article class="astra-card"><h3><i class="fas fa-brain"></i> 离线模型推理</h3><p>识别在板端以 Ascend 离线模型完成，涵盖路标检测、巡线回归与目标追踪三类任务，推理前处理与后处理均随工程提供。</p></article>
-        <article class="astra-card"><h3><i class="fas fa-satellite-dish"></i> 雷达与建图</h3><p>配有 RPLIDAR 激光雷达的 ROS2 建图测试工程，可用于采集点云与验证建图流程。</p></article>
-        <article class="astra-card"><h3><i class="fas fa-toolbox"></i> 配套工具</h3><p>包含巡线模型的训练与导出代码、车道线自动标注工具，以及一套基于 ESP32 的独立小车固件与中文教程。</p></article>
+        <article class="astra-card">
+          <h3><i class="fas fa-gears"></i> 单入口硬件治理与麦轮逆解</h3>
+          <p><code>main.py</code> 启动即锁定 <code>/tmp/astrapluscar-main.lock</code>，由 <code>MotionArbiter</code> 作为唯一底盘写者序列化多源指令（拒收排队超 500 ms 的过期动作）。极坐标速度 <code>(v, θ, ω)</code> 经 4×3 麦轮矩阵分解并换算为每 10 ms 编码器脉冲，经 I²C 原子写入驱动板。</p>
+        </article>
+        <article class="astra-card">
+          <h3><i class="fas fa-location-crosshairs"></i> 距离变换扫描匹配与歧义拒判</h3>
+          <p><code>ScanMatcher</code> 对占据栅格预计算欧氏距离变换场，以最多 96 个激光端点执行「局部跟踪优先、全局粗精回退」匹配（邻域 0.25 m/±15°；全局 0.20 m/15° 筛 12 个种子）。内置对称歧义检验：若存在代价差 <code>&lt; 0.025 m</code> 的分离次优解则主动拒判，杜绝位姿跳变。</p>
+        </article>
+        <article class="astra-card">
+          <h3><i class="fas fa-diagram-project"></i> 防切角 A* 与三层动态避障</h3>
+          <p>先按 <code>R_clear + √2 r</code> 安全膨胀可通行域，8 邻域 A* 强制检验对角两侧正交格空闲，彻底消除擦角碰撞。行驶中用实时激光点动态覆盖栅格触发重规划，配合 <strong>Amanatides–Woo DDA</strong> 穿格视线拉直轨迹，并在前方 ±45° 划 6 个 15° 子扇区（无回波视为盲区）维护制动安全走廊。</p>
+        </article>
+        <article class="astra-card">
+          <h3><i class="fas fa-microchip"></i> 插件化检测线程与边沿去重</h3>
+          <p><code>DetectionWorker</code> 以约 10 Hz 读取共享相机最新帧，通过 <code>detector.factory</code> 动态注入昇腾 <code>.om</code> 或新选型模型。仅当新鲜帧（龄 <code>&lt; 2 s</code>）推理成功才上报 <code>modelReady</code>；目标「由无到有」首次入镜时触发单次事件并赋予全局 <code>eventId</code>，防止连续帧刷屏告警。</p>
+        </article>
       </div>
     </section>
 
-    <section class="astra-section" id="phone">
-      <h2>手机控制端</h2>
-      <p class="astra-intro">HarmonyOS 应用提供竖屏与横屏两套布局：竖屏依次为连接状态、视频、雷达条与控制盘；横屏让视频铺满画面，摇杆与雷达色带叠加其上。</p>
-      <div class="astra-grid">
-        <article class="astra-card"><h3><i class="fas fa-video"></i> 画面与雷达</h3><p>视频改为有界短段 MJPEG 连续预览，显示实际解码帧率；采集为 720p / 30 FPS，驾驶预览为 640×360，截图保留 720p。三向雷达显示最近有效回波，无读数与过期数据均不视为安全距离。</p></article>
-        <article class="astra-card"><h3><i class="fas fa-gamepad"></i> 驾驶交互</h3><p>四个主方向为前进、左转、后退、右转，四角为左右旋转与左右平移。按住运动时仅允许一个动作生效，滑向新方向时先停车再切换；速度滑块在运动期间同样可用。</p></article>
-        <article class="astra-card"><h3><i class="fas fa-shield-halved"></i> 失效保护</h3><p>超过 2 秒无新画面会断开控制并发停车。已有有效视频的连接失联后，最多按 0.5、2、4 秒间隔恢复三次；初次连接失败不自动循环，退后台或主动断开会取消恢复。新画面前禁止运动与调速，不重放旧动作；车端 600 ms 看门狗独立生效。语音与模型模块仍显示离线，无线周期停顿尚未解决。</p></article>
-        <article class="astra-card"><h3><i class="fas fa-images"></i> 截图与图库</h3><p>截图先保存在车端，再下载到应用私有图库，重启后仍可查看；经用户主动下载并完成系统授权后，图片才进入系统相册。</p></article>
+    <section class="astra-section" id="harmonyos">
+      <div class="astra-sec-head">
+        <span class="astra-sec-num">05</span>
+        <h2>HarmonyOS 控制端与纵深安全防线</h2>
+        <span class="astra-sec-kicker">Astra Plus Drive</span>
+      </div>
+      <p class="astra-intro">移动端 <strong>Astra Plus Drive</strong> 基于 HarmonyOS 6（API 23）、ArkTS、ArkUI 与 HDS Design System 原生构建，在单手竖屏操控、横屏双摇杆沉浸监看与严密失效保护之间取得平衡。</p>
+      <div class="astra-grid astra-grid--3">
+        <article class="astra-card">
+          <h3><i class="fas fa-video"></i> 有界短段并发 MJPEG 双摄流</h3>
+          <p>传统单长连接 MJPEG 遇丢包易因 TCP 重传卡死数秒。客户端改为每 <strong>300 ms</strong> 错峰发起最多 3 路短段（<code>frames=12</code>、750 ms 丢弃迟到数据、900 ms 封顶），配合 <code>X-Frame-Sequence</code> 跨段去重与车端关闭自动曝光优先（<code>19.4 → 29.99 FPS</code>），流畅切换 <code>astra</code> 与 <code>orange_pi</code>。</p>
+        </article>
+        <article class="astra-card">
+          <h3><i class="fas fa-mobile-screen-button"></i> 三向雷达环与 HDS 多屏适配</h3>
+          <p>视频叠加 12 vp 透明椭圆色带（0.20–0.50 m 琥珀色警戒、≤0.20 m 红色危险），联动 <code>soft</code>/<code>hard</code> 分级触感振动。通过 Window API 动态避让安全区，实机组件树复验 <code>1316×2832</code> 竖屏与 <code>2688×1216</code> 横屏均无挖空或手势条遮挡。</p>
+        </article>
+        <article class="astra-card">
+          <h3><i class="fas fa-map-location-dot"></i> 像素-米制双向标定地图</h3>
+          <p>内置裁切后的 <code>1445×1020</code> <code>floor_plan.png</code>，按原点 <code>(160, 1014)</code> 与 <code>148 px/m</code> 比例尺完成 <code>ImageFit.Contain</code> 屏幕反算。定位龄超 <strong>1500 ms</strong> 或 <code>mapId</code> 不匹配时立即隐藏车标并禁止下发导航。</p>
+        </article>
+      </div>
+      <div class="astra-safety-strip" aria-label="纵深安全保护指标">
+        <div class="astra-safety-item"><strong>600 ms</strong><span>手动控制租约（App 每 150 ms 续期，断联自动停车）</span></div>
+        <div class="astra-safety-item"><strong>1200 ms</strong><span>自动任务独立租约（400 ms 续期，<code>armed</code> 静待首续期与 <code>retired</code> 拦截）</span></div>
+        <div class="astra-safety-item"><strong>2.0 s</strong><span>视频新鲜帧看门狗（超时断控，0.5 / 2 / 4 s 三级退避重连，绝不重放旧动作）</span></div>
+        <div class="astra-safety-item"><strong>单写者 · 急停优先</strong><span>跨模式严格互斥，<code>seq</code> 递增、<code>commandId</code> 幂等、<code>bootId</code> 防重启误恢复</span></div>
       </div>
     </section>
-    <section class="astra-section" id="status">
-      <h2>当前进展</h2>
-      <p class="astra-intro">手机端已与真实小车完成同 WLAN 联调，视频、三向雷达、截图与私有图库已确认；API 侧验证了运动指令、续期、停车与旧会话拒绝。最新记录补充三次恢复与后台取消；无线周期停顿仍未解决，实际轮向和落地行驶仍需现场观察。</p>
-      <div class="astra-note">技术栈：Python · ArkTS · HarmonyOS · 昇腾 · ESP32 · 麦克纳姆轮底盘 · HTTP API · 串口 · 摄像头 · 激光雷达 · ROS2</div>
+
+    <section class="astra-section" id="milestones">
+      <div class="astra-sec-head">
+        <span class="astra-sec-num">06</span>
+        <h2>关键难点攻关、实测数据与演进路线</h2>
+        <span class="astra-sec-kicker">Challenges &amp; Roadmap</span>
+      </div>
+      <h3 class="astra-subhead"><i class="fas fa-bolt"></i> 工程难点与实测证据</h3>
+      <div class="astra-challenge-grid">
+        <article class="astra-challenge-card">
+          <span class="astra-challenge-tag">流媒体优化</span>
+          <h3>无线视频掉帧与卡顿</h3>
+          <p>关闭低照度自动曝光优先后，源采集帧率由 19.4 提升至 <strong>29.99 FPS</strong>，车端 180 s 回环零断流（29.88 FPS）。短段并发 + 三级退避重连实测车端 4.6 s 重启后第 3 次成功恢复 29–31 FPS；同时如实记录同 WLAN 180 s 长测仍偶发 6 次 &gt;2 s 停顿，待继续排查链路层根因。</p>
+        </article>
+        <article class="astra-challenge-card">
+          <span class="astra-challenge-tag">三维重建</span>
+          <h3>低视角盲区与透明玻璃</h3>
+          <p>单轮扫描易遗漏电视背面与玻璃墙面。通过 12 轮高低位扫描局部配准（<code>s11</code>/<code>s12</code> RMSE <strong>1.81–1.97 cm</strong>，总图地面标准差 <strong>2.27 mm</strong>）提升完整度，同时将可视化补全图与标为 <code>fieldValidated: false</code> 的导航候选栅格严格隔离，行进中由实时雷达动态叠加兜底。</p>
+        </article>
+        <article class="astra-challenge-card">
+          <span class="astra-challenge-tag">运行安全</span>
+          <h3>硬件争用与弱网失控</h3>
+          <p>将分散脚本收口为单一入口与文件锁，建立 <code>MotionArbiter</code> 唯一写者、600/1200 ms 双层独立租约与 <code>retired</code> 乱序取消保护。目前 49 项车端离线测试、三套鸿蒙 Node 回归及实车悬空失联停车均已验证通过。</p>
+        </article>
+        <article class="astra-challenge-card">
+          <span class="astra-challenge-tag">多屏适配</span>
+          <h3>横屏黑带与安全区遮挡</h3>
+          <p>修复早期横屏标题栏扣除底部 181 px 留白的问题，全边缘隐藏标题栏后视频对称居中（左右黑边实测 262/263 px），摇杆标签随实时直径等比缩放，多分辨率真机组件树复验均无顶部挖空或手势条遮挡。</p>
+        </article>
+      </div>
+
+      <h3 class="astra-subhead"><i class="fas fa-road"></i> 当前状态与后续演进</h3>
+      <div class="astra-grid astra-grid--3">
+        <article class="astra-card">
+          <h3><i class="fas fa-circle-check"></i> 已验证交付</h3>
+          <ul class="astra-status-list">
+            <li>704 办公室 12 轮扫描与 <code>704SDI</code> 终版 2D/3D 资产。</li>
+            <li>HarmonyOS v1.0.0 双摄、地图、语音、巡检模拟联调与三套 Node 离线回归。</li>
+            <li>车端统一主程序、49+ 离线单测及前期单摄 WLAN 实车联调（视频、雷达、截图入库）。</li>
+          </ul>
+        </article>
+        <article class="astra-card">
+          <h3><i class="fas fa-wrench"></i> 实车联调推进中</h3>
+          <ul class="astra-status-list">
+            <li>真实地图部署与自动定位、坐标原点标定、动态避障及路径跟踪现场验收。</li>
+            <li>双摄物理接线联调与巡检目标检测模型上车实测。</li>
+            <li>无线长时停顿排查、平板真机适配复核与语音双边流光物理屏确认。</li>
+          </ul>
+        </article>
+        <article class="astra-card">
+          <h3><i class="fas fa-rocket"></i> 长期演进方向</h3>
+          <ul class="astra-status-list">
+            <li>App 内正式建图模式：行进中自动扫描、实时渲染并动态更新地图。</li>
+            <li>接入大模型与多模态核验，支持复杂指令、环境问答与执行完成度判定。</li>
+            <li>开放独立巡检配置页与 Vue.js Web 控制台，拓展室内配送与自主导览。</li>
+          </ul>
+        </article>
+      </div>
+      <div class="astra-note">技术栈：Orange Pi AI Pro (Ascend) · Linux · Python · Orbbec Astra Plus (RGB-D) · Open3D / TSDF · Slamtec Lidar · 麦克纳姆轮 (I²C) · HTTP API · 短段 MJPEG · ArkTS · HarmonyOS API 23 · ArkUI / HDS · WebGL2</div>
     </section>
+
     <div class="bottombar"><a href="../index.html#projects"><i class="fas fa-arrow-left"></i> 返回项目列表</a></div>
   </main>
   <div id="site-footer"></div><script src="/static/js/footer.js"></script>
   <script src="/static/vendor/particles.js/particles.min.js"></script><script src="/static/js/common.js?v=20261030-particles-59e3aaa"></script>
 </body>
 </html>
-

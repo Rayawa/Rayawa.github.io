@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>AstraPlusCar · Voiture intelligente | Ray Chen</title>
-  <meta name="description" content="AstraPlusCar relie un appareil Ascend, un châssis ESP32 et une application HarmonyOS pour l’aperçu caméra, le lidar, la conduite manuelle et l’arrêt de sécurité.">
-  <meta name="keywords" content="AstraPlusCar · Voiture intelligente, Ray Chen, Rayawa">
+  <meta name="description" content="AstraPlusCar est un robot mobile d’intérieur multimode basé sur Orange Pi AI Pro (Ascend), Astra Plus RGB-D, lidar 2D, châssis mecanum à quatre roues et HarmonyOS (Astra Plus Drive), couvrant cartographie, manuel, carte, voix et patrouille avec la reconstruction 2D/3D interactive 704SDI.">
+  <meta name="keywords" content="AstraPlusCar, Voiture intelligente, Robot mobile d’intérieur, Orange Pi AI Pro, Ascend, RGB-D, Astra Plus, HarmonyOS, 704SDI, Ray Chen, Rayawa">
   <meta name="author" content="Ray Chen">
   <meta name="robots" content="index, follow">
   <meta name="googlebot" content="index, follow">
@@ -20,18 +20,18 @@
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://rayawa.top/fr/projects/AstraPlusCar.html">
   <meta property="og:title" content="AstraPlusCar · Voiture intelligente | Ray Chen">
-  <meta property="og:description" content="Une voiture intelligente reliant appareil Ascend, châssis ESP32 et téléphone HarmonyOS.">
-  <meta property="og:image" content="https://rayawa.top/ray.jpg">
-  <meta property="og:image:width" content="480">
-  <meta property="og:image:height" content="480">
+  <meta property="og:description" content="Du prototype matériel et de la reconstruction RGB-D 3D au moteur autonome léger sans ROS2 et au contrôleur natif HarmonyOS, avec la carte interactive 704SDI.">
+  <meta property="og:image" content="https://rayawa.top/static/resources/astrapluscar/vehicle.jpg">
+  <meta property="og:image:width" content="1024">
+  <meta property="og:image:height" content="768">
   <meta property="og:locale" content="fr_FR">
   <meta property="og:site_name" content="Ray Chen's Website">
 
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:url" content="https://rayawa.top/fr/projects/AstraPlusCar.html">
   <meta name="twitter:title" content="AstraPlusCar · Voiture intelligente | Ray Chen">
-  <meta name="twitter:description" content="Une voiture intelligente reliant appareil Ascend, châssis ESP32 et téléphone HarmonyOS.">
-  <meta name="twitter:image" content="https://rayawa.top/ray.jpg">
+  <meta name="twitter:description" content="Du prototype matériel et de la reconstruction RGB-D 3D au moteur autonome léger sans ROS2 et au contrôleur natif HarmonyOS, avec la carte interactive 704SDI.">
+  <meta name="twitter:image" content="https://rayawa.top/static/resources/astrapluscar/vehicle.jpg">
 
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <link rel="stylesheet" href="/static/css/common.css">
@@ -43,111 +43,326 @@
   <link rel="icon" type="image/x-icon" href="/favicon.ico">
 </head>
 <body>
-  <div id="site-navbar"></div><script src="/static/js/navbar.js"></script><div id="particles-js"></div>
+  <div id="site-navbar"></div><script src="/static/js/navbar.js"></script>
+  <div id="particles-js"></div>
   <main class="page project-page astra-page">
     <header class="project-intro astra-hero">
-      <div class="astra-kicker">Robotique · Systèmes embarqués · HarmonyOS</div>
-      <h1>Astra<span>Plus</span>Car</h1>
-      <p class="astra-lead">Une voiture intelligente reliant capteurs, logiciel embarqué et interface mobile. L’appareil collecte les données de la caméra et du lidar, puis pilote le châssis via un ESP32 ; une application HarmonyOS affiche l’image et envoie les commandes sur le réseau local.</p>
-      <div class="astra-actions"><a href="https://github.com/Rayawa/AstraPlusCar-device" target="_blank" rel="noopener"><i class="fab fa-github"></i> Code embarqué</a><a href="https://github.com/Rayawa/AstraPlusCar-HarmonyOS" target="_blank" rel="noopener"><i class="fab fa-github"></i> Application HarmonyOS</a><a href="#office-scan"><i class="fas fa-cube"></i> Scan 3D 704</a></div>
-    </header>
-    <img class="astra-visual" src="../../static/resources/main_page/astracar.svg" alt="Schéma de la voiture AstraPlusCar et de son contrôleur mobile">
-    <section class="astra-section" id="overview">
-      <h2>Présentation</h2>
-      <p class="astra-intro">Le projet comprend deux dépôts indépendants. La partie embarquée fonctionne sur Orange Pi AI Pro / Ascend et gère les capteurs, la voiture et l’API HTTP. L’application de conduite est écrite en ArkTS. Le code embarqué antérieur comprend aussi des expérimentations de suivi de voie et de suivi d’objets.</p>
-      <div class="astra-grid">
-        <article class="astra-card"><h3><i class="fas fa-microchip"></i> Appareil et châssis</h3><p>L’appareil gère caméra, lidar et commandes. Il transmet les actions de haut niveau par liaison série à l’ESP32, qui pilote moteurs, servos et autres composants.</p></article>
-        <article class="astra-card"><h3><i class="fas fa-mobile-screen-button"></i> Contrôle mobile</h3><p>L’application HarmonyOS propose l’aperçu caméra, l’état du lidar, les commandes de direction, le réglage de vitesse, l’arrêt et la capture de photos.</p></article>
+      <div class="astra-hero-grid">
+        <div>
+          <span class="project-category">HarmonyOS et Ascend</span>
+          <div class="astra-kicker">Robot mobile d’intérieur · Orange Pi AI Pro · RGB-D · HarmonyOS</div>
+          <h1>Astra<span>Plus</span>Car</h1>
+          <p class="astra-lead">Rassembler des scripts de démonstration épars en un seul robot d’intérieur capable de rouler, cartographier, éviter les obstacles et se repérer. À bord, <strong>Orange Pi AI Pro</strong> pilote double caméra, lidar et châssis mecanum ; côté mobile, l’application native HarmonyOS <strong>Astra Plus Drive</strong> commande l’ensemble en réseau local, sans dépendance cloud.</p>
+          <div class="astra-actions">
+            <a class="astra-btn-primary" href="#office-scan"><i class="fas fa-cube"></i> Explorer la carte 704SDI</a>
+            <a href="https://github.com/Rayawa/AstraPlusCar-device" target="_blank" rel="noopener"><i class="fab fa-github"></i> Dépôt robot</a>
+            <a href="https://github.com/Rayawa/AstraPlusCar-HarmonyOS" target="_blank" rel="noopener"><i class="fab fa-github"></i> App HarmonyOS</a>
+          </div>
+          <nav class="astra-toc" aria-label="Navigation par chapitre">
+            <a href="#office-scan"><b>01</b> Carte 3D</a>
+            <a href="#modes"><b>02</b> Cinq modes</a>
+            <a href="#hardware"><b>03</b> Matériel</a>
+            <a href="#vehicle-stack"><b>04</b> Algorithmes</a>
+            <a href="#harmonyos"><b>05</b> App &amp; sécurité</a>
+            <a href="#milestones"><b>06</b> Résultats</a>
+          </nav>
+        </div>
+        <figure class="astra-hero-photo">
+          <img src="../../static/resources/astrapluscar/vehicle.jpg" alt="Photo réelle du robot AstraPlusCar : caméra Orange Pi en haut, caméra de profondeur Orbbec Astra Plus, lidar central et quatre roues mecanum" width="1024" height="768" fetchpriority="high">
+          <figcaption>Photographié dans le bureau 704 : caméra Orange Pi orientée vers le haut, caméra RGB-D Orbbec Astra Plus, lidar central et châssis mecanum quatre roues.</figcaption>
+        </figure>
       </div>
-    </section>
+      <div class="astra-glance" aria-label="Indicateurs clés du projet">
+        <div class="astra-glance-item"><strong>5 modes</strong><span>Carto · Manuel · Carte · Voix · Patrouille</span></div>
+        <div class="astra-glance-item"><strong>3,21 M / 1,43 M</strong><span>12 scans RGB-D du bureau 704</span></div>
+        <div class="astra-glance-item"><strong>29,99 FPS double flux</strong><span>3 voies MJPEG courtes + tri de séquence</span></div>
+        <div class="astra-glance-item"><strong>600 ms / 1200 ms</strong><span>Watchdogs manuel et autonome distincts</span></div>
+      </div>
+    </header>
+
     <section class="astra-section" id="office-scan">
-      <h2>Reconstruction 3D du bureau 704 (704SDI)</h2>
-      <p class="astra-intro">Le 13 décembre 2026 après-midi, le lidar et la caméra embarqués ont réalisé huit scans de base (<code>s1</code>–<code>s8</code>) du bureau 704, complétés par trois scans ciblés (<code>n08</code>–<code>n10</code>) et des passes de détail locales (<code>s11</code>–<code>s12</code>), fusionnés en une scène interactive WebGL2 autonome <code>704SDI</code> : rendu hybride surface/nuage de points, murs extérieurs semi-transparents, plan 2D et navigation bureau et mobile.</p>
+      <div class="astra-sec-head">
+        <span class="astra-sec-num">01</span>
+        <h2>Dans le bureau 704 : reconstruction 3D et plan 2D</h2>
+        <span class="astra-sec-kicker">704SDI</span>
+      </div>
+      <p class="astra-intro">La pièce de la photo ci-dessus est exactement celle reconstruite ci-dessous. Via le flux SSH <code>scan</code>, 12 relevés RGB-D et lidar à différentes hauteurs (<code>s1</code>–<code>s12</code>) ont été fusionnés par odométrie RGB-D et volume TSDF de 2,7 cm (RMSE locale <strong>1,81–1,97 cm</strong>), puis projetés en grille d’occupation candidate de 5 cm (<code>704sdi-final-v1</code>, 194×138 cellules).</p>
       <figure class="astra-figure">
         <a class="astra-scan-stage" href="../../static/resources/astrapluscar/room.html" target="_blank" rel="noopener">
           <img src="../../static/resources/astrapluscar/room-preview.png" alt="Vue d'ensemble sud-est du bureau 704SDI reconstruit, rendu hybride surface et nuage de points avec murs extérieurs semi-transparents" loading="lazy" decoding="async" width="1600" height="1040">
           <span class="astra-scan-badge">WebGL2 · 3D / 2D</span>
           <span class="astra-scan-cta"><i class="fas fa-cube"></i> Ouvrir l'aperçu 3D interactif <i class="fas fa-arrow-up-right-from-square"></i></span>
         </a>
-        <figcaption>Vue sud-est en rendu hybride « surface + nuage de points » avec transparence automatique des murs extérieurs ; cliquez sur l'image ou le bouton ci-dessous pour l'ouvrir dans un nouvel onglet.</figcaption>
+        <figcaption>Vue sud-est en rendu hybride « surface + nuage de points » avec murs extérieurs semi-transparents ; cliquez pour ouvrir dans un nouvel onglet.</figcaption>
       </figure>
-      <div class="astra-metrics" aria-label="Chiffres clés de la reconstruction 3D du bureau 704">
+      <div class="astra-metrics" aria-label="Indicateurs de reconstruction 704SDI">
         <div class="astra-metric"><strong>3,21 M</strong><span>Triangles mesurés</span><small>~1,72 M sommets</small></div>
         <div class="astra-metric"><strong>1,43 M</strong><span>Points denses</span><small>Sol et comblement inclus</small></div>
         <div class="astra-metric"><strong>9,3 × 6,4 m</strong><span>Emprise mesurée</span><small>Plafond 3,28 m</small></div>
-        <div class="astra-metric"><strong>0,25 mm</strong><span>Résidu moyen sol Z=0</span><small>Écart-type 2,27 mm</small></div>
+        <div class="astra-metric"><strong>0,25 mm</strong><span>Résidu moyen sol Z=0</span><small>Écart-type σ 2,27 mm</small></div>
       </div>
-      <div class="astra-grid">
+      <div class="astra-grid astra-grid--3">
         <article class="astra-card">
-          <h3><i class="fas fa-cubes"></i> Fusion multi-passes</h3>
-          <p>Huit scans de base (<code>s1</code>–<code>s8</code>, 5 à 17 sous-cartes retenues chacun) forment la géométrie principale, enrichie par trois compléments ciblés (<code>n08</code>–<code>n10</code>) et les détails locaux <code>s11</code>–<code>s12</code> (bas de porte est, meuble TV, bureau mur sud-ouest, armoire noyer ; RMSE 1,81–1,97 cm), avec dalle de sol continue et luminaires sans colonnes ni murs factices.</p>
+          <h3><i class="fas fa-cubes"></i> Fusion 12 passes &amp; grille 5 cm</h3>
+          <p>Les scans de base <code>s1</code>–<code>s8</code> s’ajoutent aux passes <code>n08</code>–<code>n10</code> et <code>s11</code>/<code>s12</code> (porte est, meuble TV, bureau sud-ouest, armoire noyer ; RMSE 1,81–1,97 cm). La coupe 0,08–0,65 m donne la priorité stricte aux obstacles et bloque les zones inconnues.</p>
         </article>
         <article class="astra-card">
-          <h3><i class="fas fa-vector-square"></i> Alignement et dimensions</h3>
-          <p>Aligné sur le nord-sud réel : télévision au nord (<code>+Y</code>), porte à l'est (<code>+X</code>) et verticale vers le haut (<code>+Z</code>). L'espace principal mesure environ 9,3 m d'est en ouest pour 6,4 m du nord au sud (plafond 3,28 m, soffite est 2,91 m), avec la salle vitrée, le mur de prix, le canapé, les bureaux et la porte est entrouverte.</p>
-        </article>
-        <article class="astra-card">
-          <h3><i class="fas fa-sliders"></i> Rendu double passe et contrôles</h3>
-          <p>Le rendu WebGL2 à deux passes rend les murs extérieurs semi-transparents vus de l'extérieur pour dégager l'intérieur. Basculez entre mode hybride, maillage ou nuage de points, projection perspective/orthogonale, coupe en hauteur 0–3,40 m, plan 2D avec zoom/pan, navigation <code>WASD</code>/<code>Space</code>/<code>Shift</code>/souris et gestes tactiles avec panneau repliable.</p>
+          <h3><i class="fas fa-sliders"></i> Visionneuse WebGL2 double passe</h3>
+          <p>Transparence automatique des murs vus de l’extérieur, couches hybride/maillage/points, coupe 0–3,40 m, plan 2D et navigation souris/tactile :</p>
           <div class="astra-chips" aria-label="Préréglages de caméra intégrés">
             <span>Vue SE</span><span>Postes fenêtre</span><span>Postes mur</span><span>Poste isolé</span><span>Salle vitrée</span><span>Mur de prix</span><span>Entrée</span>
           </div>
         </article>
         <article class="astra-card">
-          <h3><i class="fas fa-user-shield"></i> Confidentialité</h3>
-          <p>Les personnes assises bénéficient d'un floutage 2D et 3D à deux couches limité au visage tout en conservant la géométrie du corps et des vêtements, afin de lire l'espace à l'échelle réelle sans exposer les visages.</p>
+          <h3><i class="fas fa-user-shield"></i> Confidentialité &amp; limite</h3>
+          <p>Floutage 2D+3D limité aux visages des personnes assises tout en préservant le corps. Les 60 690 points de sol, 26 441 de verre et 125 306 de comblement restent distincts d’une carte de navigation validée sur le terrain.</p>
         </article>
       </div>
       <div class="astra-actions"><a class="astra-btn-primary" href="../../static/resources/astrapluscar/room.html" target="_blank" rel="noopener"><i class="fas fa-cube"></i> Ouvrir l'aperçu 3D interactif 704SDI</a></div>
-      <div class="astra-note">L'aperçu est un fichier HTML autonome intégrant le maillage complet compressé, le nuage de points dense et le plan 2D (environ 33 Mo), nécessitant WebGL2 (avec repli statique automatique) : le premier chargement télécharge l'ensemble, et l'interface est en chinois.</div>
+      <div class="astra-note">Fichier HTML autonome (~33 Mo) intégrant maillage, nuage de points et plan 2D ; nécessite WebGL2 (repli statique automatique), interface en chinois. Référence prototype et base de calibration, <strong>il ne prouve pas que la navigation autonome ou la détection ont passé la validation réelle</strong>.</div>
     </section>
-    <section class="astra-section" id="scenes">
-      <h2>Trois modes autonomes</h2>
-      <p class="astra-intro">L’équipement embarque trois modes de comportement, commutables par commande externe ; un mode manuel permet également la commande directe.</p>
-      <div class="astra-grid">
-        <article class="astra-card"><h3><i class="fas fa-signs-post"></i> Assistance par panneaux</h3><p>Charge un modèle YOLOv5 hors ligne pour reconnaître les panneaux de virage à gauche, à droite et de demi-tour, et déclenche la rotation correspondante sur place selon le centre de détection et des seuils de surface.</p></article>
-        <article class="astra-card"><h3><i class="fas fa-road"></i> Suivi de voie</h3><p>Un réseau de régression produit une valeur de braquage par image, convertie par paliers en marche avant, virage à gauche ou à droite pour suivre le marquage de voie.</p></article>
-        <article class="astra-card"><h3><i class="fas fa-crosshairs"></i> Poursuite de cible</h3><p>La vitesse est ajustée selon la taille du cadre cible, le braquage suit l’écart de la cible par rapport au centre de l’image, et le véhicule s’arrête une fois une distance seuil atteinte.</p></article>
-        <article class="astra-card"><h3><i class="fas fa-keyboard"></i> Mode manuel</h3><p>Commande au clavier : avant, arrière, gauche, droite, rotation sur place et déplacement latéral, avec réglage de vitesse, arrêt et capture d’image à tout moment.</p></article>
+
+    <section class="astra-section" id="modes">
+      <div class="astra-sec-head">
+        <span class="astra-sec-num">02</span>
+        <h2>Cinq modes : du pilotage à distance à l’autonomie</h2>
+        <span class="astra-sec-kicker">Operating Modes</span>
+      </div>
+      <p class="astra-intro">Un même châssis et deux dépôts cohérents alimentent cinq usages intérieurs. Chaque carte distingue clairement ce qui est déjà réel de ce qui reste simulé ou planifié.</p>
+      <div class="astra-mode-grid">
+        <article class="astra-card astra-mode-card">
+          <div class="astra-mode-head">
+            <h3><i class="fas fa-map-marked-alt"></i> Mode cartographie</h3>
+            <span class="astra-badge astra-badge--done">Implémenté · Flux SSH</span>
+          </div>
+          <p>La commande SSH <code>scan</code> capture ~120 s de séquences RGB-D alignées (640×480 + profondeur 16 bits, 7,25–8,18 paires/s). Hors ligne, Open3D réalise la fusion TSDF et le recalage multi-passes pour produire PLY, HTML interactif et grille candidate de 5 cm.</p>
+          <div class="astra-mode-foot"><strong>Aujourd’hui / Demain :</strong> exposition de la carte <code>704SDI</code> via SSH ; à long terme, acquisition et rendu en direct dans l’application.</div>
+        </article>
+
+        <article class="astra-card astra-mode-card">
+          <div class="astra-mode-head">
+            <h3><i class="fas fa-gamepad"></i> Mode manuel</h3>
+            <span class="astra-badge astra-badge--done">Socle validé sur robot</span>
+          </div>
+          <p>Deux groupes de commandes allient déplacement classique et rotation/translation mecanum, avec vitesse continue 0–100, anneaux lidar trois directions, retours haptiques et galerie privée 720p pour manœuvrer précisément dans les espaces étroits.</p>
+          <div class="astra-mode-foot"><strong>Aujourd’hui / Demain :</strong> bascule Astra Plus ↔ Orange Pi validée en simulation ; vérification matérielle double caméra en attente.</div>
+        </article>
+
+        <article class="astra-card astra-mode-card">
+          <div class="astra-mode-head">
+            <h3><i class="fas fa-route"></i> Mode carte</h3>
+            <span class="astra-badge astra-badge--stage">Carte prête · Simulé</span>
+          </div>
+          <p>Suit position et cap en direct sur le plan fixe <code>704sdi-final-v1</code>. Un toucher envoie la destination, avec vitesse 0–100 (0 = pause), changement de cible et arrêt d’urgence — volontairement sans tracé d’itinéraire ni modification de la carte en ligne.</p>
+          <div class="astra-mode-foot"><strong>Aujourd’hui / Demain :</strong> calibration réelle localisation/évitement en attente ; à terme, appel ponctuel, livraison légère et visite guidée.</div>
+        </article>
+
+        <article class="astra-card astra-mode-card">
+          <div class="astra-mode-head">
+            <h3><i class="fas fa-microphone"></i> Mode vocal</h3>
+            <span class="astra-badge astra-badge--done">Grammaire locale prête</span>
+          </div>
+          <p>Core Speech Kit hors ligne (chinois) couplé à un analyseur local gérant synonymes, durées de 0,5–10 s et séquences jusqu’à 8 étapes / 30 s — exécute pas à pas avec confirmation sans dépendre d’un LLM cloud.</p>
+          <div class="astra-mode-foot"><strong>Aujourd’hui / Demain :</strong> contrat optionnel <code>/api/v1/voice/parse</code> réservé ; à long terme, LLM et vérification multimodale des actions.</div>
+        </article>
+
+        <article class="astra-card astra-mode-card">
+          <div class="astra-mode-head">
+            <h3><i class="fas fa-shield-halved"></i> Mode patrouille</h3>
+            <span class="astra-badge astra-badge--stage">Boucle minimale simulée</span>
+          </div>
+          <p>Interface sobre en un geste avec halo bilatéral HDS plein écran et alertes dédupliquées par <code>eventId</code>. Côté robot, le thread découplé <code>DetectionWorker</code> permet de brancher tout nouveau modèle embarqué sans toucher à la navigation ni à l’application.</p>
+          <div class="astra-mode-foot"><strong>Aujourd’hui / Demain :</strong> modèle final et stratégie de route en cours d’intégration ; ensuite, page de configuration dédiée et mise à jour de carte.</div>
+        </article>
       </div>
     </section>
 
-    <section class="astra-section" id="architecture">
-      <h2>Chaîne de commande</h2>
-      <p class="astra-intro">Le téléphone et la voiture partagent un réseau WLAN. Le téléphone envoie les commandes ; l’appareil les confirme et les exécute avant de piloter l’ESP32 par liaison série. Caméra et lidar renvoient leurs données à l’interface.</p>
-      <div class="astra-flow"><div>Application HarmonyOS</div><span>→</span><div>API HTTP locale</div><span>→</span><div>Appareil Ascend</div><span>→</span><div>Série · ESP32 · Châssis</div></div>
+    <section class="astra-section" id="hardware">
+      <div class="astra-sec-head">
+        <span class="astra-sec-num">03</span>
+        <h2>Plateforme matérielle et architecture trois couches</h2>
+        <span class="astra-sec-kicker">Hardware &amp; Architecture</span>
+      </div>
+      <p class="astra-intro">Zéro cloud : le système sépare interaction, communication locale et exécution embarquée sur deux dépôts (<code>AstraPlusCar-device</code> et <code>AstraPlusCar-HarmonyOS</code>). Hormis le relevé SSH <code>scan</code>, tout passe par une entrée unique : <code>python3 main.py --mode=phone</code>.</p>
+      <div class="astra-flow" aria-label="Architecture système trois couches">
+        <div><strong>Couche interaction</strong><small>App HarmonyOS (Astra Plus Drive)<br>Feuille de route : console web Vue.js</small></div>
+        <span>→</span>
+        <div><strong>Couche réseau local</strong><small>HTTP WLAN :8080 <code>/api/v1</code><br>MJPEG court · Baux indépendants</small></div>
+        <span>→</span>
+        <div><strong>Couche exécution</strong><small>Orange Pi AI Pro · <code>main.py --mode=phone</code><br>Double caméra · Lidar · Châssis I²C</small></div>
+      </div>
+      <div class="astra-table-wrap">
+        <table class="astra-table">
+          <thead>
+            <tr>
+              <th>Sous-système</th>
+              <th>Composant principal</th>
+              <th>Interface et spécifications connues</th>
+              <th>État</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Commande</td>
+              <td>Orange Pi AI Pro (Ascend)</td>
+              <td>Linux / Python 3.9 / CANN ACL ; note antérieure 20 TOPS ; <code>astra-phone.service</code> sans veille</td>
+              <td><span class="astra-badge astra-badge--stage">Rév. à vérifier</span></td>
+            </tr>
+            <tr>
+              <td>Mouvement</td>
+              <td>4 roues mecanum + carte encodeurs</td>
+              <td>Bus I²C 7, adresse <code>0x34</code> ; paramètres <code>a=110 mm</code>, <code>b=97,5 mm</code>, <code>D=96,5 mm</code>, 7832 ppr</td>
+              <td><span class="astra-badge astra-badge--stage">Modèle à vérifier</span></td>
+            </tr>
+            <tr>
+              <td>Caméra principale</td>
+              <td>Orbbec Astra Plus (RGB-D)</td>
+              <td>USB <code>2bc5:0536/0636</code> ; 1280×720@30fps couleur, profondeur alignée 640×480 16 bits</td>
+              <td><span class="astra-badge astra-badge--done">Vérifié</span></td>
+            </tr>
+            <tr>
+              <td>Caméra secondaire</td>
+              <td>Webcam USB Orange Pi (Q8)</td>
+              <td>Flux V4L2 indépendant orienté vers le haut pour l’interaction ; isolé d’Astra Plus</td>
+              <td><span class="astra-badge astra-badge--stage">Spec à vérifier</span></td>
+            </tr>
+            <tr>
+              <td>Lidar</td>
+              <td>Lidar 2D Slamtec</td>
+              <td>Adaptateur CP2102, <code>115200 bps</code> ; <code>ultra_simple</code> 360° pour alertes et localisation</td>
+              <td><span class="astra-badge astra-badge--stage">Modèle à vérifier</span></td>
+            </tr>
+            <tr>
+              <td>Structure</td>
+              <td>Châssis aluminium étagé</td>
+              <td>Disposition dégagée des capteurs ; plateau supérieur prévu pour un panier léger</td>
+              <td><span class="astra-badge astra-badge--plan">Cotes à mesurer</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="astra-note">Note : les révisions exactes de carte, moteurs/réducteurs, sous-modèle lidar et bande Wi-Fi ne sont pas supposés et seront confirmés sur les plaques signalétiques avant recette finale.</div>
     </section>
-    <section class="astra-section" id="device">
-      <h2>Le projet embarqué</h2>
-      <p class="astra-intro">Le côté embarqué s’appuie sur l’exemple E2E officiel de Huawei, dont une copie non modifiée est conservée pour comparaison.</p>
+
+    <section class="astra-section" id="vehicle-stack">
+      <div class="astra-sec-head">
+        <span class="astra-sec-num">04</span>
+        <h2>Pile embarquée : un moteur autonome sans ROS2</h2>
+        <span class="astra-sec-kicker">Vehicle Stack</span>
+      </div>
+      <p class="astra-intro">Pour éviter la lourdeur d’un middleware complet et les conflits entre scripts sur une carte embarquée, un unique programme Python coordonne arbitrage matériel, localisation lidar, planification, évitement et détection.</p>
       <div class="astra-grid">
-        <article class="astra-card"><h3><i class="fas fa-code-compare"></i> Version d’origine et version modifiée</h3><p>Le projet d’origine est identique à l’exemple officiel. Une modification antérieure ajoutait une caméra à lumière structurée et testait une capture 1920×1080. L’intégration mobile actuelle utilise les résolutions décrites ci-dessous ; l’ancienne expérimentation ne représente pas les réglages actuels.</p></article>
-        <article class="astra-card"><h3><i class="fas fa-brain"></i> Inférence embarquée</h3><p>La reconnaissance s’exécute sur la carte avec des modèles Ascend hors ligne, couvrant la détection de panneaux, la régression de suivi de voie et la poursuite de cible, prétraitement et post-traitement inclus.</p></article>
-        <article class="astra-card"><h3><i class="fas fa-satellite-dish"></i> Lidar et cartographie</h3><p>Comprend un projet d’essai RPLIDAR sous ROS2, utilisé pour collecter des nuages de points et valider la chaîne de cartographie.</p></article>
-        <article class="astra-card"><h3><i class="fas fa-toolbox"></i> Outils associés</h3><p>Fournit le code d’entraînement et d’export du modèle de suivi de voie, un outil d’annotation automatique des marquages, ainsi qu’un firmware de véhicule ESP32 distinct avec son tutoriel en chinois.</p></article>
+        <article class="astra-card">
+          <h3><i class="fas fa-gears"></i> Verrou unique et cinématique mecanum</h3>
+          <p><code>main.py</code> acquiert <code>/tmp/astrapluscar-main.lock</code> et <code>MotionArbiter</code> reste l’unique écrivain du châssis (rejet des ordres en attente &gt;500 ms). Les commandes polaires <code>(v, θ, ω)</code> passent par une matrice 4×3 vers des impulsions par 10 ms envoyées en I²C.</p>
+        </article>
+        <article class="astra-card">
+          <h3><i class="fas fa-location-crosshairs"></i> Recalage EDT et rejet d’ambiguïté</h3>
+          <p><code>ScanMatcher</code> précalcule une transformée de distance euclidienne et recale jusqu’à 96 points lidar (suivi local 0,25 m/±15° puis recherche globale 0,20 m/15°, 12 germes). Tout concurrent à moins de <code>0,025 m</code> déclenche un rejet pour éviter les sauts de pose.</p>
+        </article>
+        <article class="astra-card">
+          <h3><i class="fas fa-diagram-project"></i> A* anti-coin et évitement 3 couches</h3>
+          <p>Inflation de sécurité <code>R_clear + √2 r</code> et contrôle des deux voisins orthogonaux en diagonale. Les points lidar dynamiques relancent la planification, le lancer de rayon <strong>Amanatides–Woo DDA</strong> lisse la trajectoire et 6 secteurs de 15° (±45°) considèrent l’absence d’écho comme un angle mort.</p>
+        </article>
+        <article class="astra-card">
+          <h3><i class="fas fa-microchip"></i> Détection plug-in et déduplication</h3>
+          <p><code>DetectionWorker</code> lit le flux partagé à ~10 Hz et charge un modèle Ascend <code>.om</code> ou tiers via <code>detector.factory</code>. <code>modelReady</code> exige une inférence fraîche (<code>&lt; 2 s</code>) et un front montant attribue un unique <code>eventId</code> par nouvelle apparition.</p>
+        </article>
       </div>
     </section>
 
-    <section class="astra-section" id="phone">
-      <h2>Le client de commande sur téléphone</h2>
-      <p class="astra-intro">L’application HarmonyOS propose deux dispositions : en portrait, l’état de connexion, la vidéo, la barre lidar puis le pavé de commande se succèdent ; en paysage, la vidéo occupe l’écran et les joysticks comme les bandes lidar se superposent.</p>
-      <div class="astra-grid">
-        <article class="astra-card"><h3><i class="fas fa-video"></i> Vidéo et lidar</h3><p>Des segments MJPEG courts et bornés assurent l’aperçu continu avec FPS réellement décodés : acquisition 720p / 30 FPS, aperçu 640×360 et captures 720p. Le radar affiche les échos valides les plus proches ; une mesure absente ou périmée n’indique pas une distance sûre.</p></article>
-        <article class="astra-card"><h3><i class="fas fa-gamepad"></i> Commandes de conduite</h3><p>Les quatre directions principales sont avant, virage à gauche, arrière et virage à droite ; les coins gèrent la rotation et le déplacement latéral. Une seule action est active à la fois, et glisser vers une nouvelle direction provoque d’abord l’arrêt. Le curseur de vitesse reste utilisable en mouvement.</p></article>
-        <article class="astra-card"><h3><i class="fas fa-shield-halved"></i> Comportement sûr</h3><p>Après 2 secondes sans nouvelle image, le téléphone coupe les commandes et envoie un arrêt. Une connexion vidéo auparavant active peut tenter trois reprises à 0,5, 2 et 4 secondes ; aucun cycle automatique lors du premier échec, et le passage en arrière-plan ou la déconnexion annule la reprise. Mouvement et vitesse restent bloqués jusqu’aux nouvelles images, sans rejouer les anciennes actions. Le watchdog indépendant de 600 ms reste actif. Voix et modèle restent hors ligne ; les pauses réseau périodiques ne sont pas résolues.</p></article>
-        <article class="astra-card"><h3><i class="fas fa-images"></i> Captures et galerie</h3><p>Les captures sont d’abord stockées sur le véhicule, puis téléchargées dans la galerie privée de l’application où elles subsistent après redémarrage. Les images ne rejoignent l’album système qu’après un téléchargement explicite et l’autorisation correspondante.</p></article>
+    <section class="astra-section" id="harmonyos">
+      <div class="astra-sec-head">
+        <span class="astra-sec-num">05</span>
+        <h2>Application HarmonyOS et sécurité en profondeur</h2>
+        <span class="astra-sec-kicker">Astra Plus Drive</span>
+      </div>
+      <p class="astra-intro">Développée nativement sous HarmonyOS 6 (API 23) avec ArkTS, ArkUI et HDS Design System, <strong>Astra Plus Drive</strong> associe prise en main portrait, immersion paysage double joystick et protections strictes.</p>
+      <div class="astra-grid astra-grid--3">
+        <article class="astra-card">
+          <h3><i class="fas fa-video"></i> Flux MJPEG court multi-segments</h3>
+          <p>Les longs flux TCP se figent en cas de perte Wi-Fi. L’application décale jusqu’à 3 segments courts toutes les <strong>300 ms</strong> (<code>frames=12</code>, rejet &gt;750 ms, plafond 900 ms) avec tri <code>X-Frame-Sequence</code> et priorité d’exposition auto coupée (<code>19,4 → 29,99 FPS</code>).</p>
+        </article>
+        <article class="astra-card">
+          <h3><i class="fas fa-mobile-screen-button"></i> Anneaux lidar et adaptation HDS</h3>
+          <p>Arcs translucides de 12 vp (0,20–0,50 m ambre, ≤0,20 m rouge) avec vibrations <code>soft</code>/<code>hard</code>. La Window API préserve les zones sûres vérifiées sur écrans <code>1316×2832</code> portrait et <code>2688×1216</code> paysage.</p>
+        </article>
+        <article class="astra-card">
+          <h3><i class="fas fa-map-location-dot"></i> Carte calibrée pixel ↔ mètre</h3>
+          <p>Projette <code>floor_plan.png</code> (<code>1445×1020</code>) autour de l’origine <code>(160, 1014)</code> à <code>148 px/m</code> avec inversion exacte <code>ImageFit.Contain</code>. Toute pose périmée (<code>&gt; 1500 ms</code>) ou mauvais <code>mapId</code> masque le robot et bloque la navigation.</p>
+        </article>
+      </div>
+      <div class="astra-safety-strip" aria-label="Seuils de sécurité">
+        <div class="astra-safety-item"><strong>600 ms</strong><span>Bail manuel (renouvellement 150 ms, arrêt sur perte de lien)</span></div>
+        <div class="astra-safety-item"><strong>1200 ms</strong><span>Bail autonome (400 ms, état <code>armed</code> et rejet <code>retired</code>)</span></div>
+        <div class="astra-safety-item"><strong>2,0 s</strong><span>Watchdog vidéo (reprises 0,5 / 2 / 4 s sans rejouer d’anciens ordres)</span></div>
+        <div class="astra-safety-item"><strong>1 écrivain · Urgence</strong><span>Exclusion mutuelle, <code>seq</code> croissant, <code>commandId</code> et <code>bootId</code></span></div>
       </div>
     </section>
 
-    <section class="astra-section"><h2>Reconnexion et protection des commandes</h2><p class="astra-intro">Après 2 secondes sans nouvelle image, le téléphone coupe les commandes et envoie un arrêt. Une connexion vidéo auparavant active peut tenter trois reprises à 0,5, 2 et 4 secondes ; aucun cycle automatique lors du premier échec, et le passage en arrière-plan ou la déconnexion annule la reprise. Mouvement et vitesse restent bloqués jusqu’aux nouvelles images, sans rejouer les anciennes actions. Le watchdog indépendant de 600 ms reste actif. Voix et modèle restent hors ligne ; les pauses réseau périodiques ne sont pas résolues.</p></section>
-    <section class="astra-section" id="status">
-      <h2>État du projet</h2>
-      <p class="astra-intro">Téléphone et véhicule ont été intégrés sur le même WLAN : vidéo, radar à trois directions, captures et galerie privée sont confirmés. Les vérifications API couvrent commandes, renouvellement, arrêt et rejet des anciennes sessions. Les derniers relevés ajoutent trois reprises et leur annulation en arrière-plan. Les pauses réseau persistent ; sens des roues et conduite au sol restent à observer.</p>
-      <div class="astra-note">Technologies : Python · ArkTS · HarmonyOS · Orange Pi AI Pro / Ascend · ESP32 · API HTTP · Liaison série · Caméra · Lidar</div>
+    <section class="astra-section" id="milestones">
+      <div class="astra-sec-head">
+        <span class="astra-sec-num">06</span>
+        <h2>Défis techniques, mesures et feuille de route</h2>
+        <span class="astra-sec-kicker">Challenges &amp; Roadmap</span>
+      </div>
+      <h3 class="astra-subhead"><i class="fas fa-bolt"></i> Points durs et preuves mesurées</h3>
+      <div class="astra-challenge-grid">
+        <article class="astra-challenge-card">
+          <span class="astra-challenge-tag">Streaming</span>
+          <h3>Pertes d’images et gels Wi-Fi</h3>
+          <p>Couper la priorité d’exposition auto a porté la source de 19,4 à <strong>29,99 FPS</strong> (boucle locale 180 s sans coupure à 29,88 FPS). Après un redémarrage robot de 4,6 s, la reprise en 3 paliers reconnecte à la 3e tentative (29–31 FPS). Sur WLAN, 6 pauses &gt;2 s sur 180 s restent à investiguer.</p>
+        </article>
+        <article class="astra-challenge-card">
+          <span class="astra-challenge-tag">Reconstruction 3D</span>
+          <h3>Angles morts et vitres</h3>
+          <p>Les passes basses manquent l’arrière du téléviseur et les vitres. Douze scans multi-hauteurs atteignent <strong>1,81–1,97 cm</strong> de RMSE locale (sol σ <strong>2,27 mm</strong>), tout en isolant le modèle visuel complété de la grille candidate marquée <code>fieldValidated: false</code>.</p>
+        </article>
+        <article class="astra-challenge-card">
+          <span class="astra-challenge-tag">Sécurité</span>
+          <h3>Conflits matériels et réseau instable</h3>
+          <p>Centralisation sous verrou fichier, <code>MotionArbiter</code> unique, baux 600/1200 ms et liste <code>retired</code> contre les retards. Validé par 49 tests unitaires robot, trois suites Node HarmonyOS et arrêts sur timeout roues levées.</p>
+        </article>
+        <article class="astra-challenge-card">
+          <span class="astra-challenge-tag">Interface</span>
+          <h3>Bande noire paysage et encoches</h3>
+          <p>Masquer la barre de titre en paysage a supprimé 181 px inutilisés, centrant le flux 16:9 (marges 262/263 px symétriques). Les libellés de joystick s’adaptent au diamètre réel sur plusieurs définitions.</p>
+        </article>
+      </div>
+
+      <h3 class="astra-subhead"><i class="fas fa-road"></i> État actuel et suites</h3>
+      <div class="astra-grid astra-grid--3">
+        <article class="astra-card">
+          <h3><i class="fas fa-circle-check"></i> Vérifié et livré</h3>
+          <ul class="astra-status-list">
+            <li>12 passes de scan du bureau 704 et livrables finaux <code>704SDI</code> 2D/3D.</li>
+            <li>HarmonyOS v1.0.0 double caméra, carte, voix et patrouille validés sur serveur simulé et tests Node.</li>
+            <li>Service unifié, 49+ tests unitaires et premiers essais WLAN mono-caméra réels.</li>
+          </ul>
+        </article>
+        <article class="astra-card">
+          <h3><i class="fas fa-wrench"></i> Intégration matérielle</h3>
+          <ul class="astra-status-list">
+            <li>Déployer la carte réelle et calibrer localisation, origine, évitement et suivi de trajectoire.</li>
+            <li>Finaliser le câblage double caméra et le détecteur de patrouille embarqué.</li>
+            <li>Analyser les pauses WLAN, tester les tablettes et vérifier le halo vocal sur écran physique.</li>
+          </ul>
+        </article>
+        <article class="astra-card">
+          <h3><i class="fas fa-rocket"></i> Long terme</h3>
+          <ul class="astra-status-list">
+            <li>Mode cartographie intégré avec rendu temps réel et mise à jour dynamique.</li>
+            <li>LLM et vérification multimodale pour commandes complexes et questions visuelles.</li>
+            <li>Page de configuration patrouille et console web Vue.js (livraison et visite guidée).</li>
+          </ul>
+        </article>
+      </div>
+      <div class="astra-note">Stack : Orange Pi AI Pro (Ascend) · Linux · Python · Orbbec Astra Plus (RGB-D) · Open3D / TSDF · Lidar Slamtec · Roues mecanum (I²C) · API HTTP · MJPEG court · ArkTS · HarmonyOS API 23 · ArkUI / HDS · WebGL2</div>
     </section>
+
     <div class="bottombar"><a href="../index.html#projects"><i class="fas fa-arrow-left"></i> Retour aux projets</a></div>
   </main>
-  <div id="site-footer"></div><script src="/static/js/footer.js"></script><script src="/static/vendor/particles.js/particles.min.js"></script><script src="/static/js/common.js?v=20261030-particles-59e3aaa"></script>
+  <div id="site-footer"></div><script src="/static/js/footer.js"></script>
+  <script src="/static/vendor/particles.js/particles.min.js"></script><script src="/static/js/common.js?v=20261030-particles-59e3aaa"></script>
 </body>
 </html>
-
