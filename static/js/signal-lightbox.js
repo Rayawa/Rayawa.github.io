@@ -2,19 +2,24 @@
 (function() {
     var figures = Array.from(document.querySelectorAll('.signal-img-card'));
     if (!figures.length) return;
+    var labels = {
+        zh: ['图片预览', '关闭', '上一张', '下一张', '放大查看', '示意图'],
+        en: ['Image preview', 'Close', 'Previous', 'Next', 'Enlarge', 'Diagram'],
+        fr: ['Aperçu de l’image', 'Fermer', 'Précédente', 'Suivante', 'Agrandir', 'Schéma']
+    }[document.documentElement.lang.split('-')[0]];
 
     var lightbox = document.createElement('div');
     lightbox.className = 'signal-lightbox';
     lightbox.setAttribute('role', 'dialog');
     lightbox.setAttribute('aria-modal', 'true');
-    lightbox.setAttribute('aria-label', '图片预览');
+    lightbox.setAttribute('aria-label', labels[0]);
     lightbox.setAttribute('aria-hidden', 'true');
     lightbox.innerHTML =
         '<img class="signal-lightbox-img" alt="">' +
         '<div class="signal-lightbox-caption" aria-live="polite" aria-atomic="true"></div>' +
-        '<button type="button" class="signal-lightbox-close" aria-label="关闭"><i class="fas fa-times"></i></button>' +
-        '<button type="button" class="signal-lightbox-nav prev" aria-label="上一张"><i class="fas fa-chevron-left"></i></button>' +
-        '<button type="button" class="signal-lightbox-nav next" aria-label="下一张"><i class="fas fa-chevron-right"></i></button>';
+        '<button type="button" class="signal-lightbox-close" aria-label="' + labels[1] + '"><i class="fas fa-times"></i></button>' +
+        '<button type="button" class="signal-lightbox-nav prev" aria-label="' + labels[2] + '"><i class="fas fa-chevron-left"></i></button>' +
+        '<button type="button" class="signal-lightbox-nav next" aria-label="' + labels[3] + '"><i class="fas fa-chevron-right"></i></button>';
     document.body.appendChild(lightbox);
 
     var imgEl = lightbox.querySelector('.signal-lightbox-img');
@@ -73,7 +78,7 @@
         });
         fig.setAttribute('tabindex', '0');
         fig.setAttribute('role', 'button');
-        fig.setAttribute('aria-label', '放大查看: ' + (fig.querySelector('figcaption') ? fig.querySelector('figcaption').textContent : '示意图'));
+        fig.setAttribute('aria-label', labels[4] + ' · ' + (fig.querySelector('figcaption') ? fig.querySelector('figcaption').textContent : labels[5]));
     });
 
     lightbox.addEventListener('click', function(e) {

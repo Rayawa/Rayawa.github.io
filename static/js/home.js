@@ -1,645 +1,472 @@
 (() => {
     'use strict';
 
-    const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const mobileBridgeQuery = window.matchMedia('(max-width: 800px)');
-
-    let activeScrollRaf = null;
-    let activeSnapTimer = null;
-    let isSnapping = false;
-    let isProgrammaticNav = false;
-
-    function clamp(val, min = 0, max = 1) {
-        return Math.max(min, Math.min(max, val));
-    }
-
-    function getTargetScrollTop(target) {
-        if (!target) return 0;
-        const marginTop = parseFloat(window.getComputedStyle(target).scrollMarginTop) || 0;
-        const rect = target.getBoundingClientRect();
-        return Math.max(0, Math.round(window.scrollY + rect.top - marginTop));
-    }
-
-    function cancelActiveScroll() {
-        if (activeScrollRaf !== null) {
-            cancelAnimationFrame(activeScrollRaf);
-            activeScrollRaf = null;
-        }
-        if (activeSnapTimer !== null) {
-            clearTimeout(activeSnapTimer);
-            activeSnapTimer = null;
-        }
-        isSnapping = false;
-        isProgrammaticNav = false;
-    }
-
-    function smoothScrollTo(targetY, duration = 700, { programmatic = false, cooldownMs = 180, onFinish } = {}) {
-        cancelActiveScroll();
-
-        const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-        const destY = clamp(Math.round(targetY), 0, maxScroll);
-        const startY = window.scrollY;
-        const delta = destY - startY;
-
-        if (Math.abs(delta) < 2 || motionQuery.matches) {
-            window.scrollTo({ top: destY, behavior: 'instant' });
-            if (onFinish) onFinish();
-            return;
-        }
-
-        isSnapping = !programmatic;
-        isProgrammaticNav = programmatic;
-
-        const startTime = performance.now();
-        function easeInOutCubic(t) {
-            return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-        }
-
-        function step(now) {
-            const elapsed = now - startTime;
-            const progress = clamp(elapsed / duration);
-            const eased = easeInOutCubic(progress);
-            window.scrollTo({ top: Math.round(startY + delta * eased), behavior: 'instant' });
-
-            if (progress < 1) {
-                activeScrollRaf = requestAnimationFrame(step);
-            } else {
-                activeScrollRaf = null;
-                activeSnapTimer = window.setTimeout(() => {
-                    activeSnapTimer = null;
-                    isSnapping = false;
-                    isProgrammaticNav = false;
-                    if (onFinish) onFinish();
-                }, cooldownMs);
-            }
-        }
-
-        activeScrollRaf = requestAnimationFrame(step);
-    }
-
-    function initMobileDrawer() {
-        const menuBtn = document.getElementById('home-menu-button');
-        const navLinks = document.getElementById('home-nav-links');
-        const overlay = document.getElementById('home-menu-overlay');
-        if (!menuBtn || !navLinks || !overlay) return;
-
-        function setOpen(open) {
-            menuBtn.setAttribute('aria-expanded', String(open));
-            navLinks.classList.toggle('is-open', open);
-            overlay.classList.toggle('is-visible', open);
-        }
-
-        menuBtn.addEventListener('click', () => {
-            setOpen(menuBtn.getAttribute('aria-expanded') === 'false');
-        });
-
-        navLinks.addEventListener('click', (event) => {
-            if (event.target.closest('a')) setOpen(false);
-        });
-
-        overlay.addEventListener('click', () => setOpen(false));
-        mobileBridgeQuery.addEventListener('change', () => setOpen(false));
-
-        document.addEventListener('keydown', (event) => {
-            if (event.key === 'Escape' && menuBtn.getAttribute('aria-expanded') === 'true') {
-                setOpen(false);
-                menuBtn.focus();
-            }
-        });
-    }
-
-    function initSmoothAnchors() {
-        document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
-            anchor.addEventListener('click', (event) => {
-                const targetId = anchor.getAttribute('href');
-                if (!targetId || targetId === '#') return;
-                const target = document.querySelector(targetId);
-                if (!target) return;
-                event.preventDefault();
-                const destY = getTargetScrollTop(target);
-                smoothScrollTo(destY, 720, { programmatic: true });
+    const language = document.documentElement.lang.split('-')[0];
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    const byId = id => document.getElementById(id);
+    // Restore the same number of rows before the browser restores its scroll offset on Back.
+    const saved = history.state?.portfolio;
+    const view = { ...saved };
+    document.addEventListener('click', event => {
+        const link = event.target.closest('a[href]');
+        if (!link || link.origin !== location.origin || link.pathname === location.pathname ||
+            link.target || event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        view.open = Array.from(document.querySelectorAll('details'), (item, i) => item.open ? i : -1).filter(i => i >= 0);
+        view.drawers = Array.from(document.querySelectorAll('.home-drawer-toggle[aria-expanded="true"]'), el => el.id);
+        view.project = link.closest('#projects article') ? link.pathname : null;
+        view.cover = link.matches('.home-project-media');
+        view.linkTop = link.getBoundingClientRect().top;
+        try { history.replaceState({ ...history.state, portfolio: view }, ''); } catch (_) { /* Storage disabled. */ }
+    });
+    if (saved?.project && performance.getEntriesByType('navigation')[0]?.type === 'back_forward') {
+        addEventListener('pageshow', event => {
+            if (event.persisted) return;
+            const link = Array.from(document.querySelectorAll('#projects article a')).find(a =>
+                a.pathname === saved.project && a.matches(saved.cover ? '.home-project-media' : 'h4 a'));
+            if (!link) return;
+            requestAnimationFrame(() => {
+                const delta = link.getBoundingClientRect().top - saved.linkTop;
+                if (Math.abs(delta) > 2) scrollBy({top: delta, behavior: 'instant'});
             });
-        });
+        }, { once: true });
     }
 
-    function initActiveNav() {
-        const links = Array.from(document.querySelectorAll('.home-nav-links a[href^="#"]'));
-        if (!links.length || !('IntersectionObserver' in window)) return;
-
-        const map = new Map();
-        links.forEach((link) => {
-            const target = document.querySelector(link.getAttribute('href'));
-            if (target) map.set(target, link);
-        });
-        if (!map.size) return;
-
-        const visible = new Set();
-        const observer = new IntersectionObserver((entries) => {
-            entries.forEach((entry) => {
-                if (entry.isIntersecting) visible.add(entry.target);
-                else visible.delete(entry.target);
+    function initSectionLinks(selector, chapter = false) {
+        const links = Array.from(document.querySelectorAll(selector));
+        const sections = links.map(link => byId(link.hash.slice(1)));
+        // Each photograph is the opening of the chapter that follows it.
+        const starts = sections.map(section => chapter
+            ? byId(`bridge-${section.id}`) || byId('overview') : section);
+        const group = links[0].closest('nav');
+        let current, pending = -1, frame, idle;
+        function select(index) {
+            if (index === current) return;
+            current = index;
+            links.forEach((link, i) => {
+                link.classList.toggle('is-active', i === index);
+                if (i === index) link.setAttribute('aria-current', 'location');
+                else link.removeAttribute('aria-current');
             });
+        }
+        function update() {
+            frame = 0;
+            if (pending >= 0) return;
+            const line = innerHeight * (chapter ? .42 : .32);
+            let index = -1;
+            for (const [i, start] of starts.entries()) {
+                if (start.getBoundingClientRect().top <= line) index = i;
+            }
+            select(index);
+        }
+        function release() {
+            clearTimeout(idle);
+            pending = -1;
+            request();
+        }
+        function request() {
+            if (pending >= 0) {
+                clearTimeout(idle);
+                idle = setTimeout(release, 130);
+            }
+            if (!frame) frame = requestAnimationFrame(update);
+        }
+        // Keep the chosen destination highlighted while travelling past intervening sections.
+        group.addEventListener('click', event => {
+            const target = links.indexOf(event.target.closest('a'));
+            if (target < 0 || event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+            pending = target;
+            select(target);
+            request();
+        });
+        addEventListener('scrollend', release);
+        addEventListener('scroll', request, { passive: true });
+        addEventListener('resize', request);
+        addEventListener('pageshow', release);
+        if (window.ResizeObserver) new ResizeObserver(request).observe(document.body);
+        update();
+    }
 
-            let currentSection = null;
-            for (const section of map.keys()) {
-                if (visible.has(section)) {
-                    currentSection = section;
-                    break;
+    function initProfile() {
+        const list = document.querySelector('.profile-tabs');
+        const tabs = [...list.querySelectorAll('button')];
+        const photos = document.querySelectorAll('[data-profile]');
+        function select(index) {
+            view.profile = index;
+            tabs.forEach((tab, i) => {
+                const active = i === index;
+                tab.tabIndex = active ? 0 : -1;
+                tab.setAttribute('aria-selected', String(active));
+                byId(tab.getAttribute('aria-controls')).hidden = !active;
+                photos[i].classList.toggle('is-current', active);
+            });
+        }
+        tabs.forEach((tab, index) => tab.addEventListener('click', () => select(index)));
+        list.addEventListener('keydown', event => {
+            const current = tabs.indexOf(event.target);
+            const directions = {
+                ArrowLeft: (current + tabs.length - 1) % tabs.length,
+                ArrowRight: (current + 1) % tabs.length,
+                Home: 0,
+                End: tabs.length - 1
+            };
+            if (!Object.hasOwn(directions, event.key)) return;
+            event.preventDefault();
+            select(directions[event.key]);
+            tabs[directions[event.key]].focus();
+        });
+        select(saved?.profile ?? 0);
+    }
+
+    function initDescriptions() {
+        const toggle = byId('project-descriptions');
+        const label = toggle.textContent;
+        const descriptions = [...document.querySelectorAll('.project-briefing')];
+        function updateToggle() {
+            const visible = descriptions.filter(item => !item.closest('[hidden]'));
+            const expanded = visible.length > 0 && visible.every(item => item.open);
+            toggle.setAttribute('aria-pressed', String(expanded));
+            toggle.textContent = expanded ? toggle.dataset.collapse : label;
+        }
+        toggle.addEventListener('click', () => {
+            const expanded = toggle.getAttribute('aria-pressed') !== 'true';
+            descriptions.forEach(item => { item.open = expanded; });
+            updateToggle();
+        });
+        for (const item of descriptions) item.addEventListener('toggle', updateToggle);
+        return updateToggle;
+    }
+
+    function initDisclosures() {
+        for (const button of document.querySelectorAll('.home-drawer-toggle')) {
+            const panel = byId(button.getAttribute('aria-controls'));
+            const label = button.firstElementChild;
+            const openText = label.textContent;
+            const setOpen = open => {
+                panel.hidden = !open;
+                button.setAttribute('aria-expanded', String(open));
+                label.textContent = open ? button.dataset.close : openText;
+                button.lastElementChild.textContent = open ? '−' : '+';
+            };
+            button.addEventListener('click', () => setOpen(panel.hidden));
+            function revealTarget() {
+                const target = byId(location.hash.slice(1));
+                if (target && panel.contains(target)) {
+                    setOpen(true);
+                    target.scrollIntoView({ behavior: 'instant' });
                 }
             }
-
-            links.forEach((link) => {
-                link.classList.toggle('is-active', Boolean(currentSection && map.get(currentSection) === link));
-            });
-        }, { rootMargin: '-32% 0px -52% 0px', threshold: 0 });
-
-        map.forEach((_, section) => observer.observe(section));
-    }
-
-    function initDrawerToggle(buttonId, panelId, expandedLabel) {
-        const toggleBtn = document.getElementById(buttonId);
-        const panel = document.getElementById(panelId);
-        if (!toggleBtn || !panel) return;
-
-        const labelEl = toggleBtn.querySelector('span:first-child');
-        const symbolEl = toggleBtn.querySelector('.home-drawer-symbol');
-        const collapsedLabel = labelEl ? labelEl.textContent : '';
-
-        toggleBtn.addEventListener('click', () => {
-            const nextExpanded = toggleBtn.getAttribute('aria-expanded') !== 'true';
-            toggleBtn.setAttribute('aria-expanded', String(nextExpanded));
-            panel.hidden = !nextExpanded;
-            if (labelEl) labelEl.textContent = nextExpanded ? expandedLabel : collapsedLabel;
-            if (symbolEl) symbolEl.textContent = nextExpanded ? '−' : '+';
-            if (window.ScrollTrigger) window.ScrollTrigger.refresh();
-        });
+            setOpen(saved?.drawers?.includes(button.id) || false);
+            revealTarget();
+            addEventListener('hashchange', revealTarget);
+            panel.addEventListener('beforematch', () => setOpen(true));
+        }
     }
 
     function initProjectTabs() {
-        const mainGroup = document.getElementById('main-projects-group');
-        const mainList = document.getElementById('main-projects-list');
-        const archiveGroup = document.getElementById('archive-projects-group');
-        const status = document.getElementById('home-project-count');
-        const showAllBtn = document.getElementById('projects-show-all');
-        const tabButtons = Array.from(document.querySelectorAll('[data-project-tab]'));
-        const mainCards = Array.from(document.querySelectorAll('[data-project-card]'));
-        if (!mainGroup || !mainList || !archiveGroup || !tabButtons.length || !mainCards.length) return;
-
-        let showingAll25 = false;
-
-        function setTabState(activeTab) {
-            tabButtons.forEach((btn) => {
-                const isActive = btn.dataset.projectTab === activeTab;
-                btn.classList.toggle('is-active', isActive);
-                btn.setAttribute('aria-pressed', String(isActive));
-            });
-        }
-
-        function setShowAllLabel(allVisible) {
-            if (!showAllBtn) return;
-            showAllBtn.innerHTML = allVisible
-                ? '收起至精选代表 (6) <span aria-hidden="true">↑</span>'
-                : '查看全部 25 个项目 <span aria-hidden="true">→</span>';
-        }
-
-        function applyTab(tab) {
-            showingAll25 = false;
-            setTabState(tab);
-            setShowAllLabel(false);
-
-            if (tab === 'archive') {
-                mainGroup.hidden = true;
-                archiveGroup.hidden = false;
-                archiveGroup.classList.add('is-solo');
-                if (status) status.textContent = '当前展示 11 项课程项目与个人创作';
-                if (window.ScrollTrigger) window.ScrollTrigger.refresh();
-                return;
+        const main = byId('main-projects-group');
+        const archive = byId('archive-projects-group');
+        const list = byId('main-projects-list');
+        const status = byId('home-project-count');
+        const tabs = [...document.querySelectorAll('[data-project-tab]')];
+        const projects = [...list.querySelectorAll('[data-project-card]')];
+        const archiveCount = archive.querySelectorAll('article').length;
+        const more = byId('projects-show-all');
+        const updateDescriptions = initDescriptions();
+        const moreText = more.firstChild.textContent.trim();
+        const featuredText = status.textContent;
+        const labels = {
+            zh: {
+                main: n => `当前展示全部 ${n} 个主要项目`,
+                filtered: n => `当前筛选显示 ${n} 个主要项目`,
+                archive: `当前展示 ${archiveCount} 项课程项目与个人创作`,
+                all: `当前展示全部 ${projects.length + archiveCount} 个项目（${projects.length} 主要项目 · ${archiveCount} 课程与创作）`,
+                less: '收起至精选代表 (6)'
+            },
+            en: {
+                main: n => `Showing all ${n} main projects`,
+                filtered: n => `${n} projects in this category`,
+                archive: `Showing ${archiveCount} other projects`,
+                all: `Showing all ${projects.length + archiveCount} projects`,
+                less: 'Back to featured (6)'
+            },
+            fr: {
+                main: n => `Les ${n} projets principaux`,
+                filtered: n => `${n} projets dans cette catégorie`,
+                archive: `${archiveCount} autres projets`,
+                all: `Les ${projects.length + archiveCount} projets`,
+                less: 'Retour à la sélection (6)'
             }
+        }[language];
 
-            mainGroup.hidden = false;
-            archiveGroup.hidden = true;
-            archiveGroup.classList.remove('is-solo');
-
-            const isCompact = tab !== 'featured' && tab !== 'all-main';
-            mainList.classList.toggle('is-compact-grid', isCompact);
-
-            let visibleCount = 0;
-            mainCards.forEach((card) => {
-                let matched = false;
-                if (tab === 'featured') {
-                    matched = card.dataset.featured === 'true';
-                } else if (tab === 'all-main') {
-                    matched = true;
-                } else {
-                    const cats = (card.dataset.categories || '').split(/\s+/).filter(Boolean);
-                    matched = cats.includes(tab);
-                }
-                card.hidden = !matched;
-                if (matched) visibleCount += 1;
+        let lastTab;
+        function apply(tab) {
+            if (tab === lastTab) return;
+            const animate = lastTab && !motion.matches && typeof list.animate === 'function';
+            lastTab = tab;
+            view.tab = tab;
+            const all = tab === 'all';
+            main.hidden = tab === 'archive';
+            archive.hidden = !all && !main.hidden;
+            archive.classList.toggle('is-solo', main.hidden);
+            list.classList.toggle('is-compact-grid', !['featured', 'all-main', 'all'].includes(tab));
+            tabs.forEach(button => {
+                const selected = button.dataset.projectTab === tab;
+                button.classList.toggle('is-active', selected);
+                button.setAttribute('aria-pressed', String(selected));
             });
-
-            if (status) {
-                if (tab === 'featured') {
-                    status.textContent = '当前展示 6 项代表作品，可切换全部 14 项主要项目与 11 项课程创作';
-                } else if (tab === 'all-main') {
-                    status.textContent = `当前展示全部 ${visibleCount} 个主要项目`;
-                } else {
-                    status.textContent = `当前筛选显示 ${visibleCount} 个主要项目`;
-                }
+            let visible = 0;
+            for (const card of projects) {
+                const matches = all || tab === 'all-main' || (tab === 'featured'
+                    ? card.dataset.featured === 'true'
+                    : card.dataset.categories.split(' ').includes(tab));
+                card.hidden = !matches;
+                if (matches) visible++;
             }
-
-            if (window.ScrollTrigger) window.ScrollTrigger.refresh();
-        }
-
-        tabButtons.forEach((btn) => {
-            btn.addEventListener('click', () => {
-                applyTab(btn.dataset.projectTab || 'featured');
-            });
-        });
-
-        if (showAllBtn) {
-            showAllBtn.addEventListener('click', () => {
-                if (showingAll25) {
-                    applyTab('featured');
-                    const projectsSection = document.getElementById('projects');
-                    if (projectsSection) {
-                        smoothScrollTo(getTargetScrollTop(projectsSection), 680, { programmatic: true });
-                    }
-                    return;
-                }
-
-                showingAll25 = true;
-                setTabState('all-main');
-                mainGroup.hidden = false;
-                mainList.classList.remove('is-compact-grid');
-                mainCards.forEach((card) => {
-                    card.hidden = false;
-                });
-                archiveGroup.hidden = false;
-                archiveGroup.classList.remove('is-solo');
-                if (status) status.textContent = '当前展示全部 25 个项目（14 主要项目 · 11 课程与创作）';
-                setShowAllLabel(true);
-                if (window.ScrollTrigger) window.ScrollTrigger.refresh();
-            });
-        }
-    }
-
-    function initGalleryMetadata() {
-        const carousel = document.getElementById('galleryCarousel');
-        const photoCount = document.getElementById('home-photo-count');
-        const photoCaption = document.getElementById('home-photo-caption');
-        const dotsWrap = document.getElementById('galleryDots');
-        if (!carousel || !dotsWrap) return;
-
-        const slides = Array.from(carousel.querySelectorAll('.gallery-slide'));
-        const prevBtn = carousel.querySelector('.gallery-nav.prev');
-        const nextBtn = carousel.querySelector('.gallery-nav.next');
-
-        function syncMeta() {
-            const dots = Array.from(dotsWrap.children);
-            const activeIndex = Math.max(0, slides.findIndex((slide) => slide.classList.contains('active')));
-            const total = slides.length || dots.length;
-
-            if (photoCount && total > 0) {
-                const currentStr = String(activeIndex + 1).padStart(2, '0');
-                const totalStr = String(total).padStart(2, '0');
-                photoCount.textContent = `${currentStr} / ${totalStr}`;
-            }
-
-            if (photoCaption && slides[activeIndex]) {
-                const img = slides[activeIndex].querySelector('img');
-                if (img && img.alt) photoCaption.textContent = img.alt;
-            }
-
-            dots.forEach((dot, idx) => {
-                dot.setAttribute('aria-current', idx === activeIndex ? 'true' : 'false');
-            });
-        }
-
-        new MutationObserver(syncMeta).observe(dotsWrap, {
-            subtree: true,
-            childList: true,
-            attributes: true,
-            attributeFilter: ['class']
-        });
-
-        carousel.addEventListener('keydown', (event) => {
-            if (event.key === 'ArrowLeft' && prevBtn) {
-                event.preventDefault();
-                prevBtn.click();
-            } else if (event.key === 'ArrowRight' && nextBtn) {
-                event.preventDefault();
-                nextBtn.click();
-            }
-        });
-
-        syncMeta();
-    }
-
-    function initHeroEntrance() {
-        const hero = document.getElementById('home');
-        if (!hero) return;
-
-        let revealed = false;
-        function revealHero() {
-            if (revealed) return;
-            revealed = true;
-            hero.classList.add('is-stage-entered');
-        }
-
-        if (motionQuery.matches) {
-            revealHero();
-            return;
-        }
-
-        if (document.body.classList.contains('is-loading')) {
-            const scheduleReveal = () => {
-                window.setTimeout(revealHero, 180);
+            const messages = {
+                featured: featuredText,
+                archive: labels.archive,
+                'all-main': labels.main(visible),
+                all: labels.all
             };
-            window.addEventListener('loadingScreenDone', scheduleReveal, { once: true });
-            window.setTimeout(revealHero, 4600);
-        } else {
-            window.requestAnimationFrame(() => {
-                window.setTimeout(revealHero, 140);
-            });
+            status.textContent = messages[tab] || labels.filtered(visible);
+            if (animate) {
+                const group = main.hidden ? archive : list;
+                group.getAnimations().forEach(effect => effect.cancel());
+                group.animate([{opacity: .55, transform: 'translateY(6px)'}, {opacity: 1, transform: 'none'}],
+                    { duration: 210, easing: 'cubic-bezier(.22,1,.36,1)' });
+            }
+            updateDescriptions();
+            more.setAttribute('aria-expanded', String(all));
+            more.firstChild.textContent = (all ? labels.less : moreText) + ' ';
+            more.lastElementChild.textContent = all ? '↑' : '→';
         }
+
+        tabs.forEach(button => button.addEventListener('click', () => apply(button.dataset.projectTab)));
+        more.addEventListener('click', () => {
+            const collapse = more.getAttribute('aria-expanded') === 'true';
+            apply(collapse ? 'featured' : 'all');
+            if (collapse) tabs[0].focus({ preventScroll: true });
+            byId('projects').scrollIntoView({ behavior: motion.matches ? 'instant' : 'smooth' });
+        });
+        apply(saved?.tab || 'featured');
     }
 
-    function initScrollChoreography() {
-        const heroSection = document.querySelector('.home-welcome[data-home-scroll]');
-        const heroStage = heroSection ? heroSection.querySelector('[data-home-stage]') : null;
-        const bridges = Array.from(document.querySelectorAll('[data-photo-bridge]'));
-        const focusItems = Array.from(document.querySelectorAll('[data-focus-item]'));
-        const snapStages = Array.from(document.querySelectorAll('[data-snap-stage]')).map((el) => ({
-            el,
-            kind: el.dataset.snapStage || 'bridge',
-            nextEl: el.dataset.snapNext ? document.querySelector(el.dataset.snapNext) : null,
-            countEl: el.querySelector('.home-bridge-count'),
-            enterArmed: false,
-            exitArmed: el.dataset.snapStage === 'hero'
+    // Both collections and the larger viewer share one accessible stage.
+    function initGallery() {
+        const carousel = byId('galleryCarousel');
+        const track = carousel.querySelector('.gallery-track');
+        const library = [...track.querySelectorAll('.gallery-slide')];
+        const collections = document.querySelectorAll('.gallery-collections button');
+        let slides = [];
+        let buttons = [];
+        const count = byId('home-photo-count');
+        const caption = byId('home-photo-caption');
+        const dialog = document.querySelector('.gallery-lightbox');
+        const expand = carousel.querySelector('.gallery-expand');
+        const play = carousel.querySelector('.gallery-play');
+        const dots = byId('galleryDots');
+        const stageParent = carousel.parentNode;
+        const format = value => String(value).padStart(2, '0');
+        let current = 0;
+        let automatic = !motion.matches;
+        let visible = false;
+        let timer;
+        let startPoint;
+        let displayed;
+        let pendingPhoto = 0;
+
+        // Hold the previous photograph until the next one is decoded, even on a slow connection.
+        // Only the most recent selection may paint after rapid key presses or a collection change.
+        function displayPhoto(next, image) {
+            const ticket = ++pendingPhoto;
+            function paint() {
+                if (ticket !== pendingPhoto || next === displayed) return;
+                const previous = displayed;
+                displayed = next;
+                next.hidden = false;
+                next.inert = false;
+                next.classList.add('active');
+                if (!previous) return;
+                previous.inert = true;
+                previous.classList.remove('active');
+                const finish = () => { if (displayed !== previous) previous.hidden = true; };
+                if (motion.matches || !next.animate || !visible) return finish();
+                next.getAnimations().forEach(effect => effect.cancel());
+                const effect = next.animate([{ opacity: 0 }, { opacity: 1 }], {
+                    duration: 260, easing: 'ease-out'
+                });
+                effect.finished.then(finish, finish);
+            }
+            if (!displayed || !image.decode || (!visible && image.loading === 'lazy')) paint();
+            else image.decode().then(paint, paint);
+        }
+
+        function schedule() {
+            clearInterval(timer);
+            play.classList.toggle('is-paused', !automatic);
+            const label = automatic ? play.dataset.pause : play.dataset.play;
+            play.setAttribute('aria-label', label);
+            play.title = label;
+            if (!automatic || !visible || document.hidden) return;
+            if (carousel.matches(':hover') && !play.matches(':hover')) return;
+            timer = setInterval(() => show(current + 1), 5200);
+        }
+
+        function show(index, manual = false) {
+            current = (index + slides.length) % slides.length;
+            view.slide = current;
+            const image = slides[current].querySelector('img');
+            if (manual || visible) image.loading = 'eager';
+            if (manual) automatic = false;
+            carousel.querySelector('.home-gallery-meta').setAttribute('aria-live', manual ? 'polite' : 'off');
+            displayPhoto(slides[current], image);
+            buttons.forEach((button, i) => {
+                button.classList.toggle('active', i === current);
+                button.setAttribute('aria-pressed', String(i === current));
+            });
+            count.textContent = `${format(current + 1)} / ${format(slides.length)}`;
+            caption.textContent = image.dataset.caption || image.alt;
+            if (manual) schedule();
+        }
+
+        function thumbnail(slide, i) {
+            const img = slide.querySelector('img');
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'gallery-dot';
+            const label = language === 'zh' ? `第 ${i + 1} 张` : `Photo ${i + 1}`;
+            button.setAttribute('aria-label', `${label} · ${img.dataset.caption || img.alt}`);
+            const thumb = new Image();
+            thumb.alt = '';
+            thumb.loading = 'lazy';
+            thumb.decoding = 'async';
+            thumb.src = img.dataset.thumb;
+            button.append(thumb);
+            button.addEventListener('click', () => show(i, true));
+            return button;
+        }
+
+        function selectCollection(collection, manual) {
+            view.album = collection;
+            for (const button of collections) {
+                button.setAttribute('aria-pressed', String(button.dataset.collection === collection));
+            }
+            library.forEach(slide => {
+                if (slide === displayed) return;
+                slide.hidden = true;
+                slide.inert = true;
+                slide.classList.remove('active');
+            });
+            slides = library.filter(slide => (slide.dataset.collection || 'selected') === collection);
+            buttons = slides.map(thumbnail);
+            dots.dataset.collection = collection;
+            dots.replaceChildren(...buttons);
+            show(manual ? 0 : saved?.slide || 0, manual);
+        }
+        collections.forEach(button => button.addEventListener('click', () => {
+            if (button.getAttribute('aria-pressed') !== 'true') selectCollection(button.dataset.collection, true);
         }));
 
-        let lastScrollY = window.scrollY;
-
-        function resetMotionState() {
-            cancelActiveScroll();
-            if (heroSection) {
-                heroSection.classList.remove('home-scroll-motion');
-                heroSection.style.removeProperty('--stage-progress');
-                heroSection.style.removeProperty('--snap-charge');
-                heroSection.classList.add('is-stage-entered');
-            }
-            bridges.forEach((bridge) => {
-                bridge.style.removeProperty('--bridge-open');
-                bridge.style.removeProperty('--snap-charge');
-                bridge.classList.add('is-stage-entered');
-                const countEl = bridge.querySelector('.home-bridge-count');
-                if (countEl) countEl.textContent = '100';
-            });
-            focusItems.forEach((item) => item.classList.add('is-active'));
-        }
-
-        if (motionQuery.matches) {
-            resetMotionState();
-            return;
-        }
-
-        if (heroSection && heroStage) {
-            heroSection.classList.add('home-scroll-motion');
-        }
-
-        // Prevent downward trackpad inertia from overshooting during a stage snap;
-        // upward gestures immediately cancel any active snap so user control always wins.
-        window.addEventListener('wheel', (event) => {
-            if (!isSnapping) return;
-            if (event.deltaY < -8) {
-                cancelActiveScroll();
-            } else if (event.deltaY > 0) {
-                event.preventDefault();
-            }
-        }, { passive: false });
-
-        window.addEventListener('touchstart', () => {
-            if (isSnapping || isProgrammaticNav) cancelActiveScroll();
-        }, { passive: true });
-
-        window.addEventListener('keydown', (event) => {
-            if ((isSnapping || isProgrammaticNav) && (event.key === 'ArrowUp' || event.key === 'PageUp' || event.key === 'Home')) {
-                cancelActiveScroll();
-            }
+        carousel.querySelector('.prev').addEventListener('click', () => show(current - 1, true));
+        carousel.querySelector('.next').addEventListener('click', () => show(current + 1, true));
+        carousel.addEventListener('keydown', event => {
+            if (event.altKey || event.ctrlKey || event.metaKey) return;
+            const delta = event.key === 'ArrowLeft' ? -1 : event.key === 'ArrowRight' ? 1 : 0;
+            if (!delta) return;
+            event.preventDefault();
+            show(current + delta, true);
+            if (dots.contains(event.target)) buttons[current].focus({ preventScroll: true });
         });
 
-        let mobileObserver = null;
-        function syncMobileBridgeObserver() {
-            if (mobileObserver) {
-                mobileObserver.disconnect();
-                mobileObserver = null;
-            }
-            if (!mobileBridgeQuery.matches || !('IntersectionObserver' in window) || !bridges.length) return;
-            mobileObserver = new IntersectionObserver((entries) => {
-                entries.forEach((entry) => {
-                    if (entry.isIntersecting) {
-                        entry.target.classList.add('is-stage-entered');
-                    }
-                });
-            }, { threshold: 0.35 });
-            bridges.forEach((bridge) => mobileObserver.observe(bridge));
+        // Reparent the original carousel. Reserve its place so opening the viewer never shifts the page.
+        function pictureRect(image) {
+            if (motion.matches || !image.naturalWidth || !image.animate) return;
+            const box = image.getBoundingClientRect();
+            const fit = Math.min(box.width / image.naturalWidth, box.height / image.naturalHeight);
+            return { x: box.left + box.width / 2, y: box.top + box.height / 2, fit };
         }
-
-        syncMobileBridgeObserver();
-        mobileBridgeQuery.addEventListener('change', syncMobileBridgeObserver);
-
-        let rafId = null;
-        function updateScrollEffects() {
-            rafId = null;
-            if (motionQuery.matches) return;
-
-            const currentScrollY = window.scrollY;
-            const scrollingDown = currentScrollY > lastScrollY + 1;
-            lastScrollY = currentScrollY;
-
-            const vh = window.innerHeight || 900;
-            const isMobile = mobileBridgeQuery.matches;
-
-            snapStages.forEach((stage) => {
-                const { el, kind, nextEl, countEl } = stage;
-                const rect = el.getBoundingClientRect();
-
-                if (kind === 'hero') {
-                    const stageHeight = heroStage ? heroStage.offsetHeight : vh;
-                    const travel = Math.max(1, rect.height - stageHeight);
-                    const scrolledInStage = Math.max(0, -rect.top);
-                    const dwellProgress = clamp(scrolledInStage / travel);
-                    const exitThresholdPx = Math.min(travel * 0.75, travel * 0.30 + 20);
-                    el.style.setProperty('--stage-progress', dwellProgress.toFixed(3));
-                    el.style.setProperty('--snap-charge', clamp(scrolledInStage / exitThresholdPx).toFixed(3));
-
-                    if (!isMobile) {
-                        if (!isSnapping && (rect.top >= -12 || dwellProgress < 0.14)) {
-                            stage.exitArmed = true;
-                        }
-                        if (
-                            scrollingDown &&
-                            stage.exitArmed &&
-                            !isSnapping &&
-                            !isProgrammaticNav &&
-                            rect.top <= 0 &&
-                            rect.bottom >= stageHeight * 0.65 &&
-                            scrolledInStage >= exitThresholdPx &&
-                            dwellProgress < 0.96 &&
-                            nextEl
-                        ) {
-                            stage.exitArmed = false;
-                            smoothScrollTo(getTargetScrollTop(nextEl), 700, {
-                                onFinish: () => {
-                                    lastScrollY = window.scrollY;
-                                }
-                            });
-                        }
-                    }
-                    return;
+        function setViewer(open) {
+            expand.setAttribute('aria-label', open ? expand.dataset.close : expand.dataset.open);
+            const photo = displayed.querySelector('img');
+            const before = open && pictureRect(photo);
+            if (open) {
+                automatic = false;
+                schedule();
+                dialog.before(placeholder);
+                placeholder.style.height = `${carousel.offsetHeight}px`;
+                dialog.append(carousel);
+                dialog.showModal();
+                // Use the rendered picture's centre and contain scale, including portrait photos.
+                const after = before && pictureRect(photo);
+                if (after?.fit && before.fit && before.y > 0 && before.y < innerHeight) {
+                    photo.animate([
+                        { transform: `translate(${before.x - after.x}px,${before.y - after.y}px) scale(${before.fit / after.fit})` },
+                        { transform: 'none' }
+                    ], { duration: 320, easing: 'cubic-bezier(.2,.75,.2,1)' });
                 }
-
-                // Photographic Bridge Stage
-                if (isMobile) {
-                    el.style.removeProperty('--bridge-open');
-                    el.style.setProperty('--snap-charge', '0');
-                    return;
-                }
-
-                // Expand frame cleanly to 100% full-screen by the time stage reaches top: 0,
-                // then remain at 1.0 (never shrinking back or exiting).
-                const open = clamp((vh * 0.85 - rect.top) / Math.max(1, vh * 0.83));
-                el.style.setProperty('--bridge-open', open.toFixed(3));
-                if (countEl) countEl.textContent = String(Math.round(open * 100)).padStart(2, '0');
-
-                if (open >= 0.92) {
-                    el.classList.add('is-stage-entered');
-                } else if (open < 0.12) {
-                    el.classList.remove('is-stage-entered');
-                }
-
-                const travel = Math.max(1, rect.height - vh);
-                const scrolledInStage = Math.max(0, -rect.top);
-                const dwellProgress = rect.top <= 0 ? clamp(scrolledInStage / travel) : 0;
-                const exitThresholdPx = Math.min(travel * 0.75, travel * 0.30 + 20);
-                el.style.setProperty('--snap-charge', clamp(scrolledInStage / exitThresholdPx).toFixed(3));
-
-                if (rect.top > vh * 0.62) {
-                    stage.enterArmed = true;
-                }
-
-                // Top-entry magnetic snap straight into full-screen
-                if (
-                    scrollingDown &&
-                    stage.enterArmed &&
-                    !isSnapping &&
-                    !isProgrammaticNav &&
-                    rect.top <= vh * 0.50 &&
-                    rect.top > 8
-                ) {
-                    stage.enterArmed = false;
-                    stage.exitArmed = false;
-                    const bridgeTop = Math.round(window.scrollY + rect.top);
-                    smoothScrollTo(bridgeTop, 620, {
-                        cooldownMs: 260,
-                        onFinish: () => {
-                            lastScrollY = window.scrollY;
-                            stage.exitArmed = true;
-                        }
-                    });
-                    return;
-                }
-
-                if (rect.top <= 8) {
-                    stage.enterArmed = false;
-                }
-
-                if (!isSnapping && (rect.top >= -12 || dwellProgress < 0.14)) {
-                    stage.exitArmed = true;
-                }
-
-                // Bottom-exit threshold snap directly to next chapter
-                if (
-                    scrollingDown &&
-                    stage.exitArmed &&
-                    !isSnapping &&
-                    !isProgrammaticNav &&
-                    rect.top <= 0 &&
-                    rect.bottom >= vh * 0.65 &&
-                    scrolledInStage >= exitThresholdPx &&
-                    dwellProgress < 0.96 &&
-                    nextEl
-                ) {
-                    stage.exitArmed = false;
-                    smoothScrollTo(getTargetScrollTop(nextEl), 700, {
-                        onFinish: () => {
-                            lastScrollY = window.scrollY;
-                        }
-                    });
-                }
-            });
-        }
-
-        function queueScrollUpdate() {
-            if (rafId === null) rafId = requestAnimationFrame(updateScrollEffects);
-        }
-
-        window.addEventListener('scroll', queueScrollUpdate, { passive: true });
-        window.addEventListener('resize', queueScrollUpdate, { passive: true });
-        updateScrollEffects();
-
-        if (focusItems.length) {
-            if ('IntersectionObserver' in window) {
-                const focusObserver = new IntersectionObserver((entries) => {
-                    entries.forEach((entry) => {
-                        entry.target.classList.toggle('is-active', entry.isIntersecting);
-                    });
-                }, { rootMargin: '-22% 0px -22% 0px', threshold: 0.1 });
-                focusItems.forEach((item) => focusObserver.observe(item));
             } else {
-                focusItems.forEach((item) => item.classList.add('is-active'));
+                track.querySelectorAll('img').forEach(img => img.getAnimations?.().forEach(a => a.cancel()));
+                placeholder.replaceWith(carousel);
+                stageParent.insertBefore(dialog, carousel);
             }
+            expand.focus({ preventScroll: true });
         }
-
-        if (window.gsap && window.ScrollTrigger) {
-            window.gsap.registerPlugin(window.ScrollTrigger);
-
-            document.querySelectorAll('[data-reveal]').forEach((el) => {
-                window.gsap.from(el, {
-                    y: 20,
-                    opacity: 0,
-                    duration: 0.65,
-                    ease: 'power3.out',
-                    clearProps: 'transform,opacity',
-                    scrollTrigger: {
-                        trigger: el,
-                        start: 'top 90%',
-                        once: true
-                    }
-                });
-            });
-
-            window.addEventListener('load', () => window.ScrollTrigger.refresh(), { once: true });
-            window.addEventListener('loadingScreenDone', () => window.ScrollTrigger.refresh(), { once: true });
-        }
+        const placeholder = document.createElement('div');
+        expand.addEventListener('click', () => dialog.open ? dialog.close() : setViewer(true));
+        dialog.addEventListener('close', () => setViewer(false));
+        play.addEventListener('click', () => {
+            automatic = !automatic;
+            schedule();
+        });
+        carousel.addEventListener('mouseenter', () => clearInterval(timer));
+        carousel.addEventListener('mouseleave', schedule);
+        carousel.addEventListener('focusin', event => {
+            if (event.target !== play && event.target.matches(':focus-visible')) {
+                automatic = false;
+                schedule();
+            }
+        });
+        track.addEventListener('touchstart', event => {
+            startPoint = event.touches.length === 1 ? event.touches[0] : null;
+            clearInterval(timer);
+        }, { passive: true });
+        track.addEventListener('touchend', event => {
+            if (!startPoint) return;
+            const dx = event.changedTouches[0].clientX - startPoint.clientX;
+            const dy = event.changedTouches[0].clientY - startPoint.clientY;
+            if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) {
+                show(current + (dx > 0 ? -1 : 1), true);
+            }
+            startPoint = null;
+            schedule();
+        }, { passive: true });
+        track.addEventListener('touchcancel', () => {
+            startPoint = null;
+            schedule();
+        }, { passive: true });
+        motion.addEventListener('change', () => {
+            if (motion.matches) automatic = false;
+            schedule();
+        });
+        document.addEventListener('visibilitychange', schedule);
+        if ('IntersectionObserver' in window) {
+            new IntersectionObserver(([entry]) => {
+                visible = entry.isIntersecting;
+                schedule();
+            }).observe(carousel);
+        } else visible = true;
+        selectCollection(saved?.album || 'selected', false);
+        schedule();
     }
 
-    function initHome() {
-        initMobileDrawer();
-        initSmoothAnchors();
-        initActiveNav();
-        initDrawerToggle('about-bio-toggle', 'about-bio-full', '收起个人自述');
-        initDrawerToggle('about-details-toggle', 'about-details-full', '收起技术栈与成就明细');
-        initProjectTabs();
-        initGalleryMetadata();
-        initHeroEntrance();
-        initScrollChoreography();
+    if (saved?.open) {
+        document.querySelectorAll('details').forEach((item, i) => { item.open = saved.open.includes(i); });
     }
-
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', initHome);
-    } else {
-        initHome();
-    }
+    initProfile();
+    initDisclosures();
+    initProjectTabs();
+    initGallery();
+    initSectionLinks('.home-nav-links a', true);
+    initSectionLinks('.home-subnav a');
+    document.body.classList.add('home-ready');
 })();

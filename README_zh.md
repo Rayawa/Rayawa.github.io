@@ -35,24 +35,24 @@
 - 优化的加载性能
 
 ### 🎨 视觉特色
-- 首页加载动画：品牌字标打字 + SVG 进度环 + 百分比提示
-- 玻璃拟态卡片（`glass-card`）与滚动渐进揭示动画（`reveal`）
+- 航拍首屏、品牌打字与加载进度
+- 项目内页统一图文、题注与章节目录
 - 悬浮工具按钮：回到顶部（带滚动进度环）与页面刷新
-- 卡片式项目布局与统一的标签体系
+- 分类筛选与可展开的项目简介
 - 暗色主题设计，护眼舒适
-- 页面切换淡入/淡出转场，语言切换带渐变过渡
+- 原生滚动，支持减弱动态效果，浏览器支持时使用跨文档过渡
 
 ### 📊 内容模块
 1. **个人简介** - 基本信息、当前专注、技术栈与领域、部分成就
-2. **项目展示** - 主要项目卡片 + 次要项目迷你卡片，部分外链至独立站点。主要项目依次为 dashboard、AstraPlusCar、ElvaCos、WeakSignal、QiZhi01、ComplexSweeper、SmartShed、Loci，后续为 TextVideoGen、生物学、SPM、Rock Paper Scissors、校园安防与 Difficult Rocket。
-3. **摄影与生活** - 相册长廊、钢琴、书单、绘画等个人兴趣
+2. **项目展示** — 14 个主要项目与 11 项课程和个人创作，默认显示 6 个精选项目。
+3. **摄影与生活** — 14 张精选、9 张沿途摄影，以及钢琴、书单、绘画等兴趣
 4. **联系方式** - GitHub / 小红书 / B站等社交链接
 5. **致谢页** (`thanks.html`) 与 **404 页** (`404.html`)
 
 ### 🔍 SEO 与分享
 - `canonical` + `hreflang` 多语言互指
-- Open Graph 与 Twitter Card 元数据（使用 `ray.jpg` 作为分享图）
-- 首页对重点项目页做 `<link rel="prefetch">` 预取，加快点击跳转
+- 分页本地化摘要、JSON-LD、Open Graph 和 Twitter Card，附独立的 1200 × 630 分享图
+- [模板来源与许可](docs/design-sources.md) · [页面元数据与资源维护](docs/site-maintenance.md)
 
 ## 📁 项目结构
 
@@ -62,7 +62,7 @@ Rayawa.github.io/
 ├── thanks.html                 # 致谢页面
 ├── 404.html                    # 404 错误页面
 ├── favicon.ico                 # 站点图标
-├── ray.jpg                     # 头像 / 社交分享图（OG Image）
+├── ray.jpg                     # 头像
 ├── README.md                   # 项目说明文档
 │
 ├── .github/
@@ -118,14 +118,17 @@ Rayawa.github.io/
 │   └── maintenance-2026-10-20.md
 │
 └── static/                     # 静态资源（公共组件）
-    ├── css/                    # 样式文件（21 个）
+    ├── css/                    # 样式文件
     │   ├── common.css              # 通用样式（导航、页脚、粒子背景、页面转场等）
     │   ├── subpage.css             # 子页面通用样式
     │   ├── project-layout.css      # 项目页共用版式（速览/导览/分类标签）
     │   ├── project-showcase.css    # ps-* 展示型项目页样式
     │   ├── app-projects.css        # 绮秀、Loci 与复扫雷展示样式
     │   ├── markdown-page.css       # Markdown 渲染页样式
-    │   ├── index.css               # 主页样式
+    │   ├── home.css                # 首页
+    │   ├── portfolio.css           # 内页共用主题
+    │   ├── project-editorial.css   # 项目文章
+    │   ├── index.css               # 早期首页样式
     │   ├── 404.css                 # 404 页面样式
     │   ├── ascend310.css           # 昇腾项目样式
     │   ├── astracar.css            # AstraPlusCar 项目样式
@@ -141,11 +144,13 @@ Rayawa.github.io/
     │   ├── piano.css               # 钢琴页面样式
     │   └── drawing.css             # 绘画主题样式（暂未被页面引用，预留）
     │
-    ├── js/                     # JavaScript 文件（8 个）
+    ├── js/                     # JavaScript 文件
     │   ├── common.js               # 通用脚本（粒子背景、悬浮工具、页面转场与滚动揭示）
     │   ├── navbar.js               # 导航栏动态注入（含多语言切换）
     │   ├── footer.js               # 页脚动态注入
-    │   ├── index.js                # 主页脚本（加载动画、画廊轮播、联系表单、视差）
+    │   ├── index.js                # 首屏、联系表单与摄影过渡
+    │   ├── home.js                 # 个人介绍、项目筛选和相册
+    │   ├── project-editorial.js    # 章节导航和互动视图
     │   ├── gene.js                 # 基因工程交互实验室逻辑
     │   ├── xxh.js                  # XXH 测试逻辑
     │   ├── signal-lightbox.js      # 信号项目图片灯箱（键盘/前后切换）
@@ -172,9 +177,9 @@ Rayawa.github.io/
 
 - **前端**：HTML5, CSS3, JavaScript (ES6+)，无框架、无构建步骤
 - **架构**：多语言静态化架构，取消运行时动态 i18n
-- **公共组件**：导航栏与页脚由脚本注入，全站单一来源维护
-- **图标**：Font Awesome 6.4.0（CDN）+ 内联 SVG
-- **字体**：Google Fonts（Inter / JetBrains Mono），带系统字体回退
+- 全站导航和页脚样式共用，内页由脚本生成导航
+- 本地 Font Awesome 6.4.0 和内联 SVG
+- 本地 Inter、Noto Sans SC 和 Noto Serif SC 字体子集，保留系统字体回退
 - **动效**：CSS3 过渡与动画、particles.js 粒子背景
 - **交互增强**：`marked` 渲染 Markdown、图片灯箱、交互式实验模拟
 - **部署**：GitHub Actions + GitHub Pages 自动构建发布
@@ -224,7 +229,7 @@ Rayawa.github.io/
    `navbar.js` / `footer.js` 会根据 `document.documentElement.lang` 与当前路径自动
    计算语言前缀和相对层级，无需手工维护链接。
 
-3. 补全 SEO 头部（`canonical` + 三条 `hreflang`），与同类的项目页保持一致。
+3. 保留元数据标记，填写各语言标题、摘要与关键词，然后按[维护说明](docs/site-maintenance.md)生成分享信息。
 
 4. 添加页面特定样式（如果需要）
    - 在 `static/css/` 目录下创建新的 CSS 文件

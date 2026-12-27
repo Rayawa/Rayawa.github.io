@@ -4,63 +4,80 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>基于启智01与开源鸿蒙5.0.3的肺炎病灶检测 | Ray Chen</title>
-  <meta name="description" content="在华为昇腾310B上移植OpenHarmony 5.0，并开发X光胸片AI辅助诊断应用——从内核适配到NPU推理的全栈实践。">
+  <meta name="description" content="启智 01 的系统移植与端侧推理项目，记录在昇腾 310B 上适配 OpenHarmony 5.0.3、部署模型和开发胸片图像分析原型的过程。">
   <meta name="keywords" content="启智01, 昇腾310B, Ascend 310B, OpenHarmony, 系统移植, NPU推理, YOLOv5, X光胸片, AI诊断, CANN, MindSpore Lite, 内核驱动, 全栈开发, Ray Chen">
+  <!-- site-meta -->
   <meta name="author" content="Ray Chen">
-  <meta name="robots" content="index, follow">
-  <meta name="googlebot" content="index, follow">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="googlebot" content="index, follow, max-image-preview:large">
+  <meta name="application-name" content="Ray Chen's Website">
+  <meta name="theme-color" content="#090a0b">
+  <meta name="color-scheme" content="dark">
+  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
 
   <link rel="canonical" href="https://rayawa.top/projects/QiZhi01.html">
   <link rel="alternate" hreflang="zh-CN" href="https://rayawa.top/projects/QiZhi01.html">
   <link rel="alternate" hreflang="en" href="https://rayawa.top/en/projects/QiZhi01.html">
   <link rel="alternate" hreflang="fr" href="https://rayawa.top/fr/projects/QiZhi01.html">
   <link rel="alternate" hreflang="x-default" href="https://rayawa.top/projects/QiZhi01.html">
-  <link rel="apple-touch-icon" href="https://rayawa.top/ray.jpg">
+  <link rel="icon" type="image/png" sizes="96x96" href="/static/resources/icons/ray.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/static/resources/icons/apple-touch-icon.png">
 
-  <meta property="og:type" content="website">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Ray Chen's Website">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:locale:alternate" content="fr_FR">
   <meta property="og:url" content="https://rayawa.top/projects/QiZhi01.html">
   <meta property="og:title" content="基于启智01与开源鸿蒙5.0.3的肺炎病灶检测 | Ray Chen">
-  <meta property="og:description" content="在华为昇腾310B上移植OpenHarmony 5.0，并开发X光胸片AI辅助诊断应用。">
-  <meta property="og:image" content="https://rayawa.top/ray.jpg">
-  <meta property="og:image:width" content="480">
-  <meta property="og:image:height" content="480">
-  <meta property="og:locale" content="zh_CN">
-  <meta property="og:site_name" content="Ray Chen's Website">
+  <meta property="og:description" content="启智 01 的系统移植与端侧推理项目，记录在昇腾 310B 上适配 OpenHarmony 5.0.3、部署模型和开发胸片图像分析原型的过程。">
+  <meta property="og:image" content="https://rayawa.top/static/resources/social/zh/QiZhi01.jpg">
+  <meta property="og:image:secure_url" content="https://rayawa.top/static/resources/social/zh/QiZhi01.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="基于启智01与开源鸿蒙5.0.3的肺炎病灶检测 — 肺部与处理器示意图">
+  <meta property="article:author" content="https://rayawa.top/">
+  <meta property="article:section" content="项目">
 
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@Rayawa">
+  <meta name="twitter:creator" content="@Rayawa">
   <meta name="twitter:url" content="https://rayawa.top/projects/QiZhi01.html">
   <meta name="twitter:title" content="基于启智01与开源鸿蒙5.0.3的肺炎病灶检测 | Ray Chen">
-  <meta name="twitter:description" content="在华为昇腾310B上移植OpenHarmony 5.0，并开发X光胸片AI辅助诊断应用。">
-  <meta name="twitter:image" content="https://rayawa.top/ray.jpg">
+  <meta name="twitter:description" content="启智 01 的系统移植与端侧推理项目，记录在昇腾 310B 上适配 OpenHarmony 5.0.3、部署模型和开发胸片图像分析原型的过程。">
+  <meta name="twitter:image" content="https://rayawa.top/static/resources/social/zh/QiZhi01.jpg">
+  <meta name="twitter:image:alt" content="基于启智01与开源鸿蒙5.0.3的肺炎病灶检测 — 肺部与处理器示意图">
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;family=JetBrains+Mono:wght@300;400;500&amp;display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"WebPage","@id":"https://rayawa.top/projects/QiZhi01.html#webpage","url":"https://rayawa.top/projects/QiZhi01.html","name":"基于启智01与开源鸿蒙5.0.3的肺炎病灶检测 | Ray Chen","description":"启智 01 的系统移植与端侧推理项目，记录在昇腾 310B 上适配 OpenHarmony 5.0.3、部署模型和开发胸片图像分析原型的过程。","inLanguage":"zh-CN","isPartOf":{"@type":"WebSite","@id":"https://rayawa.top/#website","name":"Ray Chen's Website","url":"https://rayawa.top/"},"author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://rayawa.top/static/resources/social/zh/QiZhi01.jpg","width":1200,"height":630,"caption":"基于启智01与开源鸿蒙5.0.3的肺炎病灶检测 — 肺部与处理器示意图"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://rayawa.top/"},{"@type":"ListItem","position":2,"name":"基于启智01与开源鸿蒙5.0.3的肺炎病灶检测","item":"https://rayawa.top/projects/QiZhi01.html"}]},"mainEntity":{"@type":"TechArticle","headline":"基于启智01与开源鸿蒙5.0.3的肺炎病灶检测","image":"https://rayawa.top/static/resources/social/zh/QiZhi01.jpg","author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"inLanguage":"zh-CN","mainEntityOfPage":"https://rayawa.top/projects/QiZhi01.html"}}
+  </script>
+  <!-- /site-meta -->
+
+  <link rel="preload" as="font" href="/static/vendor/inter/inter-latin-wght-normal.woff2" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/static/vendor/fontawesome/css/all.min.css">
   <link rel="stylesheet" href="/static/css/common.css">
   <link rel="stylesheet" href="/static/css/subpage.css">
   <link rel="stylesheet" href="/static/css/project-layout.css">
   <link rel="stylesheet" href="/static/css/project-editorial.css">
-
-  <meta name="theme-color" content="#0b1325">
-  <link rel="icon" type="image/x-icon" href="/favicon.ico">
+  <link rel="stylesheet" href="/static/css/portfolio.css">
 </head>
-<body class="project-editorial">
+<body class="project-editorial portfolio page-qizhi">
   <div id="site-navbar"></div>
   <script src="/static/js/navbar.js"></script>
-  <div id="particles-js"></div>
+  <div id="particles-js" aria-hidden="true"></div>
 
   <main class="page project-page pe-page">
-    <nav class="pe-breadcrumb" aria-label="面包屑导航">
+    <nav class="pe-breadcrumb story-trail" aria-label="面包屑导航">
       <a href="../index.html#projects">项目</a>
       <span>/</span>
       <span>鸿蒙与昇腾</span>
       <span>/</span>
       <span>启智01 肺炎病灶检测</span>
-    </nav>
+    <span class="folio-number" aria-hidden="true">05 / 25</span></nav>
 
-    <header class="pe-hero">
-      <div class="pe-hero-main">
+    <header class="story-hero with-media" data-title="long">
+      <div class="pe-hero-main story-copy">
         <span class="pe-category-label">昇腾 AI 全栈 · OpenHarmony 系统移植</span>
         <h1>基于启智01与开源鸿蒙5.0.3的肺炎病灶检测</h1>
         <p class="pe-hero-sub">在昇腾 310B 硬件上完成 OpenHarmony 系统适配，并跑通端侧 NPU 视觉推理</p>
@@ -78,6 +95,7 @@
           </div>
         </div>
       </div>
+      <figure class="story-visual"><img src="/static/resources/main_page/ascend310.png" alt="" decoding="async"></figure>
     </header>
 
     <section class="pe-overview-bar" aria-label="技术栈与标签纵览">
@@ -172,7 +190,7 @@
 
       <div class="pe-card-box" style="margin-bottom:1.25rem;">
         <h3>五分类目标检测</h3>
-        <p style="margin:0 0 0.85rem;color:var(--pe-muted);font-size:0.9rem;line-height:1.7;">利用 YOLOv5s 对输入的胸部 X 光图片执行目标检测与置信度过滤，区分以下五类状况：</p>
+        <p style="margin:0 0 0.85rem; font-size:0.9rem; line-height:1.7;">利用 YOLOv5s 对输入的胸部 X 光图片执行目标检测与置信度过滤，区分以下五类状况：</p>
         <div class="pe-tag-list">
           <span class="pe-tag is-key">细菌性肺炎</span>
           <span class="pe-tag is-key">病毒性肺炎</span>
@@ -261,12 +279,22 @@
       演示用途说明：页面涉及的胸片五分类模型与界面仅用于验证和演示昇腾 310B 板端推理链路，不用于任何临床医学诊断。
     </aside>
 
-    <div class="bottombar" style="margin-top:2.5rem;"><a href="../index.html#projects"><i class="fas fa-arrow-left"></i> 返回项目列表</a></div>
+    <nav class="bottombar project-navigation" aria-label="浏览项目">
+      <a class="story-neighbor" rel="prev" href="ElvaCos.html">
+        <span>← 上一个项目</span>
+        <strong>绮秀 ElvaCos</strong>
+      </a>
+      <a href="../index.html#projects"><i class="fas fa-arrow-left"></i> 返回项目列表</a>
+      <a class="story-neighbor" rel="next" href="SmartShed.html">
+        <span>下一个项目 →</span>
+        <strong>基于Hi3861的智慧大棚系统</strong>
+      </a>
+    </nav>
   </main>
 
   <div id="site-footer"></div>
   <script src="/static/js/footer.js"></script>
   <script src="/static/vendor/particles.js/particles.min.js"></script>
-  <script src="/static/js/common.js?v=20261122-editorial"></script>
+  <script src="/static/js/common.js?v=20261226"></script>
 </body>
 </html>

@@ -153,8 +153,10 @@
             var top = parseFloat(getComputedStyle(nav).top) || 0;
             var padding = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
             page.style.setProperty('--pe-toc-offset', nav.offsetHeight + Math.max(0, top - padding) + 'px');
-            var margin = parseFloat(getComputedStyle(chapters[0].section).scrollMarginTop) || 0;
-            readingLine = padding + margin + 3;
+            // The section offset includes a 1rem gap below the sticky chapter bar.
+            // Firefox can return the previous computed margin during a resize callback.
+            var gap = parseFloat(getComputedStyle(document.documentElement).fontSize);
+            readingLine = Math.max(top, padding) + nav.offsetHeight + gap + 3;
             queueUpdate();
         }
 
