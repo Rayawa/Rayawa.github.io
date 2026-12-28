@@ -8,6 +8,10 @@
 
 桌面端的侧栏和图片跟随文档滚动。可悬停的精确指针在宽度至少 960 px、高度至少 680 px 时采用并排项目预览。触屏或短屏仍在每条标题旁显示封面。900 px 及以下的自述改为单列，800 px 及以下使用折叠菜单，700 px 及以下的项目网格改为单列。分类控件以各语言的实际文字宽度决定是否使用系统选单。
 
+## 积分计算器
+
+[三语模板](../_tools/planner.cjs)提供赛季默认值、段位分界和界面文字，修改后运行 `node _tools/metadata.cjs`。页面脚本沿用 `idvRankHistory` 数组，新建的清零记录可单独删除。有效赛季设置存入 `idvRankPlan`。禁用存储或无法读取旧数据时只在内存计算，不覆盖原记录。天数按本地日历计算，保留原版起止日期，结束当天记为 0 天。
+
 ## 维护每页的分享信息
 
 1. 在各语言 HTML 的 `<head>` 中修改 `<title>`、`description` 和 `keywords`，保留 `site-meta` 注释边界。维护项目页时，中文、英文和法文使用相同的文件名和相对目录。
@@ -34,6 +38,7 @@ export PLAYWRIGHT_BROWSERS_PATH="$TOOLS_DIR/browsers"
 "$TOOLS_DIR/node_modules/.bin/playwright-core" install chromium webkit firefox
 node _tools/browser-smoke.cjs
 node _tools/input-smoke.cjs
+node _tools/planner-smoke.cjs
 node _tools/responsive.cjs chromium
 node _tools/responsive.cjs webkit
 node _tools/responsive.cjs firefox

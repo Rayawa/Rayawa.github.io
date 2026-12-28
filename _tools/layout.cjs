@@ -1,3 +1,5 @@
+const { planner } = require('./planner.cjs');
+
 // Render navigation at maintenance time. All languages and links are available
 // in the initial response, even with scripting or storage disabled.
 const strings = {
@@ -131,6 +133,7 @@ function layout(html, info, languages) {
         html = html.slice(0, index + start.length) + '\n  ' + markup + '\n  ' + html.slice(stop);
     }
     render('site-navigation', navigation(info, main, links));
+    if (info.name === 'idv') render('rank-planner', planner(info.lang.tag));
     // The full-screen interactive lesson has its own fixed action bar.
     if (info.name !== 'gene') render('site-directory', footer(info, links));
     return html;
