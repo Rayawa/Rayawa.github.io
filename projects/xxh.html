@@ -57,10 +57,8 @@
   <link rel="preload" as="font" href="/static/vendor/inter/inter-latin-wght-normal.woff2" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/static/css/icons.css">
   <link rel="stylesheet" href="/static/css/common.css">
-  <link rel="stylesheet" href="/static/css/subpage.css">
-  <link rel="stylesheet" href="/static/css/xxh.css">
-  <link rel="stylesheet" href="/static/css/project-layout.css">
   <link rel="stylesheet" href="/static/css/portfolio.css">
+  <link rel="stylesheet" href="/static/css/xxh.css">
 </head>
 <body class="portfolio page-xxh">
   <!-- site-navigation -->
@@ -99,8 +97,230 @@
   </div>
   <!-- /site-navigation -->
   <div id="particles-js" aria-hidden="true"></div>
-  <main class="page project-page pe-page" id="xxh-app" tabindex="-1"></main>
-  <div class="xxh-transition" id="xxh-transition"></div>
+  <!-- compatibility-quiz -->
+  <main class="page project-page" id="xxh-app" tabindex="-1">
+    <div id="xxh-intro">
+      <section class="xxh-landing">
+        <span class="project-category">网页</span>
+        <h1 tabindex="-1">xxh的感情契合度测试</h1>
+        <p>两个人在同一台设备上轮流匿名作答。答完两轮后，可以对照价值观、生活方式和附加议题三个维度的得分，查看总分与分项明细。</p>
+        <p class="xxh-privacy"><i class="fas fa-user-shield" aria-hidden="true"></i>答案只在当前页面处理，不会上传。</p>
+        <button class="btn" id="xxh-start" type="button" hidden><i class="fas fa-heart" aria-hidden="true"></i>开始测试</button>
+        <p id="xxh-fallback">请启用 JavaScript 并刷新页面后开始测试。</p>
+      </section>
+      <div class="bottombar"><a href="../index.html#projects"><i class="fas fa-arrow-left" aria-hidden="true"></i>返回项目列表</a></div>
+    </div>
+  </main>
+  <template id="xxh-round">
+    <form class="xxh-quiz" autocomplete="off" novalidate>
+      <header class="xxh-quiz-header">
+        <h1 tabindex="-1"></h1>
+        <button type="button" id="xxh-jump"><span id="xxh-progress-text"></span><span aria-hidden="true">↓</span></button>
+        <progress id="xxh-progress" value="0" aria-label="本轮已完成题数"></progress>
+      </header>
+      <section class="xxh-section" data-max="40">
+          <h2>价值观</h2>
+          <div class="xxh-module" data-take="2">
+            <h3>核心价值观</h3>
+            <div class="xxh-question" data-type="keyword">
+              <label class="xxh-q-text" for="xxh-baseValue-0">请对"事业，家庭，自我成长"进行排序（直接输入排序结果，如：家庭&gt;事业&gt;自我成长）</label>
+              <input id="xxh-baseValue-0" type="text" class="xxh-input" maxlength="50" placeholder="请输入" required aria-describedby="xxh-err-xxh-baseValue-0"><p class="xxh-error" id="xxh-err-xxh-baseValue-0"></p>
+            </div>
+            <fieldset class="xxh-question" data-type="fixed_2">
+              <legend class="xxh-q-text">是否想要孩子</legend>
+              <div class="xxh-options">
+                <label class="xxh-option"><input type="radio" name="xxh-baseValue-1" value="0" required aria-describedby="xxh-err-xxh-baseValue-1"><span>是</span></label>
+                <label class="xxh-option"><input type="radio" name="xxh-baseValue-1" value="1" required aria-describedby="xxh-err-xxh-baseValue-1"><span>否</span></label>
+              </div><p class="xxh-error" id="xxh-err-xxh-baseValue-1"></p>
+            </fieldset>
+            <div class="xxh-question" data-type="keyword">
+              <label class="xxh-q-text" for="xxh-baseValue-2">对未来定居城市的规划（请简要回答，如南方小城市等）</label>
+              <input id="xxh-baseValue-2" type="text" class="xxh-input" maxlength="50" placeholder="请输入" required aria-describedby="xxh-err-xxh-baseValue-2"><p class="xxh-error" id="xxh-err-xxh-baseValue-2"></p>
+            </div>
+          </div>
+          <div class="xxh-module" data-take="2">
+            <h3>金钱观</h3>
+            <fieldset class="xxh-question" data-type="fixed_3">
+              <legend class="xxh-q-text">请选择你的消费理念</legend>
+              <div class="xxh-options">
+                <label class="xxh-option"><input type="radio" name="xxh-money-0" value="0" required aria-describedby="xxh-err-xxh-money-0"><span>节俭</span></label>
+                <label class="xxh-option"><input type="radio" name="xxh-money-0" value="1" required aria-describedby="xxh-err-xxh-money-0"><span>适度享受</span></label>
+                <label class="xxh-option"><input type="radio" name="xxh-money-0" value="2" required aria-describedby="xxh-err-xxh-money-0"><span>超前享受</span></label>
+              </div><p class="xxh-error" id="xxh-err-xxh-money-0"></p>
+            </fieldset>
+            <fieldset class="xxh-question" data-type="fixed_2">
+              <legend class="xxh-q-text">对储蓄与投资的态度</legend>
+              <div class="xxh-options">
+                <label class="xxh-option"><input type="radio" name="xxh-money-1" value="0" required aria-describedby="xxh-err-xxh-money-1"><span>支持</span></label>
+                <label class="xxh-option"><input type="radio" name="xxh-money-1" value="1" required aria-describedby="xxh-err-xxh-money-1"><span>不支持</span></label>
+              </div><p class="xxh-error" id="xxh-err-xxh-money-1"></p>
+            </fieldset>
+            <fieldset class="xxh-question" data-type="fixed_3">
+              <legend class="xxh-q-text">请选择金钱的支配权方式</legend>
+              <div class="xxh-options">
+                <label class="xxh-option"><input type="radio" name="xxh-money-2" value="0" required aria-describedby="xxh-err-xxh-money-2"><span>AA</span></label>
+                <label class="xxh-option"><input type="radio" name="xxh-money-2" value="1" required aria-describedby="xxh-err-xxh-money-2"><span>共同账户</span></label>
+                <label class="xxh-option"><input type="radio" name="xxh-money-2" value="2" required aria-describedby="xxh-err-xxh-money-2"><span>一方管理</span></label>
+              </div><p class="xxh-error" id="xxh-err-xxh-money-2"></p>
+            </fieldset>
+          </div>
+          <div class="xxh-module" data-take="2">
+            <h3>边界感</h3>
+            <div class="xxh-question" data-type="keyword">
+              <label class="xxh-q-text" for="xxh-boundary-0">请描述你与原生家庭的关系（请简要回答，如十分和睦等）</label>
+              <input id="xxh-boundary-0" type="text" class="xxh-input" maxlength="50" placeholder="请输入" required aria-describedby="xxh-err-xxh-boundary-0"><p class="xxh-error" id="xxh-err-xxh-boundary-0"></p>
+            </div>
+            <fieldset class="xxh-question" data-type="fixed_2">
+              <legend class="xxh-q-text">是否介意对方有异性好友</legend>
+              <div class="xxh-options">
+                <label class="xxh-option"><input type="radio" name="xxh-boundary-1" value="0" required aria-describedby="xxh-err-xxh-boundary-1"><span>是</span></label>
+                <label class="xxh-option"><input type="radio" name="xxh-boundary-1" value="1" required aria-describedby="xxh-err-xxh-boundary-1"><span>否</span></label>
+              </div><p class="xxh-error" id="xxh-err-xxh-boundary-1"></p>
+            </fieldset>
+            <fieldset class="xxh-question" data-type="num100">
+              <legend class="xxh-q-text">请输入你独处与陪伴的需求比例（两个和为100的数字）</legend>
+              <div class="xxh-num100">
+                <label class="xxh-ratio">独处
+                  <span><input class="xxh-input xxh-num100-a" type="number" inputmode="numeric" min="0" max="100" placeholder="0" required aria-describedby="xxh-err-xxh-boundary-2"> %</span>
+                </label>
+                <label class="xxh-ratio">陪伴
+                  <span><input class="xxh-input xxh-num100-b" type="number" inputmode="numeric" min="0" max="100" placeholder="0" required aria-describedby="xxh-err-xxh-boundary-2"> %</span>
+                </label>
+              </div><p class="xxh-error" id="xxh-err-xxh-boundary-2"></p>
+            </fieldset>
+          </div>
+          <div class="xxh-module" data-take="0">
+            <h3>冲突处理</h3>
+            <fieldset class="xxh-question" data-type="fixed_3">
+              <legend class="xxh-q-text">遇到矛盾时，你会选择哪种方式？</legend>
+              <div class="xxh-options">
+                <label class="xxh-option"><input type="radio" name="xxh-conflict-0" value="0" required aria-describedby="xxh-err-xxh-conflict-0"><span>逃避冷战</span></label>
+                <label class="xxh-option"><input type="radio" name="xxh-conflict-0" value="1" required aria-describedby="xxh-err-xxh-conflict-0"><span>指责抱怨</span></label>
+                <label class="xxh-option"><input type="radio" name="xxh-conflict-0" value="2" required aria-describedby="xxh-err-xxh-conflict-0"><span>就事论事解决问题</span></label>
+              </div><p class="xxh-error" id="xxh-err-xxh-conflict-0"></p>
+            </fieldset>
+          </div>
+        </section>
+      <section class="xxh-section" data-max="40">
+          <h2>生活方式</h2>
+          <div class="xxh-module" data-take="2">
+            <h3>作息习惯</h3>
+            <fieldset class="xxh-question" data-type="fixed_3">
+              <legend class="xxh-q-text">你的作息类型</legend>
+              <div class="xxh-options">
+                <label class="xxh-option"><input type="radio" name="xxh-routine-0" value="0" required aria-describedby="xxh-err-xxh-routine-0"><span>早睡早起</span></label>
+                <label class="xxh-option"><input type="radio" name="xxh-routine-0" value="1" required aria-describedby="xxh-err-xxh-routine-0"><span>熬夜党</span></label>
+                <label class="xxh-option"><input type="radio" name="xxh-routine-0" value="2" required aria-describedby="xxh-err-xxh-routine-0"><span>任意固定作息</span></label>
+              </div><p class="xxh-error" id="xxh-err-xxh-routine-0"></p>
+            </fieldset>
+            <fieldset class="xxh-question" data-type="fixed_2">
+              <legend class="xxh-q-text">你的生活整洁度</legend>
+              <div class="xxh-options">
+                <label class="xxh-option"><input type="radio" name="xxh-routine-1" value="0" required aria-describedby="xxh-err-xxh-routine-1"><span>爱干净</span></label>
+                <label class="xxh-option"><input type="radio" name="xxh-routine-1" value="1" required aria-describedby="xxh-err-xxh-routine-1"><span>较随性</span></label>
+              </div><p class="xxh-error" id="xxh-err-xxh-routine-1"></p>
+            </fieldset>
+            <div class="xxh-question" data-type="keyword">
+              <label class="xxh-q-text" for="xxh-routine-2">你的饮食口味偏好（请简要回答，如喜欢甜食等）</label>
+              <input id="xxh-routine-2" type="text" class="xxh-input" maxlength="50" placeholder="请输入" required aria-describedby="xxh-err-xxh-routine-2"><p class="xxh-error" id="xxh-err-xxh-routine-2"></p>
+            </div>
+          </div>
+          <div class="xxh-module" data-take="0">
+            <h3>兴趣社交</h3>
+            <fieldset class="xxh-question" data-type="fixed_2">
+              <legend class="xxh-q-text">你的休闲倾向</legend>
+              <div class="xxh-options">
+                <label class="xxh-option"><input type="radio" name="xxh-hobby-0" value="0" required aria-describedby="xxh-err-xxh-hobby-0"><span>宅家</span></label>
+                <label class="xxh-option"><input type="radio" name="xxh-hobby-0" value="1" required aria-describedby="xxh-err-xxh-hobby-0"><span>外出</span></label>
+              </div><p class="xxh-error" id="xxh-err-xxh-hobby-0"></p>
+            </fieldset>
+            <div class="xxh-question" data-type="num_single">
+              <label class="xxh-q-text" for="xxh-hobby-1">社交平台好友数量</label>
+              <input id="xxh-hobby-1" type="number" class="xxh-input xxh-input-num" min="0" inputmode="numeric" placeholder="0" required aria-describedby="xxh-err-xxh-hobby-1"><p class="xxh-error" id="xxh-err-xxh-hobby-1"></p>
+            </div>
+            <div class="xxh-question" data-type="num_single">
+              <label class="xxh-q-text" for="xxh-hobby-2">常用社交平台数量</label>
+              <input id="xxh-hobby-2" type="number" class="xxh-input xxh-input-num" min="0" inputmode="numeric" placeholder="0" required aria-describedby="xxh-err-xxh-hobby-2"><p class="xxh-error" id="xxh-err-xxh-hobby-2"></p>
+            </div>
+            <div class="xxh-question" data-type="num_single">
+              <label class="xxh-q-text" for="xxh-hobby-3">经常见面的朋友数量</label>
+              <input id="xxh-hobby-3" type="number" class="xxh-input xxh-input-num" min="0" inputmode="numeric" placeholder="0" required aria-describedby="xxh-err-xxh-hobby-3"><p class="xxh-error" id="xxh-err-xxh-hobby-3"></p>
+            </div>
+            <div class="xxh-question" data-type="activity_keyword">
+              <label class="xxh-q-text" for="xxh-hobby-4">常参与的活动（请简要回答，如参加体育运动等）</label>
+              <input id="xxh-hobby-4" type="text" class="xxh-input" maxlength="50" placeholder="请输入" required aria-describedby="xxh-err-xxh-hobby-4"><p class="xxh-error" id="xxh-err-xxh-hobby-4"></p>
+            </div>
+          </div>
+          <div class="xxh-module" data-take="0">
+            <h3>情绪处理</h3>
+            <fieldset class="xxh-question" data-type="fixed_2">
+              <legend class="xxh-q-text">面对挫折压力的情绪处理方式</legend>
+              <div class="xxh-options">
+                <label class="xxh-option"><input type="radio" name="xxh-emotion-0" value="0" required aria-describedby="xxh-err-xxh-emotion-0"><span>自我消化</span></label>
+                <label class="xxh-option"><input type="radio" name="xxh-emotion-0" value="1" required aria-describedby="xxh-err-xxh-emotion-0"><span>寻求朋友安慰</span></label>
+              </div><p class="xxh-error" id="xxh-err-xxh-emotion-0"></p>
+            </fieldset>
+          </div>
+        </section>
+      <section class="xxh-section" data-max="20">
+          <h2>附加议题</h2>
+          <div class="xxh-module" data-take="0">
+            <h3>社会议题</h3>
+            <div class="xxh-question" data-type="add_topic_keyword">
+              <label class="xxh-q-text" for="xxh-social-0">对彩礼的看法（请简要回答）</label>
+              <input id="xxh-social-0" type="text" class="xxh-input" maxlength="50" placeholder="请输入" required aria-describedby="xxh-err-xxh-social-0"><p class="xxh-error" id="xxh-err-xxh-social-0"></p>
+            </div>
+            <div class="xxh-question" data-type="add_topic_keyword">
+              <label class="xxh-q-text" for="xxh-social-1">对职场内卷的看法（请简要回答）</label>
+              <input id="xxh-social-1" type="text" class="xxh-input" maxlength="50" placeholder="请输入" required aria-describedby="xxh-err-xxh-social-1"><p class="xxh-error" id="xxh-err-xxh-social-1"></p>
+            </div>
+            <div class="xxh-question" data-type="add_topic_keyword">
+              <label class="xxh-q-text" for="xxh-social-2">对赡养老人的看法（请简要回答）</label>
+              <input id="xxh-social-2" type="text" class="xxh-input" maxlength="50" placeholder="请输入" required aria-describedby="xxh-err-xxh-social-2"><p class="xxh-error" id="xxh-err-xxh-social-2"></p>
+            </div>
+          </div>
+          <div class="xxh-module" data-take="0">
+            <h3>相互评价</h3>
+            <div class="xxh-question" data-type="add_evaluate_keyword">
+              <label class="xxh-q-text" for="xxh-evaluate-0">对对方的简短评价（可从性格、样貌、品行等角度回答）</label>
+              <input id="xxh-evaluate-0" type="text" class="xxh-input" maxlength="50" placeholder="请输入" required aria-describedby="xxh-err-xxh-evaluate-0"><p class="xxh-error" id="xxh-err-xxh-evaluate-0"></p>
+            </div>
+          </div>
+        </section>
+      <div class="xxh-actions">
+        <button class="btn" type="submit" id="xxh-submit"><i class="fas fa-paper-plane" aria-hidden="true"></i>提交本轮</button>
+      </div>
+    </form>
+  </template>
+  <template id="xxh-transition">
+    <section class="xxh-transition">
+      <i class="fas fa-user-shield" aria-hidden="true"></i>
+      <h1 tabindex="-1">第一轮完成，请将设备交给 B。</h1>
+      <button class="btn" type="button" id="xxh-ready"><i class="fas fa-play" aria-hidden="true"></i>继续</button>
+    </section>
+  </template>
+  <template id="xxh-result">
+    <section class="xxh-results">
+      <h1 tabindex="-1">结果总览</h1>
+      <div class="xxh-result-hero">
+        <div class="xxh-score-circle">
+          <svg viewBox="0 0 120 120" aria-hidden="true" fill="none" stroke-width="6">
+            <circle cx="60" cy="60" r="54" stroke="var(--home-line)"></circle>
+            <circle cx="60" cy="60" r="54" stroke="var(--home-accent)" class="xxh-score-ring" pathLength="100" stroke-dasharray="100" transform="rotate(-90 60 60)"></circle>
+          </svg>
+          <div class="xxh-score-text"><strong class="xxh-score-num"></strong><span>/ 100</span></div>
+        </div>
+        <dl class="xxh-dim-scores"></dl>
+      </div>
+      <h2>分项明细</h2>
+      <dl class="xxh-detail-grid"></dl>
+      <div class="xxh-actions">
+        <button class="btn" type="button" id="xxh-retry"><i class="fas fa-redo" aria-hidden="true"></i>重新测试</button>
+      </div>
+    </section>
+  </template>
+  <script id="xxh-config" type="application/json">{"rounds":["第 1 轮：A","第 2 轮：B"],"required":"请先完成该题","ratio":"请输入两个和为 100 的非负整数。","integer":"请输入非负整数","length":"请输入简短回答（最多 50 字）","refresh":"当前答案将丢失，确定刷新页面吗？","next":"跳到第一道未完成的题","finish":"跳到提交按钮","keywords":{"南方":["南方","江南","华南","华东"],"北方":["北方","华北","东北","西北"],"城市":["城市","都市","市区","北京","老家"],"乡村":["乡村","农村","乡下","田园"],"和睦":["和睦","融洽","亲密","和谐"],"矛盾":["矛盾","紧张","疏远","不和"],"事业":["事业"],"家庭":["家庭"],"自我成长":["自我成长"],"辣":["辣","麻辣","香辣","川湘"],"甜":["甜","甜品","甜口","江浙"],"淡":["淡","清淡","鲜","粤菜"],"咸":["咸","重盐","鲁菜"],"体育运动":["体育运动","篮球","跑步","健身","羽毛球","足球","乒乓球","排球","游泳","泰拳"],"文艺娱乐":["文艺娱乐","看电影","追剧","听歌","阅读","书法"],"手工创作":["手工创作","手作","DIY","陶艺","折纸"],"学术研究":["学术研究","学术讨论","科研","论文","学习"],"cosplay":["cosplay","漫展","二次元","cos"],"聚餐探店":["聚餐探店","吃饭","探店","美食","聚餐"],"户外游玩":["户外游玩","爬山","露营","徒步","旅行"],"支持":["支持","赞同","认可","应该"],"反对":["反对","抵制","拒绝","没必要"],"中立":["中立","随缘","无所谓","不表态"],"量力":["量力","适度","看情况","根据条件"],"无奈":["无奈","被迫","没办法","身不由己"],"必须":["必须","义务","责任","理所当然"],"共同":["共同","一起","全家","共同承担"],"温柔":["温柔","温和","体贴","暖心"],"开朗":["开朗","活泼","外向","阳光"],"沉稳":["沉稳","稳重","内敛","成熟"],"真诚":["真诚","诚恳","实在","坦率"],"帅气":["帅气","好看","颜值高","养眼"],"漂亮":["漂亮","美丽","好看","颜值高"],"善良":["善良","心软","有爱心","体贴"]}}</script>
+  <!-- /compatibility-quiz -->
   <!-- site-directory -->
   <footer class="footer" id="site-footer">
     <div class="container">

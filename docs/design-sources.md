@@ -12,6 +12,8 @@
 
 留言反馈参考 [WAI 的表单通知示例](https://www.w3.org/WAI/tutorials/forms/notifications/)和 [ARIA22 状态区域](https://www.w3.org/WAI/WCAG22/Techniques/aria/ARIA22)。提交结果显示在表单旁，读屏软件能收到状态变化，读者可以继续编辑。
 
+双人问卷对照 [GOV.UK 单选示例](https://design-system.service.gov.uk/components/radios/)、[组件模板](https://github.com/alphagov/govuk-frontend/blob/main/packages/govuk-frontend/src/govuk/components/radios/template.njk)和 [WAI 的表单分组说明](https://www.w3.org/WAI/tutorials/forms/grouping/)。选择题和比例题使用字段组及题干，错误提示关联到输入框。进度区可直接跳到未作答的题目。
+
 本轮仅对照版面和实现思路，未引入上述项目的新代码、图片或运行依赖。旧版本的下载包及许可记录如下。
 
 ## 既有设计来源

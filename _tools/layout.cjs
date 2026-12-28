@@ -1,3 +1,4 @@
+const { quiz } = require('./quiz.cjs');
 const { planner } = require('./planner.cjs');
 
 // Render navigation at maintenance time. All languages and links are available
@@ -143,8 +144,6 @@ function footer({name, lang}, links) {
 
 function layout(html, info, languages) {
     if (info.isolated) return html;
-    const main = html.match(/<main\b[^>]*\bid="([^"]+)"/)?.[1];
-    if (!main) throw new Error(`Missing main id on ${info.file}`);
     const links = translations(info, languages);
     function render(slot, markup) {
         const start = `<!-- ${slot} -->`;
@@ -154,6 +153,9 @@ function layout(html, info, languages) {
         if (index < 0 || stop < 0) throw new Error(`Missing ${slot} on ${info.file}`);
         html = html.slice(0, index + start.length) + '\n  ' + markup + '\n  ' + html.slice(stop);
     }
+    if (info.name === 'xxh') render('compatibility-quiz', quiz(info.lang.tag));
+    const main = html.match(/<main\b[^>]*\bid="([^"]+)"/)?.[1];
+    if (!main) throw new Error(`Missing main id on ${info.file}`);
     render('site-navigation', navigation(info, main, links));
     if (info.name === 'idv') render('rank-planner', planner(info.lang.tag));
     // The full-screen interactive lesson has its own fixed action bar.

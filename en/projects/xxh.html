@@ -57,10 +57,8 @@
   <link rel="preload" as="font" href="/static/vendor/inter/inter-latin-wght-normal.woff2" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/static/css/icons.css">
   <link rel="stylesheet" href="/static/css/common.css">
-  <link rel="stylesheet" href="/static/css/subpage.css">
-  <link rel="stylesheet" href="/static/css/xxh.css">
-  <link rel="stylesheet" href="/static/css/project-layout.css">
   <link rel="stylesheet" href="/static/css/portfolio.css">
+  <link rel="stylesheet" href="/static/css/xxh.css">
 </head>
 <body class="portfolio page-xxh">
   <!-- site-navigation -->
@@ -99,8 +97,230 @@
   </div>
   <!-- /site-navigation -->
   <div id="particles-js" aria-hidden="true"></div>
-  <main class="page project-page pe-page" id="xxh-app" tabindex="-1"></main>
-  <div class="xxh-transition" id="xxh-transition"></div>
+  <!-- compatibility-quiz -->
+  <main class="page project-page" id="xxh-app" tabindex="-1">
+    <div id="xxh-intro">
+      <section class="xxh-landing">
+        <span class="project-category">Web</span>
+        <h1 tabindex="-1">Relationship Compatibility Test</h1>
+        <p>Take turns answering the same questions anonymously on one device. You’ll see a joint score and a breakdown covering values, lifestyle and other topics.</p>
+        <p class="xxh-privacy"><i class="fas fa-user-shield" aria-hidden="true"></i>Your answers stay on this page and are never uploaded.</p>
+        <button class="btn" id="xxh-start" type="button" hidden><i class="fas fa-heart" aria-hidden="true"></i>Start test</button>
+        <p id="xxh-fallback">Enable JavaScript and reload the page to start the test.</p>
+      </section>
+      <div class="bottombar"><a href="../index.html#projects"><i class="fas fa-arrow-left" aria-hidden="true"></i>Back to projects</a></div>
+    </div>
+  </main>
+  <template id="xxh-round">
+    <form class="xxh-quiz" autocomplete="off" novalidate>
+      <header class="xxh-quiz-header">
+        <h1 tabindex="-1"></h1>
+        <button type="button" id="xxh-jump"><span id="xxh-progress-text"></span><span aria-hidden="true">↓</span></button>
+        <progress id="xxh-progress" value="0" aria-label="Questions completed this round"></progress>
+      </header>
+      <section class="xxh-section" data-max="40">
+          <h2>Values</h2>
+          <div class="xxh-module" data-take="2">
+            <h3>Core values</h3>
+            <div class="xxh-question" data-type="keyword">
+              <label class="xxh-q-text" for="xxh-baseValue-0">Rank "career, family, self-growth" (enter ranking, e.g., family&gt;career&gt;self-growth)</label>
+              <input id="xxh-baseValue-0" type="text" class="xxh-input" maxlength="50" placeholder="Your answer" required aria-describedby="xxh-err-xxh-baseValue-0"><p class="xxh-error" id="xxh-err-xxh-baseValue-0"></p>
+            </div>
+            <fieldset class="xxh-question" data-type="fixed_2">
+              <legend class="xxh-q-text">Do you want children?</legend>
+              <div class="xxh-options">
+                <label class="xxh-option"><input type="radio" name="xxh-baseValue-1" value="0" required aria-describedby="xxh-err-xxh-baseValue-1"><span>Yes</span></label>
+                <label class="xxh-option"><input type="radio" name="xxh-baseValue-1" value="1" required aria-describedby="xxh-err-xxh-baseValue-1"><span>No</span></label>
+              </div><p class="xxh-error" id="xxh-err-xxh-baseValue-1"></p>
+            </fieldset>
+            <div class="xxh-question" data-type="keyword">
+              <label class="xxh-q-text" for="xxh-baseValue-2">Future city settlement plan (brief answer, e.g., small southern city)</label>
+              <input id="xxh-baseValue-2" type="text" class="xxh-input" maxlength="50" placeholder="Your answer" required aria-describedby="xxh-err-xxh-baseValue-2"><p class="xxh-error" id="xxh-err-xxh-baseValue-2"></p>
+            </div>
+          </div>
+          <div class="xxh-module" data-take="2">
+            <h3>Money</h3>
+            <fieldset class="xxh-question" data-type="fixed_3">
+              <legend class="xxh-q-text">Choose your spending philosophy</legend>
+              <div class="xxh-options">
+                <label class="xxh-option"><input type="radio" name="xxh-money-0" value="0" required aria-describedby="xxh-err-xxh-money-0"><span>Frugal</span></label>
+                <label class="xxh-option"><input type="radio" name="xxh-money-0" value="1" required aria-describedby="xxh-err-xxh-money-0"><span>Moderate enjoyment</span></label>
+                <label class="xxh-option"><input type="radio" name="xxh-money-0" value="2" required aria-describedby="xxh-err-xxh-money-0"><span>Advance enjoyment</span></label>
+              </div><p class="xxh-error" id="xxh-err-xxh-money-0"></p>
+            </fieldset>
+            <fieldset class="xxh-question" data-type="fixed_2">
+              <legend class="xxh-q-text">Attitude toward savings &amp; investment</legend>
+              <div class="xxh-options">
+                <label class="xxh-option"><input type="radio" name="xxh-money-1" value="0" required aria-describedby="xxh-err-xxh-money-1"><span>Support</span></label>
+                <label class="xxh-option"><input type="radio" name="xxh-money-1" value="1" required aria-describedby="xxh-err-xxh-money-1"><span>Oppose</span></label>
+              </div><p class="xxh-error" id="xxh-err-xxh-money-1"></p>
+            </fieldset>
+            <fieldset class="xxh-question" data-type="fixed_3">
+              <legend class="xxh-q-text">Choose your money management style</legend>
+              <div class="xxh-options">
+                <label class="xxh-option"><input type="radio" name="xxh-money-2" value="0" required aria-describedby="xxh-err-xxh-money-2"><span>Split (AA)</span></label>
+                <label class="xxh-option"><input type="radio" name="xxh-money-2" value="1" required aria-describedby="xxh-err-xxh-money-2"><span>Joint account</span></label>
+                <label class="xxh-option"><input type="radio" name="xxh-money-2" value="2" required aria-describedby="xxh-err-xxh-money-2"><span>One manages</span></label>
+              </div><p class="xxh-error" id="xxh-err-xxh-money-2"></p>
+            </fieldset>
+          </div>
+          <div class="xxh-module" data-take="2">
+            <h3>Boundaries</h3>
+            <div class="xxh-question" data-type="keyword">
+              <label class="xxh-q-text" for="xxh-boundary-0">Describe your relationship with your family of origin (brief answer, e.g., very harmonious)</label>
+              <input id="xxh-boundary-0" type="text" class="xxh-input" maxlength="50" placeholder="Your answer" required aria-describedby="xxh-err-xxh-boundary-0"><p class="xxh-error" id="xxh-err-xxh-boundary-0"></p>
+            </div>
+            <fieldset class="xxh-question" data-type="fixed_2">
+              <legend class="xxh-q-text">Do you mind your partner having opposite-sex friends?</legend>
+              <div class="xxh-options">
+                <label class="xxh-option"><input type="radio" name="xxh-boundary-1" value="0" required aria-describedby="xxh-err-xxh-boundary-1"><span>Yes</span></label>
+                <label class="xxh-option"><input type="radio" name="xxh-boundary-1" value="1" required aria-describedby="xxh-err-xxh-boundary-1"><span>No</span></label>
+              </div><p class="xxh-error" id="xxh-err-xxh-boundary-1"></p>
+            </fieldset>
+            <fieldset class="xxh-question" data-type="num100">
+              <legend class="xxh-q-text">Enter your alone vs. together time ratio (two numbers summing to 100)</legend>
+              <div class="xxh-num100">
+                <label class="xxh-ratio">Alone
+                  <span><input class="xxh-input xxh-num100-a" type="number" inputmode="numeric" min="0" max="100" placeholder="0" required aria-describedby="xxh-err-xxh-boundary-2"> %</span>
+                </label>
+                <label class="xxh-ratio">Together
+                  <span><input class="xxh-input xxh-num100-b" type="number" inputmode="numeric" min="0" max="100" placeholder="0" required aria-describedby="xxh-err-xxh-boundary-2"> %</span>
+                </label>
+              </div><p class="xxh-error" id="xxh-err-xxh-boundary-2"></p>
+            </fieldset>
+          </div>
+          <div class="xxh-module" data-take="0">
+            <h3>Conflict</h3>
+            <fieldset class="xxh-question" data-type="fixed_3">
+              <legend class="xxh-q-text">When facing conflict, which approach do you take?</legend>
+              <div class="xxh-options">
+                <label class="xxh-option"><input type="radio" name="xxh-conflict-0" value="0" required aria-describedby="xxh-err-xxh-conflict-0"><span>Avoid &amp; cold war</span></label>
+                <label class="xxh-option"><input type="radio" name="xxh-conflict-0" value="1" required aria-describedby="xxh-err-xxh-conflict-0"><span>Blame &amp; complain</span></label>
+                <label class="xxh-option"><input type="radio" name="xxh-conflict-0" value="2" required aria-describedby="xxh-err-xxh-conflict-0"><span>Focus on solving</span></label>
+              </div><p class="xxh-error" id="xxh-err-xxh-conflict-0"></p>
+            </fieldset>
+          </div>
+        </section>
+      <section class="xxh-section" data-max="40">
+          <h2>Lifestyle</h2>
+          <div class="xxh-module" data-take="2">
+            <h3>Daily routine</h3>
+            <fieldset class="xxh-question" data-type="fixed_3">
+              <legend class="xxh-q-text">Your sleep schedule type</legend>
+              <div class="xxh-options">
+                <label class="xxh-option"><input type="radio" name="xxh-routine-0" value="0" required aria-describedby="xxh-err-xxh-routine-0"><span>Early bird</span></label>
+                <label class="xxh-option"><input type="radio" name="xxh-routine-0" value="1" required aria-describedby="xxh-err-xxh-routine-0"><span>Night owl</span></label>
+                <label class="xxh-option"><input type="radio" name="xxh-routine-0" value="2" required aria-describedby="xxh-err-xxh-routine-0"><span>Fixed schedule</span></label>
+              </div><p class="xxh-error" id="xxh-err-xxh-routine-0"></p>
+            </fieldset>
+            <fieldset class="xxh-question" data-type="fixed_2">
+              <legend class="xxh-q-text">Your tidiness level</legend>
+              <div class="xxh-options">
+                <label class="xxh-option"><input type="radio" name="xxh-routine-1" value="0" required aria-describedby="xxh-err-xxh-routine-1"><span>Clean</span></label>
+                <label class="xxh-option"><input type="radio" name="xxh-routine-1" value="1" required aria-describedby="xxh-err-xxh-routine-1"><span>Casual</span></label>
+              </div><p class="xxh-error" id="xxh-err-xxh-routine-1"></p>
+            </fieldset>
+            <div class="xxh-question" data-type="keyword">
+              <label class="xxh-q-text" for="xxh-routine-2">Your food taste preference (brief answer, e.g., sweet tooth)</label>
+              <input id="xxh-routine-2" type="text" class="xxh-input" maxlength="50" placeholder="Your answer" required aria-describedby="xxh-err-xxh-routine-2"><p class="xxh-error" id="xxh-err-xxh-routine-2"></p>
+            </div>
+          </div>
+          <div class="xxh-module" data-take="0">
+            <h3>Interests and friends</h3>
+            <fieldset class="xxh-question" data-type="fixed_2">
+              <legend class="xxh-q-text">Your leisure preference</legend>
+              <div class="xxh-options">
+                <label class="xxh-option"><input type="radio" name="xxh-hobby-0" value="0" required aria-describedby="xxh-err-xxh-hobby-0"><span>Homebody</span></label>
+                <label class="xxh-option"><input type="radio" name="xxh-hobby-0" value="1" required aria-describedby="xxh-err-xxh-hobby-0"><span>Outgoing</span></label>
+              </div><p class="xxh-error" id="xxh-err-xxh-hobby-0"></p>
+            </fieldset>
+            <div class="xxh-question" data-type="num_single">
+              <label class="xxh-q-text" for="xxh-hobby-1">Number of social media friends</label>
+              <input id="xxh-hobby-1" type="number" class="xxh-input xxh-input-num" min="0" inputmode="numeric" placeholder="0" required aria-describedby="xxh-err-xxh-hobby-1"><p class="xxh-error" id="xxh-err-xxh-hobby-1"></p>
+            </div>
+            <div class="xxh-question" data-type="num_single">
+              <label class="xxh-q-text" for="xxh-hobby-2">Number of social platforms used</label>
+              <input id="xxh-hobby-2" type="number" class="xxh-input xxh-input-num" min="0" inputmode="numeric" placeholder="0" required aria-describedby="xxh-err-xxh-hobby-2"><p class="xxh-error" id="xxh-err-xxh-hobby-2"></p>
+            </div>
+            <div class="xxh-question" data-type="num_single">
+              <label class="xxh-q-text" for="xxh-hobby-3">Number of friends you meet regularly</label>
+              <input id="xxh-hobby-3" type="number" class="xxh-input xxh-input-num" min="0" inputmode="numeric" placeholder="0" required aria-describedby="xxh-err-xxh-hobby-3"><p class="xxh-error" id="xxh-err-xxh-hobby-3"></p>
+            </div>
+            <div class="xxh-question" data-type="activity_keyword">
+              <label class="xxh-q-text" for="xxh-hobby-4">Activities you often participate in (brief answer)</label>
+              <input id="xxh-hobby-4" type="text" class="xxh-input" maxlength="50" placeholder="Your answer" required aria-describedby="xxh-err-xxh-hobby-4"><p class="xxh-error" id="xxh-err-xxh-hobby-4"></p>
+            </div>
+          </div>
+          <div class="xxh-module" data-take="0">
+            <h3>Emotional response</h3>
+            <fieldset class="xxh-question" data-type="fixed_2">
+              <legend class="xxh-q-text">How do you cope with stress and setbacks?</legend>
+              <div class="xxh-options">
+                <label class="xxh-option"><input type="radio" name="xxh-emotion-0" value="0" required aria-describedby="xxh-err-xxh-emotion-0"><span>Self-digest</span></label>
+                <label class="xxh-option"><input type="radio" name="xxh-emotion-0" value="1" required aria-describedby="xxh-err-xxh-emotion-0"><span>Seek friends' comfort</span></label>
+              </div><p class="xxh-error" id="xxh-err-xxh-emotion-0"></p>
+            </fieldset>
+          </div>
+        </section>
+      <section class="xxh-section" data-max="20">
+          <h2>Additional topics</h2>
+          <div class="xxh-module" data-take="0">
+            <h3>Social issues</h3>
+            <div class="xxh-question" data-type="add_topic_keyword">
+              <label class="xxh-q-text" for="xxh-social-0">Views on bride price / dowry (brief answer)</label>
+              <input id="xxh-social-0" type="text" class="xxh-input" maxlength="50" placeholder="Your answer" required aria-describedby="xxh-err-xxh-social-0"><p class="xxh-error" id="xxh-err-xxh-social-0"></p>
+            </div>
+            <div class="xxh-question" data-type="add_topic_keyword">
+              <label class="xxh-q-text" for="xxh-social-1">Views on workplace rat race (brief answer)</label>
+              <input id="xxh-social-1" type="text" class="xxh-input" maxlength="50" placeholder="Your answer" required aria-describedby="xxh-err-xxh-social-1"><p class="xxh-error" id="xxh-err-xxh-social-1"></p>
+            </div>
+            <div class="xxh-question" data-type="add_topic_keyword">
+              <label class="xxh-q-text" for="xxh-social-2">Views on elder care responsibility (brief answer)</label>
+              <input id="xxh-social-2" type="text" class="xxh-input" maxlength="50" placeholder="Your answer" required aria-describedby="xxh-err-xxh-social-2"><p class="xxh-error" id="xxh-err-xxh-social-2"></p>
+            </div>
+          </div>
+          <div class="xxh-module" data-take="0">
+            <h3>Mutual impressions</h3>
+            <div class="xxh-question" data-type="add_evaluate_keyword">
+              <label class="xxh-q-text" for="xxh-evaluate-0">Brief evaluation of your partner (personality, appearance, character, etc.)</label>
+              <input id="xxh-evaluate-0" type="text" class="xxh-input" maxlength="50" placeholder="Your answer" required aria-describedby="xxh-err-xxh-evaluate-0"><p class="xxh-error" id="xxh-err-xxh-evaluate-0"></p>
+            </div>
+          </div>
+        </section>
+      <div class="xxh-actions">
+        <button class="btn" type="submit" id="xxh-submit"><i class="fas fa-paper-plane" aria-hidden="true"></i>Submit this round</button>
+      </div>
+    </form>
+  </template>
+  <template id="xxh-transition">
+    <section class="xxh-transition">
+      <i class="fas fa-user-shield" aria-hidden="true"></i>
+      <h1 tabindex="-1">Round one is complete. Please hand the device to Person B.</h1>
+      <button class="btn" type="button" id="xxh-ready"><i class="fas fa-play" aria-hidden="true"></i>Continue</button>
+    </section>
+  </template>
+  <template id="xxh-result">
+    <section class="xxh-results">
+      <h1 tabindex="-1">Results overview</h1>
+      <div class="xxh-result-hero">
+        <div class="xxh-score-circle">
+          <svg viewBox="0 0 120 120" aria-hidden="true" fill="none" stroke-width="6">
+            <circle cx="60" cy="60" r="54" stroke="var(--home-line)"></circle>
+            <circle cx="60" cy="60" r="54" stroke="var(--home-accent)" class="xxh-score-ring" pathLength="100" stroke-dasharray="100" transform="rotate(-90 60 60)"></circle>
+          </svg>
+          <div class="xxh-score-text"><strong class="xxh-score-num"></strong><span>/ 100</span></div>
+        </div>
+        <dl class="xxh-dim-scores"></dl>
+      </div>
+      <h2>Scores by topic</h2>
+      <dl class="xxh-detail-grid"></dl>
+      <div class="xxh-actions">
+        <button class="btn" type="button" id="xxh-retry"><i class="fas fa-redo" aria-hidden="true"></i>Try again</button>
+      </div>
+    </section>
+  </template>
+  <script id="xxh-config" type="application/json">{"rounds":["Round 1: Person A","Round 2: Person B"],"required":"Please answer this question","ratio":"Enter two non-negative whole numbers that add up to 100.","integer":"Enter a non-negative integer","length":"Enter a short answer of at most 50 characters","refresh":"Your current answers will be lost. Refresh anyway?","next":"Go to the first unfinished question","finish":"Go to the submit button","keywords":{"south":["south","southern","warm","warmer"],"north":["north","northern","cold","colder"],"city":["city","urban","metropolitan","downtown"],"countryside":["countryside","rural","village","suburb"],"harmonious":["harmonious","close","loving","warm"],"conflict":["conflict","tense","distant","estranged"],"career":["career","work","job"],"family":["family","home"],"self-growth":["self-growth","growth","self-improvement","personal development"],"spicy":["spicy","hot","chili","sichuan"],"sweet":["sweet","dessert","sugar","pastry"],"light":["light","mild","fresh","subtle"],"salty":["salty","savory","heavy"],"sports":["sports","basketball","running","gym","football","swimming","badminton","soccer","fitness"],"entertainment":["entertainment","movies","tv","music","reading","series"],"crafts":["crafts","diy","pottery","handmade","origami"],"academic":["academic","research","study","science","paper"],"cosplay":["cosplay","anime","convention","manga"],"dining":["dining","restaurant","food","eating","cooking"],"outdoor":["outdoor","hiking","camping","travel","climbing","walking"],"support":["support","agree","approve","should"],"oppose":["oppose","against","reject","disagree"],"neutral":["neutral","whatever","indifferent","depends"],"moderate":["moderate","reasonable","balanced","case by case"],"helpless":["helpless","forced","no choice","inevitable"],"must":["must","obligation","duty","responsibility"],"shared":["shared","together","joint","collective"],"gentle":["gentle","tender","caring","warm"],"outgoing":["outgoing","lively","extrovert","cheerful"],"steady":["steady","calm","mature","composed"],"sincere":["sincere","honest","genuine","frank"],"handsome":["handsome","attractive","good-looking"],"beautiful":["beautiful","pretty","gorgeous","good-looking"],"kind":["kind","kind-hearted","caring","compassionate"]}}</script>
+  <!-- /compatibility-quiz -->
   <!-- site-directory -->
   <footer class="footer" id="site-footer">
     <div class="container">

@@ -61,10 +61,6 @@ def collect():
     site.feed(viewer.read_text(encoding="utf-8").split("</head>", 1)[0])
     for script in (ROOT / "static/js").glob("*.js"):
         site.include(script)
-    # The questionnaire builds its h1 when the language has been selected.
-    quiz = (ROOT / "static/js/xxh.js").read_text(encoding="utf-8")
-    for title in re.findall(r"heroTitle:\s*'([^']+)'", quiz):
-        site.display.update(CHINESE.findall(title))
     site.include(ROOT / "static/resources/openharmony/README.md")
 
     # Translated pages still show names, occasional CJK titles and the language picker.

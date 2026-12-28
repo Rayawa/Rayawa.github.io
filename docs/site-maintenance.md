@@ -14,6 +14,12 @@
 
 [离线检查](../_tools/contact-smoke.cjs)替换了收件地址和路由标记，并拦截所有 POST 请求。覆盖空白内容、重复提交、发送中编辑、返回错误、网络中断、超时、两种成功回执及脚本不可用时的邮件入口。不会向真实收件人发送消息。
 
+## 双人问卷
+
+[题库和关键词](../_tools/questions.cjs)与[界面模板](../_tools/quiz.cjs)修改后运行 `node _tools/metadata.cjs`。每个语言版本在静态页面中保留介绍与返回链接。脚本会从 23 道题中选出 19 道，两人按同一顺序作答。交接时移除第一轮表单，页面只在内存中保留比较所需的数据。出结果后清除两轮答案，不写入存储或地址栏。
+
+[计分](../static/js/xxh.js)沿用三个维度的 40、40、20 分权重，各维度内的主题均分权重。按未舍入的得分汇总，界面最多显示两位小数。三等分的显示值相加可能与总数相差 0.01 分。比例差在 10 以内按一致计算，超过 10 则按原比例折算。[浏览器检查](../_tools/quiz-smoke.cjs)包含这两种情况以及漏答定位、信息交接、重试和无脚本时的入口。
+
 ## 积分计算器
 
 [三语模板](../_tools/planner.cjs)提供赛季默认值、段位分界和界面文字，修改后运行 `node _tools/metadata.cjs`。页面脚本沿用 `idvRankHistory` 数组，新建的清零记录可单独删除。有效赛季设置存入 `idvRankPlan`。禁用存储或无法读取旧数据时只在内存计算，不覆盖原记录。天数按本地日历计算，保留原版起止日期，结束当天记为 0 天。
@@ -49,6 +55,7 @@ node _tools/input-smoke.cjs
 node _tools/navigation-smoke.cjs
 node _tools/font-smoke.cjs
 node _tools/contact-smoke.cjs
+node _tools/quiz-smoke.cjs
 node _tools/planner-smoke.cjs
 node _tools/projects-smoke.cjs
 node _tools/responsive.cjs chromium
@@ -74,7 +81,7 @@ node _tools/render-social.cjs projects/AstraPlusCar.html en/projects/AstraPlusCa
 
 ## 中文字体与照片
 
-中文使用本地 WOFF2 子集。中文首页只需加载自己的正文和标题文件，目前合计约 267 KiB。普通英法页面使用 约 14 KiB 的中文标签字体，保留中文原稿的 Hi3861 手册使用完整正文子集。首页首次从顶部进入时，浏览器可在字体就绪前跳过远处章节的排版。带锚点的链接、返回操作和读者主动操作均使用实际章节高度。
+中文使用本地 WOFF2 子集。中文首页只需加载自己的正文和标题文件，目前合计约 267 KiB。普通英法页面使用约 14 KiB 的中文标签字体，保留中文原稿的 Hi3861 手册使用完整正文子集。首页首次从顶部进入时，浏览器可在字体就绪前跳过远处章节的排版。带锚点的链接、返回操作和读者主动操作均使用实际章节高度。
 
 改动中文、样式中的字体选择器或动态界面文字后，运行 `python3 _tools/subset-fonts.py --check`。只检查覆盖范围时无需下载源字体。缺字时将 [Noto Sans SC](https://github.com/google/fonts/tree/main/ofl/notosanssc) 与 [Noto Serif SC](https://github.com/google/fonts/tree/main/ofl/notoserifsc) 的可变 TTF 分别保存为同一目录下的 `NotoSansSC.ttf`、`NotoSerifSC.ttf`，运行 `python3 _tools/subset-fonts.py 字体目录`。保留两个 OFL 许可文件。更改标题选择器时，同步更新脚本中的标题范围。
 
