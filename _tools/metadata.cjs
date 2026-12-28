@@ -58,7 +58,7 @@ function projectList(html, pageURL, lang) {
         const title = body.match(/<h4>([^]*?)<\/h4>/)?.[1];
         if (!title) throw new Error('Missing project title on ' + pageURL);
         const href = title.match(/<a href="([^"]+)"/)?.[1];
-        const name = decode(title.replace(/<span aria-hidden="true">[^]*?<\/span>/g, '').replace(/<[^>]+>/g, '').trim());
+        const name = decode(title.replace(/<span aria-hidden="true">[^]*?<\/span>/g, '').replace(/<[^>]+>/g, '').trim().replace(/\s+/g, ' '));
         const entry = { '@type': 'ListItem', position: index + 1, name };
         if (href) entry.url = new URL(decode(href), pageURL).href;
         return entry;

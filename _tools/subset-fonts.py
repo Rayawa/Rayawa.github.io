@@ -72,7 +72,7 @@ def collect():
         for page in (ROOT / language).rglob("*.html"):
             labels.feed(page.read_text(encoding="utf-8").split("</head>", 1)[1])
     home.feed((ROOT / "index.html").read_text(encoding="utf-8").split("</head>", 1)[1])
-    for script in ("common.js", "index.js", "home.js"):
+    for script in ("common.js", "index.js", "home.js", "work.js"):
         home.include(ROOT / "static/js" / script)
 
     return [

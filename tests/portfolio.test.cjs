@@ -144,6 +144,13 @@ test('navigation, page landmarks and the directory are usable in static HTML', (
     }
 });
 
+test('site scripts parse before a browser runs any of them', () => {
+    const { Script } = require('node:vm');
+    for (const file of fs.readdirSync(path.join(root, 'static/js'))) {
+        if (file.endsWith('.js')) new Script(read('static/js/' + file).toString(), { filename: file });
+    }
+});
+
 test('every static and scripted icon is in the local subset', () => {
     const sheet = read('static/css/icons.css').toString();
     const check = (file, source) => {

@@ -1,11 +1,13 @@
 /* Projects share one set of links and descriptions across both views.
    See docs/design-sources.md for the portfolio and interaction references. */
 .home-chapter-projects {
+    counter-reset: project;
     --work-gap: clamp(1.35rem, 2.6vw, 2.6rem);
     --work-columns: minmax(0, .96fr) minmax(0, 1.04fr);
     --work-top: calc(var(--home-nav-height) + clamp(1rem, 2.5vh, 2rem));
     padding-top: max(var(--home-block-top), 6.5vw);
 }
+.home-chapter-projects:not([data-layout]) :is(.project-toolbar, .home-project-settings, .home-projects-footer-cta) { display: none; }
 .home-projects-header {
     display: grid;
     grid-template-columns: var(--work-columns);
@@ -159,6 +161,7 @@
 }
 
 /* Base card layout (also the no-script and compact fallback layout). */
+.home-project-card, .home-archive-item { counter-increment: project; }
 .home-project-card {
     display: grid;
     grid-template-columns: minmax(0, .42fr) minmax(0, 1fr);
@@ -215,6 +218,7 @@
     align-items: baseline;
     justify-content: space-between;
     gap: .6rem;
+    text-wrap: balance;
     transition: color .22s;
 }
 .home-project-body h4 span, .home-archive-item h4 span {
@@ -264,7 +268,7 @@
     font-size: .92rem;
 }
 
-/* Part 1: Main Projects — Balanced Sticky Showcase Panel + Compact Interactive Index */
+/* A sticky project preview shares the available height with its full caption. */
 .project-exhibit { display: none; }
 .has-exhibit {
     display: grid;
@@ -277,6 +281,7 @@
     flex-direction: column;
     position: sticky;
     top: var(--work-top);
+    max-height: calc(100svh - var(--work-top) - 1.25rem);
     border: 1px solid var(--home-line);
     border-radius: .6rem;
     background: var(--home-surface);
@@ -285,6 +290,8 @@
 .project-frames {
     position: relative;
     isolation: isolate;
+    flex: 0 1 auto;
+    min-height: 0;
     aspect-ratio: 16 / 10;
     max-height: clamp(12rem, calc(100svh - var(--work-top) - 18.5rem), 27rem);
     width: 100%;
@@ -486,10 +493,8 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 0.65rem;
     align-items: start;
-    counter-reset: coursework 14;
 }
 .home-archive-item {
-    counter-increment: coursework;
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
     column-gap: 0.55rem;
@@ -510,12 +515,12 @@
     padding-block: 1.12rem;
     background: none;
 }
-.home-archive-item:hover {
+.home-archive-item:is(:hover, :focus-within) {
     border-color: var(--home-line-strong);
     background: rgb(157 223 214 / 0.048);
 }
 .home-archive-item::before {
-    content: counter(coursework, decimal-leading-zero);
+    content: counter(project, decimal-leading-zero);
     grid-column: 1;
     grid-row: 1;
     font: 500 0.72rem/1.4 var(--label-mono);
@@ -562,36 +567,72 @@
 .home-projects-footer-cta { display: grid; place-items: center; padding-top: 1.75rem; margin-top: 1.5rem; border-top: 1px solid var(--home-line); }
 .home-projects-more-btn { font-size: 1rem; min-height: 44px; }
 
-/* Grid layout mode */
+/* Shared edges for the cards and the sticky preview. Keep the action on
+   one baseline even when another item has an award or a longer title. */
 [data-layout=grid] .home-projects-showcase {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 1.15rem;
-    align-items: start;
 }
 [data-layout=grid] .home-project-card {
     grid-template-columns: minmax(0, 1fr);
-    padding: 0 0 1rem;
+    grid-template-rows: auto 1fr;
+    padding: 0 0 .75rem;
     border: 1px solid var(--home-line);
-    background: rgb(255 255 255 / 0.018);
-    gap: 0.85rem;
+    background: rgb(255 255 255 / .018);
+    gap: .92rem;
     transition: border-color .22s ease, background-color .22s ease;
 }
-[data-layout=grid] .home-project-card:hover {
+[data-layout=grid] :is(.home-project-card, .home-archive-item) { border-radius: .6rem; }
+[data-layout=grid] .home-project-media { border-radius: .55rem .55rem 0 0; }
+[data-layout=grid] .home-project-card:is(:hover, :focus-within) {
     border-color: var(--home-line-strong);
-    background: rgb(157 223 214 / 0.042);
+    background: rgb(157 223 214 / .042);
 }
 [data-layout=grid] .home-project-body {
-    padding-inline: 0.95rem;
+    padding-inline: 1.1rem;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
 }
-[data-layout=grid] .home-project-body h4 {
-    font-size: 1.08rem;
-    margin-top: 0.28rem;
-}
+[data-layout=grid] .home-project-meta { justify-content: space-between; }
+[data-layout=grid] .home-project-body h4 { font-size: 1.12rem; margin-top: .45rem; }
+[data-layout=grid] .home-award-link { align-self: start; justify-self: start; }
+[data-layout=grid] .project-briefing { margin-top: auto; padding-top: .8rem; }
 [data-layout=grid] .project-briefing summary {
-    min-height: 32px;
+    min-height: 2.65rem;
+    padding-top: .52rem;
+    border-top: 1px solid var(--home-line);
 }
+[data-layout=grid] .home-archive-item { padding: 1.05rem 1.1rem .75rem; }
+[data-layout=grid] .home-archive-item .home-project-cat { justify-self: end; }
+[data-layout=grid] .home-archive-item h4 { margin-top: .22rem; }
 
+@supports (grid-template-rows: subgrid) {
+    @media (min-width: 701px) {
+        /* Match the photo, category, title, optional award and disclosure.
+           Opening one description never pushes its neighbour's control away. */
+        [data-layout=grid] .home-project-card {
+            grid-row: span 5;
+            grid-template-rows: subgrid;
+        }
+        [data-layout=grid] .home-project-body {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
+            grid-row: 2 / -1;
+            grid-template-rows: subgrid;
+            row-gap: 0;
+            align-items: start;
+        }
+        [data-layout=grid] .home-project-body .project-briefing { grid-row: -2 / -1; }
+        .home-archive-item {
+            align-self: stretch;
+            grid-row: span 3;
+            grid-template-rows: subgrid;
+        }
+        [data-layout=grid] .project-briefing { margin-top: 0; }
+    }
+}
 @media (max-width: 1100px) {
     [data-layout=grid] .home-projects-showcase {
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -623,7 +664,8 @@
     [data-layout=index] .home-project-body .project-briefing { grid-column: 1 / -1; }
     .home-project-media { aspect-ratio: 1; }
     .home-project-body h4 { font-size: clamp(1.06rem, 4.6vw, 1.32rem); }
-    .home-work-num, .home-project-cat { font-size: .7rem; }
+    .home-work-num, .home-project-cat { font-size: .72rem; }
+    [data-layout=index] .home-project-card:has(.home-award-link) .home-project-media { grid-row: 1 / 4; align-self: center; }
     .home-project-meta { gap: .6rem; }
     .home-project-stack { font-size: .82rem; }
     .project-briefing p { font-size: .9rem; }
@@ -634,4 +676,10 @@
     .home-projects-more-btn { font-size: 1rem; }
     [data-layout=grid] .home-projects-showcase { grid-template-columns: minmax(0,1fr); }
     [data-layout=grid] .home-project-media { aspect-ratio: 1.6; }
+}
+@media (any-pointer: coarse) {
+    #projects .project-briefing summary { min-height: 2.75rem; }
+    #projects h4 a { min-height: 2rem; align-items: center; }
+    #projects .home-award-link { min-height: 2.25rem; }
+    #project-descriptions { min-height: 2.5rem; }
 }

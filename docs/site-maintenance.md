@@ -43,6 +43,7 @@ node _tools/input-smoke.cjs
 node _tools/navigation-smoke.cjs
 node _tools/font-smoke.cjs
 node _tools/planner-smoke.cjs
+node _tools/projects-smoke.cjs
 node _tools/responsive.cjs chromium
 node _tools/responsive.cjs webkit
 node _tools/responsive.cjs firefox
@@ -51,7 +52,7 @@ node _tools/render-social.cjs projects/AstraPlusCar.html en/projects/AstraPlusCa
 
 也可以把 `CHROME_PATH` 设为本机 Chrome 可执行文件路径，运行 `node _tools/browser-smoke.cjs chromium`。脚本分别用正常和减弱动画偏好打开网页，覆盖滚轮停下后的位置、章节跳转、相册切换与放大、浏览器返回归位、切换语言、手机导航、代码横向滚动、表格和积分操作。测试会在页面打开时切换动画偏好，检查粒子是否真正暂停和恢复，不发送联系表单。
 
-设置 `SITE_DIR` 后，浏览器检查改用指定目录，例如本地 `jekyll build --safe --strict_front_matter` 输出的 `_site`。互动检查覆盖空格、方向键、翻页键、细小滚轮增量和 Chromium 模拟触摸。响应式检查可在引擎名后添加一个或多个相对路径，默认对除独立查看器外的 82 页逐一检查 21 个视口。
+设置 `SITE_DIR` 后，浏览器检查改用指定目录，例如本地 `jekyll build --safe --strict_front_matter` 输出的 `_site`。项目区检查分别验证 16 个视口下的目录和网格、六种分类、简介开合、宽屏预览高度以及缩放前后的键盘焦点。互动检查覆盖空格、方向键、翻页键、细小滚轮增量和 Chromium 模拟触摸。响应式检查可在引擎名后添加一个或多个相对路径，默认对除独立查看器外的 82 页逐一检查 21 个视口。
 
 [手势识别演示](../projects/RockPaperScissors.html)保留 [原始 GIF](../static/resources/rps/rps.gif)。浏览器优先播放 894 × 480、112 帧、8.96 秒的静音 H.264 版本，并提供 VP9 回退。使用带字节范围响应的本地 HTTP 服务器复核播放。减弱动画时须手动播放，用户暂停后滚出再滚入应保留暂停状态。
 
@@ -60,7 +61,7 @@ node _tools/render-social.cjs projects/AstraPlusCar.html en/projects/AstraPlusCa
 - 普通内页在对应段落上加 `data-reading-anchor`。三种语言使用相同的 `id` 和阅读顺序。切换语言时，[公共脚本](../static/js/common.js)按当前阅读位置选取目标，读者滚过原链接所指的章节后仍能跳到相应段落。
 - 长文的 `.pe-toc-inner` 中按顺序放置对应的章节链接，引入 [chapters.js](../static/js/chapters.js)。目录宽度不足时自动增加原生选单。Hi3861 手册的目录在 Markdown 加载后生成，修改二级标题时同步更新 [hi3861-readme.js](../static/js/hi3861-readme.js) 中的标题、锚点和译名。
 - 首页在当前标签页切换语言时，通过 `sessionStorage` 一次性传递项目筛选、展开项、相册和播放状态。目标网址须完全匹配，超过 30 秒失效。表单内容不参与传递。禁用存储时仍可通过锚点跳转。
-- 从详情页点击“项目”回首页时，仅在同一标签页、来源项目匹配且不超过 30 分钟时恢复筛选和布局。浏览器返回另用当前历史条目恢复离开时的位置。目录和网格的样式在 [work.css](../static/css/work.css)，图文联动及滚动对齐在 [home.js](../static/js/home.js)。
+- 从详情页点击“项目”回首页时，仅在同一标签页、来源项目匹配且不超过 30 分钟时恢复筛选和布局。浏览器返回另用当前历史条目恢复离开时的位置。目录和网格的样式在 [work.css](../static/css/work.css)，筛选、编号、折叠和图文联动在 [work.js](../static/js/work.js)，跨页位置恢复在 [home.js](../static/js/home.js)。
 - 首页保留浏览器原生滚动。滚轮或触摸滚动停止 180 毫秒后，若同方向移动至少 72 像素且接近章节入口，最多补齐 48 像素、视口高度的 6% 和本次位移的三分之一中的最小值。键盘、缩放、表单、弹窗和减弱动画模式不触发对齐。带锚点的跳转和历史返回优先恢复阅读位置，常规转场由 [route.js](../static/js/route.js) 和 [common.css](../static/css/common.css) 管理。
 - 需要在窄屏逐条阅读的表格使用 `<table data-stack>`。请用单行表头，保持每行列数相同，避免合并单元格。脚本从原表头提取字段名，窄屏显示名称、状态及其余字段，宽屏沿用原表格。短数值表无需加此属性。
 

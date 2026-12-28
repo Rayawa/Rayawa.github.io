@@ -4,6 +4,7 @@
 
 - 对照 [Anthony Fu 的项目页](https://antfu.me/projects)、[内容清单](https://github.com/antfu/antfu.me/blob/main/pages/projects.md)和[顶栏](https://github.com/antfu/antfu.me/blob/main/src/components/NavBar.vue)。本站继续用静态正文维护作品顺序，直接从卡片生成搜索引擎可读的项目列表，避免单独维护另一份目录。
 - 对照 [Brittany Chiang 的个人网站](https://brittanychiang.com/)和[项目区源码](https://github.com/bchiang7/v4/blob/master/src/components/sections/projects.js)。本站的网格和目录可切换，减弱动画时仍保留所有筛选、展开和键盘操作。
+- 对照 [Tania Rascia 的项目页](https://www.taniarascia.com/projects/)和[卡片源码](https://github.com/taniarascia/taniarascia.com/blob/eb61b7f11a2d32dac73db123fd072b9e6a3641e7/src/pages/projects.js)。横向比较时，统一的操作行位置有助于快速找到入口。本站在多列视图中用 [CSS 子网格](https://web.dev/articles/css-subgrid)对齐标题、可选奖项和展开控件，让不同长度的简介自然换行。
 - 对照 [Adam Argyle 的轮播示例](https://gui-challenges.web.app/carousel/dist/)、[样式](https://github.com/argyleink/gui-challenges/blob/main/carousel/carousel.css)和[脚本](https://github.com/argyleink/gui-challenges/blob/main/carousel/carousel.js)。本站只让当前缩略图进入 Tab 顺序，用左右键、Home 和 End 选择照片，纵向滑动仍滚动文档。没有将横向轮播的强制吸附用在整页。
 - [Lee Robinson 的个人简介](https://leerob.com/)提供了长短介绍并存的阅读例子。这里保留简短总览和完整自述的原有入口，给长文增加四个直达小节的链接，正文无需折叠。
 

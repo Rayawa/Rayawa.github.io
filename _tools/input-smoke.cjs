@@ -13,8 +13,23 @@ async function keyboard(browser) {
     async function press(key, direction) {
         const before = await y();
         await page.keyboard.press(key);
-        await page.waitForTimeout(650);
-        const movement = ((await y()) - before) * direction;
+        // Observe actual motion before testing its distance. A fixed delay on
+        // a busy renderer can expire before the first scrolling frame.
+        await page.waitForFunction(({before, direction}) => (scrollY - before) * direction > 0,
+            {before, direction}, {timeout: 5000});
+        const after = await page.evaluate(() => new Promise(resolve => {
+            let last = scrollY, stable = 0;
+            const start = performance.now();
+            function check() {
+                const current = scrollY;
+                stable = current === last ? stable + 1 : 0;
+                if (stable >= 4 || performance.now() - start > 3000) return resolve(current);
+                last = current;
+                requestAnimationFrame(check);
+            }
+            requestAnimationFrame(check);
+        }));
+        const movement = (after - before) * direction;
         assert.ok(movement > 0, `${key} should move the document (${movement})`);
         return movement;
     }
