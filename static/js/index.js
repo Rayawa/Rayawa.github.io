@@ -243,81 +243,30 @@ function initParticlePointerFollow() {
 
 function initHeroParallax() {
     const hero = document.getElementById('home');
-    const stage = hero.querySelector('[data-home-stage]');
+    if (!hero) return;
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const bridges = Array.from(document.querySelectorAll('[data-photo-bridge]:not(.home-pillars)'), node => ({
-        node, counter: node.querySelector('.home-bridge-count')
-    }));
-    if (window.IntersectionObserver) {
-        const observer = new IntersectionObserver(entries => {
-            for (const { target, isIntersecting } of entries) target.classList.toggle('cue-idle', !isIntersecting);
-        });
-        document.querySelectorAll('.home-scroll-cue').forEach(cue => observer.observe(cue));
-    }
-    const clamp = n => Math.max(0, Math.min(1, n));
-    let frame = 0;
-    let travel = 1;
+    let revealed = false;
 
     function showTitle() {
+        if (revealed) return;
+        revealed = true;
         hero.classList.add('is-stage-entered');
     }
 
-    function update() {
-        frame = 0;
-        if (motion.matches) return;
-        // Sample geometry together. The scroll position belongs to the browser, even on a trackpad.
-        const distance = Math.max(0, -hero.getBoundingClientRect().top);
-        const bounds = bridges.map(({ node }) => node.getBoundingClientRect());
-        const h = innerHeight;
-        if (distance < h + travel) {
-            hero.style.setProperty('--stage-progress', clamp(distance / travel).toFixed(3));
-            hero.style.setProperty('--snap-charge', clamp(distance / travel).toFixed(3));
-        }
-        bounds.forEach(({top, height}, i) => {
-            if (top > h || top + height < 0) return;
-            const {node, counter} = bridges[i];
-            const progress = clamp((h - top) / (h + height));
-            const opening = clamp((h - top) / Math.min(h * .85, height));
-            node.style.setProperty('--bridge-travel', progress.toFixed(3));
-            node.style.setProperty('--snap-charge', clamp(-top / height).toFixed(3));
-            if (counter) {
-                const value = String(Math.round(opening * 100)).padStart(2, '0');
-                if (counter.textContent !== value) counter.textContent = value;
-            }
-        });
+    if (motion.matches) {
+        showTitle();
+        return;
     }
 
-    function measure() {
-        travel = Math.max(1, hero.offsetHeight - stage.offsetHeight);
-        queueUpdate();
-    }
-
-    function queueUpdate() {
-        if (!frame) frame = requestAnimationFrame(update);
-    }
-
-    function setMotion() {
-        hero.classList.toggle('home-scroll-motion', !motion.matches);
-        if (motion.matches) {
-            showTitle();
-            bridges.forEach(({node, counter}) => {
-                node.style.removeProperty('--bridge-travel');
-                if (counter) counter.textContent = '100';
-            });
-        }
-        measure();
-    }
-
-    setMotion();
     if (document.body.classList.contains('is-loading')) {
         window.addEventListener('loadingScreenDone', () => setTimeout(showTitle, 180), { once: true });
+        window.setTimeout(showTitle, 4600);
     } else {
         requestAnimationFrame(() => setTimeout(showTitle, 140));
     }
-    motion.addEventListener('change', setMotion);
-    window.addEventListener('scroll', queueUpdate, { passive: true });
-    window.addEventListener('resize', measure);
-    window.addEventListener('pageshow', measure);
+    motion.addEventListener('change', () => {
+        if (motion.matches) showTitle();
+    });
 }
 
 initLoadingScreen();

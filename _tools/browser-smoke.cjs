@@ -54,29 +54,23 @@ async function check(browser, reduced) {
         if (reduced) await page.emulateMedia({ reducedMotion: 'reduce' });
         assert.ok(await page.isVisible('.profile-intro'));
         await page.mouse.move(480, 450);
-        await page.mouse.wheel(0, 185);
-        await page.waitForFunction(() => scrollY > 140);
-        // Detect a delayed snap after the wheel has stopped.
-        await page.waitForTimeout(700);
-        assert.ok(Math.abs(await page.evaluate(() => scrollY) - 185) < 15);
+        await page.mouse.wheel(0, 140);
+        await page.waitForTimeout(800);
+        // Below the hero breakthrough threshold, the elastic detent springs back to top.
+        // Under reduced motion, scroll stays where the wheel moved it.
+        const heroSettleY = await page.evaluate(() => scrollY);
+        if (reduced) assert.ok(Math.abs(heroSettleY - 140) < 15);
+        else assert.ok(heroSettleY < 10, `expected hero spring-back, got ${heroSettleY}`);
 
-        // Approach an actual chapter from 32 px short, then reverse in a small step.
-        const target = await page.locator('#projects').evaluate(section => {
-            const y = section.getBoundingClientRect().top + scrollY
-                - parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)
-                - parseFloat(getComputedStyle(section).scrollMarginTop);
-            scrollTo({ top: y - 300, behavior: 'instant' });
-            return y;
+        // Pushing past the hero resistance threshold flips straight to #overview.
+        const overviewY = await page.locator('#overview').evaluate(el => {
+            return Math.max(0, Math.round(el.getBoundingClientRect().top + scrollY));
         });
-        await page.waitForFunction(y => Math.abs(scrollY - y + 300) < 2, target);
-        await page.waitForTimeout(160);
-        await page.mouse.wheel(0, 268);
-        await page.waitForTimeout(900);
-        const aligned = await page.evaluate(() => scrollY);
-        assert.ok(Math.abs(target - aligned - (reduced ? 32 : 0)) < 3);
-        await page.mouse.wheel(0, -60);
-        await page.waitForTimeout(360);
-        assert.ok(Math.abs(aligned - await page.evaluate(() => scrollY) - 60) < 3);
+        await page.mouse.wheel(0, 360);
+        await page.waitForTimeout(1100);
+        const afterHeroFlip = await page.evaluate(() => scrollY);
+        if (reduced) assert.ok(Math.abs(afterHeroFlip - 500) < 20);
+        else assert.ok(Math.abs(afterHeroFlip - overviewY) < 12, `expected flip to #overview (${overviewY}), got ${afterHeroFlip}`);
         assert.equal(await page.locator('#about-bio-full p:visible').count(), 13);
 
         await jump('gallery');
@@ -88,10 +82,11 @@ async function check(browser, reduced) {
         await page.keyboard.press('ArrowRight');
         await page.waitForSelector('.gallery-slide.active img[data-thumb$="15.webp"]');
         await page.keyboard.press('Escape');
-        await page.waitForSelector('#gallery > .home-shell > #galleryCarousel');
-        assert.equal(await page.innerText('#home-photo-count'), '01 / 09');
+        await page.waitForSelector('#gallery .home-shell > #galleryCarousel');
+        assert.equal(await page.innerText('#home-photo-count'), '01 / 04');
 
         await jump('projects');
+        assert.equal(await page.locator('#projects article:visible').count(), 25);
         await page.click('[data-project-layout=grid]');
         await page.click('[data-project-tab=all]');
         assert.equal(await page.locator('#projects article:visible').count(), 25);
@@ -112,14 +107,14 @@ async function check(browser, reduced) {
             return box.top >= 55 && box.bottom < innerHeight && Math.abs(box.top - history.state.portfolio.linkTop) < 3;
         });
         assert.equal(await page.locator('#projects article:visible').count(), 11);
-        assert.equal(await page.locator('.gallery-dot').count(), 9);
-        assert.equal(await page.getAttribute('#identity-0', 'aria-selected'), 'true');
+        assert.equal(await page.locator('.gallery-dot').count(), 4);
+        assert.equal(await page.locator('.profile-step[data-profile-step]:visible').count(), 4);
 
         await page.click('.home-languages [hreflang="en"]');
         await page.waitForURL('**/en/index.html#projects');
         assert.equal(await page.getAttribute('#projects', 'data-layout'), 'grid');
         assert.equal(await page.locator('#projects article:visible').count(), 11);
-        assert.equal(await page.innerText('#home-photo-count'), '01 / 09');
+        assert.equal(await page.innerText('#home-photo-count'), '01 / 04');
         assert.ok(await page.locator('.gallery-play.is-paused').count());
 
         await page.goto(site + 'projects/AstraPlusCar.html#modes');

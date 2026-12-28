@@ -158,7 +158,7 @@ test('all local page, font, image and resource targets exist', () => {
         }
         if (file.endsWith('index.html')) {
             assert.equal(markup.match(/class="project-briefing"/g)?.length, 25);
-            assert.equal(markup.match(/data-thumb="/g)?.length, 23);
+            assert.equal(markup.match(/data-thumb="/g)?.length, 15);
             assert.ok(markup.includes('class="profile-intro"') && markup.includes('id="particles-js"'));
         }
     }
