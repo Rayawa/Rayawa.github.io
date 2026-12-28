@@ -4,16 +4,50 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>TextVideoGen 本地视频工作区 | Ray Chen</title>
-  <meta name="description" content="TextVideoGen 是基于 OpenCode 的本地视频工作区。查看文稿、配音、分镜和素材如何组织，以及浏览器渲染与 FFmpeg 合成流程。">
+  <meta name="description" content="我用 OpenCode 在本地管理文稿、配音、分镜和素材。TextVideoGen 展示如何按阶段渲染 HTML 与 SVG 画面，再用 FFmpeg 合成视频。">
   <meta name="keywords" content="TextVideoGen, VideoTextGen, OpenCode, 视频自动化, FFmpeg, Playwright, Voicebox, WhisperX, TypeScript, Ray Chen">
   <!-- site-meta -->
   <meta name="author" content="Ray Chen">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <meta name="googlebot" content="index, follow, max-image-preview:large">
-  <meta name="application-name" content="Ray Chen's Website">
+  <meta name="application-name" content="Ray Chen 的个人网站">
   <meta name="theme-color" content="#090a0b">
   <meta name="color-scheme" content="dark">
   <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+  <script>addEventListener('pagereveal', function revealRoute(event) {
+    const transition = event.viewTransition;
+    if (!transition) return;
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    const page = url => new URL(url).pathname.replace(/^\/(en|fr)\//, '/').replace(/\/index\.html$/, '/');
+    const to = page(location.href);
+    function skip() {
+        // Skipping before the snapshot intentionally rejects ready, not finished.
+        transition.ready.catch(error => {
+            if (error.name !== 'AbortError') throw error;
+        });
+        transition.skipTransition();
+    }
+    // A deep article link can still be positioning its sticky chapter bar.
+    // Let the browser expose the actual target and its controls immediately.
+    if (motion.matches || (location.hash && to !== '/')) {
+        skip();
+        return;
+    }
+    const activation = window.navigation?.activation;
+    if (!activation?.from?.url) return;
+    const from = page(activation.from.url);
+    const root = document.documentElement;
+    if (from === to) root.dataset.route = 'translate';
+    else if (to === '/') root.dataset.route = 'return';
+    else if (from === '/') root.dataset.route = 'enter';
+    else root.dataset.route = activation.from.index > activation.entry.index ? 'previous' : 'next';
+    const update = () => { if (motion.matches) skip(); };
+    motion.addEventListener('change', update);
+    transition.finished.then(() => {
+        motion.removeEventListener('change', update);
+        delete root.dataset.route;
+    });
+});</script>
 
   <link rel="canonical" href="https://rayawa.top/projects/TextVideoGen.html">
   <link rel="alternate" hreflang="zh-CN" href="https://rayawa.top/projects/TextVideoGen.html">
@@ -24,31 +58,31 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/static/resources/icons/apple-touch-icon.png">
 
   <meta property="og:type" content="website">
-  <meta property="og:site_name" content="Ray Chen's Website">
+  <meta property="og:site_name" content="Ray Chen 的个人网站">
   <meta property="og:locale" content="zh_CN">
   <meta property="og:locale:alternate" content="en_US">
   <meta property="og:locale:alternate" content="fr_FR">
   <meta property="og:url" content="https://rayawa.top/projects/TextVideoGen.html">
   <meta property="og:title" content="TextVideoGen 本地视频工作区 | Ray Chen">
-  <meta property="og:description" content="TextVideoGen 是基于 OpenCode 的本地视频工作区。查看文稿、配音、分镜和素材如何组织，以及浏览器渲染与 FFmpeg 合成流程。">
+  <meta property="og:description" content="我用 OpenCode 在本地管理文稿、配音、分镜和素材。TextVideoGen 展示如何按阶段渲染 HTML 与 SVG 画面，再用 FFmpeg 合成视频。">
   <meta property="og:image" content="https://rayawa.top/static/resources/social/zh/TextVideoGen.jpg">
   <meta property="og:image:secure_url" content="https://rayawa.top/static/resources/social/zh/TextVideoGen.jpg">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="TextVideoGen 本地视频工作区 — 视频生成流程图">
+  <meta property="og:image:alt" content="TextVideoGen 本地视频工作区 — 视频样例的开场与中段画面">
 
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@Rayawa">
   <meta name="twitter:creator" content="@Rayawa">
   <meta name="twitter:url" content="https://rayawa.top/projects/TextVideoGen.html">
   <meta name="twitter:title" content="TextVideoGen 本地视频工作区 | Ray Chen">
-  <meta name="twitter:description" content="TextVideoGen 是基于 OpenCode 的本地视频工作区。查看文稿、配音、分镜和素材如何组织，以及浏览器渲染与 FFmpeg 合成流程。">
+  <meta name="twitter:description" content="我用 OpenCode 在本地管理文稿、配音、分镜和素材。TextVideoGen 展示如何按阶段渲染 HTML 与 SVG 画面，再用 FFmpeg 合成视频。">
   <meta name="twitter:image" content="https://rayawa.top/static/resources/social/zh/TextVideoGen.jpg">
-  <meta name="twitter:image:alt" content="TextVideoGen 本地视频工作区 — 视频生成流程图">
+  <meta name="twitter:image:alt" content="TextVideoGen 本地视频工作区 — 视频样例的开场与中段画面">
 
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"WebPage","@id":"https://rayawa.top/projects/TextVideoGen.html#webpage","url":"https://rayawa.top/projects/TextVideoGen.html","name":"TextVideoGen 本地视频工作区 | Ray Chen","description":"TextVideoGen 是基于 OpenCode 的本地视频工作区。查看文稿、配音、分镜和素材如何组织，以及浏览器渲染与 FFmpeg 合成流程。","inLanguage":"zh-CN","isPartOf":{"@type":"WebSite","@id":"https://rayawa.top/#website","name":"Ray Chen's Website","url":"https://rayawa.top/"},"author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://rayawa.top/static/resources/social/zh/TextVideoGen.jpg","width":1200,"height":630,"caption":"TextVideoGen 本地视频工作区 — 视频生成流程图"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://rayawa.top/"},{"@type":"ListItem","position":2,"name":"TextVideoGen 本地视频工作区","item":"https://rayawa.top/projects/TextVideoGen.html"}]}}
+  {"@context":"https://schema.org","@type":"WebPage","@id":"https://rayawa.top/projects/TextVideoGen.html#webpage","url":"https://rayawa.top/projects/TextVideoGen.html","name":"TextVideoGen 本地视频工作区 | Ray Chen","description":"我用 OpenCode 在本地管理文稿、配音、分镜和素材。TextVideoGen 展示如何按阶段渲染 HTML 与 SVG 画面，再用 FFmpeg 合成视频。","inLanguage":"zh-CN","isPartOf":{"@type":"WebSite","@id":"https://rayawa.top/#website","name":"Ray Chen's Website","url":"https://rayawa.top/"},"author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://rayawa.top/static/resources/social/zh/TextVideoGen.jpg","width":1200,"height":630,"encodingFormat":"image/jpeg","caption":"TextVideoGen 本地视频工作区 — 视频样例的开场与中段画面"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://rayawa.top/"},{"@type":"ListItem","position":2,"name":"TextVideoGen 本地视频工作区","item":"https://rayawa.top/projects/TextVideoGen.html"}]}}
   </script>
   <!-- /site-meta -->
 
@@ -91,7 +125,7 @@
           </div>
         </div>
       </div>
-      <figure class="story-visual"><img src="/static/resources/main_page/textvideogen.png" alt="" decoding="async"></figure>
+      <figure class="story-visual"><img src="/static/resources/main_page/textvideogen.webp" alt="" decoding="async"></figure>
     </header>
 
     <section class="pe-overview-bar" aria-label="技术栈与标签纵览">
@@ -110,7 +144,7 @@
       <span class="pe-meta-summary">macOS Apple Silicon · v0.1.0</span>
     </section>
 
-    <section class="pe-section" id="pipeline">
+    <section class="pe-section" id="pipeline" data-reading-anchor>
       <div class="pe-section-head">
         <h2>十三阶段生产流水线</h2>
         <p class="pe-section-intro">全流程拆分为 13 个有序阶段，由 OpenCode 中的 Agent 与 Skills 协作完成，默认由 GPT 负责创意、导演方案与返修，DeepSeek 负责素材梳理与初检。每一阶段均由 JSON Schema 与运行日志登记产物，修改文稿或单个镜头时即可据此精确重做相关场景。</p>
@@ -150,7 +184,7 @@
       </div>
     </section>
 
-    <section class="pe-section" id="rendering">
+    <section class="pe-section" id="rendering" data-reading-anchor>
       <div class="pe-section-head">
         <h2>从 HTML Motion 到最终视频</h2>
         <p class="pe-section-intro">浏览器逐帧渲染与 FFmpeg 媒体管线分工协作，既保留前端排版与矢量动效的精细度，又严格锁定视频时序；共享渲染器默认按 30 fps 输出，需要高速平滑动效时可切换为 60 fps。</p>
@@ -169,7 +203,7 @@
       </div>
     </section>
 
-    <section class="pe-section" id="sample">
+    <section class="pe-section" id="sample" data-reading-anchor>
       <div class="pe-section-head">
         <h2>历史样例输出</h2>
         <p class="pe-section-intro">早期示例「英语启蒙四关通关总纲」采用 1080 × 1920 竖屏规格、30 fps，共 18 个场景。该示例生成产物已在打包整理时清理并回退至 script 阶段，下面保留归档成片帧与 QA 核验记录。</p>
@@ -195,7 +229,7 @@
       </aside>
     </section>
 
-    <section class="pe-section" id="cli">
+    <section class="pe-section" id="cli" data-reading-anchor>
       <div class="pe-section-head">
         <h2>上手与常用指令</h2>
         <p class="pe-section-intro">工作区入口统一收口于 <code>bin/</code> 目录，环境初始化、建项目、过程日志、校验与打包均设有独立脚本。</p>

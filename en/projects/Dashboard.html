@@ -3,17 +3,51 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Dashboard · App Market | Ray Chen</title>
-  <meta name="description" content="Ray Chen and Shenjack’s dashboard for HarmonyOS market data. Explore app listings, versions, downloads and progress on the HarmonyOS, Apple and Android clients.">
+  <title>Dashboard · HarmonyOS App Market | Ray Chen</title>
+  <meta name="description" content="Ray Chen and Shenjack’s Dashboard tracks HarmonyOS apps, releases and downloads. Compare the HarmonyOS and Apple clients and follow Android development.">
   <meta name="keywords" content="Dashboard, HarmonyOS, SwiftUI, Jetpack Compose, Ray Chen, Rayawa">
   <!-- site-meta -->
   <meta name="author" content="Ray Chen">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <meta name="googlebot" content="index, follow, max-image-preview:large">
-  <meta name="application-name" content="Ray Chen's Website">
+  <meta name="application-name" content="Ray Chen’s Portfolio">
   <meta name="theme-color" content="#090a0b">
   <meta name="color-scheme" content="dark">
   <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+  <script>addEventListener('pagereveal', function revealRoute(event) {
+    const transition = event.viewTransition;
+    if (!transition) return;
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    const page = url => new URL(url).pathname.replace(/^\/(en|fr)\//, '/').replace(/\/index\.html$/, '/');
+    const to = page(location.href);
+    function skip() {
+        // Skipping before the snapshot intentionally rejects ready, not finished.
+        transition.ready.catch(error => {
+            if (error.name !== 'AbortError') throw error;
+        });
+        transition.skipTransition();
+    }
+    // A deep article link can still be positioning its sticky chapter bar.
+    // Let the browser expose the actual target and its controls immediately.
+    if (motion.matches || (location.hash && to !== '/')) {
+        skip();
+        return;
+    }
+    const activation = window.navigation?.activation;
+    if (!activation?.from?.url) return;
+    const from = page(activation.from.url);
+    const root = document.documentElement;
+    if (from === to) root.dataset.route = 'translate';
+    else if (to === '/') root.dataset.route = 'return';
+    else if (from === '/') root.dataset.route = 'enter';
+    else root.dataset.route = activation.from.index > activation.entry.index ? 'previous' : 'next';
+    const update = () => { if (motion.matches) skip(); };
+    motion.addEventListener('change', update);
+    transition.finished.then(() => {
+        motion.removeEventListener('change', update);
+        delete root.dataset.route;
+    });
+});</script>
 
   <link rel="canonical" href="https://rayawa.top/en/projects/Dashboard.html">
   <link rel="alternate" hreflang="zh-CN" href="https://rayawa.top/projects/Dashboard.html">
@@ -24,31 +58,31 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/static/resources/icons/apple-touch-icon.png">
 
   <meta property="og:type" content="website">
-  <meta property="og:site_name" content="Ray Chen's Website">
+  <meta property="og:site_name" content="Ray Chen’s Portfolio">
   <meta property="og:locale" content="en_US">
   <meta property="og:locale:alternate" content="zh_CN">
   <meta property="og:locale:alternate" content="fr_FR">
   <meta property="og:url" content="https://rayawa.top/en/projects/Dashboard.html">
-  <meta property="og:title" content="Dashboard · App Market | Ray Chen">
-  <meta property="og:description" content="Ray Chen and Shenjack’s dashboard for HarmonyOS market data. Explore app listings, versions, downloads and progress on the HarmonyOS, Apple and Android clients.">
+  <meta property="og:title" content="Dashboard · HarmonyOS App Market | Ray Chen">
+  <meta property="og:description" content="Ray Chen and Shenjack’s Dashboard tracks HarmonyOS apps, releases and downloads. Compare the HarmonyOS and Apple clients and follow Android development.">
   <meta property="og:image" content="https://rayawa.top/static/resources/social/en/Dashboard.jpg">
   <meta property="og:image:secure_url" content="https://rayawa.top/static/resources/social/en/Dashboard.jpg">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Dashboard · App Market — A green rocket over a dashboard grid">
+  <meta property="og:image:alt" content="Dashboard · HarmonyOS App Market — A green rocket over a dashboard grid">
 
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@Rayawa">
   <meta name="twitter:creator" content="@Rayawa">
   <meta name="twitter:url" content="https://rayawa.top/en/projects/Dashboard.html">
-  <meta name="twitter:title" content="Dashboard · App Market | Ray Chen">
-  <meta name="twitter:description" content="Ray Chen and Shenjack’s dashboard for HarmonyOS market data. Explore app listings, versions, downloads and progress on the HarmonyOS, Apple and Android clients.">
+  <meta name="twitter:title" content="Dashboard · HarmonyOS App Market | Ray Chen">
+  <meta name="twitter:description" content="Ray Chen and Shenjack’s Dashboard tracks HarmonyOS apps, releases and downloads. Compare the HarmonyOS and Apple clients and follow Android development.">
   <meta name="twitter:image" content="https://rayawa.top/static/resources/social/en/Dashboard.jpg">
-  <meta name="twitter:image:alt" content="Dashboard · App Market — A green rocket over a dashboard grid">
+  <meta name="twitter:image:alt" content="Dashboard · HarmonyOS App Market — A green rocket over a dashboard grid">
 
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"WebPage","@id":"https://rayawa.top/en/projects/Dashboard.html#webpage","url":"https://rayawa.top/en/projects/Dashboard.html","name":"Dashboard · App Market | Ray Chen","description":"Ray Chen and Shenjack’s dashboard for HarmonyOS market data. Explore app listings, versions, downloads and progress on the HarmonyOS, Apple and Android clients.","inLanguage":"en","isPartOf":{"@type":"WebSite","@id":"https://rayawa.top/#website","name":"Ray Chen's Website","url":"https://rayawa.top/"},"author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://rayawa.top/static/resources/social/en/Dashboard.jpg","width":1200,"height":630,"caption":"Dashboard · App Market — A green rocket over a dashboard grid"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://rayawa.top/en/"},{"@type":"ListItem","position":2,"name":"Dashboard · App Market","item":"https://rayawa.top/en/projects/Dashboard.html"}]}}
+  {"@context":"https://schema.org","@type":"WebPage","@id":"https://rayawa.top/en/projects/Dashboard.html#webpage","url":"https://rayawa.top/en/projects/Dashboard.html","name":"Dashboard · HarmonyOS App Market | Ray Chen","description":"Ray Chen and Shenjack’s Dashboard tracks HarmonyOS apps, releases and downloads. Compare the HarmonyOS and Apple clients and follow Android development.","inLanguage":"en","isPartOf":{"@type":"WebSite","@id":"https://rayawa.top/#website","name":"Ray Chen's Website","url":"https://rayawa.top/"},"author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://rayawa.top/static/resources/social/en/Dashboard.jpg","width":1200,"height":630,"encodingFormat":"image/jpeg","caption":"Dashboard · HarmonyOS App Market — A green rocket over a dashboard grid"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://rayawa.top/en/"},{"@type":"ListItem","position":2,"name":"Dashboard · HarmonyOS App Market","item":"https://rayawa.top/en/projects/Dashboard.html"}]}}
   </script>
   <!-- /site-meta -->
 
@@ -74,7 +108,7 @@
       <div class="ps-hero-copy story-copy"><span class="project-category">HarmonyOS · Apple · Android</span><span class="ps-eyebrow">Dashboard · Native Clients</span><h1>Dashboard · App Market</h1><p>A HarmonyOS market-data project in collaboration with Shenjack, with native browsing, filters, charts, app details and system sharing for public app and atomic-service information.</p><div class="ps-actions"><a class="ps-button is-ghost" href="https://dashboard.rayawa.top" target="_blank" rel="noopener">Dashboard <i class="fas fa-arrow-up-right-from-square"></i></a><a class="ps-button is-ghost" href="https://github.com/Rayawa/dashboard" target="_blank" rel="noopener">HarmonyOS <i class="fas fa-arrow-up-right-from-square"></i></a><a class="ps-button is-ghost" href="https://github.com/Rayawa/dashboard_apple" target="_blank" rel="noopener">Apple <i class="fas fa-arrow-up-right-from-square"></i></a><a class="ps-button is-ghost" href="https://github.com/Rayawa/dashboard_android" target="_blank" rel="noopener">Android <i class="fas fa-arrow-up-right-from-square"></i></a></div></div>
       <div class="ps-hero-visual dashboard-icon story-visual"><img src="/static/resources/dashboard/app_icon.png" alt="Dashboard" width="256" height="256" fetchpriority="high" decoding="async"></div>
     </header>
-    <section class="ps-section">
+    <section class="ps-section" id="showcase" data-reading-anchor>
       <div class="ps-section-head"><h2>From market overview to an individual app</h2></div>
       <div class="ps-grid-3">
         <article class="ps-card"><h3>Market changes</h3><p>Browse app and atomic-service counts, SDK and rating distributions, API history and rankings enabled by the backend. Visible data depends on server configuration.</p></article>
@@ -82,7 +116,7 @@
         <article class="ps-card"><h3>Native pages and web access</h3><p>Business browsing uses native platform pages; S Station and external documents keep web entry points. HarmonyOS, Apple and Android adapt navigation, windows and system capabilities separately.</p></article>
       </div>
     </section>
-    <section class="ps-section">
+    <section class="ps-section" id="clients" data-reading-anchor>
       <div class="ps-section-head"><h2>Client progress</h2></div>
       <div class="ps-grid-3">
         <article class="ps-card"><h3>HarmonyOS · 3.2.0</h3><p>ArkTS / ArkUI client, targeting API 26 with API 20 minimum. Version 3.2.0 adds review rankings with report windows, sample thresholds and sorting, and improves details, charts, paged search and caching. System sharing and cross-device continuation remain available.</p></article>

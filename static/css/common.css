@@ -55,10 +55,11 @@
 }
 
 :root {
-    --primary: #6366f1;
-    --primary-dark: #4f46e5;
-    --secondary: #10b981;
-    --unified-accent: #caecff;
+    /* Legacy aliases now resolve to the single --home-* palette. */
+    --primary: var(--home-accent);
+    --primary-dark: #95c4ce;
+    --secondary: #97d9c5;
+    --unified-accent: var(--home-accent);
     --dark: #0f172a;
     --light: #f8fafc;
     --gray: #64748b;
@@ -104,13 +105,14 @@
 }
 
 html {
-    scroll-behavior: smooth;
-
     overscroll-behavior-y: none;
     scrollbar-width: thin;
     scrollbar-color: rgba(181, 214, 220, 0.5) transparent;
     scroll-padding-top: var(--home-nav-height);
     background-color: var(--home-black);
+}
+@media (prefers-reduced-motion: no-preference) {
+    html.smooth-links { scroll-behavior: smooth; }
 }
 body {
     display: flex;
@@ -550,12 +552,20 @@ section,
 /* The wordmark and the language picker have the same position at every depth. */
 #site-navbar .home-nav {
     border-bottom: 1px solid var(--home-line);
-    background: rgb(9 10 11 / .92);
+    background: var(--home-black);
     color: var(--home-white);
     font-family: var(--font-sans);
 }
 #site-navbar .home-nav-inner { gap: clamp(1rem,2.2vw,2.5rem); }
 #site-navbar .home-nav-links { gap: clamp(.95rem,2vw,2rem); }
+/* The article masthead has an extra Home link. Allow room for the complete
+   French navigation as soon as the compact menu gives way to desktop links. */
+@media (min-width: 801px) and (max-width: 960px) {
+    .home-nav-inner, .home-nav-links,
+    #site-navbar .home-nav-inner, #site-navbar .home-nav-links { gap: clamp(.75rem, 1.6vw, 1rem); }
+    .home-nav-links .home-nav-contact { padding-inline: .8rem; }
+    :lang(fr) #site-navbar .home-nav-inner { padding-inline: 3vw; }
+}
 .home-nav-inner a { text-decoration: none; }
 .home-nav button { padding: 0; cursor: pointer; }
 .home-nav .home-languages a[aria-current] { font-weight: 650; }
@@ -627,6 +637,10 @@ section,
     #site-navbar .home-nav-inner, .home-nav-inner { gap: .35rem; }
     .home-wordmark { font-size: 1.18rem; }
 }
+@media (max-height: 520px) {
+    :root { --home-nav-height: calc(3rem + env(safe-area-inset-top, 0px)); }
+    .home-nav .home-nav-contact { padding-block: .35rem; }
+}
 
 @media (max-width: 800px) {
     .mobile-tools .fab-tools { position: static; gap: 1.25rem; padding-top: .95rem; }
@@ -692,10 +706,17 @@ section,
         view-transition-name: masthead;
         transition: background-color .24s ease, box-shadow .24s ease, transform .25s var(--ease-out);
     }
-    ::view-transition-group(root), ::view-transition-group(masthead) { animation-duration: .26s; }
-    ::view-transition-old(root) { animation: leave-document .19s ease-in both; }
-    ::view-transition-new(root) { animation: enter-document .3s var(--ease-out) both; }
-    ::view-transition-old(masthead), ::view-transition-new(masthead) { animation-duration: .16s; }
+    /* Same text in another language stays level. Project and return paths
+       mirror each other without shifting the fixed navigation bar. */
+    html[data-route=enter] { --arrive: translateY(12px); --depart: translateY(-5px); }
+    html[data-route=return] { --arrive: translateY(-9px); --depart: translateY(6px); }
+    html[data-route=next] { --arrive: translateX(12px); --depart: translateX(-5px); }
+    html[data-route=previous] { --arrive: translateX(-12px); --depart: translateX(5px); }
+    html[data-route=translate] { --arrival-time: .19s; }
+    ::view-transition-group(root), ::view-transition-group(masthead) { animation-duration: .24s; }
+    ::view-transition-old(root) { animation: leave-document .18s ease-in both; }
+    ::view-transition-new(root) { animation: enter-document var(--arrival-time,.3s) var(--ease-out) both; }
+    ::view-transition-old(masthead), ::view-transition-new(masthead) { animation-duration: .14s; }
     .home-nav-links a::after { transition: transform .28s var(--ease-out); }
     .home-menu-icon::before, .home-menu-icon::after { transition: transform .22s var(--ease-out); }
     .home-nav-links.is-open { animation: open-menu .24s var(--ease-out); }
@@ -704,13 +725,14 @@ section,
 @media (prefers-reduced-motion: no-preference) and (max-height: 520px) {
     .navbar.home-nav.is-reading:not(:focus-within, :hover, :has(.is-open)) { transform: translateY(-100%); }
 }
-@keyframes leave-document { to { opacity: 0; } }
-@keyframes enter-document { from { opacity: 0; transform: translateY(9px); } }
+@keyframes leave-document { to { opacity: 0; transform: var(--depart, none); } }
+@keyframes enter-document { from { opacity: 0; transform: var(--arrive, none); } }
 @keyframes open-menu { from { opacity: 0; transform: translateY(-9px); } }
 @keyframes enter-shade { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto !important; }
-    #particles-js { display: none; }
+    /* Keep the canvas dimensions valid if the device rotates while paused. */
+    #particles-js { visibility: hidden; }
     *, *::before, *::after {
         animation: none !important;
         transition: none !important;

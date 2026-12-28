@@ -126,9 +126,9 @@ Rayawa.github.io/
     │   ├── app-projects.css        # 绮秀、Loci 与复扫雷展示样式
     │   ├── markdown-page.css       # Markdown 渲染页样式
     │   ├── home.css                # 首页
+    │   ├── work.css                # 项目图文目录、预览和网格布局
     │   ├── portfolio.css           # 内页共用主题
     │   ├── project-editorial.css   # 项目文章
-    │   ├── index.css               # 早期首页样式
     │   ├── 404.css                 # 404 页面样式
     │   ├── ascend310.css           # 昇腾项目样式
     │   ├── astracar.css            # AstraPlusCar 项目样式
@@ -150,7 +150,8 @@ Rayawa.github.io/
     │   ├── footer.js               # 页脚动态注入
     │   ├── index.js                # 首屏、联系表单与摄影过渡
     │   ├── home.js                 # 个人介绍、项目筛选和相册
-    │   ├── project-editorial.js    # 章节导航和互动视图
+    │   ├── chapters.js             # 长文目录与窄屏章节选择
+    │   ├── project-editorial.js    # 项目互动视图
     │   ├── gene.js                 # 基因工程交互实验室逻辑
     │   ├── xxh.js                  # XXH 测试逻辑
     │   ├── signal-lightbox.js      # 信号项目图片灯箱（键盘/前后切换）

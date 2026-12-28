@@ -3,17 +3,51 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Sweet Potato Mod | Ray Chen</title>
+  <title>Sweet Potato Mod · 地瓜与魔法 | Ray Chen</title>
   <meta name="description" content="Sweet Potato Mod 是团队协作的 Minecraft Fabric 模组。探索地瓜品种、作物种植、加工道具和魔法系统，查看项目 Wiki 与开发记录。">
   <meta name="keywords" content="Sweet Potato Mod, Minecraft, 模组, Fabric, 地瓜, 魔法, 农业, 开源项目, Java, 游戏开发, Rayawa, Featurehouse">
   <!-- site-meta -->
   <meta name="author" content="Ray Chen">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <meta name="googlebot" content="index, follow, max-image-preview:large">
-  <meta name="application-name" content="Ray Chen's Website">
+  <meta name="application-name" content="Ray Chen 的个人网站">
   <meta name="theme-color" content="#090a0b">
   <meta name="color-scheme" content="dark">
   <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+  <script>addEventListener('pagereveal', function revealRoute(event) {
+    const transition = event.viewTransition;
+    if (!transition) return;
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    const page = url => new URL(url).pathname.replace(/^\/(en|fr)\//, '/').replace(/\/index\.html$/, '/');
+    const to = page(location.href);
+    function skip() {
+        // Skipping before the snapshot intentionally rejects ready, not finished.
+        transition.ready.catch(error => {
+            if (error.name !== 'AbortError') throw error;
+        });
+        transition.skipTransition();
+    }
+    // A deep article link can still be positioning its sticky chapter bar.
+    // Let the browser expose the actual target and its controls immediately.
+    if (motion.matches || (location.hash && to !== '/')) {
+        skip();
+        return;
+    }
+    const activation = window.navigation?.activation;
+    if (!activation?.from?.url) return;
+    const from = page(activation.from.url);
+    const root = document.documentElement;
+    if (from === to) root.dataset.route = 'translate';
+    else if (to === '/') root.dataset.route = 'return';
+    else if (from === '/') root.dataset.route = 'enter';
+    else root.dataset.route = activation.from.index > activation.entry.index ? 'previous' : 'next';
+    const update = () => { if (motion.matches) skip(); };
+    motion.addEventListener('change', update);
+    transition.finished.then(() => {
+        motion.removeEventListener('change', update);
+        delete root.dataset.route;
+    });
+});</script>
 
   <link rel="canonical" href="https://rayawa.top/projects/SPM.html">
   <link rel="alternate" hreflang="zh-CN" href="https://rayawa.top/projects/SPM.html">
@@ -24,31 +58,31 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/static/resources/icons/apple-touch-icon.png">
 
   <meta property="og:type" content="website">
-  <meta property="og:site_name" content="Ray Chen's Website">
+  <meta property="og:site_name" content="Ray Chen 的个人网站">
   <meta property="og:locale" content="zh_CN">
   <meta property="og:locale:alternate" content="en_US">
   <meta property="og:locale:alternate" content="fr_FR">
   <meta property="og:url" content="https://rayawa.top/projects/SPM.html">
-  <meta property="og:title" content="Sweet Potato Mod | Ray Chen">
+  <meta property="og:title" content="Sweet Potato Mod · 地瓜与魔法 | Ray Chen">
   <meta property="og:description" content="Sweet Potato Mod 是团队协作的 Minecraft Fabric 模组。探索地瓜品种、作物种植、加工道具和魔法系统，查看项目 Wiki 与开发记录。">
   <meta property="og:image" content="https://rayawa.top/static/resources/social/zh/SPM.jpg">
   <meta property="og:image:secure_url" content="https://rayawa.top/static/resources/social/zh/SPM.jpg">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Sweet Potato Mod — 方块世界中的农田与房屋">
+  <meta property="og:image:alt" content="Sweet Potato Mod · 地瓜与魔法 — 方块世界中的农田与房屋">
 
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@Rayawa">
   <meta name="twitter:creator" content="@Rayawa">
   <meta name="twitter:url" content="https://rayawa.top/projects/SPM.html">
-  <meta name="twitter:title" content="Sweet Potato Mod | Ray Chen">
+  <meta name="twitter:title" content="Sweet Potato Mod · 地瓜与魔法 | Ray Chen">
   <meta name="twitter:description" content="Sweet Potato Mod 是团队协作的 Minecraft Fabric 模组。探索地瓜品种、作物种植、加工道具和魔法系统，查看项目 Wiki 与开发记录。">
   <meta name="twitter:image" content="https://rayawa.top/static/resources/social/zh/SPM.jpg">
-  <meta name="twitter:image:alt" content="Sweet Potato Mod — 方块世界中的农田与房屋">
+  <meta name="twitter:image:alt" content="Sweet Potato Mod · 地瓜与魔法 — 方块世界中的农田与房屋">
 
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"WebPage","@id":"https://rayawa.top/projects/SPM.html#webpage","url":"https://rayawa.top/projects/SPM.html","name":"Sweet Potato Mod | Ray Chen","description":"Sweet Potato Mod 是团队协作的 Minecraft Fabric 模组。探索地瓜品种、作物种植、加工道具和魔法系统，查看项目 Wiki 与开发记录。","inLanguage":"zh-CN","isPartOf":{"@type":"WebSite","@id":"https://rayawa.top/#website","name":"Ray Chen's Website","url":"https://rayawa.top/"},"author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://rayawa.top/static/resources/social/zh/SPM.jpg","width":1200,"height":630,"caption":"Sweet Potato Mod — 方块世界中的农田与房屋"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://rayawa.top/"},{"@type":"ListItem","position":2,"name":"Sweet Potato Mod","item":"https://rayawa.top/projects/SPM.html"}]}}
+  {"@context":"https://schema.org","@type":"WebPage","@id":"https://rayawa.top/projects/SPM.html#webpage","url":"https://rayawa.top/projects/SPM.html","name":"Sweet Potato Mod · 地瓜与魔法 | Ray Chen","description":"Sweet Potato Mod 是团队协作的 Minecraft Fabric 模组。探索地瓜品种、作物种植、加工道具和魔法系统，查看项目 Wiki 与开发记录。","inLanguage":"zh-CN","isPartOf":{"@type":"WebSite","@id":"https://rayawa.top/#website","name":"Ray Chen's Website","url":"https://rayawa.top/"},"author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://rayawa.top/static/resources/social/zh/SPM.jpg","width":1200,"height":630,"encodingFormat":"image/jpeg","caption":"Sweet Potato Mod · 地瓜与魔法 — 方块世界中的农田与房屋"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://rayawa.top/"},{"@type":"ListItem","position":2,"name":"Sweet Potato Mod · 地瓜与魔法","item":"https://rayawa.top/projects/SPM.html"}]}}
   </script>
   <!-- /site-meta -->
 
@@ -109,7 +143,7 @@
       <span class="pe-meta-summary">当前版本 v1.5.1 · Featurehouse 团队协作维护</span>
     </section>
 
-    <section class="pe-section" id="about">
+    <section class="pe-section" id="about" data-reading-anchor>
       <div class="pe-section-head">
         <h2>关于这个模组</h2>
         <p class="pe-section-intro">原版 Minecraft 的农业大多止步于收获与简单食用。Sweet Potato Mod 为作物补全了一条从种植到加工、附魔与转换的后续链路。</p>
@@ -135,7 +169,7 @@
       </div>
     </section>
 
-    <section class="pe-section" id="items">
+    <section class="pe-section" id="items" data-reading-anchor>
       <div class="pe-section-head">
         <h2>新增方块与核心物品</h2>
         <p class="pe-section-intro">以下四类要素构成了模组中最主要的种植、磨粉与附魔循环，标题可直接跳转至对应的 Wiki 说明页。</p>
@@ -184,7 +218,7 @@
       </div>
     </section>
 
-    <section class="pe-section" id="credits">
+    <section class="pe-section" id="credits" data-reading-anchor>
       <div class="pe-section-head">
         <h2>开发人员与致谢</h2>
         <p class="pe-section-intro">由 Featurehouse 团队协作维护与更新的开源模组项目。</p>

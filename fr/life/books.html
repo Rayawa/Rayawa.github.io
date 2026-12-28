@@ -3,17 +3,51 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Bibliothèque | Ray Chen</title>
-  <meta name="description" content="Parcourez la bibliothèque de Ray Chen par thème, de la fiction aux biographies, en passant par les sciences naturelles, la programmation et les sciences sociales.">
+  <title>Bibliothèque · Lectures par thème | Ray Chen</title>
+  <meta name="description" content="Parcourez les 48 livres de Ray Chen, répartis en sept catégories, de la fiction aux biographies en passant par les sciences et la programmation.">
   <meta name="keywords" content="bibliothèque, lecture, recommandations de livres, fiction, sciences naturelles, programmation, philosophie, biographie, Ray Chen, croissance personnelle">
   <!-- site-meta -->
   <meta name="author" content="Ray Chen">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <meta name="googlebot" content="index, follow, max-image-preview:large">
-  <meta name="application-name" content="Ray Chen's Website">
+  <meta name="application-name" content="Portfolio de Ray Chen">
   <meta name="theme-color" content="#090a0b">
   <meta name="color-scheme" content="dark">
   <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+  <script>addEventListener('pagereveal', function revealRoute(event) {
+    const transition = event.viewTransition;
+    if (!transition) return;
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    const page = url => new URL(url).pathname.replace(/^\/(en|fr)\//, '/').replace(/\/index\.html$/, '/');
+    const to = page(location.href);
+    function skip() {
+        // Skipping before the snapshot intentionally rejects ready, not finished.
+        transition.ready.catch(error => {
+            if (error.name !== 'AbortError') throw error;
+        });
+        transition.skipTransition();
+    }
+    // A deep article link can still be positioning its sticky chapter bar.
+    // Let the browser expose the actual target and its controls immediately.
+    if (motion.matches || (location.hash && to !== '/')) {
+        skip();
+        return;
+    }
+    const activation = window.navigation?.activation;
+    if (!activation?.from?.url) return;
+    const from = page(activation.from.url);
+    const root = document.documentElement;
+    if (from === to) root.dataset.route = 'translate';
+    else if (to === '/') root.dataset.route = 'return';
+    else if (from === '/') root.dataset.route = 'enter';
+    else root.dataset.route = activation.from.index > activation.entry.index ? 'previous' : 'next';
+    const update = () => { if (motion.matches) skip(); };
+    motion.addEventListener('change', update);
+    transition.finished.then(() => {
+        motion.removeEventListener('change', update);
+        delete root.dataset.route;
+    });
+});</script>
 
   <link rel="canonical" href="https://rayawa.top/fr/life/books.html">
   <link rel="alternate" hreflang="zh-CN" href="https://rayawa.top/life/books.html">
@@ -24,31 +58,31 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/static/resources/icons/apple-touch-icon.png">
 
   <meta property="og:type" content="website">
-  <meta property="og:site_name" content="Ray Chen's Website">
+  <meta property="og:site_name" content="Portfolio de Ray Chen">
   <meta property="og:locale" content="fr_FR">
   <meta property="og:locale:alternate" content="zh_CN">
   <meta property="og:locale:alternate" content="en_US">
   <meta property="og:url" content="https://rayawa.top/fr/life/books.html">
-  <meta property="og:title" content="Bibliothèque | Ray Chen">
-  <meta property="og:description" content="Parcourez la bibliothèque de Ray Chen par thème, de la fiction aux biographies, en passant par les sciences naturelles, la programmation et les sciences sociales.">
+  <meta property="og:title" content="Bibliothèque · Lectures par thème | Ray Chen">
+  <meta property="og:description" content="Parcourez les 48 livres de Ray Chen, répartis en sept catégories, de la fiction aux biographies en passant par les sciences et la programmation.">
   <meta property="og:image" content="https://rayawa.top/static/resources/social/fr/books.jpg">
   <meta property="og:image:secure_url" content="https://rayawa.top/static/resources/social/fr/books.jpg">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Bibliothèque — Livres alignés sur une étagère">
+  <meta property="og:image:alt" content="Bibliothèque · Lectures par thème — Livres alignés sur une étagère">
 
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@Rayawa">
   <meta name="twitter:creator" content="@Rayawa">
   <meta name="twitter:url" content="https://rayawa.top/fr/life/books.html">
-  <meta name="twitter:title" content="Bibliothèque | Ray Chen">
-  <meta name="twitter:description" content="Parcourez la bibliothèque de Ray Chen par thème, de la fiction aux biographies, en passant par les sciences naturelles, la programmation et les sciences sociales.">
+  <meta name="twitter:title" content="Bibliothèque · Lectures par thème | Ray Chen">
+  <meta name="twitter:description" content="Parcourez les 48 livres de Ray Chen, répartis en sept catégories, de la fiction aux biographies en passant par les sciences et la programmation.">
   <meta name="twitter:image" content="https://rayawa.top/static/resources/social/fr/books.jpg">
-  <meta name="twitter:image:alt" content="Bibliothèque — Livres alignés sur une étagère">
+  <meta name="twitter:image:alt" content="Bibliothèque · Lectures par thème — Livres alignés sur une étagère">
 
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"CollectionPage","@id":"https://rayawa.top/fr/life/books.html#webpage","url":"https://rayawa.top/fr/life/books.html","name":"Bibliothèque | Ray Chen","description":"Parcourez la bibliothèque de Ray Chen par thème, de la fiction aux biographies, en passant par les sciences naturelles, la programmation et les sciences sociales.","inLanguage":"fr","isPartOf":{"@type":"WebSite","@id":"https://rayawa.top/#website","name":"Ray Chen's Website","url":"https://rayawa.top/"},"author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://rayawa.top/static/resources/social/fr/books.jpg","width":1200,"height":630,"caption":"Bibliothèque — Livres alignés sur une étagère"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Accueil","item":"https://rayawa.top/fr/"},{"@type":"ListItem","position":2,"name":"Bibliothèque","item":"https://rayawa.top/fr/life/books.html"}]}}
+  {"@context":"https://schema.org","@type":"CollectionPage","@id":"https://rayawa.top/fr/life/books.html#webpage","url":"https://rayawa.top/fr/life/books.html","name":"Bibliothèque · Lectures par thème | Ray Chen","description":"Parcourez les 48 livres de Ray Chen, répartis en sept catégories, de la fiction aux biographies en passant par les sciences et la programmation.","inLanguage":"fr","isPartOf":{"@type":"WebSite","@id":"https://rayawa.top/#website","name":"Ray Chen's Website","url":"https://rayawa.top/"},"author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://rayawa.top/static/resources/social/fr/books.jpg","width":1200,"height":630,"encodingFormat":"image/jpeg","caption":"Bibliothèque · Lectures par thème — Livres alignés sur une étagère"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Accueil","item":"https://rayawa.top/fr/"},{"@type":"ListItem","position":2,"name":"Bibliothèque · Lectures par thème","item":"https://rayawa.top/fr/life/books.html"}]},"mainEntity":{"@type":"ItemList","name":"Bibliothèque · Lectures par thème","numberOfItems":48,"itemListElement":[{"@type":"ListItem","position":1,"name":"À contre-cœur"},{"@type":"ListItem","position":2,"name":"Border Town"},{"@type":"ListItem","position":3,"name":"Le Monde Ordinaire"},{"@type":"ListItem","position":4,"name":"Suzume"},{"@type":"ListItem","position":5,"name":"Enfants du Temps"},{"@type":"ListItem","position":6,"name":"Votre Nom"},{"@type":"ListItem","position":7,"name":"Notre-Dame de Paris"},{"@type":"ListItem","position":8,"name":"Contes de la Rivière Hulan"},{"@type":"ListItem","position":9,"name":"Les Misérables"},{"@type":"ListItem","position":10,"name":"Harry Potter"},{"@type":"ListItem","position":11,"name":"Harvard à 4h30 du matin"},{"@type":"ListItem","position":12,"name":"La Méthode de Feynman"},{"@type":"ListItem","position":13,"name":"Un, Deux, Trois... l'Infini : Faits et Spéculations Scientifiques"},{"@type":"ListItem","position":14,"name":"Loi de l'Augmentation de l'Entropie"},{"@type":"ListItem","position":15,"name":"Loi de la Diminution de l'Entropie"},{"@type":"ListItem","position":16,"name":"Le Chat de Schrödinger : 50 Expériences qui ont Changé la Physique"},{"@type":"ListItem","position":17,"name":"La Bataille des Plantes"},{"@type":"ListItem","position":18,"name":"Cellules de Combat"},{"@type":"ListItem","position":19,"name":"Infinite Powers : Comment le Calcul Révèle les Secrets de l'Univers"},{"@type":"ListItem","position":20,"name":"L'Essentiel de la Biologie Cellulaire"},{"@type":"ListItem","position":21,"name":"Shape : La Géométrie Cachée de Tout"},{"@type":"ListItem","position":22,"name":"Géométrie, Topologie et Physique"},{"@type":"ListItem","position":23,"name":"ADN : Le Secret de la Vie"},{"@type":"ListItem","position":24,"name":"Interrupteurs Génétiques"},{"@type":"ListItem","position":25,"name":"E=mc² : Une Biographie de l'Équation la Plus Célèbre au Monde"},{"@type":"ListItem","position":26,"name":"Chimie Organique"},{"@type":"ListItem","position":27,"name":"Pharmacologie"},{"@type":"ListItem","position":28,"name":"Pathologie"},{"@type":"ListItem","position":29,"name":"Immunologie Médicale"},{"@type":"ListItem","position":30,"name":"Manuel de Laboratoire de Biochimie et Biologie Moléculaire"},{"@type":"ListItem","position":31,"name":"Biologie Générale"},{"@type":"ListItem","position":32,"name":"Physiologie Végétale"},{"@type":"ListItem","position":33,"name":"Laboratoire de Chimie Fondamentale"},{"@type":"ListItem","position":34,"name":"Éléments"},{"@type":"ListItem","position":35,"name":"Manuel de Laboratoire de Génétique"},{"@type":"ListItem","position":36,"name":"Chimie Inorganique"},{"@type":"ListItem","position":37,"name":"Laboratoire de Biologie Cellulaire"},{"@type":"ListItem","position":38,"name":"Développement d'Apps Mobiles HarmonyOS"},{"@type":"ListItem","position":39,"name":"Dev Mobile sur Plateforme OpenHarmony"},{"@type":"ListItem","position":40,"name":"Introduction à l'Informatique"},{"@type":"ListItem","position":41,"name":"Programmation en C"},{"@type":"ListItem","position":42,"name":"Programmation en Java"},{"@type":"ListItem","position":43,"name":"Conception Web HTML+JS+CSS"},{"@type":"ListItem","position":44,"name":"Le Monde de Sophie : Roman sur l'Histoire de la Philosophie"},{"@type":"ListItem","position":45,"name":"Loi de Murphy"},{"@type":"ListItem","position":46,"name":"La Foi comme Prémisse de Liberté"},{"@type":"ListItem","position":47,"name":"Elon Musk"},{"@type":"ListItem","position":48,"name":"Poutine : Sa Vie et Son Époque"}]}}
   </script>
   <!-- /site-meta -->
 
@@ -74,13 +108,13 @@
             <h1>Bibliothèque</h1>
             <p>La lecture est un voyage pour l'âme</p>
         </div>
-      <figure class="story-visual"><img src="/static/resources/main_page/books.png" alt="" decoding="async"></figure>
+      <figure class="story-visual"><img src="/static/resources/main_page/books.webp" alt="" decoding="async"></figure>
     </header>
 
         <div class="books-board subpage-reveal">
 
             <!-- Fiction & Littérature -->
-            <div class="books-column col-novel">
+            <div class="books-column col-novel" id="fiction" data-reading-anchor>
                 <div class="books-column-header">
                     <span>Fiction</span><span class="col-count">10</span>
                 </div>
@@ -99,7 +133,7 @@
             </div>
 
             <!-- Productivité -->
-            <div class="books-column col-efficiency">
+            <div class="books-column col-efficiency" id="productivity" data-reading-anchor>
                 <div class="books-column-header">
                     <span>Productivité</span><span class="col-count">5</span>
                 </div>
@@ -113,7 +147,7 @@
             </div>
 
             <!-- Sciences Naturelles -->
-            <div class="books-column col-science">
+            <div class="books-column col-science" id="science" data-reading-anchor>
                 <div class="books-column-header">
                     <span>Sciences Naturelles</span><span class="col-count">10</span>
                 </div>
@@ -132,7 +166,7 @@
             </div>
 
             <!-- Sciences Exactes -->
-            <div class="books-column col-stem">
+            <div class="books-column col-stem" id="stem" data-reading-anchor>
                 <div class="books-column-header">
                     <span>Sciences Exactes</span><span class="col-count">12</span>
                 </div>
@@ -153,7 +187,7 @@
             </div>
 
             <!-- Programmation -->
-            <div class="books-column col-code">
+            <div class="books-column col-code" id="programming" data-reading-anchor>
                 <div class="books-column-header">
                     <span>Programmation</span><span class="col-count">6</span>
                 </div>
@@ -168,7 +202,7 @@
             </div>
 
             <!-- Sciences Sociales -->
-            <div class="books-column col-social">
+            <div class="books-column col-social" id="society" data-reading-anchor>
                 <div class="books-column-header">
                     <span>Sciences Sociales</span><span class="col-count">3</span>
                 </div>
@@ -180,7 +214,7 @@
             </div>
 
             <!-- Biographies -->
-            <div class="books-column col-bio">
+            <div class="books-column col-bio" id="biographies" data-reading-anchor>
                 <div class="books-column-header">
                     <span>Biographies</span><span class="col-count">2</span>
                 </div>

@@ -3,17 +3,51 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>首页 | Ray Chen</title>
-  <meta name="description" content="我是 Ray Chen，北方工业大学计算机科学与技术专业学生。这里记录我在昇腾 AI、鸿蒙应用、机器人和开源项目上的实践，也收藏航拍作品、书单和钢琴练习。">
-  <meta name="keywords" content="Ray Chen, 个人网站, 计算机科学与技术, 昇腾AI, 华为昇腾, Ascend, 人工智能, 前沿AI, 开源鸿蒙, OpenHarmony, HarmonyOS, 鸿蒙全栈开发, 神经网络, 机器学习, 深度学习, 全栈开发, Web开发, 后端, 生物学, 摄影, 鸿蒙应用看板, Hi3861嵌入式, Minecraft模组, 研究论文">
+  <title>Ray Chen · 昇腾 AI、鸿蒙开发与摄影</title>
+  <meta name="description" content="我是 Ray Chen，北方工业大学计算机科学与技术专业学生。这里有我的个人自述、昇腾 AI 和鸿蒙项目、机器人实践，还有航拍作品、书单与钢琴练习记录。">
+  <meta name="keywords" content="Ray Chen, Rayawa, 北方工业大学, 昇腾 AI, HarmonyOS, OpenHarmony, 机器人, 航拍, 个人网站">
   <!-- site-meta -->
   <meta name="author" content="Ray Chen">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <meta name="googlebot" content="index, follow, max-image-preview:large">
-  <meta name="application-name" content="Ray Chen's Website">
+  <meta name="application-name" content="Ray Chen 的个人网站">
   <meta name="theme-color" content="#090a0b">
   <meta name="color-scheme" content="dark">
   <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+  <script>addEventListener('pagereveal', function revealRoute(event) {
+    const transition = event.viewTransition;
+    if (!transition) return;
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    const page = url => new URL(url).pathname.replace(/^\/(en|fr)\//, '/').replace(/\/index\.html$/, '/');
+    const to = page(location.href);
+    function skip() {
+        // Skipping before the snapshot intentionally rejects ready, not finished.
+        transition.ready.catch(error => {
+            if (error.name !== 'AbortError') throw error;
+        });
+        transition.skipTransition();
+    }
+    // A deep article link can still be positioning its sticky chapter bar.
+    // Let the browser expose the actual target and its controls immediately.
+    if (motion.matches || (location.hash && to !== '/')) {
+        skip();
+        return;
+    }
+    const activation = window.navigation?.activation;
+    if (!activation?.from?.url) return;
+    const from = page(activation.from.url);
+    const root = document.documentElement;
+    if (from === to) root.dataset.route = 'translate';
+    else if (to === '/') root.dataset.route = 'return';
+    else if (from === '/') root.dataset.route = 'enter';
+    else root.dataset.route = activation.from.index > activation.entry.index ? 'previous' : 'next';
+    const update = () => { if (motion.matches) skip(); };
+    motion.addEventListener('change', update);
+    transition.finished.then(() => {
+        motion.removeEventListener('change', update);
+        delete root.dataset.route;
+    });
+});</script>
 
   <link rel="canonical" href="https://rayawa.top/">
   <link rel="describedby" href="/llms.txt">
@@ -25,31 +59,31 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/static/resources/icons/apple-touch-icon.png">
 
   <meta property="og:type" content="website">
-  <meta property="og:site_name" content="Ray Chen's Website">
+  <meta property="og:site_name" content="Ray Chen 的个人网站">
   <meta property="og:locale" content="zh_CN">
   <meta property="og:locale:alternate" content="en_US">
   <meta property="og:locale:alternate" content="fr_FR">
   <meta property="og:url" content="https://rayawa.top/">
-  <meta property="og:title" content="Ray Chen | Everything is possible by code.">
-  <meta property="og:description" content="我是 Ray Chen，北方工业大学计算机科学与技术专业学生。这里记录我在昇腾 AI、鸿蒙应用、机器人和开源项目上的实践，也收藏航拍作品、书单和钢琴练习。">
+  <meta property="og:title" content="Ray Chen · 昇腾 AI、鸿蒙开发与摄影">
+  <meta property="og:description" content="我是 Ray Chen，北方工业大学计算机科学与技术专业学生。这里有我的个人自述、昇腾 AI 和鸿蒙项目、机器人实践，还有航拍作品、书单与钢琴练习记录。">
   <meta property="og:image" content="https://rayawa.top/static/resources/social/zh/index.jpg">
   <meta property="og:image:secure_url" content="https://rayawa.top/static/resources/social/zh/index.jpg">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Ray Chen | Everything is possible by code. — 码头与碧蓝海面的航拍">
+  <meta property="og:image:alt" content="Ray Chen · Everything is possible by code. — 码头与碧蓝海面的航拍">
 
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@Rayawa">
   <meta name="twitter:creator" content="@Rayawa">
   <meta name="twitter:url" content="https://rayawa.top/">
-  <meta name="twitter:title" content="Ray Chen | Everything is possible by code.">
-  <meta name="twitter:description" content="我是 Ray Chen，北方工业大学计算机科学与技术专业学生。这里记录我在昇腾 AI、鸿蒙应用、机器人和开源项目上的实践，也收藏航拍作品、书单和钢琴练习。">
+  <meta name="twitter:title" content="Ray Chen · 昇腾 AI、鸿蒙开发与摄影">
+  <meta name="twitter:description" content="我是 Ray Chen，北方工业大学计算机科学与技术专业学生。这里有我的个人自述、昇腾 AI 和鸿蒙项目、机器人实践，还有航拍作品、书单与钢琴练习记录。">
   <meta name="twitter:image" content="https://rayawa.top/static/resources/social/zh/index.jpg">
-  <meta name="twitter:image:alt" content="Ray Chen | Everything is possible by code. — 码头与碧蓝海面的航拍">
+  <meta name="twitter:image:alt" content="Ray Chen · Everything is possible by code. — 码头与碧蓝海面的航拍">
 
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"ProfilePage","@id":"https://rayawa.top/#webpage","url":"https://rayawa.top/","name":"首页 | Ray Chen","description":"我是 Ray Chen，北方工业大学计算机科学与技术专业学生。这里记录我在昇腾 AI、鸿蒙应用、机器人和开源项目上的实践，也收藏航拍作品、书单和钢琴练习。","inLanguage":"zh-CN","isPartOf":{"@type":"WebSite","@id":"https://rayawa.top/#website","name":"Ray Chen's Website","url":"https://rayawa.top/"},"author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://rayawa.top/static/resources/social/zh/index.jpg","width":1200,"height":630,"caption":"Ray Chen | Everything is possible by code. — 码头与碧蓝海面的航拍"},"mainEntity":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/","alternateName":["Rayawa","Ray汐","清霁Ray"],"image":"https://rayawa.top/ray.jpg","sameAs":["https://github.com/Rayawa","https://space.bilibili.com/3546835039815692","https://www.xiaohongshu.com/user/profile/67468e02000000001d02f990"]}}
+  {"@context":"https://schema.org","@type":"ProfilePage","@id":"https://rayawa.top/#webpage","url":"https://rayawa.top/","name":"Ray Chen · 昇腾 AI、鸿蒙开发与摄影","description":"我是 Ray Chen，北方工业大学计算机科学与技术专业学生。这里有我的个人自述、昇腾 AI 和鸿蒙项目、机器人实践，还有航拍作品、书单与钢琴练习记录。","inLanguage":"zh-CN","isPartOf":{"@type":"WebSite","@id":"https://rayawa.top/#website","name":"Ray Chen's Website","url":"https://rayawa.top/"},"author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://rayawa.top/static/resources/social/zh/index.jpg","width":1200,"height":630,"encodingFormat":"image/jpeg","caption":"Ray Chen · Everything is possible by code. — 码头与碧蓝海面的航拍"},"mainEntity":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/","alternateName":["Rayawa","Ray汐","清霁Ray"],"image":"https://rayawa.top/ray.jpg","sameAs":["https://github.com/Rayawa","https://space.bilibili.com/3546835039815692","https://www.xiaohongshu.com/user/profile/67468e02000000001d02f990"]}}
   </script>
   <!-- /site-meta -->
 
@@ -57,6 +91,7 @@
   <link rel="stylesheet" href="static/vendor/fontawesome/css/all.min.css">
   <link rel="stylesheet" href="static/css/common.css">
   <link rel="stylesheet" href="static/css/home.css">
+  <link rel="stylesheet" href="static/css/work.css">
   <link rel="prefetch" href="projects/QiZhi01.html">
   <link rel="prefetch" href="projects/Biology.html">
   <link rel="prefetch" href="projects/Dashboard.html">
@@ -151,6 +186,7 @@
             <p class="home-overview-tagline" data-reveal><span>计算机在读 · 专注人工智能前沿</span><span class="tagline-divider"> · </span><span>跨界极客 · 影像爱好者</span></p>
 
             <p class="profile-intro">欢迎来到我的个人主页，我是Ray～我出生于2007年，现就读于北方工业大学计算机科学与技术专业。在计算机之外，我对前沿人工智能，尤其是大语言模型方向同样兴趣浓厚。</p>
+            <a href="#aboutTextBlock" class="profile-read">阅读完整个人自述 · <time datetime="2026-12-20">2026.12.20</time> <span aria-hidden="true">↘</span></a>
             <div class="profile-notes">
               <div class="profile-tabs" role="tablist" aria-label="个人介绍">
                 <button type="button" id="identity-0" role="tab" aria-controls="profile-0" aria-selected="true" tabindex="0">
@@ -343,38 +379,35 @@
             </dl>
             </details>
           </div>
-          <div class="home-about-block home-bio-block" id="aboutTextBlock" data-reveal>
-            <div class="home-subblock-head">
+          <div class="home-about-block home-bio-block" id="aboutTextBlock">
+            <div class="home-subblock-head" id="about-bio-toggle">
               <span class="home-subblock-label" lang="en">PROFILE &amp; ARCHIVE</span>
               <h3>个人自述与完整明细</h3>
             </div>
 
-            <button class="home-drawer-toggle" id="about-bio-toggle" type="button" aria-expanded="false" aria-controls="about-bio-full" data-close="收起个人自述">
-                <span>阅读完整个人自述 · 2026.12.20</span>
-                <span class="home-drawer-symbol" aria-hidden="true">+</span>
-              </button>
-            <div class="home-drawer-panel" id="about-bio-full">
+            <div id="about-bio-full">
               <div class="home-bio-prose">
-                <hr class="home-bio-divider">
-                <p>我与编程缘分始于童年：刚记事时就在玩Scratch这类模块化编程，之后又接触了EV3机器人和Arduino UNO开发板，一直沉浸其中。三四年级时，Arduino的C语言是我接触的第一门正经编程语言，也是我人生中第一次体验“嵌入式开发”。再后来，我开始学习C++并投身信息学奥赛。升入初中后，我参与制作了Minecraft“烤地瓜”模组项目。记得当时还有人找我们签合同购买源码，将模组上架网易版本。虽然合同现已过期，项目也因学业而搁置，但现在想起来仍充满回忆。</p>
-                <p>高中三年，我几乎没碰代码，而是把精力投入到了生物学相关的研究中。生物学也因此成为我探索世界的另一扇窗；高中时遇见的两位非常优秀的生物老师，是我与这门学科结缘的关键。她们不仅教会了我知识，更以卓越的专业素养，把我从一个单纯的爱好者培养成了能够独立思考的研究者。在老师的指导下，我在高中实验室完成了酵母菌PCR实验，把高等的实验内容带到了高中课堂。我也写了几篇自己感兴趣话题的小论文。虽然现在就读于计算机专业，但我对分子生物学、生物医学与临床医学的兴趣并没有因此消失。未来如果有机会，我也希望在AI for Science、生物信息学与医学等交叉领域进行一些探索。生物学或许依然是我的一种“遗憾美”。</p>
-                <hr class="home-bio-divider">
-                <p>2025年9月，我开始接触鸿蒙，成为鸿蒙开发者，并参与鸿蒙应用看板项目。转眼一年过去，这个项目已经从大规模开发转入长期维护。我的技术栈也从单纯的鸿蒙应用开发，逐步扩展到开源鸿蒙与昇腾全栈。</p>
-                <p>目前，我在学校数字产业学院参与技术研发、华为校园项目、学生组织和学科竞赛等工作。数院既是我做技术研发和工程实践的地方，也是我参与校企合作、华为校园生态建设、学生组织、课程建设和学科竞赛的主要平台。除了自己的技术学习和项目开发，我也参与华为ICT学院的相关工作，涉及鸿蒙与昇腾技术生态、人才培养、技术认证、竞赛实践以及校企资源协调对接。</p>
-                <p>在教学与人才培养方面，我参与过昇腾项目式综合实践课程的方案设计、实验任务论证和技术实践建设，涉及昇腾AI技术与应用、鸿蒙智联应用开发等微专业方向，也参与过把产业技术、工程项目和学科竞赛融入课程实践的探索。通过这些工作，我接触了技术研发、项目交付、课程设计、实验体系建设和成果展示等不同环节。数院对我而言早已不只是写代码的地方，也是我接触产业技术、开展科研探索、参与团队协作、把想法付诸实践的平台。在这些实践中，我的项目逐渐覆盖HarmonyOS原生应用开发、OpenHarmony系统移植、昇腾AI算子开发与推理优化、嵌入式系统、物联网、计算机视觉、具身智能以及机器人软硬件协同等方向，并已取得华为HCIA-AI认证。</p>
-                <p>在应用软件方面，除了长期参与Harmony Dashboard的开发和维护，我也围绕个人效率、任务管理、信息交互和跨设备协同等场景做过一些应用，接触过从前端交互、后端服务、API接入到软件发布与版本维护的完整流程。在HarmonyOS之外，我也在探索Apple平台和其他软件生态的开发。</p>
-                <p>在嵌入式与智能硬件方面，我参与过基于Hi3861的OpenHarmony系统移植，以及智能温室项目，也接触过传感器、通信模块、机械臂、移动机器人和物联网系统的开发。早期更多是相对独立的软硬件功能实现，现在则在做融合环境感知、计算机视觉、实时视频传输、空间建图、路径规划与终端控制的机器人系统，逐渐把不同领域的知识整合进更复杂的工程项目中。</p>
-                <p>在人工智能方面，我的实践从上层应用逐渐深入到底层计算，涵盖基于昇腾计算平台的模型部署、YOLO目标检测、端侧AI推理、Ascend C算子开发和性能优化。我也参与过华为ICT大赛相关的算子开发与优化，以及围绕昇腾平台模型推理性能开展的实验研究与论文撰写。除此之外，我还探索过古籍识别、具身智能、AI辅助研究等应用方向。</p>
-                <p>当然，我的项目并不都围绕鸿蒙和人工智能。我也做过个人网站、信息查询系统、通信相关项目、自动化工具、游戏和Minecraft Mod等不同类型的开发实践。除了个人开发之外，我也参与开源协作、团队研发和学科竞赛，接触过项目管理、技术方案设计、实验验证、技术文档和成果展示等工作。对我而言，做项目本身就是一种娱乐：从一个突如其来的想法，到技术选型、系统设计、工程实现，再到最终把它变成一个真正能运行的东西，这个过程本身就足够有趣。</p>
-                <p>现阶段，我正在进一步深入昇腾计算平台、CANN异构计算架构和AI推理系统，同时持续提升算法与C++工程能力，并探索Rust和系统级开发。大语言模型（LLM）也是我目前最主要的学习与研究方向之一。从Transformer的数学原理、模型架构、注意力机制，到底层算子、推理框架和上层智能体系统，我都希望建立更完整的认知。我长期关注全球前沿人工智能研究与模型发展，会阅读相关论文，偶尔在Bilibili分享自己的理解。我也对人工智能时代的软件工程范式很感兴趣，尤其是AI Agent、Harness Engineering、多智能体协作和自动化研发工作流，并在自己的实际项目中尝试把这些技术融入研发过程。相比单纯用AI辅助编程，我更感兴趣的是如何构建一套能让人工智能持续参与复杂工程任务的系统，以及这种变化会如何重新定义未来的软件开发与科研工作。</p>
-                <hr class="home-bio-divider">
-                <p>在代码之外，我热爱跑步与骑行，相机和无人机则是出门必备（非常拥护大疆和哈苏）。对我而言，摄影的乐趣远不止于最后那张照片，更在于切换视角时的构图巧思、尝试不同的叙事风格，以及在既有基础上推陈出新的创作过程。我是一个重度的机圈与数码发烧友，周围很多同学朋友在换新设备时时常会找我导购；只要有发布会，直播间里肯定少不了我。音乐也是我人生中不可割舍的一部分。我考过小号六级证书（只不过现在不太会了），也自学过一点钢琴。无论是在通勤路上，还是在编写代码、调试网页与硬件的专注时刻，音乐不仅是滤除杂音的背景，更是与我灵感同频的共振。此外，我喜欢看F1，梅赛德斯奔驰AMG是我的主队（恭喜Kimi获得2026年WDC）。虽然我依旧钟情于保时捷与AMG这种纯粹的性能机器，但也时刻关注着国产新能源的前沿发展。</p>
-                <p>游戏方面，我是Minecraft老玩家，也算一名“原学家”（大概）。近期正在玩明日方舟和异环，也活跃于Arcaea、Phigros等音游；我很喜欢绝区零的角色。我在第五人格玩疯眼和雕刻家，曾经打过一次巅峰七阶的A疯眼，求生者主要玩古董商和咒术师。皇室战争里我爱玩石头人体系，主力卡组是自己配的克隆石卡组。Steam上最喜欢的游戏是生化危机9。此外我还热衷于玩模拟飞行，虽然已经2026年了，但我还在玩FSX，这游戏就是我的童年。</p>
-                <p>身为理科生，我却对世界文化怀有极强的好奇心，也很乐意了解各个国家的风土人情。中小学时期的英语演讲比赛与两年英国议会制辩论（BP）经历，为我打下了坚实的语言基础。最近我也在学习法语。从Cécile Corbel的空灵吟唱，到枫丹水国的浪漫景致；从《清涟》的悠扬旋律，到《莫里哀》的经典对白——法语的魅力正不断驱使着我，向这门语言的更深处漫溯。</p>
+                <h4 class="bio-chapter"><span aria-hidden="true">01</span>童年的代码与高中实验室</h4>
+                <p id="bio-01" data-reading-anchor>我与编程缘分始于童年：刚记事时就在玩Scratch这类模块化编程，之后又接触了EV3机器人和Arduino UNO开发板，一直沉浸其中。三四年级时，Arduino的C语言是我接触的第一门正经编程语言，也是我人生中第一次体验“嵌入式开发”。再后来，我开始学习C++并投身信息学奥赛。升入初中后，我参与制作了Minecraft“烤地瓜”模组项目。记得当时还有人找我们签合同购买源码，将模组上架网易版本。虽然合同现已过期，项目也因学业而搁置，但现在想起来仍充满回忆。</p>
+                <p id="bio-02" data-reading-anchor>高中三年，我几乎没碰代码，而是把精力投入到了生物学相关的研究中。生物学也因此成为我探索世界的另一扇窗；高中时遇见的两位非常优秀的生物老师，是我与这门学科结缘的关键。她们不仅教会了我知识，更以卓越的专业素养，把我从一个单纯的爱好者培养成了能够独立思考的研究者。在老师的指导下，我在高中实验室完成了酵母菌PCR实验，把高等的实验内容带到了高中课堂。我也写了几篇自己感兴趣话题的小论文。虽然现在就读于计算机专业，但我对分子生物学、生物医学与临床医学的兴趣并没有因此消失。未来如果有机会，我也希望在AI for Science、生物信息学与医学等交叉领域进行一些探索。生物学或许依然是我的一种“遗憾美”。</p>
+                <h4 class="bio-chapter"><span aria-hidden="true">02</span>大学与鸿蒙开发</h4>
+                <p id="bio-03" data-reading-anchor>2025年9月，我开始接触鸿蒙，成为鸿蒙开发者，并参与鸿蒙应用看板项目。转眼一年过去，这个项目已经从大规模开发转入长期维护。我的技术栈也从单纯的鸿蒙应用开发，逐步扩展到开源鸿蒙与昇腾全栈。</p>
+                <p id="bio-04" data-reading-anchor>目前，我在学校数字产业学院参与技术研发、华为校园项目、学生组织和学科竞赛等工作。数院既是我做技术研发和工程实践的地方，也是我参与校企合作、华为校园生态建设、学生组织、课程建设和学科竞赛的主要平台。除了自己的技术学习和项目开发，我也参与华为ICT学院的相关工作，涉及鸿蒙与昇腾技术生态、人才培养、技术认证、竞赛实践以及校企资源协调对接。</p>
+                <p id="bio-05" data-reading-anchor>在教学与人才培养方面，我参与过昇腾项目式综合实践课程的方案设计、实验任务论证和技术实践建设，涉及昇腾AI技术与应用、鸿蒙智联应用开发等微专业方向，也参与过把产业技术、工程项目和学科竞赛融入课程实践的探索。通过这些工作，我接触了技术研发、项目交付、课程设计、实验体系建设和成果展示等不同环节。数院对我而言早已不只是写代码的地方，也是我接触产业技术、开展科研探索、参与团队协作、把想法付诸实践的平台。在这些实践中，我的项目逐渐覆盖HarmonyOS原生应用开发、OpenHarmony系统移植、昇腾AI算子开发与推理优化、嵌入式系统、物联网、计算机视觉、具身智能以及机器人软硬件协同等方向，并已取得华为HCIA-AI认证。</p>
+                <h4 class="bio-chapter"><span aria-hidden="true">03</span>从应用到智能硬件</h4>
+                <p id="bio-06" data-reading-anchor>在应用软件方面，除了长期参与Harmony Dashboard的开发和维护，我也围绕个人效率、任务管理、信息交互和跨设备协同等场景做过一些应用，接触过从前端交互、后端服务、API接入到软件发布与版本维护的完整流程。在HarmonyOS之外，我也在探索Apple平台和其他软件生态的开发。</p>
+                <p id="bio-07" data-reading-anchor>在嵌入式与智能硬件方面，我参与过基于Hi3861的OpenHarmony系统移植，以及智能温室项目，也接触过传感器、通信模块、机械臂、移动机器人和物联网系统的开发。早期更多是相对独立的软硬件功能实现，现在则在做融合环境感知、计算机视觉、实时视频传输、空间建图、路径规划与终端控制的机器人系统，逐渐把不同领域的知识整合进更复杂的工程项目中。</p>
+                <p id="bio-08" data-reading-anchor>在人工智能方面，我的实践从上层应用逐渐深入到底层计算，涵盖基于昇腾计算平台的模型部署、YOLO目标检测、端侧AI推理、Ascend C算子开发和性能优化。我也参与过华为ICT大赛相关的算子开发与优化，以及围绕昇腾平台模型推理性能开展的实验研究与论文撰写。除此之外，我还探索过古籍识别、具身智能、AI辅助研究等应用方向。</p>
+                <p id="bio-09" data-reading-anchor>当然，我的项目并不都围绕鸿蒙和人工智能。我也做过个人网站、信息查询系统、通信相关项目、自动化工具、游戏和Minecraft Mod等不同类型的开发实践。除了个人开发之外，我也参与开源协作、团队研发和学科竞赛，接触过项目管理、技术方案设计、实验验证、技术文档和成果展示等工作。对我而言，做项目本身就是一种娱乐：从一个突如其来的想法，到技术选型、系统设计、工程实现，再到最终把它变成一个真正能运行的东西，这个过程本身就足够有趣。</p>
+                <p id="bio-10" data-reading-anchor>现阶段，我正在进一步深入昇腾计算平台、CANN异构计算架构和AI推理系统，同时持续提升算法与C++工程能力，并探索Rust和系统级开发。大语言模型（LLM）也是我目前最主要的学习与研究方向之一。从Transformer的数学原理、模型架构、注意力机制，到底层算子、推理框架和上层智能体系统，我都希望建立更完整的认知。我长期关注全球前沿人工智能研究与模型发展，会阅读相关论文，偶尔在Bilibili分享自己的理解。我也对人工智能时代的软件工程范式很感兴趣，尤其是AI Agent、Harness Engineering、多智能体协作和自动化研发工作流，并在自己的实际项目中尝试把这些技术融入研发过程。相比单纯用AI辅助编程，我更感兴趣的是如何构建一套能让人工智能持续参与复杂工程任务的系统，以及这种变化会如何重新定义未来的软件开发与科研工作。</p>
+                <h4 class="bio-chapter"><span aria-hidden="true">04</span>代码之外</h4>
+                <p id="bio-11" data-reading-anchor>在代码之外，我热爱跑步与骑行，相机和无人机则是出门必备（非常拥护大疆和哈苏）。对我而言，摄影的乐趣远不止于最后那张照片，更在于切换视角时的构图巧思、尝试不同的叙事风格，以及在既有基础上推陈出新的创作过程。我是一个重度的机圈与数码发烧友，周围很多同学朋友在换新设备时时常会找我导购；只要有发布会，直播间里肯定少不了我。音乐也是我人生中不可割舍的一部分。我考过小号六级证书（只不过现在不太会了），也自学过一点钢琴。无论是在通勤路上，还是在编写代码、调试网页与硬件的专注时刻，音乐不仅是滤除杂音的背景，更是与我灵感同频的共振。此外，我喜欢看F1，梅赛德斯奔驰AMG是我的主队（恭喜Kimi获得2026年WDC）。虽然我依旧钟情于保时捷与AMG这种纯粹的性能机器，但也时刻关注着国产新能源的前沿发展。</p>
+                <p id="bio-12" data-reading-anchor>游戏方面，我是Minecraft老玩家，也算一名“原学家”（大概）。近期正在玩明日方舟和异环，也活跃于Arcaea、Phigros等音游；我很喜欢绝区零的角色。我在第五人格玩疯眼和雕刻家，曾经打过一次巅峰七阶的A疯眼，求生者主要玩古董商和咒术师。皇室战争里我爱玩石头人体系，主力卡组是自己配的克隆石卡组。Steam上最喜欢的游戏是生化危机9。此外我还热衷于玩模拟飞行，虽然已经2026年了，但我还在玩FSX，这游戏就是我的童年。</p>
+                <p id="bio-13" data-reading-anchor>身为理科生，我却对世界文化怀有极强的好奇心，也很乐意了解各个国家的风土人情。中小学时期的英语演讲比赛与两年英国议会制辩论（BP）经历，为我打下了坚实的语言基础。最近我也在学习法语。从Cécile Corbel的空灵吟唱，到枫丹水国的浪漫景致；从《清涟》的悠扬旋律，到《莫里哀》的经典对白——法语的魅力正不断驱使着我，向这门语言的更深处漫溯。</p>
 
               </div>
             </div>
-            <div class="home-bio-prose profile-closing">
+            <div class="home-bio-prose profile-closing" id="bio-closing" data-reading-anchor>
               <p>无论是深挖底层算子与大模型架构，还是保留对生命科学与世界文化的好奇，我一直觉得，在做技术之外，保持一个立体、鲜活的自己同样重要。这里记录着我的项目、思考与日常。如果你对人工智能、系统开发或交叉学科感兴趣，或者刚好也有相同的爱好，随时欢迎与我交流。</p>
               <p>很高兴认识你。</p>
               <p class="home-bio-sign">——Ray<br>2026.12.20</p>
@@ -471,32 +504,51 @@
             <span class="home-chapter-num" aria-hidden="true">02</span>
             <p class="home-kicker" lang="en">PROJECTS</p>
             <h2 class="home-chapter-title" id="projects-title">项目</h2>
-            <p class="home-chapter-subtitle">把热爱写成项目，把项目做成长期作品。</p>
           </div>
           <div class="home-projects-header-side">
+            <p class="home-chapter-subtitle">把热爱写成项目，把项目做成长期作品。</p>
             <p class="home-projects-desc">我主导或主要参与的项目，覆盖鸿蒙与昇腾、AI 工作流、科研实验与开源协作。</p>
-
           </div>
         </header>
-          <div class="home-project-filters" role="group" aria-label="筛选项目视图">
+        <div class="project-toolbar">
+            <div class="home-project-filters" role="group" aria-label="筛选项目视图">
               <button class="home-filter-btn is-active" type="button" data-project-tab="featured" aria-pressed="true">精选代表 (6)</button>
               <button class="home-filter-btn" type="button" data-project-tab="all-main" aria-pressed="false">全部主要项目 (14)</button>
               <button class="home-filter-btn" type="button" data-project-tab="harmony-ascend" aria-pressed="false">鸿蒙与昇腾</button>
               <button class="home-filter-btn" type="button" data-project-tab="ai-science" aria-pressed="false">AI 与科研</button>
               <button class="home-filter-btn" type="button" data-project-tab="archive" aria-pressed="false">课程与创作 (11)</button>
+              <button class="home-filter-btn" type="button" data-project-tab="all" aria-pressed="false">全部 (25)</button>
             </div>
-          <div class="home-project-settings">
+            <div class="project-layout" role="group" aria-label="项目布局">
+              <button type="button" data-project-layout="index" aria-pressed="true" aria-label="图文目录" title="图文目录">
+                <svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 4.5h8v15H3zM14 5h8m-8 7h8m-8 7h8"/></svg>
+              </button>
+              <button type="button" data-project-layout="grid" aria-pressed="false" aria-label="网格视图" title="网格视图">
+                <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>
+              </button>
+            </div>
+        </div>
+        <div class="home-project-settings">
           <p class="home-filter-status" id="home-project-count" aria-live="polite" role="status">当前展示 6 项代表作品，可切换全部 14 项主要项目与 11 项课程创作</p>
           <button type="button" id="project-descriptions" aria-pressed="false" data-collapse="收起简介">展开简介</button>
         </div>
 
         <!-- Part 1: Main Projects -->
         <div class="home-projects-group" id="main-projects-group">
+          <div class="project-exhibit" aria-hidden="true">
+            <div class="project-frames"></div>
+            <div class="project-caption">
+              <span class="project-position"></span>
+              <span class="project-meter"></span>
+              <span class="project-total"></span>
+              <span class="project-current-name"></span>
+            </div>
+          </div>
           <div class="home-projects-showcase" id="main-projects-list">
             <!-- 1. Dashboard (Featured Flagship 1) -->
             <article class="home-project-card is-flagship" data-project-card data-featured="true" data-categories="harmony-ascend apps-games">
               <a class="home-project-media" href="projects/Dashboard.html" aria-label="查看 Dashboard应用看板 详情" tabindex="-1" aria-hidden="true">
-                <img src="static/resources/main_page/dashboard.png" alt="Dashboard应用看板项目封面" loading="lazy" decoding="async">
+                <img src="static/resources/main_page/dashboard.webp" alt="Dashboard应用看板项目封面" loading="lazy" decoding="async">
               </a>
               <div class="home-project-body">
                 <div class="home-project-meta">
@@ -536,7 +588,7 @@
             <!-- 3. WeakSignal (Featured 3) -->
             <article class="home-project-card" data-project-card data-featured="true" data-categories="engineering ai-science">
               <a class="home-project-media is-contain-light" href="projects/WeakSignal.html" aria-label="查看 基于光杠杆放大的微弱电信号测量系统 详情" tabindex="-1" aria-hidden="true">
-                <img src="static/resources/main_page/signal.png" alt="基于光杠杆放大的微弱电信号测量系统电路示意图" loading="lazy" decoding="async">
+                <img src="static/resources/main_page/signal.webp" alt="基于光杠杆放大的微弱电信号测量系统电路示意图" loading="lazy" decoding="async">
               </a>
               <div class="home-project-body">
                 <div class="home-project-meta">
@@ -574,7 +626,7 @@
             <!-- 5. QiZhi01 (Featured 5) -->
             <article class="home-project-card" data-project-card data-featured="true" data-categories="harmony-ascend ai-science">
               <a class="home-project-media" href="projects/QiZhi01.html" aria-label="查看 基于启智01与开源鸿蒙5.0.3的肺炎病灶检测 详情" tabindex="-1" aria-hidden="true">
-                <img src="static/resources/main_page/ascend310.png" alt="基于启智01与开源鸿蒙5.0.3的肺炎病灶检测封面" loading="lazy" decoding="async">
+                <img src="static/resources/main_page/ascend310.webp" alt="基于启智01与开源鸿蒙5.0.3的肺炎病灶检测封面" loading="lazy" decoding="async">
               </a>
               <div class="home-project-body">
                 <div class="home-project-meta">
@@ -592,7 +644,8 @@
 
             <!-- 6. SmartShed (Featured 6) -->
             <article class="home-project-card" data-project-card data-featured="true" data-categories="harmony-ascend engineering">
-              <a class="home-project-media is-contain-light is-logo-pad" href="projects/SmartShed.html" aria-label="查看 基于Hi3861的智慧大棚系统 详情" tabindex="-1" aria-hidden="true">
+              <a class="home-project-media is-shed" href="projects/SmartShed.html" aria-label="查看 基于Hi3861的智慧大棚系统 详情" tabindex="-1" aria-hidden="true">
+                <img src="static/resources/openharmony/smartshed.webp" alt="智慧大棚项目的温室插画" width="800" height="800" loading="lazy" decoding="async">
                 <img src="static/resources/main_page/openharmony.png" alt="OpenHarmony 标志" loading="lazy" decoding="async">
               </a>
               <div class="home-project-body">
@@ -631,7 +684,7 @@
             <!-- 8. Biology -->
             <article class="home-project-card" data-project-card data-categories="ai-science">
               <a class="home-project-media is-contain-light" href="projects/Biology.html" aria-label="查看 生物学项目 详情" tabindex="-1" aria-hidden="true">
-                <img src="static/resources/main_page/bio.png" alt="生物学项目分子生物学反应图示" loading="lazy" decoding="async">
+                <img src="static/resources/main_page/bio.webp" alt="生物学项目分子生物学反应图示" loading="lazy" decoding="async">
               </a>
               <div class="home-project-body">
                 <div class="home-project-meta">
@@ -650,7 +703,7 @@
             <!-- 9. SPM -->
             <article class="home-project-card" data-project-card data-categories="apps-games">
               <a class="home-project-media" href="projects/SPM.html" aria-label="查看 Sweet Potato Mod 详情" tabindex="-1" aria-hidden="true">
-                <img src="static/resources/main_page/spm.png" alt="Sweet Potato Mod 游戏内场景截图" loading="lazy" decoding="async">
+                <img src="static/resources/main_page/spm.webp" alt="Sweet Potato Mod 游戏内场景截图" loading="lazy" decoding="async">
               </a>
               <div class="home-project-body">
                 <div class="home-project-meta">
@@ -688,7 +741,7 @@
             <!-- 11. Difficult Rocket -->
             <article class="home-project-card" data-project-card data-categories="apps-games engineering">
               <a class="home-project-media" href="https://dr.shenjack.top/" target="_blank" rel="noopener" aria-label="访问 Difficult Rocket 外部网站" tabindex="-1" aria-hidden="true">
-                <img src="static/resources/main_page/dr.png" alt="Difficult Rocket 火箭模拟截图" loading="lazy" decoding="async">
+                <img src="static/resources/main_page/dr.webp" alt="Difficult Rocket 火箭模拟截图" loading="lazy" decoding="async">
               </a>
               <div class="home-project-body">
                 <div class="home-project-meta">
@@ -707,7 +760,7 @@
             <!-- 12. Rock Paper Scissors -->
             <article class="home-project-card" data-project-card data-categories="ai-science engineering">
               <a class="home-project-media" href="projects/RockPaperScissors.html" aria-label="查看 Rock Paper Scissors 详情" tabindex="-1" aria-hidden="true">
-                <img src="static/resources/main_page/rps.png" alt="Rock Paper Scissors 手势识别项目封面" loading="lazy" decoding="async">
+                <img src="static/resources/main_page/rps.webp" alt="Rock Paper Scissors 手势识别项目封面" loading="lazy" decoding="async">
               </a>
               <div class="home-project-body">
                 <div class="home-project-meta">
@@ -726,7 +779,7 @@
             <!-- 13. TextVideoGen -->
             <article class="home-project-card" data-project-card data-categories="ai-science">
               <a class="home-project-media is-textvideogen" href="projects/TextVideoGen.html" aria-label="查看 TextVideoGen 文本视频工作区 详情" tabindex="-1" aria-hidden="true">
-                <img src="static/resources/main_page/textvideogen.png" alt="TextVideoGen 文本视频工作区渲染画面" loading="lazy" decoding="async">
+                <img src="static/resources/main_page/textvideogen.webp" alt="TextVideoGen 文本视频工作区渲染画面" loading="lazy" decoding="async">
               </a>
               <div class="home-project-body">
                 <div class="home-project-meta">
@@ -745,7 +798,7 @@
             <!-- 14. YoloSecurityPlatform -->
             <article class="home-project-card" data-project-card data-categories="harmony-ascend ai-science engineering">
               <a class="home-project-media is-security" href="projects/YoloSecurityPlatform.html" aria-label="查看 校园智能安防远程监控平台 详情" tabindex="-1" aria-hidden="true">
-                <img src="static/resources/main_page/security.png" alt="校园智能安防远程监控平台界面截图" loading="lazy" decoding="async">
+                <img src="static/resources/main_page/security.webp" alt="校园智能安防远程监控平台界面截图" loading="lazy" decoding="async">
               </a>
               <div class="home-project-body">
                 <div class="home-project-meta">
@@ -1096,7 +1149,7 @@
           <div class="home-life-pair">
             <a class="home-life-feature" href="life/piano.html" data-reveal>
               <div class="home-life-visual">
-                <img src="static/resources/main_page/piano.png" alt="钢琴与乐谱" loading="lazy" decoding="async">
+                <img src="static/resources/main_page/piano.webp" alt="钢琴与乐谱" loading="lazy" decoding="async">
               </div>
               <div class="home-life-copy">
                 <div class="home-life-heading-row">
@@ -1108,7 +1161,7 @@
             </a>
             <a class="home-life-feature" href="life/books.html" data-reveal>
               <div class="home-life-visual">
-                <img src="static/resources/main_page/books.png" alt="阅读与书单" loading="lazy" decoding="async">
+                <img src="static/resources/main_page/books.webp" alt="阅读与书单" loading="lazy" decoding="async">
               </div>
               <div class="home-life-copy">
                 <div class="home-life-heading-row">

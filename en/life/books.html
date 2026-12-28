@@ -3,17 +3,51 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Bookshelf | Ray Chen</title>
-  <meta name="description" content="Browse Ray Chen’s reading list by subject, from fiction and biography to natural science, programming and the social sciences.">
+  <title>Bookshelf · Reading by Subject | Ray Chen</title>
+  <meta name="description" content="Browse the 48 books on Ray Chen’s shelf in seven categories, from fiction and biography to natural science, programming and the social sciences.">
   <meta name="keywords" content="bookshelf, reading, book recommendations, fiction, natural sciences, programming, philosophy, biography, Ray Chen, personal growth">
   <!-- site-meta -->
   <meta name="author" content="Ray Chen">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <meta name="googlebot" content="index, follow, max-image-preview:large">
-  <meta name="application-name" content="Ray Chen's Website">
+  <meta name="application-name" content="Ray Chen’s Portfolio">
   <meta name="theme-color" content="#090a0b">
   <meta name="color-scheme" content="dark">
   <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+  <script>addEventListener('pagereveal', function revealRoute(event) {
+    const transition = event.viewTransition;
+    if (!transition) return;
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    const page = url => new URL(url).pathname.replace(/^\/(en|fr)\//, '/').replace(/\/index\.html$/, '/');
+    const to = page(location.href);
+    function skip() {
+        // Skipping before the snapshot intentionally rejects ready, not finished.
+        transition.ready.catch(error => {
+            if (error.name !== 'AbortError') throw error;
+        });
+        transition.skipTransition();
+    }
+    // A deep article link can still be positioning its sticky chapter bar.
+    // Let the browser expose the actual target and its controls immediately.
+    if (motion.matches || (location.hash && to !== '/')) {
+        skip();
+        return;
+    }
+    const activation = window.navigation?.activation;
+    if (!activation?.from?.url) return;
+    const from = page(activation.from.url);
+    const root = document.documentElement;
+    if (from === to) root.dataset.route = 'translate';
+    else if (to === '/') root.dataset.route = 'return';
+    else if (from === '/') root.dataset.route = 'enter';
+    else root.dataset.route = activation.from.index > activation.entry.index ? 'previous' : 'next';
+    const update = () => { if (motion.matches) skip(); };
+    motion.addEventListener('change', update);
+    transition.finished.then(() => {
+        motion.removeEventListener('change', update);
+        delete root.dataset.route;
+    });
+});</script>
 
   <link rel="canonical" href="https://rayawa.top/en/life/books.html">
   <link rel="alternate" hreflang="zh-CN" href="https://rayawa.top/life/books.html">
@@ -24,31 +58,31 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/static/resources/icons/apple-touch-icon.png">
 
   <meta property="og:type" content="website">
-  <meta property="og:site_name" content="Ray Chen's Website">
+  <meta property="og:site_name" content="Ray Chen’s Portfolio">
   <meta property="og:locale" content="en_US">
   <meta property="og:locale:alternate" content="zh_CN">
   <meta property="og:locale:alternate" content="fr_FR">
   <meta property="og:url" content="https://rayawa.top/en/life/books.html">
-  <meta property="og:title" content="Bookshelf | Ray Chen">
-  <meta property="og:description" content="Browse Ray Chen’s reading list by subject, from fiction and biography to natural science, programming and the social sciences.">
+  <meta property="og:title" content="Bookshelf · Reading by Subject | Ray Chen">
+  <meta property="og:description" content="Browse the 48 books on Ray Chen’s shelf in seven categories, from fiction and biography to natural science, programming and the social sciences.">
   <meta property="og:image" content="https://rayawa.top/static/resources/social/en/books.jpg">
   <meta property="og:image:secure_url" content="https://rayawa.top/static/resources/social/en/books.jpg">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Bookshelf — Book spines on a shelf">
+  <meta property="og:image:alt" content="Bookshelf · Reading by Subject — Book spines on a shelf">
 
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@Rayawa">
   <meta name="twitter:creator" content="@Rayawa">
   <meta name="twitter:url" content="https://rayawa.top/en/life/books.html">
-  <meta name="twitter:title" content="Bookshelf | Ray Chen">
-  <meta name="twitter:description" content="Browse Ray Chen’s reading list by subject, from fiction and biography to natural science, programming and the social sciences.">
+  <meta name="twitter:title" content="Bookshelf · Reading by Subject | Ray Chen">
+  <meta name="twitter:description" content="Browse the 48 books on Ray Chen’s shelf in seven categories, from fiction and biography to natural science, programming and the social sciences.">
   <meta name="twitter:image" content="https://rayawa.top/static/resources/social/en/books.jpg">
-  <meta name="twitter:image:alt" content="Bookshelf — Book spines on a shelf">
+  <meta name="twitter:image:alt" content="Bookshelf · Reading by Subject — Book spines on a shelf">
 
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"CollectionPage","@id":"https://rayawa.top/en/life/books.html#webpage","url":"https://rayawa.top/en/life/books.html","name":"Bookshelf | Ray Chen","description":"Browse Ray Chen’s reading list by subject, from fiction and biography to natural science, programming and the social sciences.","inLanguage":"en","isPartOf":{"@type":"WebSite","@id":"https://rayawa.top/#website","name":"Ray Chen's Website","url":"https://rayawa.top/"},"author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://rayawa.top/static/resources/social/en/books.jpg","width":1200,"height":630,"caption":"Bookshelf — Book spines on a shelf"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://rayawa.top/en/"},{"@type":"ListItem","position":2,"name":"Bookshelf","item":"https://rayawa.top/en/life/books.html"}]}}
+  {"@context":"https://schema.org","@type":"CollectionPage","@id":"https://rayawa.top/en/life/books.html#webpage","url":"https://rayawa.top/en/life/books.html","name":"Bookshelf · Reading by Subject | Ray Chen","description":"Browse the 48 books on Ray Chen’s shelf in seven categories, from fiction and biography to natural science, programming and the social sciences.","inLanguage":"en","isPartOf":{"@type":"WebSite","@id":"https://rayawa.top/#website","name":"Ray Chen's Website","url":"https://rayawa.top/"},"author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://rayawa.top/static/resources/social/en/books.jpg","width":1200,"height":630,"encodingFormat":"image/jpeg","caption":"Bookshelf · Reading by Subject — Book spines on a shelf"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://rayawa.top/en/"},{"@type":"ListItem","position":2,"name":"Bookshelf · Reading by Subject","item":"https://rayawa.top/en/life/books.html"}]},"mainEntity":{"@type":"ItemList","name":"Bookshelf · Reading by Subject","numberOfItems":48,"itemListElement":[{"@type":"ListItem","position":1,"name":"Flipped"},{"@type":"ListItem","position":2,"name":"Border Town"},{"@type":"ListItem","position":3,"name":"Ordinary World"},{"@type":"ListItem","position":4,"name":"Suzume"},{"@type":"ListItem","position":5,"name":"Weathering with You"},{"@type":"ListItem","position":6,"name":"Your Name"},{"@type":"ListItem","position":7,"name":"The Hunchback of Notre-Dame"},{"@type":"ListItem","position":8,"name":"Tales of Hulan River"},{"@type":"ListItem","position":9,"name":"Les Misérables"},{"@type":"ListItem","position":10,"name":"Harry Potter"},{"@type":"ListItem","position":11,"name":"Harvard at 4:30 AM"},{"@type":"ListItem","position":12,"name":"The Feynman Learning Technique"},{"@type":"ListItem","position":13,"name":"One Two Three... Infinity: Facts and Speculations of Science"},{"@type":"ListItem","position":14,"name":"Law of Entropy Increase"},{"@type":"ListItem","position":15,"name":"Law of Entropy Decrease"},{"@type":"ListItem","position":16,"name":"Schrödinger's Cat: 50 Experiments That Changed Physics"},{"@type":"ListItem","position":17,"name":"The Battle of Plants"},{"@type":"ListItem","position":18,"name":"Battle Cells"},{"@type":"ListItem","position":19,"name":"Infinite Powers: How Calculus Reveals the Secrets of the Universe"},{"@type":"ListItem","position":20,"name":"Essential Cell Biology"},{"@type":"ListItem","position":21,"name":"Shape: The Hidden Geometry of Everything"},{"@type":"ListItem","position":22,"name":"Geometry, Topology and Physics"},{"@type":"ListItem","position":23,"name":"DNA: The Secret of Life"},{"@type":"ListItem","position":24,"name":"Gene Switches"},{"@type":"ListItem","position":25,"name":"E=mc²: A Biography of the World's Most Famous Equation"},{"@type":"ListItem","position":26,"name":"Organic Chemistry"},{"@type":"ListItem","position":27,"name":"Pharmacology"},{"@type":"ListItem","position":28,"name":"Pathology"},{"@type":"ListItem","position":29,"name":"Medical Immunology"},{"@type":"ListItem","position":30,"name":"Biochemistry and Molecular Biology Lab Manual"},{"@type":"ListItem","position":31,"name":"General Biology"},{"@type":"ListItem","position":32,"name":"Plant Physiology"},{"@type":"ListItem","position":33,"name":"Basic Chemistry Lab"},{"@type":"ListItem","position":34,"name":"Elements"},{"@type":"ListItem","position":35,"name":"Genetics Lab Guide"},{"@type":"ListItem","position":36,"name":"Inorganic Chemistry"},{"@type":"ListItem","position":37,"name":"Cell Biology Lab"},{"@type":"ListItem","position":38,"name":"HarmonyOS Mobile App Development"},{"@type":"ListItem","position":39,"name":"Mobile Dev Based on OpenHarmony Platform"},{"@type":"ListItem","position":40,"name":"Introduction to Computer Science"},{"@type":"ListItem","position":41,"name":"C Programming"},{"@type":"ListItem","position":42,"name":"Java Programming"},{"@type":"ListItem","position":43,"name":"HTML+JavaScript+CSS Web Design"},{"@type":"ListItem","position":44,"name":"Sophie's World: A Novel about the History of Philosophy"},{"@type":"ListItem","position":45,"name":"Murphy's Law"},{"@type":"ListItem","position":46,"name":"The Faith as Premise of Freedom"},{"@type":"ListItem","position":47,"name":"Elon Musk"},{"@type":"ListItem","position":48,"name":"Putin: His Life and Times"}]}}
   </script>
   <!-- /site-meta -->
 
@@ -74,13 +108,13 @@
             <h1>Bookshelf</h1>
             <p>Reading is a journey for the soul</p>
         </div>
-      <figure class="story-visual"><img src="/static/resources/main_page/books.png" alt="" decoding="async"></figure>
+      <figure class="story-visual"><img src="/static/resources/main_page/books.webp" alt="" decoding="async"></figure>
     </header>
 
         <div class="books-board subpage-reveal">
 
             <!-- Fiction & Literature -->
-            <div class="books-column col-novel">
+            <div class="books-column col-novel" id="fiction" data-reading-anchor>
                 <div class="books-column-header">
                     <span>Fiction</span><span class="col-count">10</span>
                 </div>
@@ -99,7 +133,7 @@
             </div>
 
             <!-- Productivity -->
-            <div class="books-column col-efficiency">
+            <div class="books-column col-efficiency" id="productivity" data-reading-anchor>
                 <div class="books-column-header">
                     <span>Productivity</span><span class="col-count">5</span>
                 </div>
@@ -113,7 +147,7 @@
             </div>
 
             <!-- Natural Sciences -->
-            <div class="books-column col-science">
+            <div class="books-column col-science" id="science" data-reading-anchor>
                 <div class="books-column-header">
                     <span>Natural Science</span><span class="col-count">10</span>
                 </div>
@@ -132,7 +166,7 @@
             </div>
 
             <!-- STEM -->
-            <div class="books-column col-stem">
+            <div class="books-column col-stem" id="stem" data-reading-anchor>
                 <div class="books-column-header">
                     <span>STEM</span><span class="col-count">12</span>
                 </div>
@@ -153,7 +187,7 @@
             </div>
 
             <!-- Programming -->
-            <div class="books-column col-code">
+            <div class="books-column col-code" id="programming" data-reading-anchor>
                 <div class="books-column-header">
                     <span>Programming</span><span class="col-count">6</span>
                 </div>
@@ -168,7 +202,7 @@
             </div>
 
             <!-- Social Sciences -->
-            <div class="books-column col-social">
+            <div class="books-column col-social" id="society" data-reading-anchor>
                 <div class="books-column-header">
                     <span>Social Sciences</span><span class="col-count">3</span>
                 </div>
@@ -180,7 +214,7 @@
             </div>
 
             <!-- Biographies -->
-            <div class="books-column col-bio">
+            <div class="books-column col-bio" id="biographies" data-reading-anchor>
                 <div class="books-column-header">
                     <span>Biographies</span><span class="col-count">2</span>
                 </div>

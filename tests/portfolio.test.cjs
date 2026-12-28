@@ -1,4 +1,5 @@
 const assert = require('node:assert/strict');
+const { createHash } = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
@@ -65,6 +66,52 @@ test('every HTML document has one consistent localized head and a distinct socia
     assert.equal(images.size, files.length);
 });
 
+test('page summaries, image descriptions and rendered artwork are distinct for every URL', () => {
+    const all = [...documents].map(([file, html]) => pageInfo(file, html));
+    for (const key of ['title', 'description', 'label']) {
+        assert.equal(new Set(all.map(info => info[key])).size, all.length, key);
+    }
+    const digests = all.map(info => createHash('sha256').update(read(info.share)).digest('hex'));
+    assert.equal(new Set(digests).size, all.length);
+});
+
+test('localized collections and the handbook describe the content that readers receive', () => {
+    for (const prefix of ['', 'en/', 'fr/']) {
+        for (const [name, pattern] of [
+            ['life/books', /class="book-item"/g],
+            ['life/piano', /class="piano-card /g],
+            ['projects/SchoolPapers', /<article class="(?:thesis-card|pe-pub-card)\b/g]
+        ]) {
+            const html = documents.get(prefix + name + '.html');
+            const { mainEntity } = JSON.parse(html.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)[1]);
+            const count = (html.match(pattern) || []).length;
+            assert.ok(count > 0);
+            assert.equal(mainEntity.numberOfItems, count, name);
+            assert.equal(mainEntity.itemListElement.length, count, name);
+            assert.ok(mainEntity.itemListElement.every((item, i) => item.name && item.position === i + 1));
+        }
+        const manual = documents.get(prefix + 'projects/Hi3861-readme.html');
+        const schema = JSON.parse(manual.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)[1]);
+        assert.equal(schema.mainEntity.inLanguage, 'zh-CN');
+    }
+});
+
+test('the complete profile and project controls are present in each language', () => {
+    for (const file of ['index.html', 'en/index.html', 'fr/index.html']) {
+        const html = documents.get(file);
+        assert.ok(html.includes('href="#aboutTextBlock" class="profile-read"'));
+        assert.ok(!html.includes('aria-controls="about-bio-full"'));
+        const profile = html.split('<div id="about-bio-full">')[1].split('id="bio-closing"')[0];
+        assert.doesNotMatch(profile, /<details|\shidden[ >]/);
+        assert.equal(profile.match(/<p id="bio-\d+" data-reading-anchor>/g)?.length, 13);
+        assert.equal(html.match(/\sdata-project-card\s/g)?.length, 14);
+        assert.equal(html.match(/<article class="home-archive-item\b/g)?.length, 11);
+        assert.equal(html.match(/\sdata-featured="true"/g)?.length, 6);
+        assert.equal(html.match(/\sdata-project-tab="/g)?.length, 6);
+        assert.deepEqual([...html.matchAll(/data-project-layout="(\w+)"/g)].map(m => m[1]), ['index', 'grid']);
+    }
+});
+
 test('sitemap covers the real public pages and omits 404', () => {
     const xml = read('sitemap.xml').toString();
     assert.equal(xml, sitemap(files));
@@ -74,6 +121,25 @@ test('sitemap covers the real public pages and omits 404', () => {
         .filter(file => !file.split(path.sep).some(part => /^[._]/.test(part) || part === 'node_modules'))
         .filter(file => file.endsWith('.html'));
     assert.deepEqual(actual.sort(), [...files].sort());
+});
+
+test('language switching uses shared landmarks and chapter links in reading order', () => {
+    const landmarks = html => Array.from(html.matchAll(/<[^>]*\sdata-reading-anchor(?:\s[^>]*)?>/g),
+        ([tag]) => tag.match(/\sid="([^"]+)"/)?.[1]);
+    for (const [file, html] of documents) {
+        if (file === viewer || file === '404.html') continue;
+        const ids = landmarks(html);
+        const original = file.replace(/^(en|fr)\//, '');
+        assert.ok(!ids.includes(undefined), file);
+        assert.equal(new Set(ids).size, ids.length, file);
+        assert.deepEqual(ids, landmarks(documents.get(original)), file);
+        const navigation = html.match(/<nav class="[^"]*\bpe-toc\b[^"]*"[^>]*>[\s\S]*?<\/nav>/)?.[0];
+        if (!navigation) continue;
+        const chapters = Array.from(navigation.matchAll(/href="#([^"]+)"/g), match => match[1]);
+        assert.ok(chapters.length && html.includes('src="/static/js/chapters.js"'), file);
+        assert.deepEqual(chapters, ids, file);
+        assert.ok(html.lastIndexOf('class="bottombar') > html.lastIndexOf('data-reading-anchor'), file);
+    }
 });
 
 test('all local page, font, image and resource targets exist', () => {
@@ -127,10 +193,12 @@ test('social cards are really 1200 × 630 and exported photographs do not carry 
     for (const file of fs.readdirSync(path.join(root, gallery))) {
         if (/\.jpe?g$/i.test(file)) jpeg(`${gallery}/${file}`);
     }
-    const home = 'static/resources/home';
-    for (const file of fs.readdirSync(path.join(root, home), { recursive: true })) {
+    const media = 'static/resources';
+    const imageFiles = ['home', 'main_page', 'openharmony'].flatMap(folder =>
+        fs.readdirSync(path.join(root, media, folder), { recursive: true }).map(file => folder + '/' + file));
+    for (const file of imageFiles) {
         if (!file.endsWith('.webp')) continue;
-        const buf = read(`${home}/${file}`);
+        const buf = read(`${media}/${file}`);
         assert.equal(buf.toString('ascii', 8, 12), 'WEBP');
         for (let pos = 12; pos < buf.length;) {
             const chunk = buf.toString('ascii', pos, pos + 4);

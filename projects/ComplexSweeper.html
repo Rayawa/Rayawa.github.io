@@ -10,10 +10,44 @@
   <meta name="author" content="Ray Chen">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <meta name="googlebot" content="index, follow, max-image-preview:large">
-  <meta name="application-name" content="Ray Chen's Website">
+  <meta name="application-name" content="Ray Chen 的个人网站">
   <meta name="theme-color" content="#090a0b">
   <meta name="color-scheme" content="dark">
   <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+  <script>addEventListener('pagereveal', function revealRoute(event) {
+    const transition = event.viewTransition;
+    if (!transition) return;
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    const page = url => new URL(url).pathname.replace(/^\/(en|fr)\//, '/').replace(/\/index\.html$/, '/');
+    const to = page(location.href);
+    function skip() {
+        // Skipping before the snapshot intentionally rejects ready, not finished.
+        transition.ready.catch(error => {
+            if (error.name !== 'AbortError') throw error;
+        });
+        transition.skipTransition();
+    }
+    // A deep article link can still be positioning its sticky chapter bar.
+    // Let the browser expose the actual target and its controls immediately.
+    if (motion.matches || (location.hash && to !== '/')) {
+        skip();
+        return;
+    }
+    const activation = window.navigation?.activation;
+    if (!activation?.from?.url) return;
+    const from = page(activation.from.url);
+    const root = document.documentElement;
+    if (from === to) root.dataset.route = 'translate';
+    else if (to === '/') root.dataset.route = 'return';
+    else if (from === '/') root.dataset.route = 'enter';
+    else root.dataset.route = activation.from.index > activation.entry.index ? 'previous' : 'next';
+    const update = () => { if (motion.matches) skip(); };
+    motion.addEventListener('change', update);
+    transition.finished.then(() => {
+        motion.removeEventListener('change', update);
+        delete root.dataset.route;
+    });
+});</script>
 
   <link rel="canonical" href="https://rayawa.top/projects/ComplexSweeper.html">
   <link rel="alternate" hreflang="zh-CN" href="https://rayawa.top/projects/ComplexSweeper.html">
@@ -24,7 +58,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/static/resources/icons/apple-touch-icon.png">
 
   <meta property="og:type" content="website">
-  <meta property="og:site_name" content="Ray Chen's Website">
+  <meta property="og:site_name" content="Ray Chen 的个人网站">
   <meta property="og:locale" content="zh_CN">
   <meta property="og:locale:alternate" content="en_US">
   <meta property="og:locale:alternate" content="fr_FR">
@@ -48,7 +82,7 @@
   <meta name="twitter:image:alt" content="复扫雷 ComplexSweeper — 复数扫雷棋盘">
 
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"WebPage","@id":"https://rayawa.top/projects/ComplexSweeper.html#webpage","url":"https://rayawa.top/projects/ComplexSweeper.html","name":"复扫雷 ComplexSweeper | Ray Chen","description":"复扫雷 ComplexSweeper 是青月晓原作的多平台移植。对照圆复数和闵可夫斯基模式，查看游戏规则、外观与三个客户端的源码。","inLanguage":"zh-CN","isPartOf":{"@type":"WebSite","@id":"https://rayawa.top/#website","name":"Ray Chen's Website","url":"https://rayawa.top/"},"author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://rayawa.top/static/resources/social/zh/ComplexSweeper.jpg","width":1200,"height":630,"caption":"复扫雷 ComplexSweeper — 复数扫雷棋盘"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://rayawa.top/"},{"@type":"ListItem","position":2,"name":"复扫雷 ComplexSweeper","item":"https://rayawa.top/projects/ComplexSweeper.html"}]}}
+  {"@context":"https://schema.org","@type":"WebPage","@id":"https://rayawa.top/projects/ComplexSweeper.html#webpage","url":"https://rayawa.top/projects/ComplexSweeper.html","name":"复扫雷 ComplexSweeper | Ray Chen","description":"复扫雷 ComplexSweeper 是青月晓原作的多平台移植。对照圆复数和闵可夫斯基模式，查看游戏规则、外观与三个客户端的源码。","inLanguage":"zh-CN","isPartOf":{"@type":"WebSite","@id":"https://rayawa.top/#website","name":"Ray Chen's Website","url":"https://rayawa.top/"},"author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://rayawa.top/static/resources/social/zh/ComplexSweeper.jpg","width":1200,"height":630,"encodingFormat":"image/jpeg","caption":"复扫雷 ComplexSweeper — 复数扫雷棋盘"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://rayawa.top/"},{"@type":"ListItem","position":2,"name":"复扫雷 ComplexSweeper","item":"https://rayawa.top/projects/ComplexSweeper.html"}]}}
   </script>
   <!-- /site-meta -->
 
@@ -130,7 +164,7 @@
       <span class="pe-meta-summary">移植版 v1.2.0 · 对齐原作 v1.3.0 (f6b80bb)</span>
     </section>
 
-    <section class="pe-section" id="modes">
+    <section class="pe-section" id="modes" data-reading-anchor>
       <div class="pe-section-head">
         <h2>两种复数规则，双倍烧脑乐趣</h2>
         <p class="pe-section-intro">地雷拆成四个方向分量后，数字不再只是“数个数”——连周围有 +1 和 −1 抵消的“0”，也得靠全局推理才能排掉。</p>
@@ -192,14 +226,14 @@
       </div>
     </section>
 
-    <section class="pe-section" id="platforms">
+    <section class="pe-section" id="platforms" data-reading-anchor>
       <div class="pe-section-head">
         <h2>多端原生支持</h2>
         <p class="pe-section-intro">HarmonyOS、Android 与 Apple 三端源码已整合进同一仓库，采用统一整数规则与同种子交叉验证，保证各地雷生成与判定完全一致。</p>
       </div>
 
       <div class="pe-table-wrap">
-        <table class="pe-table">
+        <table class="pe-table" data-stack>
           <thead>
             <tr>
               <th>平台目录</th>

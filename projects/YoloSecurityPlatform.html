@@ -10,10 +10,44 @@
   <meta name="author" content="Ray Chen">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <meta name="googlebot" content="index, follow, max-image-preview:large">
-  <meta name="application-name" content="Ray Chen's Website">
+  <meta name="application-name" content="Ray Chen 的个人网站">
   <meta name="theme-color" content="#090a0b">
   <meta name="color-scheme" content="dark">
   <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+  <script>addEventListener('pagereveal', function revealRoute(event) {
+    const transition = event.viewTransition;
+    if (!transition) return;
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    const page = url => new URL(url).pathname.replace(/^\/(en|fr)\//, '/').replace(/\/index\.html$/, '/');
+    const to = page(location.href);
+    function skip() {
+        // Skipping before the snapshot intentionally rejects ready, not finished.
+        transition.ready.catch(error => {
+            if (error.name !== 'AbortError') throw error;
+        });
+        transition.skipTransition();
+    }
+    // A deep article link can still be positioning its sticky chapter bar.
+    // Let the browser expose the actual target and its controls immediately.
+    if (motion.matches || (location.hash && to !== '/')) {
+        skip();
+        return;
+    }
+    const activation = window.navigation?.activation;
+    if (!activation?.from?.url) return;
+    const from = page(activation.from.url);
+    const root = document.documentElement;
+    if (from === to) root.dataset.route = 'translate';
+    else if (to === '/') root.dataset.route = 'return';
+    else if (from === '/') root.dataset.route = 'enter';
+    else root.dataset.route = activation.from.index > activation.entry.index ? 'previous' : 'next';
+    const update = () => { if (motion.matches) skip(); };
+    motion.addEventListener('change', update);
+    transition.finished.then(() => {
+        motion.removeEventListener('change', update);
+        delete root.dataset.route;
+    });
+});</script>
 
   <link rel="canonical" href="https://rayawa.top/projects/YoloSecurityPlatform.html">
   <link rel="alternate" hreflang="zh-CN" href="https://rayawa.top/projects/YoloSecurityPlatform.html">
@@ -24,7 +58,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/static/resources/icons/apple-touch-icon.png">
 
   <meta property="og:type" content="website">
-  <meta property="og:site_name" content="Ray Chen's Website">
+  <meta property="og:site_name" content="Ray Chen 的个人网站">
   <meta property="og:locale" content="zh_CN">
   <meta property="og:locale:alternate" content="en_US">
   <meta property="og:locale:alternate" content="fr_FR">
@@ -48,7 +82,7 @@
   <meta name="twitter:image:alt" content="校园智能安防远程监控平台 — 监控平台的网页界面">
 
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"WebPage","@id":"https://rayawa.top/projects/YoloSecurityPlatform.html#webpage","url":"https://rayawa.top/projects/YoloSecurityPlatform.html","name":"校园智能安防远程监控平台 | Ray Chen","description":"校园智能安防远程监控课程项目，展示 YOLOv5 图像识别、Spring Boot 告警处理和 Web 与 HarmonyOS 客户端的协作流程。","inLanguage":"zh-CN","isPartOf":{"@type":"WebSite","@id":"https://rayawa.top/#website","name":"Ray Chen's Website","url":"https://rayawa.top/"},"author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://rayawa.top/static/resources/social/zh/YoloSecurityPlatform.jpg","width":1200,"height":630,"caption":"校园智能安防远程监控平台 — 监控平台的网页界面"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://rayawa.top/"},{"@type":"ListItem","position":2,"name":"校园智能安防远程监控平台","item":"https://rayawa.top/projects/YoloSecurityPlatform.html"}]}}
+  {"@context":"https://schema.org","@type":"WebPage","@id":"https://rayawa.top/projects/YoloSecurityPlatform.html#webpage","url":"https://rayawa.top/projects/YoloSecurityPlatform.html","name":"校园智能安防远程监控平台 | Ray Chen","description":"校园智能安防远程监控课程项目，展示 YOLOv5 图像识别、Spring Boot 告警处理和 Web 与 HarmonyOS 客户端的协作流程。","inLanguage":"zh-CN","isPartOf":{"@type":"WebSite","@id":"https://rayawa.top/#website","name":"Ray Chen's Website","url":"https://rayawa.top/"},"author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://rayawa.top/static/resources/social/zh/YoloSecurityPlatform.jpg","width":1200,"height":630,"encodingFormat":"image/jpeg","caption":"校园智能安防远程监控平台 — 监控平台的网页界面"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://rayawa.top/"},{"@type":"ListItem","position":2,"name":"校园智能安防远程监控平台","item":"https://rayawa.top/projects/YoloSecurityPlatform.html"}]}}
   </script>
   <!-- /site-meta -->
 
@@ -87,7 +121,7 @@
           </div>
         </div>
       </div>
-      <figure class="story-visual"><img src="/static/resources/main_page/security.png" alt="" decoding="async"></figure>
+      <figure class="story-visual"><img src="/static/resources/main_page/security.webp" alt="" decoding="async"></figure>
     </header>
 
     <section class="pe-overview-bar" aria-label="技术栈与标签纵览">
@@ -105,7 +139,7 @@
       <span class="pe-meta-summary">5 管理端核心页面 · 6 类告警 · ≈ 2s 自动扫描 · 3 端协同</span>
     </section>
 
-    <section class="pe-section" id="screens">
+    <section class="pe-section" id="screens" data-reading-anchor>
       <div class="pe-section-head">
         <h2>平台界面与识别证据</h2>
         <p class="pe-section-intro">管理端包含由 Spring Boot 托管的监控大屏与账号登录界面；AI 推理服务输出的检测框图片与视频多帧拼接图会随告警一同存档，便于人工复核模型判断。</p>
@@ -130,7 +164,7 @@
             <img src="../static/resources/security/annotated-detection.jpg" alt="YOLO 对教室画面的人员检测结果">
           </figure>
           <figure class="pe-stage-frame" data-frame="hero-view" data-caption="校园智能安防平台整体态势视图：将现场视频分析、设备在线状态与多端处置工作台纳入统一监控闭环。">
-            <img src="../static/resources/main_page/security.png" alt="智能安防平台监控大屏">
+            <img src="../static/resources/main_page/security.webp" alt="智能安防平台监控大屏">
           </figure>
           <figure class="pe-stage-frame" data-frame="login" data-caption="平台登录页。通过账户认证后进入园区安防监控与告警处置工作台。">
             <img src="../static/resources/security/login.png" alt="平台登录页">
@@ -142,7 +176,7 @@
       </div>
     </section>
 
-    <section class="pe-section" id="architecture">
+    <section class="pe-section" id="architecture" data-reading-anchor>
       <div class="pe-section-head">
         <h2>告警如何传递</h2>
         <p class="pe-section-intro">浏览器手动上传检测与 <code>ai-watch</code> 约 2 秒一轮的目录自动扫描共享同一条后端业务链路，确保数据落盘与推送顺序严格一致。</p>
@@ -161,7 +195,7 @@
       </div>
     </section>
 
-    <section class="pe-section" id="features">
+    <section class="pe-section" id="features" data-reading-anchor>
       <div class="pe-section-head">
         <h2>告警核心能力</h2>
         <p class="pe-section-intro">从“视觉模型识别出了什么”到“安保人员处置关闭工单”，全流程保留状态校验与现场图像证据。</p>
@@ -195,7 +229,7 @@
       </div>
     </section>
 
-    <section class="pe-section" id="harmonyos">
+    <section class="pe-section" id="harmonyos" data-reading-anchor>
       <div class="pe-section-head">
         <h2>HarmonyOS 客户端</h2>
         <p class="pe-section-intro">移动客户端融合 ArkWeb 容器、设备端握持感知与鸿蒙分布式近场分享能力，满足日常巡检与演示需求。</p>

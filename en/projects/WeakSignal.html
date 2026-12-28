@@ -3,17 +3,51 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Weak Signal Measurement with Optical Lever Amplification | Ray Chen</title>
+  <title>Measuring Weak Electrical Signals with an Optical Lever | Ray Chen</title>
   <meta name="description" content="Explore an optical lever system for measuring weak electrical signals, with circuit diagrams, calibration analysis, the paper and project files.">
   <meta name="keywords" content="weak signal, optical lever, PSD sensor, electromagnetic conversion, Arduino, ADS1115, AD8628, calibration, uncertainty, Ray Chen">
   <!-- site-meta -->
   <meta name="author" content="Ray Chen">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <meta name="googlebot" content="index, follow, max-image-preview:large">
-  <meta name="application-name" content="Ray Chen's Website">
+  <meta name="application-name" content="Ray Chen’s Portfolio">
   <meta name="theme-color" content="#090a0b">
   <meta name="color-scheme" content="dark">
   <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+  <script>addEventListener('pagereveal', function revealRoute(event) {
+    const transition = event.viewTransition;
+    if (!transition) return;
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    const page = url => new URL(url).pathname.replace(/^\/(en|fr)\//, '/').replace(/\/index\.html$/, '/');
+    const to = page(location.href);
+    function skip() {
+        // Skipping before the snapshot intentionally rejects ready, not finished.
+        transition.ready.catch(error => {
+            if (error.name !== 'AbortError') throw error;
+        });
+        transition.skipTransition();
+    }
+    // A deep article link can still be positioning its sticky chapter bar.
+    // Let the browser expose the actual target and its controls immediately.
+    if (motion.matches || (location.hash && to !== '/')) {
+        skip();
+        return;
+    }
+    const activation = window.navigation?.activation;
+    if (!activation?.from?.url) return;
+    const from = page(activation.from.url);
+    const root = document.documentElement;
+    if (from === to) root.dataset.route = 'translate';
+    else if (to === '/') root.dataset.route = 'return';
+    else if (from === '/') root.dataset.route = 'enter';
+    else root.dataset.route = activation.from.index > activation.entry.index ? 'previous' : 'next';
+    const update = () => { if (motion.matches) skip(); };
+    motion.addEventListener('change', update);
+    transition.finished.then(() => {
+        motion.removeEventListener('change', update);
+        delete root.dataset.route;
+    });
+});</script>
 
   <link rel="canonical" href="https://rayawa.top/en/projects/WeakSignal.html">
   <link rel="alternate" hreflang="zh-CN" href="https://rayawa.top/projects/WeakSignal.html">
@@ -24,33 +58,33 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/static/resources/icons/apple-touch-icon.png">
 
   <meta property="og:type" content="article">
-  <meta property="og:site_name" content="Ray Chen's Website">
+  <meta property="og:site_name" content="Ray Chen’s Portfolio">
   <meta property="og:locale" content="en_US">
   <meta property="og:locale:alternate" content="zh_CN">
   <meta property="og:locale:alternate" content="fr_FR">
   <meta property="og:url" content="https://rayawa.top/en/projects/WeakSignal.html">
-  <meta property="og:title" content="Weak Signal Measurement with Optical Lever Amplification | Ray Chen">
+  <meta property="og:title" content="Measuring Weak Electrical Signals with an Optical Lever | Ray Chen">
   <meta property="og:description" content="Explore an optical lever system for measuring weak electrical signals, with circuit diagrams, calibration analysis, the paper and project files.">
   <meta property="og:image" content="https://rayawa.top/static/resources/social/en/WeakSignal.jpg">
   <meta property="og:image:secure_url" content="https://rayawa.top/static/resources/social/en/WeakSignal.jpg">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Weak Signal Measurement with Optical Lever Amplification — Measurement circuit diagram">
-  <meta property="article:author" content="https://rayawa.top/">
-  <meta property="article:section" content="Projects">
+  <meta property="og:image:alt" content="Measuring Weak Electrical Signals with an Optical Lever — Measurement circuit diagram">
+  <meta property="article:author" content="https://rayawa.top/en/">
+  <meta property="article:section" content="Project notes">
 
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@Rayawa">
   <meta name="twitter:creator" content="@Rayawa">
   <meta name="twitter:url" content="https://rayawa.top/en/projects/WeakSignal.html">
-  <meta name="twitter:title" content="Weak Signal Measurement with Optical Lever Amplification | Ray Chen">
+  <meta name="twitter:title" content="Measuring Weak Electrical Signals with an Optical Lever | Ray Chen">
   <meta name="twitter:description" content="Explore an optical lever system for measuring weak electrical signals, with circuit diagrams, calibration analysis, the paper and project files.">
   <meta name="twitter:image" content="https://rayawa.top/static/resources/social/en/WeakSignal.jpg">
-  <meta name="twitter:image:alt" content="Weak Signal Measurement with Optical Lever Amplification — Measurement circuit diagram">
+  <meta name="twitter:image:alt" content="Measuring Weak Electrical Signals with an Optical Lever — Measurement circuit diagram">
 
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"WebPage","@id":"https://rayawa.top/en/projects/WeakSignal.html#webpage","url":"https://rayawa.top/en/projects/WeakSignal.html","name":"Weak Signal Measurement with Optical Lever Amplification | Ray Chen","description":"Explore an optical lever system for measuring weak electrical signals, with circuit diagrams, calibration analysis, the paper and project files.","inLanguage":"en","isPartOf":{"@type":"WebSite","@id":"https://rayawa.top/#website","name":"Ray Chen's Website","url":"https://rayawa.top/"},"author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://rayawa.top/static/resources/social/en/WeakSignal.jpg","width":1200,"height":630,"caption":"Weak Signal Measurement with Optical Lever Amplification — Measurement circuit diagram"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://rayawa.top/en/"},{"@type":"ListItem","position":2,"name":"Weak Signal Measurement with Optical Lever Amplification","item":"https://rayawa.top/en/projects/WeakSignal.html"}]},"mainEntity":{"@type":"TechArticle","headline":"Weak Signal Measurement with Optical Lever Amplification","image":"https://rayawa.top/static/resources/social/en/WeakSignal.jpg","author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"inLanguage":"en","mainEntityOfPage":"https://rayawa.top/en/projects/WeakSignal.html"}}
+  {"@context":"https://schema.org","@type":"WebPage","@id":"https://rayawa.top/en/projects/WeakSignal.html#webpage","url":"https://rayawa.top/en/projects/WeakSignal.html","name":"Measuring Weak Electrical Signals with an Optical Lever | Ray Chen","description":"Explore an optical lever system for measuring weak electrical signals, with circuit diagrams, calibration analysis, the paper and project files.","inLanguage":"en","isPartOf":{"@type":"WebSite","@id":"https://rayawa.top/#website","name":"Ray Chen's Website","url":"https://rayawa.top/"},"author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://rayawa.top/static/resources/social/en/WeakSignal.jpg","width":1200,"height":630,"encodingFormat":"image/jpeg","caption":"Measuring Weak Electrical Signals with an Optical Lever — Measurement circuit diagram"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://rayawa.top/en/"},{"@type":"ListItem","position":2,"name":"Measuring Weak Electrical Signals with an Optical Lever","item":"https://rayawa.top/en/projects/WeakSignal.html"}]},"mainEntity":{"@type":"TechArticle","headline":"Measuring Weak Electrical Signals with an Optical Lever","image":"https://rayawa.top/static/resources/social/en/WeakSignal.jpg","description":"Explore an optical lever system for measuring weak electrical signals, with circuit diagrams, calibration analysis, the paper and project files.","author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"inLanguage":"en","mainEntityOfPage":"https://rayawa.top/en/projects/WeakSignal.html"}}
   </script>
   <!-- /site-meta -->
 
@@ -103,13 +137,13 @@
         </a>
       </div>
     </div>
-      <figure class="story-visual"><img src="/static/resources/main_page/signal.png" alt="" decoding="async"></figure>
+      <figure class="story-visual"><img src="/static/resources/main_page/signal.webp" alt="" decoding="async"></figure>
     </header>
 
     <!-- ==================== QUICK NAV ==================== -->
-    <nav class="signal-nav pe-toc" id="signalNav">
+    <nav class="signal-nav pe-toc" id="signalNav" aria-label="Chapter navigation">
       <div class="signal-nav-inner pe-toc-inner">
-        <a class="signal-nav-pill active pe-toc-pill" href="#abstract">Abstract</a>
+        <a class="signal-nav-pill pe-toc-pill" href="#abstract">Abstract</a>
         <a class="signal-nav-pill pe-toc-pill" href="#introduction">Introduction</a>
         <a class="signal-nav-pill pe-toc-pill" href="#design">System Design</a>
         <a class="signal-nav-pill pe-toc-pill" href="#generation">Generation</a>
@@ -119,12 +153,13 @@
         <a class="signal-nav-pill pe-toc-pill" href="#calibration">Calibration</a>
         <a class="signal-nav-pill pe-toc-pill" href="#error">Error Analysis</a>
         <a class="signal-nav-pill pe-toc-pill" href="#applications">Applications</a>
+        <a class="signal-nav-pill pe-toc-pill" href="#conclusion">Conclusion</a>
         <a class="signal-nav-pill pe-toc-pill" href="#files">Files</a>
       </div>
     </nav>
 
     <!-- ==================== Abstract ==================== -->
-    <section class="signal-abstract" id="abstract">
+    <section class="signal-abstract" id="abstract" data-reading-anchor>
       <div class="signal-abstract-text">
         <h2>Abstract</h2>
         <p>To address the problems of low amplitude, noise susceptibility, and difficulty in direct measurement of weak electrical signals, this paper designs a weak electrical signal measurement system based on optical lever conversion and amplification. The system receives weak electromagnetic signals through a receiving coil and converts induced current variations into mechanical deflection responses through electromagnetic interaction. Combined with an optical lever structure and a PSD sensor, the system realizes optical amplification and detection of small angular displacements. Signal conditioning, analog-to-digital conversion, embedded data processing, and a calibration module are employed to establish the relationship between input current and PSD output. The system structure, operating principle, and error sources are analyzed, and an experimental verification scheme is proposed.</p>
@@ -150,13 +185,13 @@
     </section>
 
     <!-- ==================== §1 Introduction ==================== -->
-    <section class="signal-section" id="introduction">
+    <section class="signal-section" id="introduction" data-reading-anchor>
       <div class="signal-section-header"><div class="signal-section-num">1</div><div><h2>Introduction</h2><p>Using physical amplification to overcome front-end noise in weak-signal measurement</p></div></div>
       <div class="signal-card"><p>Electrical signals at microampere level and below are easily obscured by environmental noise; increasing electronic gain alone amplifies front-end noise as well. This system performs electromagnetic, mechanical, and optical conversion before precision digital acquisition. It does not directly amplify the electrical signal: it converts current-driven deflection into an easier-to-measure spot displacement.</p><p>The paper then presents the overall structure, module implementations, calibration and linearity verification, error analysis, applications, limitations, and future work in order.</p></div>
     </section>
 
     <!-- ==================== §2 System Overall Design ==================== -->
-    <section class="signal-section" id="design">
+    <section class="signal-section" id="design" data-reading-anchor>
       <div class="signal-section-header">
         <div class="signal-section-num">2</div>
         <div>
@@ -214,7 +249,7 @@
     </section>
 
     <!-- ==================== §3 Signal Generation Module ==================== -->
-    <section class="signal-section" id="generation">
+    <section class="signal-section" id="generation" data-reading-anchor>
       <div class="signal-section-header">
         <div class="signal-section-num">3</div>
         <div>
@@ -255,7 +290,7 @@
     </section>
 
     <!-- ==================== §4 Signal Receiving Module ==================== -->
-    <section class="signal-section" id="reception">
+    <section class="signal-section" id="reception" data-reading-anchor>
       <div class="signal-section-header">
         <div class="signal-section-num">4</div>
         <div>
@@ -270,7 +305,7 @@
     </section>
 
     <!-- ==================== §5 Deflection Module ==================== -->
-    <section class="signal-section" id="deflection">
+    <section class="signal-section" id="deflection" data-reading-anchor>
       <div class="signal-section-header">
         <div class="signal-section-num">5</div>
         <div>
@@ -287,7 +322,7 @@
     </section>
 
     <!-- ==================== §6 Data Processing Module ==================== -->
-    <section class="signal-section" id="processing">
+    <section class="signal-section" id="processing" data-reading-anchor>
       <div class="signal-section-header">
         <div class="signal-section-num">6</div>
         <div>
@@ -332,7 +367,7 @@
     </section>
 
     <!-- ==================== §7 System Calibration ==================== -->
-    <section class="signal-section" id="calibration">
+    <section class="signal-section" id="calibration" data-reading-anchor>
       <div class="signal-section-header">
         <div class="signal-section-num">7</div>
         <div>
@@ -373,7 +408,7 @@
     </section>
 
     <!-- ==================== §8 Error Analysis ==================== -->
-    <section class="signal-section" id="error">
+    <section class="signal-section" id="error" data-reading-anchor>
       <div class="signal-section-header">
         <div class="signal-section-num">8</div>
         <div>
@@ -405,7 +440,7 @@
     </section>
 
     <!-- ==================== §9 Application Cases ==================== -->
-    <section class="signal-section" id="applications">
+    <section class="signal-section" id="applications" data-reading-anchor>
       <div class="signal-section-header">
         <div class="signal-section-num">9</div>
         <div>
@@ -433,7 +468,7 @@
     </section>
 
     <!-- ==================== §10-11 Limitations & Outlook ==================== -->
-    <section class="signal-section" id="conclusion">
+    <section class="signal-section" id="conclusion" data-reading-anchor>
       <div class="signal-section-header">
         <div class="signal-section-num">10</div>
         <div>
@@ -467,7 +502,7 @@
     </section>
 
     <!-- ==================== Project Files ==================== -->
-    <section class="signal-files-section" id="files">
+    <section class="signal-files-section" id="files" data-reading-anchor>
       <div class="signal-files-header">
         <div class="signal-files-badge"><i class="fas fa-folder-open"></i></div>
         <div>
@@ -557,32 +592,8 @@
   <script src="/static/js/footer.js"></script>
   <script src="/static/vendor/particles.js/particles.min.js"></script>
   <script src="/static/js/common.js?v=20261226"></script>
+  <script src="/static/js/chapters.js"></script>
   <script src="/static/js/signal-lightbox.js"></script>
-  <script>
-    (function() {
-      const nav = document.getElementById('signalNav');
-      if (!nav) return;
-      const pills = nav.querySelectorAll('.signal-nav-pill');
-      const sections = [];
-      pills.forEach(p => {
-        const id = p.getAttribute('href');
-        if (id && id.startsWith('#')) {
-          const el = document.getElementById(id.substring(1));
-          if (el) sections.push({ el, p });
-        }
-      });
-      if (!sections.length) return;
-      const observer = new IntersectionObserver(entries => {
-        let active = null;
-        entries.forEach(e => { if (e.isIntersecting) active = sections.find(s => s.el === e.target); });
-        if (active) {
-          pills.forEach(p => p.classList.remove('active'));
-          active.p.classList.add('active');
-        }
-      }, { rootMargin: '-30% 0px -60% 0px' });
-      sections.forEach(s => observer.observe(s.el));
-    })();
-  </script>
   <script src="/static/js/project-editorial.js"></script>
 </body>
 </html>

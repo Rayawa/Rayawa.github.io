@@ -3,17 +3,51 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>基于Hi3861的智慧大棚系统 | Ray Chen</title>
-  <meta name="description" content="SmartShed 智慧大棚课程设计，展示 Hi3861 开发板、OpenHarmony 设备端、MQTT 消息链路与 HarmonyOS 控制终端如何协作。">
+  <title>SmartShed · Hi3861 智慧大棚 | Ray Chen</title>
+  <meta name="description" content="两块 Hi3861 开发板分别负责温室感知和设备控制。通过课程报告和应用界面，了解 OpenHarmony 设备、MQTT 与 HarmonyOS 控制端之间的协作。">
   <meta name="keywords" content="SmartShed, Hi3861, OpenHarmony, HarmonyOS, IoT, MQTT, 物联网, 嵌入式, 智慧农业">
   <!-- site-meta -->
   <meta name="author" content="Ray Chen">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <meta name="googlebot" content="index, follow, max-image-preview:large">
-  <meta name="application-name" content="Ray Chen's Website">
+  <meta name="application-name" content="Ray Chen 的个人网站">
   <meta name="theme-color" content="#090a0b">
   <meta name="color-scheme" content="dark">
   <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+  <script>addEventListener('pagereveal', function revealRoute(event) {
+    const transition = event.viewTransition;
+    if (!transition) return;
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    const page = url => new URL(url).pathname.replace(/^\/(en|fr)\//, '/').replace(/\/index\.html$/, '/');
+    const to = page(location.href);
+    function skip() {
+        // Skipping before the snapshot intentionally rejects ready, not finished.
+        transition.ready.catch(error => {
+            if (error.name !== 'AbortError') throw error;
+        });
+        transition.skipTransition();
+    }
+    // A deep article link can still be positioning its sticky chapter bar.
+    // Let the browser expose the actual target and its controls immediately.
+    if (motion.matches || (location.hash && to !== '/')) {
+        skip();
+        return;
+    }
+    const activation = window.navigation?.activation;
+    if (!activation?.from?.url) return;
+    const from = page(activation.from.url);
+    const root = document.documentElement;
+    if (from === to) root.dataset.route = 'translate';
+    else if (to === '/') root.dataset.route = 'return';
+    else if (from === '/') root.dataset.route = 'enter';
+    else root.dataset.route = activation.from.index > activation.entry.index ? 'previous' : 'next';
+    const update = () => { if (motion.matches) skip(); };
+    motion.addEventListener('change', update);
+    transition.finished.then(() => {
+        motion.removeEventListener('change', update);
+        delete root.dataset.route;
+    });
+});</script>
 
   <link rel="canonical" href="https://rayawa.top/projects/SmartShed.html">
   <link rel="alternate" hreflang="zh-CN" href="https://rayawa.top/projects/SmartShed.html">
@@ -24,33 +58,33 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/static/resources/icons/apple-touch-icon.png">
 
   <meta property="og:type" content="article">
-  <meta property="og:site_name" content="Ray Chen's Website">
+  <meta property="og:site_name" content="Ray Chen 的个人网站">
   <meta property="og:locale" content="zh_CN">
   <meta property="og:locale:alternate" content="en_US">
   <meta property="og:locale:alternate" content="fr_FR">
   <meta property="og:url" content="https://rayawa.top/projects/SmartShed.html">
-  <meta property="og:title" content="基于Hi3861的智慧大棚系统 | Ray Chen">
-  <meta property="og:description" content="SmartShed 智慧大棚课程设计，展示 Hi3861 开发板、OpenHarmony 设备端、MQTT 消息链路与 HarmonyOS 控制终端如何协作。">
+  <meta property="og:title" content="SmartShed · Hi3861 智慧大棚 | Ray Chen">
+  <meta property="og:description" content="两块 Hi3861 开发板分别负责温室感知和设备控制。通过课程报告和应用界面，了解 OpenHarmony 设备、MQTT 与 HarmonyOS 控制端之间的协作。">
   <meta property="og:image" content="https://rayawa.top/static/resources/social/zh/SmartShed.jpg">
   <meta property="og:image:secure_url" content="https://rayawa.top/static/resources/social/zh/SmartShed.jpg">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="基于Hi3861的智慧大棚系统 — 穿过金色森林的公路">
+  <meta property="og:image:alt" content="SmartShed · Hi3861 智慧大棚 — 温室插画与鸿蒙控制端的传感器读数">
   <meta property="article:author" content="https://rayawa.top/">
-  <meta property="article:section" content="项目">
+  <meta property="article:section" content="项目记录">
 
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@Rayawa">
   <meta name="twitter:creator" content="@Rayawa">
   <meta name="twitter:url" content="https://rayawa.top/projects/SmartShed.html">
-  <meta name="twitter:title" content="基于Hi3861的智慧大棚系统 | Ray Chen">
-  <meta name="twitter:description" content="SmartShed 智慧大棚课程设计，展示 Hi3861 开发板、OpenHarmony 设备端、MQTT 消息链路与 HarmonyOS 控制终端如何协作。">
+  <meta name="twitter:title" content="SmartShed · Hi3861 智慧大棚 | Ray Chen">
+  <meta name="twitter:description" content="两块 Hi3861 开发板分别负责温室感知和设备控制。通过课程报告和应用界面，了解 OpenHarmony 设备、MQTT 与 HarmonyOS 控制端之间的协作。">
   <meta name="twitter:image" content="https://rayawa.top/static/resources/social/zh/SmartShed.jpg">
-  <meta name="twitter:image:alt" content="基于Hi3861的智慧大棚系统 — 穿过金色森林的公路">
+  <meta name="twitter:image:alt" content="SmartShed · Hi3861 智慧大棚 — 温室插画与鸿蒙控制端的传感器读数">
 
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"WebPage","@id":"https://rayawa.top/projects/SmartShed.html#webpage","url":"https://rayawa.top/projects/SmartShed.html","name":"基于Hi3861的智慧大棚系统 | Ray Chen","description":"SmartShed 智慧大棚课程设计，展示 Hi3861 开发板、OpenHarmony 设备端、MQTT 消息链路与 HarmonyOS 控制终端如何协作。","inLanguage":"zh-CN","isPartOf":{"@type":"WebSite","@id":"https://rayawa.top/#website","name":"Ray Chen's Website","url":"https://rayawa.top/"},"author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://rayawa.top/static/resources/social/zh/SmartShed.jpg","width":1200,"height":630,"caption":"基于Hi3861的智慧大棚系统 — 穿过金色森林的公路"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://rayawa.top/"},{"@type":"ListItem","position":2,"name":"基于Hi3861的智慧大棚系统","item":"https://rayawa.top/projects/SmartShed.html"}]},"mainEntity":{"@type":"TechArticle","headline":"基于Hi3861的智慧大棚系统","image":"https://rayawa.top/static/resources/social/zh/SmartShed.jpg","author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"inLanguage":"zh-CN","mainEntityOfPage":"https://rayawa.top/projects/SmartShed.html"}}
+  {"@context":"https://schema.org","@type":"WebPage","@id":"https://rayawa.top/projects/SmartShed.html#webpage","url":"https://rayawa.top/projects/SmartShed.html","name":"SmartShed · Hi3861 智慧大棚 | Ray Chen","description":"两块 Hi3861 开发板分别负责温室感知和设备控制。通过课程报告和应用界面，了解 OpenHarmony 设备、MQTT 与 HarmonyOS 控制端之间的协作。","inLanguage":"zh-CN","isPartOf":{"@type":"WebSite","@id":"https://rayawa.top/#website","name":"Ray Chen's Website","url":"https://rayawa.top/"},"author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://rayawa.top/static/resources/social/zh/SmartShed.jpg","width":1200,"height":630,"encodingFormat":"image/jpeg","caption":"SmartShed · Hi3861 智慧大棚 — 温室插画与鸿蒙控制端的传感器读数"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://rayawa.top/"},{"@type":"ListItem","position":2,"name":"SmartShed · Hi3861 智慧大棚","item":"https://rayawa.top/projects/SmartShed.html"}]},"mainEntity":{"@type":"TechArticle","headline":"SmartShed · Hi3861 智慧大棚","image":"https://rayawa.top/static/resources/social/zh/SmartShed.jpg","description":"两块 Hi3861 开发板分别负责温室感知和设备控制。通过课程报告和应用界面，了解 OpenHarmony 设备、MQTT 与 HarmonyOS 控制端之间的协作。","author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"inLanguage":"zh-CN","mainEntityOfPage":"https://rayawa.top/projects/SmartShed.html"}}
   </script>
   <!-- /site-meta -->
 
@@ -95,7 +129,11 @@
           </div>
         </div>
       </div>
-      <figure class="story-visual"><img src="/static/resources/main_page/openharmony.png" alt="" decoding="async"></figure>
+      <figure class="story-visual shed-pair">
+        <img class="shed-icon" src="/static/resources/openharmony/smartshed.webp" alt="智慧大棚项目的温室插画" width="800" height="800" decoding="async">
+        <img class="shed-app" src="/static/resources/openharmony/controller.webp" alt="智慧大棚控制终端的传感器读数与手动控制界面" width="449" height="923" decoding="async">
+        <img class="shed-logo" src="/static/resources/main_page/openharmony.png" alt="OpenHarmony" decoding="async">
+      </figure>
     </header>
 
     <section class="pe-overview-bar" aria-label="技术栈与标签纵览">
@@ -122,7 +160,7 @@
     </nav>
 
     <!-- ========== 01 总览与架构 ========== -->
-    <section class="pe-section" id="ch-overview">
+    <section class="pe-section" id="ch-overview" data-reading-anchor>
       <div class="pe-section-head">
         <h2>01 · 系统架构与总览</h2>
         <p class="pe-section-intro">Smart Shed（智慧大棚）贯穿嵌入式硬件感知、MQTT 公网消息路由以及 HarmonyOS 多形态终端：两块板卡在硬件隔离与逻辑解耦的前提下，围绕温湿度、光照和土壤水分实现持续监测与自动调控。</p>
@@ -221,7 +259,7 @@
       </div>
 
       <div class="pe-table-wrap">
-        <table class="pe-table">
+        <table class="pe-table" data-stack>
           <thead>
             <tr>
               <th>系统层级</th>
@@ -251,7 +289,7 @@
     </section>
 
     <!-- ========== 02 MQTT 通信 ========== -->
-    <section class="pe-section" id="ch-mqtt">
+    <section class="pe-section" id="ch-mqtt" data-reading-anchor>
       <div class="pe-section-head">
         <h2>02 · MQTT 发布订阅与数据流</h2>
         <p class="pe-section-intro">选用面向低带宽物联网环境设计的轻量级 MQTT Pub/Sub 协议，解耦硬件节点与移动端之间的直接网络依赖。</p>
@@ -306,7 +344,7 @@
     </section>
 
     <!-- ========== 03 Hi3861 嵌入式端 ========== -->
-    <section class="pe-section" id="ch-embedded">
+    <section class="pe-section" id="ch-embedded" data-reading-anchor>
       <div class="pe-section-head">
         <h2>03 · Hi3861 嵌入式端实现</h2>
         <p class="pe-section-intro">纯 C 语言基于 OpenHarmony LiteOS-M 与 CMSIS-RTOS 多线程架构开发，目录分为公共支撑层 <code>common/</code>、业务外设层 <code>modules/</code> 与按板条件编译构建层 <code>boards/</code>。</p>
@@ -364,7 +402,7 @@
       </div>
 
       <div class="pe-table-wrap" style="margin-bottom:1.5rem;">
-        <table class="pe-table">
+        <table class="pe-table" data-stack>
           <thead>
             <tr>
               <th>节点板卡</th>
@@ -395,7 +433,7 @@
     </section>
 
     <!-- ========== 04 HarmonyOS 应用端 ========== -->
-    <section class="pe-section" id="ch-app">
+    <section class="pe-section" id="ch-app" data-reading-anchor>
       <div class="pe-section-head">
         <h2>04 · HarmonyOS 移动应用端（Smart Shed App）</h2>
         <p class="pe-section-intro">采用 HarmonyOS 6.1.0 (API23) Stage 模型与 ArkTS 开发，全面适配 Mate 70 Pro+ 手机（单栏流式卡片）与 MatePad Pro 平板（自适应双栏布局）及手表 Glass 形态。</p>
@@ -460,7 +498,7 @@
     </section>
 
     <!-- ========== 05 问答与总结 ========== -->
-    <section class="pe-section" id="ch-faq">
+    <section class="pe-section" id="ch-faq" data-reading-anchor>
       <div class="pe-section-head">
         <h2>05 · 常见问题与项目总结</h2>
         <p class="pe-section-intro">工程技术选型反思、六周开发复盘以及作为完整课程原型落地边界的坦诚整理。</p>
@@ -530,6 +568,7 @@
   <script src="/static/js/footer.js"></script>
   <script src="/static/vendor/particles.js/particles.min.js"></script>
   <script src="/static/js/common.js?v=20261226"></script>
+  <script src="/static/js/chapters.js"></script>
   <script src="/static/js/project-editorial.js"></script>
 </body>
 </html>

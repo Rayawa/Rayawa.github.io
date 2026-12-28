@@ -3,17 +3,51 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Rock Paper Scissors | Ray Chen</title>
-  <meta name="description" content="2026 年暑期 Python 课程作品集，包含基础练习、房价回归预测、学生数字行为分析，以及使用 YOLO11n 识别石头剪刀布手势的演示。">
+  <title>石头剪刀布手势识别与 Python 课程实践 | Ray Chen</title>
+  <meta name="description" content="从 Python 基础练习、加州房价回归和学生数字行为分析，到 YOLO11n 石头剪刀布手势识别。这里收录了我的 2026 年暑期课程实践。">
   <meta name="keywords" content="Python, 机器学习, 深度学习, YOLO11n, 随机森林, 加州房价, 手势识别, scikit-learn, Ultralytics, RockPaperScissors, Ray Chen">
   <!-- site-meta -->
   <meta name="author" content="Ray Chen">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <meta name="googlebot" content="index, follow, max-image-preview:large">
-  <meta name="application-name" content="Ray Chen's Website">
+  <meta name="application-name" content="Ray Chen 的个人网站">
   <meta name="theme-color" content="#090a0b">
   <meta name="color-scheme" content="dark">
   <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+  <script>addEventListener('pagereveal', function revealRoute(event) {
+    const transition = event.viewTransition;
+    if (!transition) return;
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    const page = url => new URL(url).pathname.replace(/^\/(en|fr)\//, '/').replace(/\/index\.html$/, '/');
+    const to = page(location.href);
+    function skip() {
+        // Skipping before the snapshot intentionally rejects ready, not finished.
+        transition.ready.catch(error => {
+            if (error.name !== 'AbortError') throw error;
+        });
+        transition.skipTransition();
+    }
+    // A deep article link can still be positioning its sticky chapter bar.
+    // Let the browser expose the actual target and its controls immediately.
+    if (motion.matches || (location.hash && to !== '/')) {
+        skip();
+        return;
+    }
+    const activation = window.navigation?.activation;
+    if (!activation?.from?.url) return;
+    const from = page(activation.from.url);
+    const root = document.documentElement;
+    if (from === to) root.dataset.route = 'translate';
+    else if (to === '/') root.dataset.route = 'return';
+    else if (from === '/') root.dataset.route = 'enter';
+    else root.dataset.route = activation.from.index > activation.entry.index ? 'previous' : 'next';
+    const update = () => { if (motion.matches) skip(); };
+    motion.addEventListener('change', update);
+    transition.finished.then(() => {
+        motion.removeEventListener('change', update);
+        delete root.dataset.route;
+    });
+});</script>
 
   <link rel="canonical" href="https://rayawa.top/projects/RockPaperScissors.html">
   <link rel="alternate" hreflang="zh-CN" href="https://rayawa.top/projects/RockPaperScissors.html">
@@ -23,32 +57,34 @@
   <link rel="icon" type="image/png" sizes="96x96" href="/static/resources/icons/ray.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/static/resources/icons/apple-touch-icon.png">
 
-  <meta property="og:type" content="website">
-  <meta property="og:site_name" content="Ray Chen's Website">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Ray Chen 的个人网站">
   <meta property="og:locale" content="zh_CN">
   <meta property="og:locale:alternate" content="en_US">
   <meta property="og:locale:alternate" content="fr_FR">
   <meta property="og:url" content="https://rayawa.top/projects/RockPaperScissors.html">
-  <meta property="og:title" content="Rock Paper Scissors | Ray Chen">
-  <meta property="og:description" content="2026 年暑期 Python 课程作品集，包含基础练习、房价回归预测、学生数字行为分析，以及使用 YOLO11n 识别石头剪刀布手势的演示。">
+  <meta property="og:title" content="石头剪刀布手势识别与 Python 课程实践 | Ray Chen">
+  <meta property="og:description" content="从 Python 基础练习、加州房价回归和学生数字行为分析，到 YOLO11n 石头剪刀布手势识别。这里收录了我的 2026 年暑期课程实践。">
   <meta property="og:image" content="https://rayawa.top/static/resources/social/zh/RockPaperScissors.jpg">
   <meta property="og:image:secure_url" content="https://rayawa.top/static/resources/social/zh/RockPaperScissors.jpg">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Rock Paper Scissors — 手势检测画面">
+  <meta property="og:image:alt" content="石头剪刀布手势识别与 Python 课程实践 — 手势检测画面">
+  <meta property="article:author" content="https://rayawa.top/">
+  <meta property="article:section" content="项目记录">
 
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@Rayawa">
   <meta name="twitter:creator" content="@Rayawa">
   <meta name="twitter:url" content="https://rayawa.top/projects/RockPaperScissors.html">
-  <meta name="twitter:title" content="Rock Paper Scissors | Ray Chen">
-  <meta name="twitter:description" content="2026 年暑期 Python 课程作品集，包含基础练习、房价回归预测、学生数字行为分析，以及使用 YOLO11n 识别石头剪刀布手势的演示。">
+  <meta name="twitter:title" content="石头剪刀布手势识别与 Python 课程实践 | Ray Chen">
+  <meta name="twitter:description" content="从 Python 基础练习、加州房价回归和学生数字行为分析，到 YOLO11n 石头剪刀布手势识别。这里收录了我的 2026 年暑期课程实践。">
   <meta name="twitter:image" content="https://rayawa.top/static/resources/social/zh/RockPaperScissors.jpg">
-  <meta name="twitter:image:alt" content="Rock Paper Scissors — 手势检测画面">
+  <meta name="twitter:image:alt" content="石头剪刀布手势识别与 Python 课程实践 — 手势检测画面">
 
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"WebPage","@id":"https://rayawa.top/projects/RockPaperScissors.html#webpage","url":"https://rayawa.top/projects/RockPaperScissors.html","name":"Rock Paper Scissors | Ray Chen","description":"2026 年暑期 Python 课程作品集，包含基础练习、房价回归预测、学生数字行为分析，以及使用 YOLO11n 识别石头剪刀布手势的演示。","inLanguage":"zh-CN","isPartOf":{"@type":"WebSite","@id":"https://rayawa.top/#website","name":"Ray Chen's Website","url":"https://rayawa.top/"},"author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://rayawa.top/static/resources/social/zh/RockPaperScissors.jpg","width":1200,"height":630,"caption":"Rock Paper Scissors — 手势检测画面"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://rayawa.top/"},{"@type":"ListItem","position":2,"name":"Rock Paper Scissors","item":"https://rayawa.top/projects/RockPaperScissors.html"}]}}
+  {"@context":"https://schema.org","@type":"WebPage","@id":"https://rayawa.top/projects/RockPaperScissors.html#webpage","url":"https://rayawa.top/projects/RockPaperScissors.html","name":"石头剪刀布手势识别与 Python 课程实践 | Ray Chen","description":"从 Python 基础练习、加州房价回归和学生数字行为分析，到 YOLO11n 石头剪刀布手势识别。这里收录了我的 2026 年暑期课程实践。","inLanguage":"zh-CN","isPartOf":{"@type":"WebSite","@id":"https://rayawa.top/#website","name":"Ray Chen's Website","url":"https://rayawa.top/"},"author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://rayawa.top/static/resources/social/zh/RockPaperScissors.jpg","width":1200,"height":630,"encodingFormat":"image/jpeg","caption":"石头剪刀布手势识别与 Python 课程实践 — 手势检测画面"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://rayawa.top/"},{"@type":"ListItem","position":2,"name":"石头剪刀布手势识别与 Python 课程实践","item":"https://rayawa.top/projects/RockPaperScissors.html"}]},"mainEntity":{"@type":"TechArticle","headline":"石头剪刀布手势识别与 Python 课程实践","image":"https://rayawa.top/static/resources/social/zh/RockPaperScissors.jpg","description":"从 Python 基础练习、加州房价回归和学生数字行为分析，到 YOLO11n 石头剪刀布手势识别。这里收录了我的 2026 年暑期课程实践。","author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"inLanguage":"zh-CN","mainEntityOfPage":"https://rayawa.top/projects/RockPaperScissors.html"}}
   </script>
   <!-- /site-meta -->
 
@@ -111,7 +147,17 @@
       <span class="pe-meta-summary">2026 暑期课程 · 4 个递进阶段 · 验证集 mAP50 = 0.940</span>
     </section>
 
-    <section class="pe-section" id="stages">
+    <nav class="pe-toc" aria-label="章节导航">
+      <div class="pe-toc-inner">
+        <a class="pe-toc-pill" href="#stages">课程路线</a>
+        <a class="pe-toc-pill" href="#p1"><b>1</b> Python 基础</a>
+        <a class="pe-toc-pill" href="#p2-1"><b>2-1</b> 房价预测</a>
+        <a class="pe-toc-pill" href="#p2-2"><b>2-2</b> 学习表现</a>
+        <a class="pe-toc-pill" href="#project3"><b>3</b> 手势识别</a>
+      </div>
+    </nav>
+
+    <section class="pe-section" id="stages" data-reading-anchor>
       <div class="pe-section-head">
         <h2>课程实践路线</h2>
         <p class="pe-section-intro">每个阶段均沉淀了独立的数据处理脚本、训练配置与可复核评估指标，点击下方卡片可跳至对应章节查看细节。</p>
@@ -141,7 +187,7 @@
       </div>
     </section>
 
-    <section class="pe-section" id="p1">
+    <section class="pe-section" id="p1" data-reading-anchor>
       <div class="pe-section-head">
         <h2>Project 1 · Python 程序设计基础</h2>
         <p class="pe-section-intro">零第三方依赖的入门级语法训练，通过 14 个独立脚本打牢数值计算、逻辑分支与数据结构基础。</p>
@@ -166,7 +212,7 @@
       </div>
     </section>
 
-    <section class="pe-section" id="p2-1">
+    <section class="pe-section" id="p2-1" data-reading-anchor>
       <div class="pe-section-head">
         <h2>Project 2-1 · 加州房价预测</h2>
         <p class="pe-section-intro">使用 scikit-learn 随机森林回归（Random Forest Regressor）建模 California Housing 数据集，分析区域房价的影响权重。</p>
@@ -215,7 +261,7 @@
       </div>
     </section>
 
-    <section class="pe-section" id="p2-2">
+    <section class="pe-section" id="p2-2" data-reading-anchor>
       <div class="pe-section-head">
         <h2>Project 2-2 · 学生数字行为与学习表现分析</h2>
         <p class="pe-section-intro">基于 Kaggle 真实数据集探究生活习惯与学业成绩（CGPA）之间的关联，开展数据清洗、探索性可视化与线性回归 / 随机森林对比。</p>
@@ -262,7 +308,7 @@
       </div>
     </section>
 
-    <section class="pe-section" id="project3">
+    <section class="pe-section" id="project3" data-reading-anchor>
       <div class="pe-section-head">
         <h2>Project 3 · YOLO11n 石头剪刀布手势识别</h2>
         <p class="pe-section-intro">采用 Ultralytics YOLO11n 轻量级目标检测模型训练三类手势识别器，在验证集获得 0.940 mAP50，测试集获得 0.934 mAP50（复现需搭配课程源码及训练权重文件）。</p>
@@ -386,5 +432,6 @@
   <script src="/static/js/footer.js"></script>
   <script src="/static/vendor/particles.js/particles.min.js"></script>
   <script src="/static/js/common.js?v=20261226"></script>
+  <script src="/static/js/chapters.js"></script>
 </body>
 </html>

@@ -8,7 +8,7 @@
     const labels = {
         zh: ['首页', '关于我', '项目', '摄影与生活', '联系我', '主导航', '菜单', '切换语言', '跳到主要内容'],
         en: ['Home', 'About Me', 'Projects', 'Gallery & Life', 'Contact Me', 'Main navigation', 'Menu', 'Language', 'Skip to content'],
-        fr: ['Accueil', 'À propos de moi', 'Projets', 'Gallery & Vie', 'Contact moi', 'Navigation principale', 'Menu', 'Langue', 'Aller au contenu']
+        fr: ['Accueil', 'À propos de moi', 'Projets', 'Galerie et vie', 'Me contacter', 'Navigation principale', 'Menu', 'Langue', 'Aller au contenu']
     }[lang];
     const home = (lang === 'zh' ? '/' : `/${lang}/`) + 'index.html';
     const page = location.pathname.replace(/^\/(en|fr)\//, '/');

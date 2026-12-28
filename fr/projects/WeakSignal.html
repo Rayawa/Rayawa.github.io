@@ -3,17 +3,51 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Mesure de Signaux Faibles par Amplification à Levier Optique | Ray Chen</title>
+  <title>Mesure de signaux faibles par levier optique | Ray Chen</title>
   <meta name="description" content="Découvrez un système de mesure de faibles signaux électriques par levier optique avec schémas, étalonnage, analyse des erreurs, article et fichiers du projet.">
   <meta name="keywords" content="signal faible, levier optique, capteur PSD, conversion électromagnétique, Arduino, ADS1115, AD8628, calibration, incertitude, Ray Chen">
   <!-- site-meta -->
   <meta name="author" content="Ray Chen">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <meta name="googlebot" content="index, follow, max-image-preview:large">
-  <meta name="application-name" content="Ray Chen's Website">
+  <meta name="application-name" content="Portfolio de Ray Chen">
   <meta name="theme-color" content="#090a0b">
   <meta name="color-scheme" content="dark">
   <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+  <script>addEventListener('pagereveal', function revealRoute(event) {
+    const transition = event.viewTransition;
+    if (!transition) return;
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    const page = url => new URL(url).pathname.replace(/^\/(en|fr)\//, '/').replace(/\/index\.html$/, '/');
+    const to = page(location.href);
+    function skip() {
+        // Skipping before the snapshot intentionally rejects ready, not finished.
+        transition.ready.catch(error => {
+            if (error.name !== 'AbortError') throw error;
+        });
+        transition.skipTransition();
+    }
+    // A deep article link can still be positioning its sticky chapter bar.
+    // Let the browser expose the actual target and its controls immediately.
+    if (motion.matches || (location.hash && to !== '/')) {
+        skip();
+        return;
+    }
+    const activation = window.navigation?.activation;
+    if (!activation?.from?.url) return;
+    const from = page(activation.from.url);
+    const root = document.documentElement;
+    if (from === to) root.dataset.route = 'translate';
+    else if (to === '/') root.dataset.route = 'return';
+    else if (from === '/') root.dataset.route = 'enter';
+    else root.dataset.route = activation.from.index > activation.entry.index ? 'previous' : 'next';
+    const update = () => { if (motion.matches) skip(); };
+    motion.addEventListener('change', update);
+    transition.finished.then(() => {
+        motion.removeEventListener('change', update);
+        delete root.dataset.route;
+    });
+});</script>
 
   <link rel="canonical" href="https://rayawa.top/fr/projects/WeakSignal.html">
   <link rel="alternate" hreflang="zh-CN" href="https://rayawa.top/projects/WeakSignal.html">
@@ -24,33 +58,33 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/static/resources/icons/apple-touch-icon.png">
 
   <meta property="og:type" content="article">
-  <meta property="og:site_name" content="Ray Chen's Website">
+  <meta property="og:site_name" content="Portfolio de Ray Chen">
   <meta property="og:locale" content="fr_FR">
   <meta property="og:locale:alternate" content="zh_CN">
   <meta property="og:locale:alternate" content="en_US">
   <meta property="og:url" content="https://rayawa.top/fr/projects/WeakSignal.html">
-  <meta property="og:title" content="Mesure de Signaux Faibles par Amplification à Levier Optique | Ray Chen">
+  <meta property="og:title" content="Mesure de signaux faibles par levier optique | Ray Chen">
   <meta property="og:description" content="Découvrez un système de mesure de faibles signaux électriques par levier optique avec schémas, étalonnage, analyse des erreurs, article et fichiers du projet.">
   <meta property="og:image" content="https://rayawa.top/static/resources/social/fr/WeakSignal.jpg">
   <meta property="og:image:secure_url" content="https://rayawa.top/static/resources/social/fr/WeakSignal.jpg">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Mesure de Signaux Faibles par Amplification à Levier Optique — Schéma du circuit de mesure">
-  <meta property="article:author" content="https://rayawa.top/">
-  <meta property="article:section" content="Projets">
+  <meta property="og:image:alt" content="Mesure de signaux faibles par levier optique — Schéma du circuit de mesure">
+  <meta property="article:author" content="https://rayawa.top/fr/">
+  <meta property="article:section" content="Études de cas">
 
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@Rayawa">
   <meta name="twitter:creator" content="@Rayawa">
   <meta name="twitter:url" content="https://rayawa.top/fr/projects/WeakSignal.html">
-  <meta name="twitter:title" content="Mesure de Signaux Faibles par Amplification à Levier Optique | Ray Chen">
+  <meta name="twitter:title" content="Mesure de signaux faibles par levier optique | Ray Chen">
   <meta name="twitter:description" content="Découvrez un système de mesure de faibles signaux électriques par levier optique avec schémas, étalonnage, analyse des erreurs, article et fichiers du projet.">
   <meta name="twitter:image" content="https://rayawa.top/static/resources/social/fr/WeakSignal.jpg">
-  <meta name="twitter:image:alt" content="Mesure de Signaux Faibles par Amplification à Levier Optique — Schéma du circuit de mesure">
+  <meta name="twitter:image:alt" content="Mesure de signaux faibles par levier optique — Schéma du circuit de mesure">
 
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"WebPage","@id":"https://rayawa.top/fr/projects/WeakSignal.html#webpage","url":"https://rayawa.top/fr/projects/WeakSignal.html","name":"Mesure de Signaux Faibles par Amplification à Levier Optique | Ray Chen","description":"Découvrez un système de mesure de faibles signaux électriques par levier optique avec schémas, étalonnage, analyse des erreurs, article et fichiers du projet.","inLanguage":"fr","isPartOf":{"@type":"WebSite","@id":"https://rayawa.top/#website","name":"Ray Chen's Website","url":"https://rayawa.top/"},"author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://rayawa.top/static/resources/social/fr/WeakSignal.jpg","width":1200,"height":630,"caption":"Mesure de Signaux Faibles par Amplification à Levier Optique — Schéma du circuit de mesure"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Accueil","item":"https://rayawa.top/fr/"},{"@type":"ListItem","position":2,"name":"Mesure de Signaux Faibles par Amplification à Levier Optique","item":"https://rayawa.top/fr/projects/WeakSignal.html"}]},"mainEntity":{"@type":"TechArticle","headline":"Mesure de Signaux Faibles par Amplification à Levier Optique","image":"https://rayawa.top/static/resources/social/fr/WeakSignal.jpg","author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"inLanguage":"fr","mainEntityOfPage":"https://rayawa.top/fr/projects/WeakSignal.html"}}
+  {"@context":"https://schema.org","@type":"WebPage","@id":"https://rayawa.top/fr/projects/WeakSignal.html#webpage","url":"https://rayawa.top/fr/projects/WeakSignal.html","name":"Mesure de signaux faibles par levier optique | Ray Chen","description":"Découvrez un système de mesure de faibles signaux électriques par levier optique avec schémas, étalonnage, analyse des erreurs, article et fichiers du projet.","inLanguage":"fr","isPartOf":{"@type":"WebSite","@id":"https://rayawa.top/#website","name":"Ray Chen's Website","url":"https://rayawa.top/"},"author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://rayawa.top/static/resources/social/fr/WeakSignal.jpg","width":1200,"height":630,"encodingFormat":"image/jpeg","caption":"Mesure de signaux faibles par levier optique — Schéma du circuit de mesure"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Accueil","item":"https://rayawa.top/fr/"},{"@type":"ListItem","position":2,"name":"Mesure de signaux faibles par levier optique","item":"https://rayawa.top/fr/projects/WeakSignal.html"}]},"mainEntity":{"@type":"TechArticle","headline":"Mesure de signaux faibles par levier optique","image":"https://rayawa.top/static/resources/social/fr/WeakSignal.jpg","description":"Découvrez un système de mesure de faibles signaux électriques par levier optique avec schémas, étalonnage, analyse des erreurs, article et fichiers du projet.","author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"inLanguage":"fr","mainEntityOfPage":"https://rayawa.top/fr/projects/WeakSignal.html"}}
   </script>
   <!-- /site-meta -->
 
@@ -103,13 +137,13 @@
         </a>
       </div>
     </div>
-      <figure class="story-visual"><img src="/static/resources/main_page/signal.png" alt="" decoding="async"></figure>
+      <figure class="story-visual"><img src="/static/resources/main_page/signal.webp" alt="" decoding="async"></figure>
     </header>
 
     <!-- ==================== QUICK NAV ==================== -->
-    <nav class="signal-nav pe-toc" id="signalNav">
+    <nav class="signal-nav pe-toc" id="signalNav" aria-label="Navigation par chapitre">
       <div class="signal-nav-inner pe-toc-inner">
-        <a class="signal-nav-pill active pe-toc-pill" href="#abstract">Résumé</a>
+        <a class="signal-nav-pill pe-toc-pill" href="#abstract">Résumé</a>
         <a class="signal-nav-pill pe-toc-pill" href="#introduction">Introduction</a>
         <a class="signal-nav-pill pe-toc-pill" href="#design">Conception</a>
         <a class="signal-nav-pill pe-toc-pill" href="#generation">Génération</a>
@@ -119,12 +153,13 @@
         <a class="signal-nav-pill pe-toc-pill" href="#calibration">Étalonnage</a>
         <a class="signal-nav-pill pe-toc-pill" href="#error">Erreurs</a>
         <a class="signal-nav-pill pe-toc-pill" href="#applications">Applications</a>
+        <a class="signal-nav-pill pe-toc-pill" href="#conclusion">Conclusion</a>
         <a class="signal-nav-pill pe-toc-pill" href="#files">Fichiers</a>
       </div>
     </nav>
 
     <!-- ==================== Résumé ==================== -->
-    <section class="signal-abstract" id="abstract">
+    <section class="signal-abstract" id="abstract" data-reading-anchor>
       <div class="signal-abstract-text">
         <h2>Résumé</h2>
         <p>Pour résoudre les problèmes de faible amplitude, de susceptibilité au bruit et de difficulté de mesure directe des signaux électriques faibles, cet article présente un système de mesure basé sur la conversion et l'amplification à levier optique. Le système reçoit des signaux électromagnétiques faibles via une bobine réceptrice et convertit les variations de courant induit en réponses de déviation mécanique par interaction électromagnétique. Combiné à une structure de levier optique et à un capteur PSD, le système réalise l'amplification optique et la détection de petits déplacements angulaires. Le conditionnement du signal, la conversion analogique-numérique, le traitement embarqué des données et un module d'étalonnage sont utilisés pour établir la relation entre le courant d'entrée et la sortie PSD. La structure du système, le principe de fonctionnement et les sources d'erreur sont analysés, et un schéma de vérification expérimentale est proposé.</p>
@@ -150,13 +185,13 @@
     </section>
 
     <!-- ==================== §1 Introduction ==================== -->
-    <section class="signal-section" id="introduction">
+    <section class="signal-section" id="introduction" data-reading-anchor>
       <div class="signal-section-header"><div class="signal-section-num">1</div><div><h2>Introduction</h2><p>Une amplification physique pour dépasser le bruit de tête dans la mesure des signaux faibles</p></div></div>
       <div class="signal-card"><p>Les signaux électriques de l'ordre du microampère, ou plus faibles, sont facilement masqués par le bruit ambiant; augmenter seulement le gain électronique amplifie aussi le bruit de tête. Le système réalise donc les conversions électromagnétique, mécanique et optique avant l'acquisition numérique de précision. Il n'amplifie pas directement le signal électrique: il transforme la déviation due au courant en déplacement de tache lumineuse, plus facile à mesurer.</p><p>L'article présente ensuite, dans cet ordre, l'architecture, les modules, l'étalonnage et la linéarité, l'analyse des erreurs, les applications, les limites et les perspectives.</p></div>
     </section>
 
     <!-- ==================== §2 Conception Globale ==================== -->
-    <section class="signal-section" id="design">
+    <section class="signal-section" id="design" data-reading-anchor>
       <div class="signal-section-header">
         <div class="signal-section-num">2</div>
         <div>
@@ -214,7 +249,7 @@
     </section>
 
     <!-- ==================== §3 Module de Génération ==================== -->
-    <section class="signal-section" id="generation">
+    <section class="signal-section" id="generation" data-reading-anchor>
       <div class="signal-section-header">
         <div class="signal-section-num">3</div>
         <div>
@@ -255,7 +290,7 @@
     </section>
 
     <!-- ==================== §4 Module de Réception ==================== -->
-    <section class="signal-section" id="reception">
+    <section class="signal-section" id="reception" data-reading-anchor>
       <div class="signal-section-header">
         <div class="signal-section-num">4</div>
         <div>
@@ -270,7 +305,7 @@
     </section>
 
     <!-- ==================== §5 Module de Déviation ==================== -->
-    <section class="signal-section" id="deflection">
+    <section class="signal-section" id="deflection" data-reading-anchor>
       <div class="signal-section-header">
         <div class="signal-section-num">5</div>
         <div>
@@ -287,7 +322,7 @@
     </section>
 
     <!-- ==================== §6 Module de Traitement ==================== -->
-    <section class="signal-section" id="processing">
+    <section class="signal-section" id="processing" data-reading-anchor>
       <div class="signal-section-header">
         <div class="signal-section-num">6</div>
         <div>
@@ -332,7 +367,7 @@
     </section>
 
     <!-- ==================== §7 Étalonnage ==================== -->
-    <section class="signal-section" id="calibration">
+    <section class="signal-section" id="calibration" data-reading-anchor>
       <div class="signal-section-header">
         <div class="signal-section-num">7</div>
         <div>
@@ -373,7 +408,7 @@
     </section>
 
     <!-- ==================== §8 Analyse des Erreurs ==================== -->
-    <section class="signal-section" id="error">
+    <section class="signal-section" id="error" data-reading-anchor>
       <div class="signal-section-header">
         <div class="signal-section-num">8</div>
         <div>
@@ -405,7 +440,7 @@
     </section>
 
     <!-- ==================== §9 Applications ==================== -->
-    <section class="signal-section" id="applications">
+    <section class="signal-section" id="applications" data-reading-anchor>
       <div class="signal-section-header">
         <div class="signal-section-num">9</div>
         <div>
@@ -433,7 +468,7 @@
     </section>
 
     <!-- ==================== §10-11 Limitations et Perspectives ==================== -->
-    <section class="signal-section" id="conclusion">
+    <section class="signal-section" id="conclusion" data-reading-anchor>
       <div class="signal-section-header">
         <div class="signal-section-num">10</div>
         <div>
@@ -467,7 +502,7 @@
     </section>
 
     <!-- ==================== Fichiers du Projet ==================== -->
-    <section class="signal-files-section" id="files">
+    <section class="signal-files-section" id="files" data-reading-anchor>
       <div class="signal-files-header">
         <div class="signal-files-badge"><i class="fas fa-folder-open"></i></div>
         <div>
@@ -557,32 +592,8 @@
   <script src="/static/js/footer.js"></script>
   <script src="/static/vendor/particles.js/particles.min.js"></script>
   <script src="/static/js/common.js?v=20261226"></script>
+  <script src="/static/js/chapters.js"></script>
   <script src="/static/js/signal-lightbox.js"></script>
-  <script>
-    (function() {
-      const nav = document.getElementById('signalNav');
-      if (!nav) return;
-      const pills = nav.querySelectorAll('.signal-nav-pill');
-      const sections = [];
-      pills.forEach(p => {
-        const id = p.getAttribute('href');
-        if (id && id.startsWith('#')) {
-          const el = document.getElementById(id.substring(1));
-          if (el) sections.push({ el, p });
-        }
-      });
-      if (!sections.length) return;
-      const observer = new IntersectionObserver(entries => {
-        let active = null;
-        entries.forEach(e => { if (e.isIntersecting) active = sections.find(s => s.el === e.target); });
-        if (active) {
-          pills.forEach(p => p.classList.remove('active'));
-          active.p.classList.add('active');
-        }
-      }, { rootMargin: '-30% 0px -60% 0px' });
-      sections.forEach(s => observer.observe(s.el));
-    })();
-  </script>
   <script src="/static/js/project-editorial.js"></script>
 </body>
 </html>

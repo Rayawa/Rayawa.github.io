@@ -3,17 +3,51 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>时迹 Loci | Ray Chen</title>
+  <title>时迹 Loci · 时间日记 | Ray Chen</title>
   <meta name="description" content="时迹 Loci 是一款 HarmonyOS 时间日记应用。记录每天的活动、起止时间与到访地点，按天、周和分类回看时间分配。">
   <meta name="keywords" content="Loci, HarmonyOS, Ray Chen, Rayawa">
   <!-- site-meta -->
   <meta name="author" content="Ray Chen">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <meta name="googlebot" content="index, follow, max-image-preview:large">
-  <meta name="application-name" content="Ray Chen's Website">
+  <meta name="application-name" content="Ray Chen 的个人网站">
   <meta name="theme-color" content="#090a0b">
   <meta name="color-scheme" content="dark">
   <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+  <script>addEventListener('pagereveal', function revealRoute(event) {
+    const transition = event.viewTransition;
+    if (!transition) return;
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    const page = url => new URL(url).pathname.replace(/^\/(en|fr)\//, '/').replace(/\/index\.html$/, '/');
+    const to = page(location.href);
+    function skip() {
+        // Skipping before the snapshot intentionally rejects ready, not finished.
+        transition.ready.catch(error => {
+            if (error.name !== 'AbortError') throw error;
+        });
+        transition.skipTransition();
+    }
+    // A deep article link can still be positioning its sticky chapter bar.
+    // Let the browser expose the actual target and its controls immediately.
+    if (motion.matches || (location.hash && to !== '/')) {
+        skip();
+        return;
+    }
+    const activation = window.navigation?.activation;
+    if (!activation?.from?.url) return;
+    const from = page(activation.from.url);
+    const root = document.documentElement;
+    if (from === to) root.dataset.route = 'translate';
+    else if (to === '/') root.dataset.route = 'return';
+    else if (from === '/') root.dataset.route = 'enter';
+    else root.dataset.route = activation.from.index > activation.entry.index ? 'previous' : 'next';
+    const update = () => { if (motion.matches) skip(); };
+    motion.addEventListener('change', update);
+    transition.finished.then(() => {
+        motion.removeEventListener('change', update);
+        delete root.dataset.route;
+    });
+});</script>
 
   <link rel="canonical" href="https://rayawa.top/projects/Loci.html">
   <link rel="alternate" hreflang="zh-CN" href="https://rayawa.top/projects/Loci.html">
@@ -24,31 +58,31 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/static/resources/icons/apple-touch-icon.png">
 
   <meta property="og:type" content="website">
-  <meta property="og:site_name" content="Ray Chen's Website">
+  <meta property="og:site_name" content="Ray Chen 的个人网站">
   <meta property="og:locale" content="zh_CN">
   <meta property="og:locale:alternate" content="en_US">
   <meta property="og:locale:alternate" content="fr_FR">
   <meta property="og:url" content="https://rayawa.top/projects/Loci.html">
-  <meta property="og:title" content="时迹 Loci | Ray Chen">
+  <meta property="og:title" content="时迹 Loci · 时间日记 | Ray Chen">
   <meta property="og:description" content="时迹 Loci 是一款 HarmonyOS 时间日记应用。记录每天的活动、起止时间与到访地点，按天、周和分类回看时间分配。">
   <meta property="og:image" content="https://rayawa.top/static/resources/social/zh/Loci.jpg">
   <meta property="og:image:secure_url" content="https://rayawa.top/static/resources/social/zh/Loci.jpg">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="时迹 Loci — 展开的地图与地点标记">
+  <meta property="og:image:alt" content="时迹 Loci · 时间日记 — 展开的地图与地点标记">
 
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@Rayawa">
   <meta name="twitter:creator" content="@Rayawa">
   <meta name="twitter:url" content="https://rayawa.top/projects/Loci.html">
-  <meta name="twitter:title" content="时迹 Loci | Ray Chen">
+  <meta name="twitter:title" content="时迹 Loci · 时间日记 | Ray Chen">
   <meta name="twitter:description" content="时迹 Loci 是一款 HarmonyOS 时间日记应用。记录每天的活动、起止时间与到访地点，按天、周和分类回看时间分配。">
   <meta name="twitter:image" content="https://rayawa.top/static/resources/social/zh/Loci.jpg">
-  <meta name="twitter:image:alt" content="时迹 Loci — 展开的地图与地点标记">
+  <meta name="twitter:image:alt" content="时迹 Loci · 时间日记 — 展开的地图与地点标记">
 
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"WebPage","@id":"https://rayawa.top/projects/Loci.html#webpage","url":"https://rayawa.top/projects/Loci.html","name":"时迹 Loci | Ray Chen","description":"时迹 Loci 是一款 HarmonyOS 时间日记应用。记录每天的活动、起止时间与到访地点，按天、周和分类回看时间分配。","inLanguage":"zh-CN","isPartOf":{"@type":"WebSite","@id":"https://rayawa.top/#website","name":"Ray Chen's Website","url":"https://rayawa.top/"},"author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://rayawa.top/static/resources/social/zh/Loci.jpg","width":1200,"height":630,"caption":"时迹 Loci — 展开的地图与地点标记"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://rayawa.top/"},{"@type":"ListItem","position":2,"name":"时迹 Loci","item":"https://rayawa.top/projects/Loci.html"}]}}
+  {"@context":"https://schema.org","@type":"WebPage","@id":"https://rayawa.top/projects/Loci.html#webpage","url":"https://rayawa.top/projects/Loci.html","name":"时迹 Loci · 时间日记 | Ray Chen","description":"时迹 Loci 是一款 HarmonyOS 时间日记应用。记录每天的活动、起止时间与到访地点，按天、周和分类回看时间分配。","inLanguage":"zh-CN","isPartOf":{"@type":"WebSite","@id":"https://rayawa.top/#website","name":"Ray Chen's Website","url":"https://rayawa.top/"},"author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://rayawa.top/static/resources/social/zh/Loci.jpg","width":1200,"height":630,"encodingFormat":"image/jpeg","caption":"时迹 Loci · 时间日记 — 展开的地图与地点标记"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://rayawa.top/"},{"@type":"ListItem","position":2,"name":"时迹 Loci · 时间日记","item":"https://rayawa.top/projects/Loci.html"}]}}
   </script>
   <!-- /site-meta -->
 
@@ -132,7 +166,7 @@
       </div>
     </section>
 
-    <section class="pe-section" id="stream">
+    <section class="pe-section" id="stream" data-reading-anchor>
       <div class="pe-section-head">
         <h2>沿着一条时间线，走进时迹的四个场景</h2>
         <p class="pe-section-intro">从起床记下第一条计划，到周末翻看统计与重温去过的地点，每个场景都对应真机预留截图位。</p>
@@ -205,7 +239,7 @@
       </div>
     </section>
 
-    <section class="pe-section" id="design-decisions">
+    <section class="pe-section" id="design-decisions" data-reading-anchor>
       <div class="pe-section-head">
         <h2>贴合真实生活的细节</h2>
         <p class="pe-section-intro">做产品时少一点工程傲慢，多考虑一点人真实的生活习惯，软件用起来才会越来越顺手。</p>

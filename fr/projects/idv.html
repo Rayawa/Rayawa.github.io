@@ -3,17 +3,51 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Calculateur de Rang Identity V | Ray Chen</title>
-  <meta name="description" content="Planifiez votre saison dans Identity V. Définissez un objectif, calculez les points nécessaires par jour et suivez vos résultats après chaque partie.">
+  <title>Planificateur de classement Identity V | Ray Chen</title>
+  <meta name="description" content="Calculez les points à gagner par jour pour atteindre votre objectif dans Identity V et suivez les parties de la saison. Le formulaire est en anglais.">
   <meta name="keywords" content="Identity V, IDV, calculateur de rang, points classés, jeu, outil, Ray Chen, Voyant, rang A">
   <!-- site-meta -->
   <meta name="author" content="Ray Chen">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <meta name="googlebot" content="index, follow, max-image-preview:large">
-  <meta name="application-name" content="Ray Chen's Website">
+  <meta name="application-name" content="Portfolio de Ray Chen">
   <meta name="theme-color" content="#090a0b">
   <meta name="color-scheme" content="dark">
   <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+  <script>addEventListener('pagereveal', function revealRoute(event) {
+    const transition = event.viewTransition;
+    if (!transition) return;
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    const page = url => new URL(url).pathname.replace(/^\/(en|fr)\//, '/').replace(/\/index\.html$/, '/');
+    const to = page(location.href);
+    function skip() {
+        // Skipping before the snapshot intentionally rejects ready, not finished.
+        transition.ready.catch(error => {
+            if (error.name !== 'AbortError') throw error;
+        });
+        transition.skipTransition();
+    }
+    // A deep article link can still be positioning its sticky chapter bar.
+    // Let the browser expose the actual target and its controls immediately.
+    if (motion.matches || (location.hash && to !== '/')) {
+        skip();
+        return;
+    }
+    const activation = window.navigation?.activation;
+    if (!activation?.from?.url) return;
+    const from = page(activation.from.url);
+    const root = document.documentElement;
+    if (from === to) root.dataset.route = 'translate';
+    else if (to === '/') root.dataset.route = 'return';
+    else if (from === '/') root.dataset.route = 'enter';
+    else root.dataset.route = activation.from.index > activation.entry.index ? 'previous' : 'next';
+    const update = () => { if (motion.matches) skip(); };
+    motion.addEventListener('change', update);
+    transition.finished.then(() => {
+        motion.removeEventListener('change', update);
+        delete root.dataset.route;
+    });
+});</script>
 
   <link rel="canonical" href="https://rayawa.top/fr/projects/idv.html">
   <link rel="alternate" hreflang="zh-CN" href="https://rayawa.top/projects/idv.html">
@@ -24,31 +58,31 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/static/resources/icons/apple-touch-icon.png">
 
   <meta property="og:type" content="website">
-  <meta property="og:site_name" content="Ray Chen's Website">
+  <meta property="og:site_name" content="Portfolio de Ray Chen">
   <meta property="og:locale" content="fr_FR">
   <meta property="og:locale:alternate" content="zh_CN">
   <meta property="og:locale:alternate" content="en_US">
   <meta property="og:url" content="https://rayawa.top/fr/projects/idv.html">
-  <meta property="og:title" content="Calculateur de Rang Identity V | Ray Chen">
-  <meta property="og:description" content="Planifiez votre saison dans Identity V. Définissez un objectif, calculez les points nécessaires par jour et suivez vos résultats après chaque partie.">
+  <meta property="og:title" content="Planificateur de classement Identity V | Ray Chen">
+  <meta property="og:description" content="Calculez les points à gagner par jour pour atteindre votre objectif dans Identity V et suivez les parties de la saison. Le formulaire est en anglais.">
   <meta property="og:image" content="https://rayawa.top/static/resources/social/fr/idv.jpg">
   <meta property="og:image:secure_url" content="https://rayawa.top/static/resources/social/fr/idv.jpg">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Calculateur de Rang Identity V — Bateaux dans une baie bleue">
+  <meta property="og:image:alt" content="Planificateur de classement Identity V — Bateaux dans une baie bleue">
 
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@Rayawa">
   <meta name="twitter:creator" content="@Rayawa">
   <meta name="twitter:url" content="https://rayawa.top/fr/projects/idv.html">
-  <meta name="twitter:title" content="Calculateur de Rang Identity V | Ray Chen">
-  <meta name="twitter:description" content="Planifiez votre saison dans Identity V. Définissez un objectif, calculez les points nécessaires par jour et suivez vos résultats après chaque partie.">
+  <meta name="twitter:title" content="Planificateur de classement Identity V | Ray Chen">
+  <meta name="twitter:description" content="Calculez les points à gagner par jour pour atteindre votre objectif dans Identity V et suivez les parties de la saison. Le formulaire est en anglais.">
   <meta name="twitter:image" content="https://rayawa.top/static/resources/social/fr/idv.jpg">
-  <meta name="twitter:image:alt" content="Calculateur de Rang Identity V — Bateaux dans une baie bleue">
+  <meta name="twitter:image:alt" content="Planificateur de classement Identity V — Bateaux dans une baie bleue">
 
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"WebPage","@id":"https://rayawa.top/fr/projects/idv.html#webpage","url":"https://rayawa.top/fr/projects/idv.html","name":"Calculateur de Rang Identity V | Ray Chen","description":"Planifiez votre saison dans Identity V. Définissez un objectif, calculez les points nécessaires par jour et suivez vos résultats après chaque partie.","inLanguage":"fr","isPartOf":{"@type":"WebSite","@id":"https://rayawa.top/#website","name":"Ray Chen's Website","url":"https://rayawa.top/"},"author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://rayawa.top/static/resources/social/fr/idv.jpg","width":1200,"height":630,"caption":"Calculateur de Rang Identity V — Bateaux dans une baie bleue"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Accueil","item":"https://rayawa.top/fr/"},{"@type":"ListItem","position":2,"name":"Calculateur de Rang Identity V","item":"https://rayawa.top/fr/projects/idv.html"}]}}
+  {"@context":"https://schema.org","@type":"WebPage","@id":"https://rayawa.top/fr/projects/idv.html#webpage","url":"https://rayawa.top/fr/projects/idv.html","name":"Planificateur de classement Identity V | Ray Chen","description":"Calculez les points à gagner par jour pour atteindre votre objectif dans Identity V et suivez les parties de la saison. Le formulaire est en anglais.","inLanguage":"fr","isPartOf":{"@type":"WebSite","@id":"https://rayawa.top/#website","name":"Ray Chen's Website","url":"https://rayawa.top/"},"author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://rayawa.top/static/resources/social/fr/idv.jpg","width":1200,"height":630,"encodingFormat":"image/jpeg","caption":"Planificateur de classement Identity V — Bateaux dans une baie bleue"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Accueil","item":"https://rayawa.top/fr/"},{"@type":"ListItem","position":2,"name":"Planificateur de classement Identity V","item":"https://rayawa.top/fr/projects/idv.html"}]}}
   </script>
   <!-- /site-meta -->
 
@@ -71,7 +105,7 @@
     </div>
 
     <!-- 主卡片 -->
-    <div class="max-w-6xl mx-auto glass rounded-2xl card-shadow p-6 md:p-8 animate-fade-in">
+    <div lang="en" class="max-w-6xl mx-auto glass rounded-2xl card-shadow p-6 md:p-8 animate-fade-in">
       
       <!-- 1. 顶部：结果展示区域 -->
       <div class="space-y-6 mb-8">
@@ -383,7 +417,7 @@
                   id="adjustInput" 
                   class="w-full pl-10 pr-4 py-3 rounded-lg bg-idv-secondary border border-idv-secondary text-white input-focus" 
                   placeholder="Enter an adjustment, e.g. +10 or -3"
-                  value="+50"
+                  value="50"
                 >
               </div>
             </div>
@@ -400,7 +434,8 @@
                 <i class="fa fa-check mr-2"></i>Apply adjustment
               </button>
               <button 
-                id="resetManualBtn" 
+                id="resetManualBtn" lang="fr"
+                aria-label="Réinitialiser les points actuels" title="Réinitialiser les points actuels"
                 class="bg-idv-secondary hover:bg-idv-primary text-white px-4 py-3 rounded-lg btn-hover flex items-center justify-center"
               >
                 <i class="fa fa-refresh"></i>
@@ -500,7 +535,7 @@
     </div>
     
     <!-- 通知信息 -->
-    <div id="notification" class="fixed bottom-4 left-1/2 transform -translate-x-1/2 bg-idv-primary rounded-lg shadow-lg px-6 py-3 hidden z-50 border-l-4">
+    <div id="notification" lang="en" role="status" aria-live="polite" class="fixed bottom-4 left-1/2 transform -translate-x-1/2 bg-idv-primary rounded-lg shadow-lg px-6 py-3 hidden z-50 border-l-4">
       <div class="flex items-center">
         <i id="notificationIcon" class="fa fa-info-circle mr-3"></i>
         <p id="notificationText" class="text-center"></p>
@@ -640,7 +675,7 @@
       showNotification(`${action}: ${Math.abs(adjustValue)} points applied`, 'success');
       
       // 清空输入框
-      adjustInput.value = adjustValue > 0 ? '+50' : '-30';
+      adjustInput.value = adjustValue > 0 ? '50' : '-30';
       
       // 保存历史记录到本地存储
       saveHistory();
@@ -701,7 +736,7 @@
                 <p class="text-sm font-medium text-gray-300">${record.newTotal} Points</p>
                 <p class="text-xs text-gray-500">${formatTime(record.timestamp)}</p>
               </div>
-              <button class="delete-history-btn text-gray-400 hover:text-idv-accent p-1" data-id="${record.id}">
+              <button lang="fr" class="delete-history-btn text-gray-400 hover:text-idv-accent p-1" aria-label="Supprimer cet ajustement de points" title="Supprimer cet ajustement de points" data-id="${record.id}">
                 <i class="fa fa-trash"></i>
               </button>
             </div>

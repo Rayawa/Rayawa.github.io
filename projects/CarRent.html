@@ -4,16 +4,50 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>基于链表的汽车租赁管理系统 | Ray Chen</title>
-  <meta name="description" content="用 C++11 和单向链表实现的汽车租赁管理系统。通过终端查看车辆、客户、租还车、二进制文件存储、统计图表与操作日志。">
+  <meta name="description" content="这套 C++11 课程项目用单向链表和二进制文件管理车辆、客户与租还记录。通过终端示例了解租金结算、历史查询和经营统计。">
   <meta name="keywords" content="C++, C++11, 汽车租赁, 单向链表, 数据结构, 文件持久化, 管理系统, 课程设计, Ray Chen">
   <!-- site-meta -->
   <meta name="author" content="Ray Chen">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <meta name="googlebot" content="index, follow, max-image-preview:large">
-  <meta name="application-name" content="Ray Chen's Website">
+  <meta name="application-name" content="Ray Chen 的个人网站">
   <meta name="theme-color" content="#090a0b">
   <meta name="color-scheme" content="dark">
   <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+  <script>addEventListener('pagereveal', function revealRoute(event) {
+    const transition = event.viewTransition;
+    if (!transition) return;
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    const page = url => new URL(url).pathname.replace(/^\/(en|fr)\//, '/').replace(/\/index\.html$/, '/');
+    const to = page(location.href);
+    function skip() {
+        // Skipping before the snapshot intentionally rejects ready, not finished.
+        transition.ready.catch(error => {
+            if (error.name !== 'AbortError') throw error;
+        });
+        transition.skipTransition();
+    }
+    // A deep article link can still be positioning its sticky chapter bar.
+    // Let the browser expose the actual target and its controls immediately.
+    if (motion.matches || (location.hash && to !== '/')) {
+        skip();
+        return;
+    }
+    const activation = window.navigation?.activation;
+    if (!activation?.from?.url) return;
+    const from = page(activation.from.url);
+    const root = document.documentElement;
+    if (from === to) root.dataset.route = 'translate';
+    else if (to === '/') root.dataset.route = 'return';
+    else if (from === '/') root.dataset.route = 'enter';
+    else root.dataset.route = activation.from.index > activation.entry.index ? 'previous' : 'next';
+    const update = () => { if (motion.matches) skip(); };
+    motion.addEventListener('change', update);
+    transition.finished.then(() => {
+        motion.removeEventListener('change', update);
+        delete root.dataset.route;
+    });
+});</script>
 
   <link rel="canonical" href="https://rayawa.top/projects/CarRent.html">
   <link rel="alternate" hreflang="zh-CN" href="https://rayawa.top/projects/CarRent.html">
@@ -24,13 +58,13 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/static/resources/icons/apple-touch-icon.png">
 
   <meta property="og:type" content="website">
-  <meta property="og:site_name" content="Ray Chen's Website">
+  <meta property="og:site_name" content="Ray Chen 的个人网站">
   <meta property="og:locale" content="zh_CN">
   <meta property="og:locale:alternate" content="en_US">
   <meta property="og:locale:alternate" content="fr_FR">
   <meta property="og:url" content="https://rayawa.top/projects/CarRent.html">
   <meta property="og:title" content="基于链表的汽车租赁管理系统 | Ray Chen">
-  <meta property="og:description" content="用 C++11 和单向链表实现的汽车租赁管理系统。通过终端查看车辆、客户、租还车、二进制文件存储、统计图表与操作日志。">
+  <meta property="og:description" content="这套 C++11 课程项目用单向链表和二进制文件管理车辆、客户与租还记录。通过终端示例了解租金结算、历史查询和经营统计。">
   <meta property="og:image" content="https://rayawa.top/static/resources/social/zh/CarRent.jpg">
   <meta property="og:image:secure_url" content="https://rayawa.top/static/resources/social/zh/CarRent.jpg">
   <meta property="og:image:type" content="image/jpeg">
@@ -43,12 +77,12 @@
   <meta name="twitter:creator" content="@Rayawa">
   <meta name="twitter:url" content="https://rayawa.top/projects/CarRent.html">
   <meta name="twitter:title" content="基于链表的汽车租赁管理系统 | Ray Chen">
-  <meta name="twitter:description" content="用 C++11 和单向链表实现的汽车租赁管理系统。通过终端查看车辆、客户、租还车、二进制文件存储、统计图表与操作日志。">
+  <meta name="twitter:description" content="这套 C++11 课程项目用单向链表和二进制文件管理车辆、客户与租还记录。通过终端示例了解租金结算、历史查询和经营统计。">
   <meta name="twitter:image" content="https://rayawa.top/static/resources/social/zh/CarRent.jpg">
   <meta name="twitter:image:alt" content="基于链表的汽车租赁管理系统 — 穿过金色森林的公路">
 
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"WebPage","@id":"https://rayawa.top/projects/CarRent.html#webpage","url":"https://rayawa.top/projects/CarRent.html","name":"基于链表的汽车租赁管理系统 | Ray Chen","description":"用 C++11 和单向链表实现的汽车租赁管理系统。通过终端查看车辆、客户、租还车、二进制文件存储、统计图表与操作日志。","inLanguage":"zh-CN","isPartOf":{"@type":"WebSite","@id":"https://rayawa.top/#website","name":"Ray Chen's Website","url":"https://rayawa.top/"},"author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://rayawa.top/static/resources/social/zh/CarRent.jpg","width":1200,"height":630,"caption":"基于链表的汽车租赁管理系统 — 穿过金色森林的公路"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://rayawa.top/"},{"@type":"ListItem","position":2,"name":"基于链表的汽车租赁管理系统","item":"https://rayawa.top/projects/CarRent.html"}]}}
+  {"@context":"https://schema.org","@type":"WebPage","@id":"https://rayawa.top/projects/CarRent.html#webpage","url":"https://rayawa.top/projects/CarRent.html","name":"基于链表的汽车租赁管理系统 | Ray Chen","description":"这套 C++11 课程项目用单向链表和二进制文件管理车辆、客户与租还记录。通过终端示例了解租金结算、历史查询和经营统计。","inLanguage":"zh-CN","isPartOf":{"@type":"WebSite","@id":"https://rayawa.top/#website","name":"Ray Chen's Website","url":"https://rayawa.top/"},"author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://rayawa.top/static/resources/social/zh/CarRent.jpg","width":1200,"height":630,"encodingFormat":"image/jpeg","caption":"基于链表的汽车租赁管理系统 — 穿过金色森林的公路"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://rayawa.top/"},{"@type":"ListItem","position":2,"name":"基于链表的汽车租赁管理系统","item":"https://rayawa.top/projects/CarRent.html"}]}}
   </script>
   <!-- /site-meta -->
 
@@ -147,7 +181,7 @@
       </div>
     </section>
 
-    <section class="pe-section" id="features">
+    <section class="pe-section" id="features" data-reading-anchor>
       <div class="pe-section-head">
         <h2>一套程序管好租车门店</h2>
         <p class="pe-section-intro">围绕真实门店运营的四段横向能力线，让每台车的去向、每位客户的记录和每一分租金都清清楚楚。</p>
@@ -177,7 +211,7 @@
       </div>
     </section>
 
-    <section class="pe-section" id="architecture">
+    <section class="pe-section" id="architecture" data-reading-anchor>
       <div class="pe-section-head">
         <h2>本地文件分布与链表实现</h2>
         <p class="pe-section-intro">作为数据结构大作业，项目刻意绕开了 STL 容器，直接用裸指针单向链表与五类物理文件完成全部持久化和统计。</p>

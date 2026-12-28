@@ -79,6 +79,8 @@ function initParticleMagnetEffect() {
         var isMobile = window.innerWidth <= 900;
         var frameSkip = isMobile ? 2 : 1;
         var slowStreak = 0;
+        var animationFrame;
+        var running = true;
 
         function getOpacityValue(p) {
             if (p && p.opacity && typeof p.opacity.value === 'number') return p.opacity.value;
@@ -141,6 +143,7 @@ function initParticleMagnetEffect() {
         }
 
         function setPointer(clientX, clientY) {
+            if (!running) return;
             var rect = canvasEl.getBoundingClientRect();
             if (rect.width <= 0 || rect.height <= 0) return;
             if (clientX < rect.left || clientX > rect.right || clientY < rect.top || clientY > rect.bottom) {
@@ -174,7 +177,7 @@ function initParticleMagnetEffect() {
 
             frame += 1;
             if (frame % frameSkip !== 0) {
-                requestAnimationFrame(tick);
+                animationFrame = requestAnimationFrame(tick);
                 return;
             }
 
@@ -238,20 +241,59 @@ function initParticleMagnetEffect() {
                 maintainSparseRegions();
             }
 
-            requestAnimationFrame(tick);
+            animationFrame = requestAnimationFrame(tick);
         }
 
         tick(0);
-        return true;
+        return function (enabled) {
+            running = enabled;
+            if (enabled) {
+                lastTime = 0;
+                animationFrame = requestAnimationFrame(tick);
+            } else {
+                pointer.active = false;
+                cancelAnimationFrame(animationFrame);
+            }
+        };
     }
 
-    if (boot()) return;
+    var control = boot();
+    if (control) return control;
     var timer = setInterval(function() {
         retry += 1;
         if (boot() || retry >= maxRetry) {
             clearInterval(timer);
         }
     }, 120);
+}
+
+// Pause all three frame loops together. Reuse the original canvas and listeners
+// on resume so changing an OS preference never doubles the particle count.
+function initParticleMotion(startFollow) {
+    if (!document.getElementById('particles-js') || typeof particlesJS === 'undefined') return;
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    let engine, magnet, follow;
+    let running = false;
+    function update() {
+        const enable = !motion.matches && !document.hidden;
+        if (running === enable) return;
+        running = enable;
+        if (!engine) {
+            initParticles();
+            engine = window.pJSDom?.[0]?.pJS;
+            if (!engine) return;
+            magnet = initParticleMagnetEffect();
+            follow = startFollow?.();
+            return;
+        }
+        if (enable) engine.fn.vendors.draw();
+        else cancelAnimationFrame(engine.fn.drawAnimFrame);
+        magnet?.(enable);
+        follow?.(enable);
+    }
+    motion.addEventListener('change', update);
+    document.addEventListener('visibilitychange', update);
+    update();
 }
 
 function initNavbarScroll() {
@@ -262,7 +304,7 @@ function initNavbarScroll() {
     line.setAttribute('aria-hidden', 'true');
     nav.append(line);
     const short = matchMedia('(max-height: 520px)');
-    const canHide = !document.querySelector('.pe-toc');
+    const canHide = !document.querySelector('.pe-toc, .md-page');
     let last = scrollY;
     let frame = 0;
     let end = 0;
@@ -487,11 +529,19 @@ function getLanguageFadeTargets() {
 function initPageLeaveTransitions() {
     // Keep ordinary links native, including history, downloads, modified clicks and failed loads.
     // The browser takes care of the old/new page snapshots when both documents opt in.
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    // Let initial fragments and history traversal settle instantly. WebKit can
+    // otherwise start scrolling to the old hash *after* restoring a project row.
+    window.addEventListener('pagehide', () => document.documentElement.classList.remove('smooth-links'));
     document.addEventListener('click', event => {
         if (event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
         const link = event.target.closest('a[href]');
         if (!link || link.target || link.hasAttribute('download') || link.origin !== location.origin) return;
-        if (link.pathname === location.pathname || !/(?:\.html|\/)$/.test(link.pathname)) return;
+        if (link.pathname === location.pathname && link.search === location.search) {
+            if (link.hash) document.documentElement.classList.add('smooth-links');
+            return;
+        }
+        if (!/(?:\.html|\/)$/.test(link.pathname)) return;
         try {
             sessionStorage.setItem('rayawa_navigating', '1');
         } catch (_) { /* Optional hint to skip the intro. */ }
@@ -500,7 +550,6 @@ function initPageLeaveTransitions() {
         if (!event.persisted) return;
         try { sessionStorage.removeItem('rayawa_navigating'); } catch (_) { /* Storage disabled. */ }
     });
-    const motion = matchMedia('(prefers-reduced-motion: reduce)');
     motion.addEventListener('change', () => {
         if (motion.matches) {
             document.getAnimations().forEach(animation => {
@@ -510,17 +559,142 @@ function initPageLeaveTransitions() {
     });
 }
 
+// Only use landmarks shared by the translations. The URL fragment can be several
+// chapters behind after a reader has scrolled past a link destination.
+function initLanguageSwitchPosition() {
+    const home = document.body.classList.contains('is-homepage');
+    const targets = home
+        ? 'main > section[id], .home-about-block[id], main [data-reading-anchor][id], #galleryCarousel, #life'
+        : 'main [data-reading-anchor][id]';
+
+    function update(event) {
+        const link = event.target.closest?.('.home-languages a[hreflang], .home-footer-langs a[hreflang]');
+        if (!link || event.defaultPrevented) return;
+        const landmarks = document.querySelectorAll(targets);
+        if (!landmarks.length) {
+            link.hash = document.getElementById(location.hash.slice(1)) ? location.hash : '';
+            return;
+        }
+        const header = document.getElementById('navbar')?.offsetHeight || 0;
+        const chapters = document.querySelector('.pe-toc')?.offsetHeight || 0;
+        const line = Math.max(header + chapters + 22, innerHeight * (home ? .4 : .28));
+        let current = '';
+        let closest = -Infinity;
+        for (const element of landmarks) {
+            const rect = element.getBoundingClientRect();
+            if (!rect.height || rect.top <= closest) continue;
+            // A short profile paragraph can fit several times in a desktop
+            // viewport. Use the same top edge as its anchor, so toggling
+            // languages repeatedly never advances through the article.
+            const limit = home && element.hasAttribute('data-reading-anchor')
+                ? header + (parseFloat(getComputedStyle(element).scrollMarginTop) || 0) + 4
+                : line;
+            if (rect.top > limit) continue;
+            current = element.id;
+            closest = rect.top;
+        }
+        link.hash = current === 'home' ? '' : current;
+    }
+    // Pointer down also covers opening the link in a new tab, and click covers keyboard use.
+    document.addEventListener('pointerdown', update, true);
+    document.addEventListener('click', update, true);
+}
+
+// Filament Group's Tablesaw stack example, adapted to our project specifications.
+// Keep one table, with the original column headings available to assistive technology.
+function initProjectTables() {
+    for (const table of document.querySelectorAll('table[data-stack]')) {
+        const headings = table.tHead?.rows[0]?.cells;
+        const rows = Array.from(table.tBodies).flatMap(group => Array.from(group.rows));
+        if (!headings || rows.some(row => row.cells.length !== headings.length)) continue;
+        table.setAttribute('role', 'table');
+        for (const part of [table.tHead, ...table.tBodies]) part.setAttribute('role', 'rowgroup');
+        for (const row of table.rows) row.setAttribute('role', 'row');
+        for (const heading of headings) {
+            heading.scope = 'col';
+            heading.setAttribute('role', 'columnheader');
+        }
+        for (const row of rows) {
+            for (const cell of row.cells) {
+                const label = document.createElement('span');
+                label.className = 'table-field-label';
+                label.setAttribute('aria-hidden', 'true');
+                label.textContent = headings[cell.cellIndex].textContent.trim();
+                cell.setAttribute('role', 'cell');
+                cell.prepend(label);
+            }
+        }
+        table.classList.add('has-field-labels');
+    }
+}
+
+// Only add a tab stop when a reader needs to pan. Leave interactive tab panels
+// and their existing focus handling alone.
+function initArticleScrolling() {
+    const page = document.querySelector('main.page');
+    if (!page) return;
+    const selector = 'pre:not([data-pane]), .pe-formula, .signal-formula-block, .pe-table-wrap, .astra-table-wrap, .markdown-body table';
+    const names = {
+        zh: ['可横向滚动的代码块', '可横向滚动的公式', '可横向滚动的表格'],
+        en: ['Scrollable code block', 'Scrollable formula', 'Scrollable table'],
+        fr: ['Bloc de code à défilement horizontal', 'Formule à défilement horizontal', 'Tableau à défilement horizontal']
+    }[document.documentElement.lang.split('-')[0]];
+
+    function observeBlocks() {
+        const blocks = Array.from(page.querySelectorAll(selector))
+            .filter(block => !block.matches('[tabindex], [role], [aria-label], [aria-labelledby]'));
+        if (!blocks.length) return;
+        // WebKit does not consistently pan a focused overflow region with the arrow keys.
+        function pan(event) {
+            if (event.target !== event.currentTarget || event.defaultPrevented ||
+                event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+            const direction = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
+            if (!direction) return;
+            const block = event.currentTarget;
+            event.preventDefault();
+            block.scrollLeft += direction * Math.max(40, Math.round(block.clientWidth / 6));
+        }
+        function sync(block) {
+            const wide = block.clientWidth > 0 && block.scrollWidth > block.clientWidth + 1;
+            if (wide === block.hasAttribute('tabindex')) return;
+            if (wide) {
+                const kind = block.matches('pre') ? 0 : block.matches('.pe-formula, .signal-formula-block') ? 1 : 2;
+                block.tabIndex = 0;
+                if (!block.matches('table')) block.setAttribute('role', 'group');
+                block.setAttribute('aria-label', names[kind]);
+                block.addEventListener('keydown', pan);
+            } else {
+                block.removeEventListener('keydown', pan);
+                block.removeAttribute('tabindex');
+                block.removeAttribute('role');
+                block.removeAttribute('aria-label');
+            }
+        }
+        if (window.ResizeObserver) {
+            const observer = new ResizeObserver(entries => entries.forEach(entry => sync(entry.target)));
+            blocks.forEach(block => observer.observe(block));
+        } else {
+            window.addEventListener('resize', () => blocks.forEach(sync));
+        }
+        document.fonts.ready.then(() => blocks.forEach(sync));
+    }
+    observeBlocks();
+    document.addEventListener('handbook-ready', observeBlocks, { once: true });
+}
+
 function initSite() {
+    initLanguageSwitchPosition();
     initNavbarScroll();
     initMobileMenu();
     revealSections();
     const lang = document.documentElement.lang.split('-')[0];
     try { localStorage.setItem('rayawa_locale', lang); } catch (_) { /* Optional preference. */ }
     if (document.body.classList.contains('is-homepage')) return;
+    initProjectTables();
+    initArticleScrolling();
     const page = document.querySelector('.page');
     if (page) page.classList.add('content-ready');
-    initParticles();
-    initParticleMagnetEffect();
+    initParticleMotion();
     initFloatingTools();
     initPageLeaveTransitions();
 }

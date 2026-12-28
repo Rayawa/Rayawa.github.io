@@ -10,10 +10,44 @@
   <meta name="author" content="Ray Chen">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <meta name="googlebot" content="index, follow, max-image-preview:large">
-  <meta name="application-name" content="Ray Chen's Website">
+  <meta name="application-name" content="Ray Chen 的个人网站">
   <meta name="theme-color" content="#090a0b">
   <meta name="color-scheme" content="dark">
   <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+  <script>addEventListener('pagereveal', function revealRoute(event) {
+    const transition = event.viewTransition;
+    if (!transition) return;
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    const page = url => new URL(url).pathname.replace(/^\/(en|fr)\//, '/').replace(/\/index\.html$/, '/');
+    const to = page(location.href);
+    function skip() {
+        // Skipping before the snapshot intentionally rejects ready, not finished.
+        transition.ready.catch(error => {
+            if (error.name !== 'AbortError') throw error;
+        });
+        transition.skipTransition();
+    }
+    // A deep article link can still be positioning its sticky chapter bar.
+    // Let the browser expose the actual target and its controls immediately.
+    if (motion.matches || (location.hash && to !== '/')) {
+        skip();
+        return;
+    }
+    const activation = window.navigation?.activation;
+    if (!activation?.from?.url) return;
+    const from = page(activation.from.url);
+    const root = document.documentElement;
+    if (from === to) root.dataset.route = 'translate';
+    else if (to === '/') root.dataset.route = 'return';
+    else if (from === '/') root.dataset.route = 'enter';
+    else root.dataset.route = activation.from.index > activation.entry.index ? 'previous' : 'next';
+    const update = () => { if (motion.matches) skip(); };
+    motion.addEventListener('change', update);
+    transition.finished.then(() => {
+        motion.removeEventListener('change', update);
+        delete root.dataset.route;
+    });
+});</script>
 
   <link rel="canonical" href="https://rayawa.top/projects/WeakSignal.html">
   <link rel="alternate" hreflang="zh-CN" href="https://rayawa.top/projects/WeakSignal.html">
@@ -24,7 +58,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/static/resources/icons/apple-touch-icon.png">
 
   <meta property="og:type" content="article">
-  <meta property="og:site_name" content="Ray Chen's Website">
+  <meta property="og:site_name" content="Ray Chen 的个人网站">
   <meta property="og:locale" content="zh_CN">
   <meta property="og:locale:alternate" content="en_US">
   <meta property="og:locale:alternate" content="fr_FR">
@@ -38,7 +72,7 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="基于光杠杆放大的微弱电信号测量系统 — 测量电路原理图">
   <meta property="article:author" content="https://rayawa.top/">
-  <meta property="article:section" content="项目">
+  <meta property="article:section" content="项目记录">
 
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@Rayawa">
@@ -50,7 +84,7 @@
   <meta name="twitter:image:alt" content="基于光杠杆放大的微弱电信号测量系统 — 测量电路原理图">
 
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"WebPage","@id":"https://rayawa.top/projects/WeakSignal.html#webpage","url":"https://rayawa.top/projects/WeakSignal.html","name":"基于光杠杆放大的微弱电信号测量系统 | Ray Chen","description":"基于光杠杆放大的微弱电信号测量项目。图文介绍电磁感应、机械偏转和光学放大，附系统电路图、标定分析、论文与项目文件。","inLanguage":"zh-CN","isPartOf":{"@type":"WebSite","@id":"https://rayawa.top/#website","name":"Ray Chen's Website","url":"https://rayawa.top/"},"author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://rayawa.top/static/resources/social/zh/WeakSignal.jpg","width":1200,"height":630,"caption":"基于光杠杆放大的微弱电信号测量系统 — 测量电路原理图"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://rayawa.top/"},{"@type":"ListItem","position":2,"name":"基于光杠杆放大的微弱电信号测量系统","item":"https://rayawa.top/projects/WeakSignal.html"}]},"mainEntity":{"@type":"TechArticle","headline":"基于光杠杆放大的微弱电信号测量系统","image":"https://rayawa.top/static/resources/social/zh/WeakSignal.jpg","author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"inLanguage":"zh-CN","mainEntityOfPage":"https://rayawa.top/projects/WeakSignal.html"}}
+  {"@context":"https://schema.org","@type":"WebPage","@id":"https://rayawa.top/projects/WeakSignal.html#webpage","url":"https://rayawa.top/projects/WeakSignal.html","name":"基于光杠杆放大的微弱电信号测量系统 | Ray Chen","description":"基于光杠杆放大的微弱电信号测量项目。图文介绍电磁感应、机械偏转和光学放大，附系统电路图、标定分析、论文与项目文件。","inLanguage":"zh-CN","isPartOf":{"@type":"WebSite","@id":"https://rayawa.top/#website","name":"Ray Chen's Website","url":"https://rayawa.top/"},"author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://rayawa.top/static/resources/social/zh/WeakSignal.jpg","width":1200,"height":630,"encodingFormat":"image/jpeg","caption":"基于光杠杆放大的微弱电信号测量系统 — 测量电路原理图"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://rayawa.top/"},{"@type":"ListItem","position":2,"name":"基于光杠杆放大的微弱电信号测量系统","item":"https://rayawa.top/projects/WeakSignal.html"}]},"mainEntity":{"@type":"TechArticle","headline":"基于光杠杆放大的微弱电信号测量系统","image":"https://rayawa.top/static/resources/social/zh/WeakSignal.jpg","description":"基于光杠杆放大的微弱电信号测量项目。图文介绍电磁感应、机械偏转和光学放大，附系统电路图、标定分析、论文与项目文件。","author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"inLanguage":"zh-CN","mainEntityOfPage":"https://rayawa.top/projects/WeakSignal.html"}}
   </script>
   <!-- /site-meta -->
 
@@ -97,7 +131,7 @@
           </div>
         </div>
       </div>
-      <figure class="story-visual"><img src="/static/resources/main_page/signal.png" alt="" decoding="async"></figure>
+      <figure class="story-visual"><img src="/static/resources/main_page/signal.webp" alt="" decoding="async"></figure>
     </header>
 
     <section class="pe-overview-bar" aria-label="技术要素与标签纵览">
@@ -132,7 +166,7 @@
     </nav>
 
     <!-- 摘要 -->
-    <section class="pe-section" id="abstract">
+    <section class="pe-section" id="abstract" data-reading-anchor>
       <div class="pe-section-head">
         <h2>摘要与关键词</h2>
         <p class="pe-section-intro">以物理级联转换代替纯粹电子高倍增益放大，从原理层面隔离前端运放偏置与工频噪声瓶颈。</p>
@@ -154,7 +188,7 @@
     </section>
 
     <!-- 1 引言 -->
-    <section class="pe-section" id="introduction">
+    <section class="pe-section" id="introduction" data-reading-anchor>
       <div class="pe-section-head">
         <h2>1 · 引言</h2>
         <p class="pe-section-intro">以物理级联放大突破微弱信号测量中的前置电子噪声限制。</p>
@@ -166,7 +200,7 @@
     </section>
 
     <!-- 2 系统总体设计 -->
-    <section class="pe-section" id="design">
+    <section class="pe-section" id="design" data-reading-anchor>
       <div class="pe-section-head">
         <h2>2 · 系统总体设计</h2>
         <p class="pe-section-intro">长方体电磁屏蔽框架配合四大功能模块，点击下方任意原理图可进入大图浏览模式。</p>
@@ -226,7 +260,7 @@
     </section>
 
     <!-- 3 微弱电信号发生模块 -->
-    <section class="pe-section" id="generation">
+    <section class="pe-section" id="generation" data-reading-anchor>
       <div class="pe-section-head">
         <h2>3 · 微弱电信号发生模块</h2>
         <p class="pe-section-intro">以计算机声卡高稳定性正弦调制搭配 Si4713 射频芯片，构造幅值与频率精确可控的标准测试信号源。</p>
@@ -271,7 +305,7 @@
     </section>
 
     <!-- 4 信号接收模块 -->
-    <section class="pe-section" id="reception">
+    <section class="pe-section" id="reception" data-reading-anchor>
       <div class="pe-section-head">
         <h2>4 · 信号接收模块</h2>
         <p class="pe-section-intro">场电信号 → 电流信号的第一次物理转换，采用一体化连续铜线绕组降低寄生接触损耗。</p>
@@ -283,7 +317,7 @@
     </section>
 
     <!-- 5 偏转模块 -->
-    <section class="pe-section" id="deflection">
+    <section class="pe-section" id="deflection" data-reading-anchor>
       <div class="pe-section-head">
         <h2>5 · 偏转模块与光杠杆原理</h2>
         <p class="pe-section-intro">物理放大的核心级联环节：安培力矩驱动悬吊反射镜，配合 2θ 光学杠杆效应将微弱电流放大为厘米级光斑位移。</p>
@@ -296,7 +330,7 @@
     </section>
 
     <!-- 6 数据处理模块 -->
-    <section class="pe-section" id="processing">
+    <section class="pe-section" id="processing" data-reading-anchor>
       <div class="pe-section-head">
         <h2>6 · 数据处理模块</h2>
         <p class="pe-section-intro">利用归一化算子抑制激光功率起伏，配合 AD8628 跨阻调理与 ADS1115 16 位高精度采样反演电流、频率与电动势。</p>
@@ -336,7 +370,7 @@
     </section>
 
     <!-- 7 系统标定 -->
-    <section class="pe-section" id="calibration">
+    <section class="pe-section" id="calibration" data-reading-anchor>
       <div class="pe-section-head">
         <h2>7 · 系统标定与量化模型</h2>
         <p class="pe-section-intro">不拆改测试硬件链路，仅切换标定固件即可采集百组样本最小二乘拟合转换系数 C 与零点偏移 b。</p>
@@ -380,7 +414,7 @@
     </section>
 
     <!-- 8 误差分析 -->
-    <section class="pe-section" id="error">
+    <section class="pe-section" id="error" data-reading-anchor>
       <div class="pe-section-head">
         <h2>8 · 误差分析与不确定度评估</h2>
         <p class="pe-section-intro">综合磁电非理想分布、悬丝机械非线性及模拟/ADC 量化噪声构建合成不确定度模型并提出针对性抑制策略。</p>
@@ -409,7 +443,7 @@
     </section>
 
     <!-- 9 应用案例 -->
-    <section class="pe-section" id="applications">
+    <section class="pe-section" id="applications" data-reading-anchor>
       <div class="pe-section-head">
         <h2>9 · 典型应用场景验证</h2>
         <p class="pe-section-intro">将装置从电磁场信号延伸至光电管及光电敏感材料微弱光电流定量测试。</p>
@@ -435,7 +469,7 @@
     </section>
 
     <!-- 10 结论、局限性与展望 -->
-    <section class="pe-section" id="conclusion">
+    <section class="pe-section" id="conclusion" data-reading-anchor>
       <div class="pe-section-head">
         <h2>10 · 结论、局限性与展望</h2>
         <p class="pe-section-intro">客观界定物理杠杆装置在灵敏度、线性动态范围及抗扰环境上的适用边界。</p>
@@ -469,7 +503,7 @@
     </section>
 
     <!-- 项目文件 -->
-    <section class="pe-section" id="files">
+    <section class="pe-section" id="files" data-reading-anchor>
       <div class="pe-section-head">
         <h2>项目工程与资源下载</h2>
         <p class="pe-section-intro">收录完整论文 PDF、演示 PPTX、3 套 Fritzing 电路工程、4 份 Arduino 固件源码、Python 信号脚本及所有高清示意图原图（共 21 份文件）。</p>
@@ -517,6 +551,7 @@
   <script src="/static/js/footer.js"></script>
   <script src="/static/vendor/particles.js/particles.min.js"></script>
   <script src="/static/js/common.js?v=20261226"></script>
+  <script src="/static/js/chapters.js"></script>
   <script src="/static/js/signal-lightbox.js"></script>
   <script src="/static/js/project-editorial.js"></script>
 </body>

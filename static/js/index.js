@@ -197,6 +197,7 @@ function initParticlePointerFollow() {
     let targetY = 0;
     let currentX = 0;
     let currentY = 0;
+    let frame;
     const maxOffset = 38;
 
     function updateTarget(clientX, clientY) {
@@ -210,7 +211,7 @@ function initParticlePointerFollow() {
         currentX += (targetX - currentX) * 0.03;
         currentY += (targetY - currentY) * 0.03;
         layer.style.transform = `translate3d(${currentX}px, ${currentY}px, 0)`;
-        window.requestAnimationFrame(animate);
+        frame = window.requestAnimationFrame(animate);
     }
 
     window.addEventListener('pointermove', (e) => {
@@ -234,6 +235,10 @@ function initParticlePointerFollow() {
     }, { passive: true });
 
     animate();
+    return enabled => {
+        if (enabled) frame = window.requestAnimationFrame(animate);
+        else window.cancelAnimationFrame(frame);
+    };
 }
 
 function initHeroParallax() {
@@ -318,9 +323,5 @@ function initHeroParallax() {
 initLoadingScreen();
 initHeroParallax();
 initContactForm();
-initParticles();
+initParticleMotion(initParticlePointerFollow);
 initPageLeaveTransitions();
-requestAnimationFrame(() => {
-    initParticlePointerFollow();
-    initParticleMagnetEffect();
-});

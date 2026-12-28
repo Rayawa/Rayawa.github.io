@@ -3,17 +3,51 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>钢琴 | Ray Chen</title>
-  <meta name="description" content="Ray Chen 的自学钢琴记录。按正在练习和已经掌握的曲目浏览作品，查看曲名、作者、专辑与封面。">
+  <title>钢琴 · 自学与练习曲目 | Ray Chen</title>
+  <meta name="description" content="这里记录我自学钢琴的进度。浏览 3 首正在练习和 9 首已经掌握的曲目，查看每首作品的曲名、作者、专辑与封面。">
   <meta name="keywords" content="钢琴, 音乐, 原神, GARNiDELiA, RADWIMPS, HOYO-MiX, 钢琴曲, 游戏音乐, 动漫音乐, Ray Chen">
   <!-- site-meta -->
   <meta name="author" content="Ray Chen">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <meta name="googlebot" content="index, follow, max-image-preview:large">
-  <meta name="application-name" content="Ray Chen's Website">
+  <meta name="application-name" content="Ray Chen 的个人网站">
   <meta name="theme-color" content="#090a0b">
   <meta name="color-scheme" content="dark">
   <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+  <script>addEventListener('pagereveal', function revealRoute(event) {
+    const transition = event.viewTransition;
+    if (!transition) return;
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    const page = url => new URL(url).pathname.replace(/^\/(en|fr)\//, '/').replace(/\/index\.html$/, '/');
+    const to = page(location.href);
+    function skip() {
+        // Skipping before the snapshot intentionally rejects ready, not finished.
+        transition.ready.catch(error => {
+            if (error.name !== 'AbortError') throw error;
+        });
+        transition.skipTransition();
+    }
+    // A deep article link can still be positioning its sticky chapter bar.
+    // Let the browser expose the actual target and its controls immediately.
+    if (motion.matches || (location.hash && to !== '/')) {
+        skip();
+        return;
+    }
+    const activation = window.navigation?.activation;
+    if (!activation?.from?.url) return;
+    const from = page(activation.from.url);
+    const root = document.documentElement;
+    if (from === to) root.dataset.route = 'translate';
+    else if (to === '/') root.dataset.route = 'return';
+    else if (from === '/') root.dataset.route = 'enter';
+    else root.dataset.route = activation.from.index > activation.entry.index ? 'previous' : 'next';
+    const update = () => { if (motion.matches) skip(); };
+    motion.addEventListener('change', update);
+    transition.finished.then(() => {
+        motion.removeEventListener('change', update);
+        delete root.dataset.route;
+    });
+});</script>
 
   <link rel="canonical" href="https://rayawa.top/life/piano.html">
   <link rel="alternate" hreflang="zh-CN" href="https://rayawa.top/life/piano.html">
@@ -24,31 +58,31 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/static/resources/icons/apple-touch-icon.png">
 
   <meta property="og:type" content="website">
-  <meta property="og:site_name" content="Ray Chen's Website">
+  <meta property="og:site_name" content="Ray Chen 的个人网站">
   <meta property="og:locale" content="zh_CN">
   <meta property="og:locale:alternate" content="en_US">
   <meta property="og:locale:alternate" content="fr_FR">
   <meta property="og:url" content="https://rayawa.top/life/piano.html">
-  <meta property="og:title" content="钢琴 | Ray Chen">
-  <meta property="og:description" content="Ray Chen 的自学钢琴记录。按正在练习和已经掌握的曲目浏览作品，查看曲名、作者、专辑与封面。">
+  <meta property="og:title" content="钢琴 · 自学与练习曲目 | Ray Chen">
+  <meta property="og:description" content="这里记录我自学钢琴的进度。浏览 3 首正在练习和 9 首已经掌握的曲目，查看每首作品的曲名、作者、专辑与封面。">
   <meta property="og:image" content="https://rayawa.top/static/resources/social/zh/piano.jpg">
   <meta property="og:image:secure_url" content="https://rayawa.top/static/resources/social/zh/piano.jpg">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="钢琴 — 钢琴谱首页">
+  <meta property="og:image:alt" content="钢琴 · 自学与练习曲目 — 钢琴谱首页">
 
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@Rayawa">
   <meta name="twitter:creator" content="@Rayawa">
   <meta name="twitter:url" content="https://rayawa.top/life/piano.html">
-  <meta name="twitter:title" content="钢琴 | Ray Chen">
-  <meta name="twitter:description" content="Ray Chen 的自学钢琴记录。按正在练习和已经掌握的曲目浏览作品，查看曲名、作者、专辑与封面。">
+  <meta name="twitter:title" content="钢琴 · 自学与练习曲目 | Ray Chen">
+  <meta name="twitter:description" content="这里记录我自学钢琴的进度。浏览 3 首正在练习和 9 首已经掌握的曲目，查看每首作品的曲名、作者、专辑与封面。">
   <meta name="twitter:image" content="https://rayawa.top/static/resources/social/zh/piano.jpg">
-  <meta name="twitter:image:alt" content="钢琴 — 钢琴谱首页">
+  <meta name="twitter:image:alt" content="钢琴 · 自学与练习曲目 — 钢琴谱首页">
 
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"CollectionPage","@id":"https://rayawa.top/life/piano.html#webpage","url":"https://rayawa.top/life/piano.html","name":"钢琴 | Ray Chen","description":"Ray Chen 的自学钢琴记录。按正在练习和已经掌握的曲目浏览作品，查看曲名、作者、专辑与封面。","inLanguage":"zh-CN","isPartOf":{"@type":"WebSite","@id":"https://rayawa.top/#website","name":"Ray Chen's Website","url":"https://rayawa.top/"},"author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://rayawa.top/static/resources/social/zh/piano.jpg","width":1200,"height":630,"caption":"钢琴 — 钢琴谱首页"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://rayawa.top/"},{"@type":"ListItem","position":2,"name":"钢琴","item":"https://rayawa.top/life/piano.html"}]}}
+  {"@context":"https://schema.org","@type":"CollectionPage","@id":"https://rayawa.top/life/piano.html#webpage","url":"https://rayawa.top/life/piano.html","name":"钢琴 · 自学与练习曲目 | Ray Chen","description":"这里记录我自学钢琴的进度。浏览 3 首正在练习和 9 首已经掌握的曲目，查看每首作品的曲名、作者、专辑与封面。","inLanguage":"zh-CN","isPartOf":{"@type":"WebSite","@id":"https://rayawa.top/#website","name":"Ray Chen's Website","url":"https://rayawa.top/"},"author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://rayawa.top/static/resources/social/zh/piano.jpg","width":1200,"height":630,"encodingFormat":"image/jpeg","caption":"钢琴 · 自学与练习曲目 — 钢琴谱首页"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://rayawa.top/"},{"@type":"ListItem","position":2,"name":"钢琴 · 自学与练习曲目","item":"https://rayawa.top/life/piano.html"}]},"mainEntity":{"@type":"ItemList","name":"钢琴 · 自学与练习曲目","numberOfItems":12,"itemListElement":[{"@type":"ListItem","position":1,"name":"新月的摇篮曲（其一）：伴月同眠 / Lullaby of the New Moon (I): Somnias a Luna"},{"@type":"ListItem","position":2,"name":"献向镜水的月光 / Song to the Mirrored Moon"},{"@type":"ListItem","position":3,"name":"灯月如故 / Everlasting Dawn at Night"},{"@type":"ListItem","position":4,"name":"曲终奏雅 / Tout est bien qui finit bien"},{"@type":"ListItem","position":5,"name":"極楽浄土"},{"@type":"ListItem","position":6,"name":"华散之缘 / Hanachirusato"},{"@type":"ListItem","position":7,"name":"何妄何执 / Termination of Desires"},{"@type":"ListItem","position":8,"name":"Refrain"},{"@type":"ListItem","position":9,"name":"踏山河"},{"@type":"ListItem","position":10,"name":"第五人格"},{"@type":"ListItem","position":11,"name":"Revenge (Minecraft Creeper Song) [feat. CaptainSparklez]"},{"@type":"ListItem","position":12,"name":"東京上空"}]}}
   </script>
   <!-- /site-meta -->
 
@@ -73,10 +107,10 @@
       <h1>钢琴</h1>
       <p>音乐是时间的艺术</p>
     </div>
-      <figure class="story-visual"><img src="/static/resources/main_page/piano.png" alt="" decoding="async"></figure>
+      <figure class="story-visual"><img src="/static/resources/main_page/piano.webp" alt="" decoding="async"></figure>
     </header>
 
-    <section class="piano-section">
+    <section class="piano-section" id="practicing" data-reading-anchor>
       <div class="piano-section-label"><span class="label-practicing">练习中</span></div>
       <div class="piano-list">
         <article class="piano-card practicing">
@@ -109,7 +143,7 @@
       </div>
     </section>
 
-    <section class="piano-section">
+    <section class="piano-section" id="mastered" data-reading-anchor>
       <div class="piano-section-label"><span class="label-mastered">已习得</span></div>
 
       <div class="piano-list">

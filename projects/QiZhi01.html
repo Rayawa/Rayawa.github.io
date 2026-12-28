@@ -3,17 +3,51 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>基于启智01与开源鸿蒙5.0.3的肺炎病灶检测 | Ray Chen</title>
+  <title>启智 01 · OpenHarmony 移植与胸片分析原型 | Ray Chen</title>
   <meta name="description" content="启智 01 的系统移植与端侧推理项目，记录在昇腾 310B 上适配 OpenHarmony 5.0.3、部署模型和开发胸片图像分析原型的过程。">
   <meta name="keywords" content="启智01, 昇腾310B, Ascend 310B, OpenHarmony, 系统移植, NPU推理, YOLOv5, X光胸片, AI诊断, CANN, MindSpore Lite, 内核驱动, 全栈开发, Ray Chen">
   <!-- site-meta -->
   <meta name="author" content="Ray Chen">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <meta name="googlebot" content="index, follow, max-image-preview:large">
-  <meta name="application-name" content="Ray Chen's Website">
+  <meta name="application-name" content="Ray Chen 的个人网站">
   <meta name="theme-color" content="#090a0b">
   <meta name="color-scheme" content="dark">
   <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+  <script>addEventListener('pagereveal', function revealRoute(event) {
+    const transition = event.viewTransition;
+    if (!transition) return;
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    const page = url => new URL(url).pathname.replace(/^\/(en|fr)\//, '/').replace(/\/index\.html$/, '/');
+    const to = page(location.href);
+    function skip() {
+        // Skipping before the snapshot intentionally rejects ready, not finished.
+        transition.ready.catch(error => {
+            if (error.name !== 'AbortError') throw error;
+        });
+        transition.skipTransition();
+    }
+    // A deep article link can still be positioning its sticky chapter bar.
+    // Let the browser expose the actual target and its controls immediately.
+    if (motion.matches || (location.hash && to !== '/')) {
+        skip();
+        return;
+    }
+    const activation = window.navigation?.activation;
+    if (!activation?.from?.url) return;
+    const from = page(activation.from.url);
+    const root = document.documentElement;
+    if (from === to) root.dataset.route = 'translate';
+    else if (to === '/') root.dataset.route = 'return';
+    else if (from === '/') root.dataset.route = 'enter';
+    else root.dataset.route = activation.from.index > activation.entry.index ? 'previous' : 'next';
+    const update = () => { if (motion.matches) skip(); };
+    motion.addEventListener('change', update);
+    transition.finished.then(() => {
+        motion.removeEventListener('change', update);
+        delete root.dataset.route;
+    });
+});</script>
 
   <link rel="canonical" href="https://rayawa.top/projects/QiZhi01.html">
   <link rel="alternate" hreflang="zh-CN" href="https://rayawa.top/projects/QiZhi01.html">
@@ -24,33 +58,33 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/static/resources/icons/apple-touch-icon.png">
 
   <meta property="og:type" content="article">
-  <meta property="og:site_name" content="Ray Chen's Website">
+  <meta property="og:site_name" content="Ray Chen 的个人网站">
   <meta property="og:locale" content="zh_CN">
   <meta property="og:locale:alternate" content="en_US">
   <meta property="og:locale:alternate" content="fr_FR">
   <meta property="og:url" content="https://rayawa.top/projects/QiZhi01.html">
-  <meta property="og:title" content="基于启智01与开源鸿蒙5.0.3的肺炎病灶检测 | Ray Chen">
+  <meta property="og:title" content="启智 01 · OpenHarmony 移植与胸片分析原型 | Ray Chen">
   <meta property="og:description" content="启智 01 的系统移植与端侧推理项目，记录在昇腾 310B 上适配 OpenHarmony 5.0.3、部署模型和开发胸片图像分析原型的过程。">
   <meta property="og:image" content="https://rayawa.top/static/resources/social/zh/QiZhi01.jpg">
   <meta property="og:image:secure_url" content="https://rayawa.top/static/resources/social/zh/QiZhi01.jpg">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="基于启智01与开源鸿蒙5.0.3的肺炎病灶检测 — 肺部与处理器示意图">
+  <meta property="og:image:alt" content="启智 01 · OpenHarmony 移植与胸片分析原型 — 肺部与处理器示意图">
   <meta property="article:author" content="https://rayawa.top/">
-  <meta property="article:section" content="项目">
+  <meta property="article:section" content="项目记录">
 
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@Rayawa">
   <meta name="twitter:creator" content="@Rayawa">
   <meta name="twitter:url" content="https://rayawa.top/projects/QiZhi01.html">
-  <meta name="twitter:title" content="基于启智01与开源鸿蒙5.0.3的肺炎病灶检测 | Ray Chen">
+  <meta name="twitter:title" content="启智 01 · OpenHarmony 移植与胸片分析原型 | Ray Chen">
   <meta name="twitter:description" content="启智 01 的系统移植与端侧推理项目，记录在昇腾 310B 上适配 OpenHarmony 5.0.3、部署模型和开发胸片图像分析原型的过程。">
   <meta name="twitter:image" content="https://rayawa.top/static/resources/social/zh/QiZhi01.jpg">
-  <meta name="twitter:image:alt" content="基于启智01与开源鸿蒙5.0.3的肺炎病灶检测 — 肺部与处理器示意图">
+  <meta name="twitter:image:alt" content="启智 01 · OpenHarmony 移植与胸片分析原型 — 肺部与处理器示意图">
 
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"WebPage","@id":"https://rayawa.top/projects/QiZhi01.html#webpage","url":"https://rayawa.top/projects/QiZhi01.html","name":"基于启智01与开源鸿蒙5.0.3的肺炎病灶检测 | Ray Chen","description":"启智 01 的系统移植与端侧推理项目，记录在昇腾 310B 上适配 OpenHarmony 5.0.3、部署模型和开发胸片图像分析原型的过程。","inLanguage":"zh-CN","isPartOf":{"@type":"WebSite","@id":"https://rayawa.top/#website","name":"Ray Chen's Website","url":"https://rayawa.top/"},"author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://rayawa.top/static/resources/social/zh/QiZhi01.jpg","width":1200,"height":630,"caption":"基于启智01与开源鸿蒙5.0.3的肺炎病灶检测 — 肺部与处理器示意图"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://rayawa.top/"},{"@type":"ListItem","position":2,"name":"基于启智01与开源鸿蒙5.0.3的肺炎病灶检测","item":"https://rayawa.top/projects/QiZhi01.html"}]},"mainEntity":{"@type":"TechArticle","headline":"基于启智01与开源鸿蒙5.0.3的肺炎病灶检测","image":"https://rayawa.top/static/resources/social/zh/QiZhi01.jpg","author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"inLanguage":"zh-CN","mainEntityOfPage":"https://rayawa.top/projects/QiZhi01.html"}}
+  {"@context":"https://schema.org","@type":"WebPage","@id":"https://rayawa.top/projects/QiZhi01.html#webpage","url":"https://rayawa.top/projects/QiZhi01.html","name":"启智 01 · OpenHarmony 移植与胸片分析原型 | Ray Chen","description":"启智 01 的系统移植与端侧推理项目，记录在昇腾 310B 上适配 OpenHarmony 5.0.3、部署模型和开发胸片图像分析原型的过程。","inLanguage":"zh-CN","isPartOf":{"@type":"WebSite","@id":"https://rayawa.top/#website","name":"Ray Chen's Website","url":"https://rayawa.top/"},"author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://rayawa.top/static/resources/social/zh/QiZhi01.jpg","width":1200,"height":630,"encodingFormat":"image/jpeg","caption":"启智 01 · OpenHarmony 移植与胸片分析原型 — 肺部与处理器示意图"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://rayawa.top/"},{"@type":"ListItem","position":2,"name":"启智 01 · OpenHarmony 移植与胸片分析原型","item":"https://rayawa.top/projects/QiZhi01.html"}]},"mainEntity":{"@type":"TechArticle","headline":"启智 01 · OpenHarmony 移植与胸片分析原型","image":"https://rayawa.top/static/resources/social/zh/QiZhi01.jpg","description":"启智 01 的系统移植与端侧推理项目，记录在昇腾 310B 上适配 OpenHarmony 5.0.3、部署模型和开发胸片图像分析原型的过程。","author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"inLanguage":"zh-CN","mainEntityOfPage":"https://rayawa.top/projects/QiZhi01.html"}}
   </script>
   <!-- /site-meta -->
 
@@ -95,7 +129,7 @@
           </div>
         </div>
       </div>
-      <figure class="story-visual"><img src="/static/resources/main_page/ascend310.png" alt="" decoding="async"></figure>
+      <figure class="story-visual"><img src="/static/resources/main_page/ascend310.webp" alt="" decoding="async"></figure>
     </header>
 
     <section class="pe-overview-bar" aria-label="技术栈与标签纵览">
@@ -112,7 +146,16 @@
       <span class="pe-meta-summary">从内核适配到端侧 NPU 推理的四层全栈实践</span>
     </section>
 
-    <section class="pe-section" id="background">
+    <nav class="pe-toc" aria-label="章节导航">
+      <div class="pe-toc-inner">
+        <a class="pe-toc-pill" href="#background"><b>01</b> 背景与架构</a>
+        <a class="pe-toc-pill" href="#porting"><b>02</b> 系统移植</a>
+        <a class="pe-toc-pill" href="#xray-app"><b>03</b> 应用</a>
+        <a class="pe-toc-pill" href="#summary"><b>04</b> 要点总结</a>
+      </div>
+    </nav>
+
+    <section class="pe-section" id="background" data-reading-anchor>
       <div class="pe-section-head">
         <h2>项目背景与四层架构</h2>
         <p class="pe-section-intro">从一块仅提供原厂 Linux SDK 的昇腾 310B 套件出发，将开源鸿蒙系统与应用推理完整衔接在一起。</p>
@@ -133,7 +176,7 @@
       </div>
     </section>
 
-    <section class="pe-section" id="porting">
+    <section class="pe-section" id="porting" data-reading-anchor>
       <div class="pe-section-head">
         <h2>OpenHarmony 系统移植</h2>
         <p class="pe-section-intro">昇腾 310B 的硬件架构与 OpenHarmony 官方默认支持开发板差异较大，需从内核驱动、HAL 接口及构建工具链逐一适配打通。</p>
@@ -182,7 +225,7 @@
       </div>
     </section>
 
-    <section class="pe-section" id="xray-app">
+    <section class="pe-section" id="xray-app" data-reading-anchor>
       <div class="pe-section-head">
         <h2>Ascend X-Ray Expert 应用</h2>
         <p class="pe-section-intro">运行于 HarmonyOS 5.0.3 (API15) Stage 模型的胸部 X 光检查界面：医学影像具有高度隐私敏感性与即时反馈诉求，非常适合在边缘端 NPU 上就地完成推理。</p>
@@ -241,7 +284,7 @@
       </div>
     </section>
 
-    <section class="pe-section" id="summary">
+    <section class="pe-section" id="summary" data-reading-anchor>
       <div class="pe-section-head">
         <h2>全栈工程要点总结</h2>
         <p class="pe-section-intro">贯穿系统底软、NAPI 原生桥接、端侧 AI 加速与大模型试跑的工程沉淀。</p>
@@ -296,5 +339,6 @@
   <script src="/static/js/footer.js"></script>
   <script src="/static/vendor/particles.js/particles.min.js"></script>
   <script src="/static/js/common.js?v=20261226"></script>
+  <script src="/static/js/chapters.js"></script>
 </body>
 </html>

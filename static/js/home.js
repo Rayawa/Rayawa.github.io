@@ -5,7 +5,39 @@
     const motion = matchMedia('(prefers-reduced-motion: reduce)');
     const byId = id => document.getElementById(id);
     // Restore the same number of rows before the browser restores its scroll offset on Back.
-    const saved = history.state?.portfolio;
+    // A language switch is a normal page navigation. Carry only public interface
+    // choices to the exact destination in this tab, never the contents of the form.
+    const languageKey = 'rayawa_language_view';
+    const workKey = 'rayawa_work_view';
+    function transferredView() {
+        try {
+            const json = sessionStorage.getItem(languageKey);
+            if (!json) return;
+            sessionStorage.removeItem(languageKey);
+            const { url, time, state } = JSON.parse(json);
+            if (url !== location.href || Date.now() - time > 30000) return;
+            history.replaceState({ ...history.state, portfolio: state }, '');
+            return state;
+        } catch (_) { /* Native section links work without storage. */ }
+    }
+    // The detail page's explicit "Projects" link creates a new history entry.
+    // Keep its filter and layout only when returning from the project just opened.
+    function returningView() {
+        if (location.hash !== '#projects') return;
+        try {
+            const json = sessionStorage.getItem(workKey);
+            if (!json) return;
+            sessionStorage.removeItem(workKey);
+            const { project, time, tab, layout } = JSON.parse(json);
+            const from = new URL(window.navigation?.activation?.from?.url || document.referrer);
+            const path = value => value.replace(/^\/(en|fr)\//, '/');
+            if (from.origin !== location.origin || path(from.pathname) !== path(project) || Date.now() - time > 1800000) return;
+            const state = { tab, layout };
+            history.replaceState({ ...history.state, portfolio: state }, '');
+            return state;
+        } catch (_) { /* A direct visit always has a usable default. */ }
+    }
+    const saved = history.state?.portfolio || transferredView() || returningView();
     const view = { ...saved };
     document.addEventListener('click', event => {
         const link = event.target.closest('a[href]');
@@ -13,22 +45,68 @@
             link.target || event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
         view.open = Array.from(document.querySelectorAll('details'), (item, i) => item.open ? i : -1).filter(i => i >= 0);
         view.drawers = Array.from(document.querySelectorAll('.home-drawer-toggle[aria-expanded="true"]'), el => el.id);
-        view.project = link.closest('#projects article') ? link.pathname : null;
-        view.cover = link.matches('.home-project-media');
-        view.linkTop = link.getBoundingClientRect().top;
+        if (link.hreflang) {
+            const { profile, tab, layout, album, slide, automatic, open, drawers } = view;
+            const state = { profile, tab, layout, album, slide, automatic, open, drawers };
+            try {
+                sessionStorage.setItem(languageKey, JSON.stringify({ url: link.href, time: Date.now(), state }));
+            } catch (_) { /* Optional. */ }
+        }
+        // The wide preview is sticky. Restore the corresponding row, not the pinned image.
+        const row = link.closest('.project-frames') && byId('main-projects-list').querySelector('.is-previewed h4 a');
+        view.project = row || link.closest('#projects article') ? link.pathname : null;
+        if (view.project) {
+            const { project, tab, layout } = view;
+            try {
+                sessionStorage.setItem(workKey, JSON.stringify({ project, tab, layout, time: Date.now() }));
+            } catch (_) { /* History traversal still works without session storage. */ }
+        }
+        view.cover = !row && link.matches('.home-project-media');
+        view.linkTop = (row || link).getBoundingClientRect().top;
         try { history.replaceState({ ...history.state, portfolio: view }, ''); } catch (_) { /* Storage disabled. */ }
     });
-    if (saved?.project && performance.getEntriesByType('navigation')[0]?.type === 'back_forward') {
-        addEventListener('pageshow', event => {
-            if (event.persisted) return;
-            const link = Array.from(document.querySelectorAll('#projects article a')).find(a =>
-                a.pathname === saved.project && a.matches(saved.cover ? '.home-project-media' : 'h4 a'));
-            if (!link) return;
-            requestAnimationFrame(() => {
-                const delta = link.getBoundingClientRect().top - saved.linkTop;
-                if (Math.abs(delta) > 2) scrollBy({top: delta, behavior: 'instant'});
-            });
-        }, { once: true });
+    // Align before the incoming snapshot. Also check after native fragment
+    // restoration, which can run one frame later in WebKit.
+    function restoreCard(event) {
+        const entry = history.state?.portfolio;
+        if (!entry?.project || !Number.isFinite(entry.linkTop)) return;
+        if (!event.persisted && window.navigation?.activation?.navigationType !== 'traverse' &&
+            performance.getEntriesByType('navigation')[0]?.type !== 'back_forward') return;
+        const links = Array.from(document.querySelectorAll('#projects article a')).filter(a => a.pathname === entry.project);
+        const link = (entry.cover && links.find(a => a.matches('.home-project-media'))) || links.find(a => a.matches('h4 a'));
+        if (!link) return;
+        function alignCard() {
+            if (history.state?.portfolio?.project !== entry.project) return;
+            const rect = link.getBoundingClientRect();
+            if (!rect.height) return;
+            const top = entry.linkTop > innerHeight - 40 ? innerHeight / 3 : entry.linkTop;
+            const delta = rect.top - top;
+            if (Math.abs(delta) > 2) scrollBy({top: delta, behavior: 'instant'});
+        }
+        if (event.type === 'pagereveal') alignCard();
+        else requestAnimationFrame(() => requestAnimationFrame(alignCard));
+    }
+    addEventListener('pagereveal', restoreCard);
+    addEventListener('pageshow', restoreCard);
+
+    // On a language change the browser may place the fragment before the
+    // translated layout and local fonts are ready. Do not move the page once
+    // the reader has taken control, or on history traversal.
+    function alignInitialSection() {
+        const target = byId(location.hash.slice(1));
+        if (!target || performance.getEntriesByType('navigation')[0]?.type !== 'navigate') return;
+        const input = new AbortController();
+        const cancel = () => input.abort();
+        for (const type of ['wheel', 'pointerdown', 'touchstart', 'keydown', 'hashchange', 'pagehide']) {
+            addEventListener(type, cancel, {passive: true, signal: input.signal});
+        }
+        addEventListener('pageshow', () => {
+            document.fonts.ready.then(() => requestAnimationFrame(() => {
+                if (input.signal.aborted) return;
+                cancel();
+                if (target.getClientRects().length) target.scrollIntoView({behavior: 'instant', block: 'start'});
+            }));
+        }, {once: true, signal: input.signal});
     }
 
     function initSectionLinks(selector, chapter = false) {
@@ -86,6 +164,64 @@
         update();
     }
 
+    // Native y proximity held the viewport at chapter edges on a short reverse
+    // wheel gesture. Align only a nearby edge still ahead of a finished gesture.
+    function initChapterSnap() {
+        const chapters = [...document.querySelectorAll('main > .home-page')];
+        let origin, timer, touching = false;
+        let previousY = scrollY;
+
+        function cancel() {
+            clearTimeout(timer);
+            origin = undefined;
+            touching = false;
+        }
+        function settle() {
+            if (touching || origin === undefined) return;
+            const travel = scrollY - origin;
+            cancel();
+            if (motion.matches || document.hidden || Math.abs(travel) < 64 ||
+                window.visualViewport?.scale > 1 || document.querySelector('dialog[open], .home-nav-links.is-open')) return;
+            const reach = Math.min(56, innerHeight * .07, Math.abs(travel) / 3);
+            const inset = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+            for (const section of chapters) {
+                const top = section.getBoundingClientRect().top;
+                if (Math.abs(top) > reach + inset) continue;
+                const delta = section.id === 'home' ? top : top - inset - parseFloat(getComputedStyle(section).scrollMarginTop);
+                if (Math.abs(delta) < 2 || Math.abs(delta) > reach || delta * travel <= 0) continue;
+                scrollBy({top: delta, behavior: 'smooth'});
+                break;
+            }
+        }
+        function schedule(delay = 145) {
+            if (origin === undefined || touching) return;
+            clearTimeout(timer);
+            timer = setTimeout(settle, delay);
+        }
+        function begin(event) {
+            if (motion.matches || event.defaultPrevented || event.ctrlKey || event.shiftKey ||
+                event.target.closest?.('form, dialog, .home-nav, .home-project-filters') ||
+                (event.touches ? event.touches.length !== 1 : Math.abs(event.deltaY) <= Math.abs(event.deltaX))) {
+                cancel();
+                return;
+            }
+            touching = !!event.touches;
+            // Chrome and WebKit can apply the delta before delivering the passive
+            // wheel event. The previous scroll sample works in either event order.
+            if (touching || origin === undefined || (previousY - origin) * event.deltaY < 0) origin = previousY;
+            schedule();
+        }
+        addEventListener('wheel', begin, {passive: true});
+        addEventListener('touchstart', begin, {passive: true});
+        addEventListener('touchend', () => { touching = false; schedule(); }, {passive: true});
+        addEventListener('scroll', () => { previousY = scrollY; schedule(); }, {passive: true});
+        addEventListener('scrollend', () => schedule(64));
+        for (const event of ['keydown', 'pointerdown', 'touchcancel', 'click', 'focusin', 'hashchange', 'pagehide', 'resize']) {
+            addEventListener(event, cancel, {passive: true});
+        }
+        motion.addEventListener('change', cancel);
+    }
+
     function initProfile() {
         const list = document.querySelector('.profile-tabs');
         const tabs = [...list.querySelectorAll('button')];
@@ -114,7 +250,7 @@
             select(directions[event.key]);
             tabs[directions[event.key]].focus();
         });
-        select(saved?.profile ?? 0);
+        select(tabs[saved?.profile] ? saved.profile : 0);
     }
 
     function initDescriptions() {
@@ -162,6 +298,101 @@
         }
     }
 
+    // The index reuses the original cover links. On touch screens, short windows
+    // and in the grid, each image stays with its title and disclosure.
+    function initProjectLayout(main, projects) {
+        const section = byId('projects');
+        const frames = main.querySelector('.project-frames');
+        const modes = [...section.querySelectorAll('[data-project-layout]')];
+        const wide = matchMedia('(min-width: 960px) and (min-height: 580px) and (hover: hover)');
+        const items = projects.map(card => ({
+            card,
+            cover: card.querySelector('.home-project-media'),
+            title: card.querySelector('h4 a').firstChild.textContent.trim()
+        }));
+        let showing = [], active, frame, observer;
+        const number = n => String(n).padStart(2, '0');
+        function highlight(item) {
+            if (active === item) return;
+            active?.card.classList.remove('is-previewed');
+            active?.cover.classList.remove('is-previewed');
+            active = item;
+            if (!item) return;
+            item.card.classList.add('is-previewed');
+            item.cover.classList.add('is-previewed');
+            const ordinal = showing.indexOf(item) + 1;
+            main.querySelector('.project-position').textContent = number(ordinal);
+            main.querySelector('.project-current-name').textContent = item.title;
+            main.style.setProperty('--work-progress', ordinal / showing.length);
+        }
+        function track() {
+            frame = 0;
+            if (!showing.length) return;
+            const rect = main.getBoundingClientRect();
+            if (rect.top >= innerHeight || rect.bottom <= 0) return;
+            // A keyboard reader stays in control even while Tab scrolls the link into view.
+            const focused = showing.find(({card}) => card.querySelector(':focus-visible'));
+            const line = innerHeight * .4;
+            highlight(focused || showing.find(({card}) => card.getBoundingClientRect().bottom > line) || showing.at(-1));
+        }
+        function queue() {
+            if (showing.length && !frame) frame = requestAnimationFrame(track);
+        }
+        // Scrollama's sticky-side pattern, adapted to rows of different heights.
+        // Observe the reading line, not the entire list on every scroll frame.
+        function watchRows() {
+            observer?.disconnect();
+            if (!showing.length) return;
+            if (window.IntersectionObserver) {
+                const top = Math.round(innerHeight * .4);
+                const bottom = innerHeight - top - 2;
+                observer = new IntersectionObserver(queue, {rootMargin: `-${top}px 0px -${bottom}px`});
+                showing.forEach(item => observer.observe(item.card));
+            }
+            queue();
+        }
+        function refresh() {
+            const paired = wide.matches && view.layout === 'index' && !main.hidden;
+            const changed = main.classList.contains('has-exhibit') !== paired;
+            main.classList.toggle('has-exhibit', paired);
+            highlight(null);
+            if (changed) {
+                for (const {cover, card} of items) {
+                    if (paired) frames.append(cover);
+                    else card.prepend(cover);
+                }
+            }
+            showing = paired ? items.filter(({card}) => !card.hidden) : [];
+            main.querySelector('.project-total').textContent = number(showing.length);
+            highlight(showing[0]);
+            watchRows();
+        }
+        function select(layout) {
+            view.layout = layout;
+            section.dataset.layout = layout;
+            for (const button of modes) {
+                button.setAttribute('aria-pressed', String(button.dataset.projectLayout === layout));
+            }
+            refresh();
+        }
+        for (const button of modes) {
+            button.addEventListener('click', () => select(button.dataset.projectLayout));
+        }
+        for (const item of items) {
+            const preview = () => {
+                if (showing.includes(item)) highlight(item);
+            };
+            item.card.addEventListener('pointermove', preview, {passive: true});
+            item.card.addEventListener('focusin', preview);
+        }
+        wide.addEventListener('change', refresh);
+        if (!window.IntersectionObserver) addEventListener('scroll', queue, {passive: true});
+        addEventListener('resize', watchRows);
+        addEventListener('pageshow', queue);
+        select(saved?.layout === 'grid' ? 'grid' : 'index');
+        return refresh;
+    }
+
     function initProjectTabs() {
         const main = byId('main-projects-group');
         const archive = byId('archive-projects-group');
@@ -172,6 +403,27 @@
         const archiveCount = archive.querySelectorAll('article').length;
         const more = byId('projects-show-all');
         const updateDescriptions = initDescriptions();
+        const refreshLayout = initProjectLayout(main, projects);
+        // Measure actual translated button widths. A native selector makes even
+        // the last category visible without horizontal scrolling or clipped text.
+        const rail = tabs[0].parentElement;
+        const picker = document.createElement('label');
+        const selectedName = document.createElement('span');
+        const select = document.createElement('select');
+        picker.className = 'project-picker';
+        selectedName.setAttribute('aria-hidden', 'true');
+        select.setAttribute('aria-label', rail.getAttribute('aria-label'));
+        for (const tab of tabs) select.add(new Option(tab.textContent, tab.dataset.projectTab));
+        picker.append(selectedName, select);
+        rail.after(picker);
+        function measure() {
+            const compact = rail.scrollWidth > rail.clientWidth + 1;
+            rail.classList.toggle('is-compact', compact);
+            picker.hidden = !compact;
+        }
+        if (window.ResizeObserver) new ResizeObserver(measure).observe(rail);
+        else addEventListener('resize', measure);
+        document.fonts.ready.then(measure);
         const moreText = more.firstChild.textContent.trim();
         const featuredText = status.textContent;
         const labels = {
@@ -208,7 +460,6 @@
             main.hidden = tab === 'archive';
             archive.hidden = !all && !main.hidden;
             archive.classList.toggle('is-solo', main.hidden);
-            list.classList.toggle('is-compact-grid', !['featured', 'all-main', 'all'].includes(tab));
             tabs.forEach(button => {
                 const selected = button.dataset.projectTab === tab;
                 button.classList.toggle('is-active', selected);
@@ -229,6 +480,9 @@
                 all: labels.all
             };
             status.textContent = messages[tab] || labels.filtered(visible);
+            refreshLayout();
+            select.value = tab;
+            selectedName.textContent = select.selectedOptions[0].text;
             if (animate) {
                 const group = main.hidden ? archive : list;
                 group.getAnimations().forEach(effect => effect.cancel());
@@ -241,14 +495,16 @@
             more.lastElementChild.textContent = all ? '↑' : '→';
         }
 
+        select.addEventListener('change', () => apply(select.value));
         tabs.forEach(button => button.addEventListener('click', () => apply(button.dataset.projectTab)));
         more.addEventListener('click', () => {
             const collapse = more.getAttribute('aria-expanded') === 'true';
             apply(collapse ? 'featured' : 'all');
-            if (collapse) tabs[0].focus({ preventScroll: true });
+            (picker.hidden ? tabs.find(button => button.dataset.projectTab === lastTab) : select).focus({preventScroll: true});
             byId('projects').scrollIntoView({ behavior: motion.matches ? 'instant' : 'smooth' });
         });
-        apply(saved?.tab || 'featured');
+        apply(tabs.some(button => button.dataset.projectTab === saved?.tab) ? saved.tab : 'featured');
+        measure();
     }
 
     // Both collections and the larger viewer share one accessible stage.
@@ -268,7 +524,7 @@
         const stageParent = carousel.parentNode;
         const format = value => String(value).padStart(2, '0');
         let current = 0;
-        let automatic = !motion.matches;
+        let automatic = !motion.matches && saved?.automatic !== false;
         let visible = false;
         let timer;
         let startPoint;
@@ -303,6 +559,7 @@
 
         function schedule() {
             clearInterval(timer);
+            view.automatic = automatic;
             play.classList.toggle('is-paused', !automatic);
             const label = automatic ? play.dataset.pause : play.dataset.play;
             play.setAttribute('aria-label', label);
@@ -455,7 +712,7 @@
                 schedule();
             }).observe(carousel);
         } else visible = true;
-        selectCollection(saved?.album || 'selected', false);
+        selectCollection(saved?.album === 'journeys' ? 'journeys' : 'selected', false);
         schedule();
     }
 
@@ -466,7 +723,9 @@
     initDisclosures();
     initProjectTabs();
     initGallery();
+    initChapterSnap();
     initSectionLinks('.home-nav-links a', true);
     initSectionLinks('.home-subnav a');
     document.body.classList.add('home-ready');
+    alignInitialSection();
 })();

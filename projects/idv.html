@@ -3,17 +3,51 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>第五人格，启动！ | Ray Chen</title>
+  <title>第五人格，启动！排位积分计算器 | Ray Chen</title>
   <meta name="description" content="第五人格排位积分计算器。填写当前积分、目标积分与赛季日期，查看剩余天数和每天所需积分，记录每局的积分变化。">
   <meta name="keywords" content="第五人格, IDV, 段位计算器, 排位积分, 游戏, 工具, Ray Chen, 疯眼, A牌">
   <!-- site-meta -->
   <meta name="author" content="Ray Chen">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <meta name="googlebot" content="index, follow, max-image-preview:large">
-  <meta name="application-name" content="Ray Chen's Website">
+  <meta name="application-name" content="Ray Chen 的个人网站">
   <meta name="theme-color" content="#090a0b">
   <meta name="color-scheme" content="dark">
   <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+  <script>addEventListener('pagereveal', function revealRoute(event) {
+    const transition = event.viewTransition;
+    if (!transition) return;
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    const page = url => new URL(url).pathname.replace(/^\/(en|fr)\//, '/').replace(/\/index\.html$/, '/');
+    const to = page(location.href);
+    function skip() {
+        // Skipping before the snapshot intentionally rejects ready, not finished.
+        transition.ready.catch(error => {
+            if (error.name !== 'AbortError') throw error;
+        });
+        transition.skipTransition();
+    }
+    // A deep article link can still be positioning its sticky chapter bar.
+    // Let the browser expose the actual target and its controls immediately.
+    if (motion.matches || (location.hash && to !== '/')) {
+        skip();
+        return;
+    }
+    const activation = window.navigation?.activation;
+    if (!activation?.from?.url) return;
+    const from = page(activation.from.url);
+    const root = document.documentElement;
+    if (from === to) root.dataset.route = 'translate';
+    else if (to === '/') root.dataset.route = 'return';
+    else if (from === '/') root.dataset.route = 'enter';
+    else root.dataset.route = activation.from.index > activation.entry.index ? 'previous' : 'next';
+    const update = () => { if (motion.matches) skip(); };
+    motion.addEventListener('change', update);
+    transition.finished.then(() => {
+        motion.removeEventListener('change', update);
+        delete root.dataset.route;
+    });
+});</script>
 
   <link rel="canonical" href="https://rayawa.top/projects/idv.html">
   <link rel="alternate" hreflang="zh-CN" href="https://rayawa.top/projects/idv.html">
@@ -24,31 +58,31 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/static/resources/icons/apple-touch-icon.png">
 
   <meta property="og:type" content="website">
-  <meta property="og:site_name" content="Ray Chen's Website">
+  <meta property="og:site_name" content="Ray Chen 的个人网站">
   <meta property="og:locale" content="zh_CN">
   <meta property="og:locale:alternate" content="en_US">
   <meta property="og:locale:alternate" content="fr_FR">
   <meta property="og:url" content="https://rayawa.top/projects/idv.html">
-  <meta property="og:title" content="第五人格，启动！ | Ray Chen">
+  <meta property="og:title" content="第五人格，启动！排位积分计算器 | Ray Chen">
   <meta property="og:description" content="第五人格排位积分计算器。填写当前积分、目标积分与赛季日期，查看剩余天数和每天所需积分，记录每局的积分变化。">
   <meta property="og:image" content="https://rayawa.top/static/resources/social/zh/idv.jpg">
   <meta property="og:image:secure_url" content="https://rayawa.top/static/resources/social/zh/idv.jpg">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="第五人格，启动！ — 蓝色海湾中的船只">
+  <meta property="og:image:alt" content="第五人格，启动！排位积分计算器 — 蓝色海湾中的船只">
 
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@Rayawa">
   <meta name="twitter:creator" content="@Rayawa">
   <meta name="twitter:url" content="https://rayawa.top/projects/idv.html">
-  <meta name="twitter:title" content="第五人格，启动！ | Ray Chen">
+  <meta name="twitter:title" content="第五人格，启动！排位积分计算器 | Ray Chen">
   <meta name="twitter:description" content="第五人格排位积分计算器。填写当前积分、目标积分与赛季日期，查看剩余天数和每天所需积分，记录每局的积分变化。">
   <meta name="twitter:image" content="https://rayawa.top/static/resources/social/zh/idv.jpg">
-  <meta name="twitter:image:alt" content="第五人格，启动！ — 蓝色海湾中的船只">
+  <meta name="twitter:image:alt" content="第五人格，启动！排位积分计算器 — 蓝色海湾中的船只">
 
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"WebPage","@id":"https://rayawa.top/projects/idv.html#webpage","url":"https://rayawa.top/projects/idv.html","name":"第五人格，启动！ | Ray Chen","description":"第五人格排位积分计算器。填写当前积分、目标积分与赛季日期，查看剩余天数和每天所需积分，记录每局的积分变化。","inLanguage":"zh-CN","isPartOf":{"@type":"WebSite","@id":"https://rayawa.top/#website","name":"Ray Chen's Website","url":"https://rayawa.top/"},"author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://rayawa.top/static/resources/social/zh/idv.jpg","width":1200,"height":630,"caption":"第五人格，启动！ — 蓝色海湾中的船只"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://rayawa.top/"},{"@type":"ListItem","position":2,"name":"第五人格，启动！","item":"https://rayawa.top/projects/idv.html"}]}}
+  {"@context":"https://schema.org","@type":"WebPage","@id":"https://rayawa.top/projects/idv.html#webpage","url":"https://rayawa.top/projects/idv.html","name":"第五人格，启动！排位积分计算器 | Ray Chen","description":"第五人格排位积分计算器。填写当前积分、目标积分与赛季日期，查看剩余天数和每天所需积分，记录每局的积分变化。","inLanguage":"zh-CN","isPartOf":{"@type":"WebSite","@id":"https://rayawa.top/#website","name":"Ray Chen's Website","url":"https://rayawa.top/"},"author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://rayawa.top/static/resources/social/zh/idv.jpg","width":1200,"height":630,"encodingFormat":"image/jpeg","caption":"第五人格，启动！排位积分计算器 — 蓝色海湾中的船只"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://rayawa.top/"},{"@type":"ListItem","position":2,"name":"第五人格，启动！排位积分计算器","item":"https://rayawa.top/projects/idv.html"}]}}
   </script>
   <!-- /site-meta -->
 
@@ -385,7 +419,7 @@
                   id="adjustInput" 
                   class="w-full pl-10 pr-4 py-3 rounded-lg bg-idv-secondary border border-idv-secondary text-white input-focus" 
                   placeholder="输入调整值，如 +10 或 -3"
-                  value="+50"
+                  value="50"
                 >
               </div>
             </div>
@@ -402,7 +436,8 @@
                 <i class="fa fa-check mr-2"></i>提交调整
               </button>
               <button 
-                id="resetManualBtn" 
+                id="resetManualBtn"
+                aria-label="重置当前积分" title="重置当前积分"
                 class="bg-idv-secondary hover:bg-idv-primary text-white px-4 py-3 rounded-lg btn-hover flex items-center justify-center"
               >
                 <i class="fa fa-refresh"></i>
@@ -502,7 +537,7 @@
     </div>
     
     <!-- 通知信息 -->
-    <div id="notification" class="fixed bottom-4 left-1/2 transform -translate-x-1/2 bg-idv-primary rounded-lg shadow-lg px-6 py-3 hidden z-50 border-l-4">
+    <div id="notification" role="status" aria-live="polite" class="fixed bottom-4 left-1/2 transform -translate-x-1/2 bg-idv-primary rounded-lg shadow-lg px-6 py-3 hidden z-50 border-l-4">
       <div class="flex items-center">
         <i id="notificationIcon" class="fa fa-info-circle mr-3"></i>
         <p id="notificationText" class="text-center"></p>
@@ -642,7 +677,7 @@
       showNotification(`成功${action} ${Math.abs(adjustValue)} 积分`, 'success');
       
       // 清空输入框
-      adjustInput.value = adjustValue > 0 ? '+50' : '-30';
+      adjustInput.value = adjustValue > 0 ? '50' : '-30';
       
       // 保存历史记录到本地存储
       saveHistory();
@@ -703,7 +738,7 @@
                 <p class="text-sm font-medium text-gray-300">${record.newTotal} 积分</p>
                 <p class="text-xs text-gray-500">${formatTime(record.timestamp)}</p>
               </div>
-              <button class="delete-history-btn text-gray-400 hover:text-idv-accent p-1" data-id="${record.id}">
+              <button class="delete-history-btn text-gray-400 hover:text-idv-accent p-1" aria-label="删除这条积分调整记录" title="删除这条积分调整记录" data-id="${record.id}">
                 <i class="fa fa-trash"></i>
               </button>
             </div>

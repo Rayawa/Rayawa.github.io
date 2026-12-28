@@ -3,17 +3,51 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Genetic Engineering Interactive Lab | Ray Chen</title>
+  <title>Agrobacterium Interactive Lab | Ray Chen</title>
   <meta name="description" content="An interactive biology course project by Ray Chen, with illustrations and questions about Agrobacterium-mediated transformation.">
   <meta name="keywords" content="genetic engineering, Agrobacterium transformation, interactive education, Ti plasmid, target gene, vector construction, molecular biology, edtech, Ray Chen, biology experiment">
   <!-- site-meta -->
   <meta name="author" content="Ray Chen">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <meta name="googlebot" content="index, follow, max-image-preview:large">
-  <meta name="application-name" content="Ray Chen's Website">
+  <meta name="application-name" content="Ray Chen’s Portfolio">
   <meta name="theme-color" content="#090a0b">
   <meta name="color-scheme" content="dark">
   <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+  <script>addEventListener('pagereveal', function revealRoute(event) {
+    const transition = event.viewTransition;
+    if (!transition) return;
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    const page = url => new URL(url).pathname.replace(/^\/(en|fr)\//, '/').replace(/\/index\.html$/, '/');
+    const to = page(location.href);
+    function skip() {
+        // Skipping before the snapshot intentionally rejects ready, not finished.
+        transition.ready.catch(error => {
+            if (error.name !== 'AbortError') throw error;
+        });
+        transition.skipTransition();
+    }
+    // A deep article link can still be positioning its sticky chapter bar.
+    // Let the browser expose the actual target and its controls immediately.
+    if (motion.matches || (location.hash && to !== '/')) {
+        skip();
+        return;
+    }
+    const activation = window.navigation?.activation;
+    if (!activation?.from?.url) return;
+    const from = page(activation.from.url);
+    const root = document.documentElement;
+    if (from === to) root.dataset.route = 'translate';
+    else if (to === '/') root.dataset.route = 'return';
+    else if (from === '/') root.dataset.route = 'enter';
+    else root.dataset.route = activation.from.index > activation.entry.index ? 'previous' : 'next';
+    const update = () => { if (motion.matches) skip(); };
+    motion.addEventListener('change', update);
+    transition.finished.then(() => {
+        motion.removeEventListener('change', update);
+        delete root.dataset.route;
+    });
+});</script>
 
   <link rel="canonical" href="https://rayawa.top/en/projects/gene.html">
   <link rel="alternate" hreflang="zh-CN" href="https://rayawa.top/projects/gene.html">
@@ -24,31 +58,31 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/static/resources/icons/apple-touch-icon.png">
 
   <meta property="og:type" content="website">
-  <meta property="og:site_name" content="Ray Chen's Website">
+  <meta property="og:site_name" content="Ray Chen’s Portfolio">
   <meta property="og:locale" content="en_US">
   <meta property="og:locale:alternate" content="zh_CN">
   <meta property="og:locale:alternate" content="fr_FR">
   <meta property="og:url" content="https://rayawa.top/en/projects/gene.html">
-  <meta property="og:title" content="Genetic Engineering Interactive Lab | Ray Chen">
+  <meta property="og:title" content="Agrobacterium Interactive Lab | Ray Chen">
   <meta property="og:description" content="An interactive biology course project by Ray Chen, with illustrations and questions about Agrobacterium-mediated transformation.">
   <meta property="og:image" content="https://rayawa.top/static/resources/social/en/gene.jpg">
   <meta property="og:image:secure_url" content="https://rayawa.top/static/resources/social/en/gene.jpg">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Genetic Engineering Interactive Lab — Sunlit green leaves">
+  <meta property="og:image:alt" content="Agrobacterium Interactive Lab — Sunlit green leaves">
 
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@Rayawa">
   <meta name="twitter:creator" content="@Rayawa">
   <meta name="twitter:url" content="https://rayawa.top/en/projects/gene.html">
-  <meta name="twitter:title" content="Genetic Engineering Interactive Lab | Ray Chen">
+  <meta name="twitter:title" content="Agrobacterium Interactive Lab | Ray Chen">
   <meta name="twitter:description" content="An interactive biology course project by Ray Chen, with illustrations and questions about Agrobacterium-mediated transformation.">
   <meta name="twitter:image" content="https://rayawa.top/static/resources/social/en/gene.jpg">
-  <meta name="twitter:image:alt" content="Genetic Engineering Interactive Lab — Sunlit green leaves">
+  <meta name="twitter:image:alt" content="Agrobacterium Interactive Lab — Sunlit green leaves">
 
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"WebPage","@id":"https://rayawa.top/en/projects/gene.html#webpage","url":"https://rayawa.top/en/projects/gene.html","name":"Genetic Engineering Interactive Lab | Ray Chen","description":"An interactive biology course project by Ray Chen, with illustrations and questions about Agrobacterium-mediated transformation.","inLanguage":"en","isPartOf":{"@type":"WebSite","@id":"https://rayawa.top/#website","name":"Ray Chen's Website","url":"https://rayawa.top/"},"author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://rayawa.top/static/resources/social/en/gene.jpg","width":1200,"height":630,"caption":"Genetic Engineering Interactive Lab — Sunlit green leaves"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://rayawa.top/en/"},{"@type":"ListItem","position":2,"name":"Genetic Engineering Interactive Lab","item":"https://rayawa.top/en/projects/gene.html"}]}}
+  {"@context":"https://schema.org","@type":"WebPage","@id":"https://rayawa.top/en/projects/gene.html#webpage","url":"https://rayawa.top/en/projects/gene.html","name":"Agrobacterium Interactive Lab | Ray Chen","description":"An interactive biology course project by Ray Chen, with illustrations and questions about Agrobacterium-mediated transformation.","inLanguage":"en","isPartOf":{"@type":"WebSite","@id":"https://rayawa.top/#website","name":"Ray Chen's Website","url":"https://rayawa.top/"},"author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://rayawa.top/static/resources/social/en/gene.jpg","width":1200,"height":630,"encodingFormat":"image/jpeg","caption":"Agrobacterium Interactive Lab — Sunlit green leaves"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://rayawa.top/en/"},{"@type":"ListItem","position":2,"name":"Agrobacterium Interactive Lab","item":"https://rayawa.top/en/projects/gene.html"}]}}
   </script>
   <!-- /site-meta -->
 

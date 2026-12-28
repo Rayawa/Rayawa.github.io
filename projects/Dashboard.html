@@ -3,17 +3,51 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Dashboard 应用看板 | Ray Chen</title>
-  <meta name="description" content="与 Shenjack 合作开发的鸿蒙应用市场看板。查看应用与元服务、版本变化、下载趋势，以及 HarmonyOS、Apple 和 Android 客户端的开发进展。">
+  <title>Dashboard · 鸿蒙应用看板 | Ray Chen</title>
+  <meta name="description" content="我和 Shenjack 共同开发的应用看板记录鸿蒙应用与元服务的版本、下载和口碑变化。对比 HarmonyOS 与 Apple 原生客户端，了解 Android 版的开发进展。">
   <meta name="keywords" content="Dashboard, HarmonyOS, SwiftUI, Jetpack Compose, Ray Chen, Rayawa">
   <!-- site-meta -->
   <meta name="author" content="Ray Chen">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <meta name="googlebot" content="index, follow, max-image-preview:large">
-  <meta name="application-name" content="Ray Chen's Website">
+  <meta name="application-name" content="Ray Chen 的个人网站">
   <meta name="theme-color" content="#090a0b">
   <meta name="color-scheme" content="dark">
   <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+  <script>addEventListener('pagereveal', function revealRoute(event) {
+    const transition = event.viewTransition;
+    if (!transition) return;
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    const page = url => new URL(url).pathname.replace(/^\/(en|fr)\//, '/').replace(/\/index\.html$/, '/');
+    const to = page(location.href);
+    function skip() {
+        // Skipping before the snapshot intentionally rejects ready, not finished.
+        transition.ready.catch(error => {
+            if (error.name !== 'AbortError') throw error;
+        });
+        transition.skipTransition();
+    }
+    // A deep article link can still be positioning its sticky chapter bar.
+    // Let the browser expose the actual target and its controls immediately.
+    if (motion.matches || (location.hash && to !== '/')) {
+        skip();
+        return;
+    }
+    const activation = window.navigation?.activation;
+    if (!activation?.from?.url) return;
+    const from = page(activation.from.url);
+    const root = document.documentElement;
+    if (from === to) root.dataset.route = 'translate';
+    else if (to === '/') root.dataset.route = 'return';
+    else if (from === '/') root.dataset.route = 'enter';
+    else root.dataset.route = activation.from.index > activation.entry.index ? 'previous' : 'next';
+    const update = () => { if (motion.matches) skip(); };
+    motion.addEventListener('change', update);
+    transition.finished.then(() => {
+        motion.removeEventListener('change', update);
+        delete root.dataset.route;
+    });
+});</script>
 
   <link rel="canonical" href="https://rayawa.top/projects/Dashboard.html">
   <link rel="alternate" hreflang="zh-CN" href="https://rayawa.top/projects/Dashboard.html">
@@ -24,31 +58,31 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/static/resources/icons/apple-touch-icon.png">
 
   <meta property="og:type" content="website">
-  <meta property="og:site_name" content="Ray Chen's Website">
+  <meta property="og:site_name" content="Ray Chen 的个人网站">
   <meta property="og:locale" content="zh_CN">
   <meta property="og:locale:alternate" content="en_US">
   <meta property="og:locale:alternate" content="fr_FR">
   <meta property="og:url" content="https://rayawa.top/projects/Dashboard.html">
-  <meta property="og:title" content="Dashboard 应用看板 | Ray Chen">
-  <meta property="og:description" content="与 Shenjack 合作开发的鸿蒙应用市场看板。查看应用与元服务、版本变化、下载趋势，以及 HarmonyOS、Apple 和 Android 客户端的开发进展。">
+  <meta property="og:title" content="Dashboard · 鸿蒙应用看板 | Ray Chen">
+  <meta property="og:description" content="我和 Shenjack 共同开发的应用看板记录鸿蒙应用与元服务的版本、下载和口碑变化。对比 HarmonyOS 与 Apple 原生客户端，了解 Android 版的开发进展。">
   <meta property="og:image" content="https://rayawa.top/static/resources/social/zh/Dashboard.jpg">
   <meta property="og:image:secure_url" content="https://rayawa.top/static/resources/social/zh/Dashboard.jpg">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Dashboard 应用看板 — 看板网格与绿色火箭">
+  <meta property="og:image:alt" content="Dashboard · 鸿蒙应用看板 — 看板网格与绿色火箭">
 
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@Rayawa">
   <meta name="twitter:creator" content="@Rayawa">
   <meta name="twitter:url" content="https://rayawa.top/projects/Dashboard.html">
-  <meta name="twitter:title" content="Dashboard 应用看板 | Ray Chen">
-  <meta name="twitter:description" content="与 Shenjack 合作开发的鸿蒙应用市场看板。查看应用与元服务、版本变化、下载趋势，以及 HarmonyOS、Apple 和 Android 客户端的开发进展。">
+  <meta name="twitter:title" content="Dashboard · 鸿蒙应用看板 | Ray Chen">
+  <meta name="twitter:description" content="我和 Shenjack 共同开发的应用看板记录鸿蒙应用与元服务的版本、下载和口碑变化。对比 HarmonyOS 与 Apple 原生客户端，了解 Android 版的开发进展。">
   <meta name="twitter:image" content="https://rayawa.top/static/resources/social/zh/Dashboard.jpg">
-  <meta name="twitter:image:alt" content="Dashboard 应用看板 — 看板网格与绿色火箭">
+  <meta name="twitter:image:alt" content="Dashboard · 鸿蒙应用看板 — 看板网格与绿色火箭">
 
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"WebPage","@id":"https://rayawa.top/projects/Dashboard.html#webpage","url":"https://rayawa.top/projects/Dashboard.html","name":"Dashboard 应用看板 | Ray Chen","description":"与 Shenjack 合作开发的鸿蒙应用市场看板。查看应用与元服务、版本变化、下载趋势，以及 HarmonyOS、Apple 和 Android 客户端的开发进展。","inLanguage":"zh-CN","isPartOf":{"@type":"WebSite","@id":"https://rayawa.top/#website","name":"Ray Chen's Website","url":"https://rayawa.top/"},"author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://rayawa.top/static/resources/social/zh/Dashboard.jpg","width":1200,"height":630,"caption":"Dashboard 应用看板 — 看板网格与绿色火箭"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://rayawa.top/"},{"@type":"ListItem","position":2,"name":"Dashboard 应用看板","item":"https://rayawa.top/projects/Dashboard.html"}]}}
+  {"@context":"https://schema.org","@type":"WebPage","@id":"https://rayawa.top/projects/Dashboard.html#webpage","url":"https://rayawa.top/projects/Dashboard.html","name":"Dashboard · 鸿蒙应用看板 | Ray Chen","description":"我和 Shenjack 共同开发的应用看板记录鸿蒙应用与元服务的版本、下载和口碑变化。对比 HarmonyOS 与 Apple 原生客户端，了解 Android 版的开发进展。","inLanguage":"zh-CN","isPartOf":{"@type":"WebSite","@id":"https://rayawa.top/#website","name":"Ray Chen's Website","url":"https://rayawa.top/"},"author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://rayawa.top/static/resources/social/zh/Dashboard.jpg","width":1200,"height":630,"encodingFormat":"image/jpeg","caption":"Dashboard · 鸿蒙应用看板 — 看板网格与绿色火箭"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://rayawa.top/"},{"@type":"ListItem","position":2,"name":"Dashboard · 鸿蒙应用看板","item":"https://rayawa.top/projects/Dashboard.html"}]}}
   </script>
   <!-- /site-meta -->
 
@@ -112,7 +146,7 @@
       <span class="pe-meta-summary">HarmonyOS 3.2.0 · Apple 3.1.0 · Android 开发中</span>
     </section>
 
-    <section class="pe-section" id="showcase">
+    <section class="pe-section" id="showcase" data-reading-anchor>
       <div class="pe-section-head">
         <h2>功能与画面联动导览</h2>
         <p class="pe-section-intro">选择一项功能，预览区会同步切换到对应的产品视图，方便对照功能说明与界面。</p>
@@ -188,14 +222,14 @@
       </div>
     </section>
 
-    <section class="pe-section" id="clients">
+    <section class="pe-section" id="clients" data-reading-anchor>
       <div class="pe-section-head">
         <h2>多端原生版本</h2>
         <p class="pe-section-intro">共用由 Shenjack 维护的 <code>harmony_get_market</code> 后端接口，在三大原生生态各自延续最自然的操作手感和视觉质感。</p>
       </div>
 
       <div class="pe-table-wrap">
-        <table class="pe-table">
+        <table class="pe-table" data-stack>
           <thead>
             <tr>
               <th>平台</th>

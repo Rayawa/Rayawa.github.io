@@ -3,17 +3,51 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Accueil | Ray Chen</title>
-  <meta name="description" content="Le portfolio de Ray Chen réunit projets HarmonyOS, IA sur Ascend, robotique et logiciels libres, ainsi que ses photos aériennes, lectures et morceaux de piano.">
-  <meta name="keywords" content="Ray Chen, site personnel, sciences et technologies informatiques, Ascend AI, Huawei Ascend, Ascend, intelligence artificielle, IA de pointe, OpenHarmony, HarmonyOS, développement full-stack HarmonyOS, réseaux de neurones, apprentissage automatique, deep learning, développement full-stack, développement web, backend, biologie, photographie, Harmony Dashboard, Hi3861 embarqué, mods Minecraft, articles de recherche">
+  <title>Ray Chen · IA sur Ascend, HarmonyOS et photographie</title>
+  <meta name="description" content="Je suis Ray Chen, étudiant en informatique à l’Université de technologie de Chine du Nord. Je présente mes applications HarmonyOS, mes robots et mes photos aériennes.">
+  <meta name="keywords" content="Ray Chen, Rayawa, Université de technologie de Chine du Nord, IA sur Ascend, HarmonyOS, OpenHarmony, robotique, photographie aérienne, portfolio">
   <!-- site-meta -->
   <meta name="author" content="Ray Chen">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <meta name="googlebot" content="index, follow, max-image-preview:large">
-  <meta name="application-name" content="Ray Chen's Website">
+  <meta name="application-name" content="Portfolio de Ray Chen">
   <meta name="theme-color" content="#090a0b">
   <meta name="color-scheme" content="dark">
   <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+  <script>addEventListener('pagereveal', function revealRoute(event) {
+    const transition = event.viewTransition;
+    if (!transition) return;
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    const page = url => new URL(url).pathname.replace(/^\/(en|fr)\//, '/').replace(/\/index\.html$/, '/');
+    const to = page(location.href);
+    function skip() {
+        // Skipping before the snapshot intentionally rejects ready, not finished.
+        transition.ready.catch(error => {
+            if (error.name !== 'AbortError') throw error;
+        });
+        transition.skipTransition();
+    }
+    // A deep article link can still be positioning its sticky chapter bar.
+    // Let the browser expose the actual target and its controls immediately.
+    if (motion.matches || (location.hash && to !== '/')) {
+        skip();
+        return;
+    }
+    const activation = window.navigation?.activation;
+    if (!activation?.from?.url) return;
+    const from = page(activation.from.url);
+    const root = document.documentElement;
+    if (from === to) root.dataset.route = 'translate';
+    else if (to === '/') root.dataset.route = 'return';
+    else if (from === '/') root.dataset.route = 'enter';
+    else root.dataset.route = activation.from.index > activation.entry.index ? 'previous' : 'next';
+    const update = () => { if (motion.matches) skip(); };
+    motion.addEventListener('change', update);
+    transition.finished.then(() => {
+        motion.removeEventListener('change', update);
+        delete root.dataset.route;
+    });
+});</script>
 
   <link rel="canonical" href="https://rayawa.top/fr/">
   <link rel="describedby" href="/llms.txt">
@@ -25,31 +59,31 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/static/resources/icons/apple-touch-icon.png">
 
   <meta property="og:type" content="website">
-  <meta property="og:site_name" content="Ray Chen's Website">
+  <meta property="og:site_name" content="Portfolio de Ray Chen">
   <meta property="og:locale" content="fr_FR">
   <meta property="og:locale:alternate" content="zh_CN">
   <meta property="og:locale:alternate" content="en_US">
   <meta property="og:url" content="https://rayawa.top/fr/">
-  <meta property="og:title" content="Ray Chen | Everything is possible by code.">
-  <meta property="og:description" content="Le portfolio de Ray Chen réunit projets HarmonyOS, IA sur Ascend, robotique et logiciels libres, ainsi que ses photos aériennes, lectures et morceaux de piano.">
+  <meta property="og:title" content="Ray Chen · IA sur Ascend, HarmonyOS et photographie">
+  <meta property="og:description" content="Je suis Ray Chen, étudiant en informatique à l’Université de technologie de Chine du Nord. Je présente mes applications HarmonyOS, mes robots et mes photos aériennes.">
   <meta property="og:image" content="https://rayawa.top/static/resources/social/fr/index.jpg">
   <meta property="og:image:secure_url" content="https://rayawa.top/static/resources/social/fr/index.jpg">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Ray Chen | Everything is possible by code. — Vue aérienne de la marina et de la mer bleue">
+  <meta property="og:image:alt" content="Ray Chen · Everything is possible by code. — Vue aérienne de la marina et de la mer bleue">
 
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@Rayawa">
   <meta name="twitter:creator" content="@Rayawa">
   <meta name="twitter:url" content="https://rayawa.top/fr/">
-  <meta name="twitter:title" content="Ray Chen | Everything is possible by code.">
-  <meta name="twitter:description" content="Le portfolio de Ray Chen réunit projets HarmonyOS, IA sur Ascend, robotique et logiciels libres, ainsi que ses photos aériennes, lectures et morceaux de piano.">
+  <meta name="twitter:title" content="Ray Chen · IA sur Ascend, HarmonyOS et photographie">
+  <meta name="twitter:description" content="Je suis Ray Chen, étudiant en informatique à l’Université de technologie de Chine du Nord. Je présente mes applications HarmonyOS, mes robots et mes photos aériennes.">
   <meta name="twitter:image" content="https://rayawa.top/static/resources/social/fr/index.jpg">
-  <meta name="twitter:image:alt" content="Ray Chen | Everything is possible by code. — Vue aérienne de la marina et de la mer bleue">
+  <meta name="twitter:image:alt" content="Ray Chen · Everything is possible by code. — Vue aérienne de la marina et de la mer bleue">
 
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"ProfilePage","@id":"https://rayawa.top/fr/#webpage","url":"https://rayawa.top/fr/","name":"Accueil | Ray Chen","description":"Le portfolio de Ray Chen réunit projets HarmonyOS, IA sur Ascend, robotique et logiciels libres, ainsi que ses photos aériennes, lectures et morceaux de piano.","inLanguage":"fr","isPartOf":{"@type":"WebSite","@id":"https://rayawa.top/#website","name":"Ray Chen's Website","url":"https://rayawa.top/"},"author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://rayawa.top/static/resources/social/fr/index.jpg","width":1200,"height":630,"caption":"Ray Chen | Everything is possible by code. — Vue aérienne de la marina et de la mer bleue"},"mainEntity":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/","alternateName":["Rayawa","Ray汐","清霁Ray"],"image":"https://rayawa.top/ray.jpg","sameAs":["https://github.com/Rayawa","https://space.bilibili.com/3546835039815692","https://www.xiaohongshu.com/user/profile/67468e02000000001d02f990"]}}
+  {"@context":"https://schema.org","@type":"ProfilePage","@id":"https://rayawa.top/fr/#webpage","url":"https://rayawa.top/fr/","name":"Ray Chen · IA sur Ascend, HarmonyOS et photographie","description":"Je suis Ray Chen, étudiant en informatique à l’Université de technologie de Chine du Nord. Je présente mes applications HarmonyOS, mes robots et mes photos aériennes.","inLanguage":"fr","isPartOf":{"@type":"WebSite","@id":"https://rayawa.top/#website","name":"Ray Chen's Website","url":"https://rayawa.top/"},"author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://rayawa.top/static/resources/social/fr/index.jpg","width":1200,"height":630,"encodingFormat":"image/jpeg","caption":"Ray Chen · Everything is possible by code. — Vue aérienne de la marina et de la mer bleue"},"mainEntity":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/","alternateName":["Rayawa","Ray汐","清霁Ray"],"image":"https://rayawa.top/ray.jpg","sameAs":["https://github.com/Rayawa","https://space.bilibili.com/3546835039815692","https://www.xiaohongshu.com/user/profile/67468e02000000001d02f990"]}}
   </script>
   <!-- /site-meta -->
 
@@ -57,6 +91,7 @@
   <link rel="stylesheet" href="../static/vendor/fontawesome/css/all.min.css">
   <link rel="stylesheet" href="../static/css/common.css">
   <link rel="stylesheet" href="../static/css/home.css">
+  <link rel="stylesheet" href="../static/css/work.css">
   <link rel="prefetch" href="projects/QiZhi01.html">
   <link rel="prefetch" href="projects/Biology.html">
   <link rel="prefetch" href="projects/Dashboard.html">
@@ -149,6 +184,7 @@
             <p class="home-overview-tagline" data-reveal>Étudiant en informatique | Passionné d'IA de pointe | Geek transdisciplinaire | Amateur de photo</p>
 
             <p class="profile-intro">Bienvenue sur ma page personnelle, je suis Ray~ Né en 2007, j'étudie actuellement les sciences et technologies informatiques à la North China University of Technology. Au-delà de l'informatique, je porte un vif intérêt à l'intelligence artificielle de pointe, en particulier aux grands modèles de langage.</p>
+            <a href="#aboutTextBlock" class="profile-read">Lire le profil complet · <time datetime="2026-12-20">20.12.2026</time> <span aria-hidden="true">↘</span></a>
             <div class="profile-notes">
               <div class="profile-tabs" role="tablist" aria-label="À propos de Ray">
                 <button type="button" id="identity-0" role="tab" aria-controls="profile-0" aria-selected="true" tabindex="0">
@@ -345,38 +381,35 @@
             </dl>
             </details>
           </div>
-          <div class="home-about-block home-bio-block" id="aboutTextBlock" data-reveal>
-            <div class="home-subblock-head">
+          <div class="home-about-block home-bio-block" id="aboutTextBlock">
+            <div class="home-subblock-head" id="about-bio-toggle">
               <span class="home-subblock-label" lang="en">PROFILE &amp; ARCHIVE</span>
               <h3>Profil</h3>
             </div>
 
-            <button class="home-drawer-toggle" id="about-bio-toggle" type="button" aria-expanded="false" aria-controls="about-bio-full" data-close="Refermer le profil">
-                <span>Lire le profil complet · 20.12.2026</span>
-                <span class="home-drawer-symbol" aria-hidden="true">+</span>
-              </button>
-            <div class="home-drawer-panel" id="about-bio-full">
+            <div id="about-bio-full">
               <div class="home-bio-prose">
-                <hr class="home-bio-divider">
-                <p>Mon lien avec la programmation remonte à l'enfance : dès mes premiers souvenirs, je m'amusais avec la programmation par blocs comme Scratch, avant de découvrir les robots EV3 et les cartes Arduino UNO, dans lesquels je me suis plongé avec passion. En CE2 ou CM1, le langage C d'Arduino a été mon premier vrai langage de programmation et ma toute première expérience du « développement embarqué ». Plus tard, j'ai commencé à apprendre le C++ et je me suis engagé dans les Olympiades d'Informatique (OI). Arrivé au collège, j'ai participé à la création du mod Minecraft « Sweet Potato Mod ». Je me souviens même que quelqu'un nous avait proposé un contrat pour racheter le code source afin de publier le mod sur la version NetEase de Minecraft. Même si ce contrat a aujourd'hui expiré et que le projet a été mis en pause pour mes études, y repenser ravive toujours de beaux souvenirs.</p>
-                <p>Pendant mes trois années de lycée, je n'ai presque pas touché au code, préférant consacrer mon énergie à des recherches en biologie. La biologie est ainsi devenue une autre fenêtre pour explorer le monde ; deux professeures de biologie exceptionnelles rencontrées au lycée ont été déterminantes dans mon attachement à cette discipline. Elles m'ont non seulement transmis des connaissances, mais grâce à leur remarquable professionnalisme, elles ont transformé le simple passionné que j'étais en un chercheur capable de penser par lui-même. Sous leur direction, j'ai mené une expérience de PCR sur levure au laboratoire du lycée, faisant entrer des travaux pratiques de niveau universitaire dans une salle de classe du secondaire. J'ai également rédigé plusieurs courts essais sur des sujets qui me passionnaient. Bien que j'étudie aujourd'hui l'informatique, mon intérêt pour la biologie moléculaire, la biomédecine et la médecine clinique n'a jamais disparu. Si l'occasion se présente à l'avenir, j'aimerais aussi explorer des domaines interdisciplinaires tels que l'AI for Science, la bio-informatique et la médecine. La biologie restera sans doute pour moi une forme de « beauté du regret ».</p>
-                <hr class="home-bio-divider">
-                <p>En septembre 2025, j'ai fait mes premiers pas dans l'écosystème HarmonyOS, je suis devenu développeur HarmonyOS et j'ai rejoint le projet Harmony Dashboard (tableau de bord des applications HarmonyOS). Une année s'est écoulée en un clin d'œil, et le projet est passé d'une phase de développement intensif à une maintenance à long terme. Mon stack technique s'est quant à lui élargi du simple développement d'applications HarmonyOS à l'ensemble de l'écosystème OpenHarmony et Ascend.</p>
-                <p>Actuellement, je participe au sein de l'École de l'industrie numérique (School of Digital Industry) de mon université à la R&amp;D technique, aux projets campus de Huawei, aux associations étudiantes et aux concours académiques. L'École est à la fois le lieu où je mène mes travaux de recherche et de pratique d'ingénierie, et ma principale plateforme de collaboration université-entreprise, de développement de l'écosystème campus Huawei, d'engagement associatif, de conception pédagogique et de compétitions. Au-delà de mon apprentissage technique et de mes propres projets, je contribue également aux activités de la Huawei ICT Academy autour des écosystèmes HarmonyOS et Ascend, de la formation des talents, des certifications techniques, de la préparation aux concours et de la coordination des ressources entre l'université et l'industrie.</p>
-                <p>En matière d'enseignement et de formation, j'ai contribué à la conception de programme, à la validation des travaux pratiques et à la mise en œuvre technique de cours pratiques intégrés par projet sur Ascend — couvrant des micro-parcours tels que les technologies et applications Ascend AI ainsi que le développement d'applications HarmonyOS Connect — et j'ai exploré l'intégration de technologies industrielles, de projets d'ingénierie et de concours dans la pratique pédagogique. À travers ces expériences, j'ai pu toucher à la R&amp;D technique, à la livraison de projets, à la conception de cours, à la construction de dispositifs expérimentaux et à la valorisation des résultats. Pour moi, l'École de l'industrie numérique est depuis longtemps bien plus qu'un simple endroit où écrire du code : c'est une plateforme pour approcher les technologies industrielles, mener des explorations scientifiques, collaborer en équipe et concrétiser des idées. Au fil de ces pratiques, mes projets ont progressivement couvert le développement d'applications natives HarmonyOS, le portage système OpenHarmony, le développement d'opérateurs Ascend AI et l'optimisation d'inférence, les systèmes embarqués, l'Internet des objets (IoT), la vision par ordinateur, l'IA incarnée ainsi que la co-conception matériel-logiciel en robotique, et j'ai obtenu la certification Huawei HCIA-AI.</p>
-                <p>Côté logiciels applicatifs, outre ma contribution durable au développement et à la maintenance de Harmony Dashboard, j'ai conçu plusieurs applications autour de la productivité personnelle, de la gestion de tâches, de l'interaction d'information et de la collaboration multi-appareils, en parcourant tout le cycle : interfaces frontend, services backend, intégration d'API, publication logicielle et maintenance des versions. En dehors de HarmonyOS, j'explore également le développement sur les plateformes Apple et d'autres écosystèmes logiciels.</p>
-                <p>Côté systèmes embarqués et matériel intelligent, j'ai participé au portage d'OpenHarmony sur Hi3861 ainsi qu'à un projet de serre intelligente, et j'ai travaillé avec des capteurs, des modules de communication, des bras robotisés, des robots mobiles et des systèmes IoT. Alors que mes débuts portaient davantage sur des fonctions matérielles et logicielles relativement indépendantes, je développe aujourd'hui des systèmes robotiques combinant perception de l'environnement, vision par ordinateur, transmission vidéo en temps réel, cartographie spatiale, planification de trajectoire et contrôle terminal, en intégrant progressivement des savoirs issus de différents domaines dans des projets d'ingénierie plus complexes.</p>
-                <p>En intelligence artificielle, ma pratique est progressivement passée des applications de haut niveau au calcul bas niveau, englobant le déploiement de modèles sur la plateforme de calcul Ascend, la détection d'objets YOLO, l'inférence IA embarquée, le développement d'opérateurs Ascend C et l'optimisation des performances. J'ai également participé au développement et à l'optimisation d'opérateurs liés à la Huawei ICT Competition, ainsi qu'à des recherches expérimentales et à la rédaction d'articles sur les performances d'inférence de modèles sur plateforme Ascend. Par ailleurs, j'ai exploré des domaines d'application tels que la reconnaissance de textes anciens, l'IA incarnée et la recherche assistée par IA.</p>
-                <p>Bien entendu, mes projets ne tournent pas tous autour de HarmonyOS et de l'intelligence artificielle. J'ai aussi réalisé des sites personnels, des systèmes de consultation d'informations, des projets liés aux communications, des outils d'automatisation, des jeux et des mods Minecraft. Au-delà du développement individuel, je prends part à la collaboration open source, à la R&amp;D en équipe et aux concours académiques, ce qui m'a amené à pratiquer la gestion de projet, la conception d'architecture technique, la validation expérimentale, la documentation technique et la présentation de résultats. Pour moi, mener un projet est en soi un divertissement : partir d'une idée soudaine, choisir les technologies, concevoir le système, le réaliser et enfin le voir fonctionner réellement est un processus passionnant en lui-même.</p>
-                <p>Actuellement, j'approfondis ma maîtrise de la plateforme de calcul Ascend, de l'architecture de calcul hétérogène CANN et des systèmes d'inférence IA, tout en renforçant mes compétences en algorithmique et en ingénierie C++ et en explorant Rust et le développement système. Les grands modèles de langage (LLM) constituent également l'un de mes principaux axes d'apprentissage et de recherche. Des fondements mathématiques du Transformer, de l'architecture des modèles et des mécanismes d'attention jusqu'aux opérateurs bas niveau, aux frameworks d'inférence et aux systèmes d'agents de haut niveau, j'aspire à construire une compréhension plus complète. Je suis de près la recherche mondiale de pointe et l'évolution des modèles d'IA, je lis régulièrement des articles scientifiques et je partage parfois mes réflexions sur Bilibili. Les paradigmes du génie logiciel à l'ère de l'IA m'intéressent aussi beaucoup — en particulier les agents IA, le Harness Engineering, la collaboration multi-agents et les workflows de R&amp;D automatisés — et j'essaie d'intégrer ces approches dans mes propres projets. Plutôt que d'utiliser simplement l'IA pour assister le codage, ce qui me fascine vraiment, c'est de concevoir des systèmes permettant à l'intelligence artificielle de participer durablement à des tâches d'ingénierie complexes, et de voir comment cette mutation redéfinira l'avenir du développement logiciel et de la recherche scientifique.</p>
-                <hr class="home-bio-divider">
-                <p>Hors du code, j'adore la course à pied et le cyclisme, et mon appareil photo comme mon drone m'accompagnent systématiquement lors de mes sorties (grand partisan de DJI et Hasselblad). Pour moi, le plaisir de la photographie dépasse largement l'image finale : il réside dans l'ingéniosité de la composition lorsqu'on change de point de vue, l'exploration de différents styles narratifs et la démarche créative qui consiste à se renouveler sur des bases existantes. Je suis un grand passionné de smartphones et de high-tech ; mes camarades et amis me demandent souvent conseil avant de changer d'appareil, et dès qu'une conférence de lancement a lieu, je suis forcément sur le direct. La musique occupe également une place indissociable de ma vie. J'ai obtenu un certificat de niveau 6 en trompette (même si je ne sais plus vraiment en jouer aujourd'hui) et j'ai appris un peu de piano en autodidacte. Que ce soit dans les transports ou en pleine concentration à écrire du code et déboguer des pages web ou du matériel, la musique n'est pas seulement un fond qui filtre le bruit, mais une résonance au diapason de mon inspiration. J'aime aussi suivre la Formule 1, avec Mercedes-AMG comme écurie de cœur (félicitations à Kimi pour son titre WDC 2026). Si je reste attaché aux machines de performance pure comme Porsche et AMG, je suis aussi de près les avancées des véhicules à énergies nouvelles chinois.</p>
-                <p>Côté jeux vidéo, je suis un joueur vétéran de Minecraft et un peu un « érudit du lore de Genshin » (sans doute). En ce moment, je joue à Arknights et Neverness to Everness, tout en restant actif sur des jeux de rythme comme Arcaea et Phigros ; j'aime beaucoup les personnages de Zenless Zone Zero. Dans Identity V, je joue Mad Eyes et la Sculptrice — j'ai atteint une fois le rang Peak Tier VII avec un badge A sur Mad Eyes — et côté Survivants je joue principalement l'Antiquaire et l'Enchanteresse. Sur Clash Royale, j'affectionne l'archétype Golem, avec comme deck principal un deck Golem Clone conçu par mes soins. Sur Steam, mon jeu préféré est Resident Evil Requiem (Resident Evil 9). Je suis aussi passionné de simulation de vol : nous avons beau être déjà en 2026, je joue toujours à FSX, ce jeu a bercé mon enfance.</p>
-                <p>Bien qu'étudiant en sciences, je nourris une profonde curiosité pour les cultures du monde et j'aime découvrir les coutumes et traditions de chaque pays. Les concours d'éloquence en anglais durant ma scolarité ainsi que deux années de débat parlementaire britannique (BP) m'ont donné de solides bases linguistiques. Récemment, j'apprends aussi le français. Du chant éthéré de Cécile Corbel aux paysages romantiques de Fontaine ; de la mélodie envoûtante de « La Vaguelette » aux répliques classiques de « Molière » — le charme de la langue française ne cesse de m'attirer toujours plus loin dans ses profondeurs.</p>
+                <h4 class="bio-chapter"><span aria-hidden="true">01</span>Mes débuts et le laboratoire du lycée</h4>
+                <p id="bio-01" data-reading-anchor>Mon lien avec la programmation remonte à l'enfance : dès mes premiers souvenirs, je m'amusais avec la programmation par blocs comme Scratch, avant de découvrir les robots EV3 et les cartes Arduino UNO, dans lesquels je me suis plongé avec passion. En CE2 ou CM1, le langage C d'Arduino a été mon premier vrai langage de programmation et ma toute première expérience du « développement embarqué ». Plus tard, j'ai commencé à apprendre le C++ et je me suis engagé dans les Olympiades d'Informatique (OI). Arrivé au collège, j'ai participé à la création du mod Minecraft « Sweet Potato Mod ». Je me souviens même que quelqu'un nous avait proposé un contrat pour racheter le code source afin de publier le mod sur la version NetEase de Minecraft. Même si ce contrat a aujourd'hui expiré et que le projet a été mis en pause pour mes études, y repenser ravive toujours de beaux souvenirs.</p>
+                <p id="bio-02" data-reading-anchor>Pendant mes trois années de lycée, je n'ai presque pas touché au code, préférant consacrer mon énergie à des recherches en biologie. La biologie est ainsi devenue une autre fenêtre pour explorer le monde ; deux professeures de biologie exceptionnelles rencontrées au lycée ont été déterminantes dans mon attachement à cette discipline. Elles m'ont non seulement transmis des connaissances, mais grâce à leur remarquable professionnalisme, elles ont transformé le simple passionné que j'étais en un chercheur capable de penser par lui-même. Sous leur direction, j'ai mené une expérience de PCR sur levure au laboratoire du lycée, faisant entrer des travaux pratiques de niveau universitaire dans une salle de classe du secondaire. J'ai également rédigé plusieurs courts essais sur des sujets qui me passionnaient. Bien que j'étudie aujourd'hui l'informatique, mon intérêt pour la biologie moléculaire, la biomédecine et la médecine clinique n'a jamais disparu. Si l'occasion se présente à l'avenir, j'aimerais aussi explorer des domaines interdisciplinaires tels que l'AI for Science, la bio-informatique et la médecine. La biologie restera sans doute pour moi une forme de « beauté du regret ».</p>
+                <h4 class="bio-chapter"><span aria-hidden="true">02</span>L’université et HarmonyOS</h4>
+                <p id="bio-03" data-reading-anchor>En septembre 2025, j'ai fait mes premiers pas dans l'écosystème HarmonyOS, je suis devenu développeur HarmonyOS et j'ai rejoint le projet Harmony Dashboard (tableau de bord des applications HarmonyOS). Une année s'est écoulée en un clin d'œil, et le projet est passé d'une phase de développement intensif à une maintenance à long terme. Mon stack technique s'est quant à lui élargi du simple développement d'applications HarmonyOS à l'ensemble de l'écosystème OpenHarmony et Ascend.</p>
+                <p id="bio-04" data-reading-anchor>Actuellement, je participe au sein de l'École de l'industrie numérique (School of Digital Industry) de mon université à la R&amp;D technique, aux projets campus de Huawei, aux associations étudiantes et aux concours académiques. L'École est à la fois le lieu où je mène mes travaux de recherche et de pratique d'ingénierie, et ma principale plateforme de collaboration université-entreprise, de développement de l'écosystème campus Huawei, d'engagement associatif, de conception pédagogique et de compétitions. Au-delà de mon apprentissage technique et de mes propres projets, je contribue également aux activités de la Huawei ICT Academy autour des écosystèmes HarmonyOS et Ascend, de la formation des talents, des certifications techniques, de la préparation aux concours et de la coordination des ressources entre l'université et l'industrie.</p>
+                <p id="bio-05" data-reading-anchor>En matière d'enseignement et de formation, j'ai contribué à la conception de programme, à la validation des travaux pratiques et à la mise en œuvre technique de cours pratiques intégrés par projet sur Ascend — couvrant des micro-parcours tels que les technologies et applications Ascend AI ainsi que le développement d'applications HarmonyOS Connect — et j'ai exploré l'intégration de technologies industrielles, de projets d'ingénierie et de concours dans la pratique pédagogique. À travers ces expériences, j'ai pu toucher à la R&amp;D technique, à la livraison de projets, à la conception de cours, à la construction de dispositifs expérimentaux et à la valorisation des résultats. Pour moi, l'École de l'industrie numérique est depuis longtemps bien plus qu'un simple endroit où écrire du code : c'est une plateforme pour approcher les technologies industrielles, mener des explorations scientifiques, collaborer en équipe et concrétiser des idées. Au fil de ces pratiques, mes projets ont progressivement couvert le développement d'applications natives HarmonyOS, le portage système OpenHarmony, le développement d'opérateurs Ascend AI et l'optimisation d'inférence, les systèmes embarqués, l'Internet des objets (IoT), la vision par ordinateur, l'IA incarnée ainsi que la co-conception matériel-logiciel en robotique, et j'ai obtenu la certification Huawei HCIA-AI.</p>
+                <h4 class="bio-chapter"><span aria-hidden="true">03</span>Des applications aux objets connectés</h4>
+                <p id="bio-06" data-reading-anchor>Côté logiciels applicatifs, outre ma contribution durable au développement et à la maintenance de Harmony Dashboard, j'ai conçu plusieurs applications autour de la productivité personnelle, de la gestion de tâches, de l'interaction d'information et de la collaboration multi-appareils, en parcourant tout le cycle : interfaces frontend, services backend, intégration d'API, publication logicielle et maintenance des versions. En dehors de HarmonyOS, j'explore également le développement sur les plateformes Apple et d'autres écosystèmes logiciels.</p>
+                <p id="bio-07" data-reading-anchor>Côté systèmes embarqués et matériel intelligent, j'ai participé au portage d'OpenHarmony sur Hi3861 ainsi qu'à un projet de serre intelligente, et j'ai travaillé avec des capteurs, des modules de communication, des bras robotisés, des robots mobiles et des systèmes IoT. Alors que mes débuts portaient davantage sur des fonctions matérielles et logicielles relativement indépendantes, je développe aujourd'hui des systèmes robotiques combinant perception de l'environnement, vision par ordinateur, transmission vidéo en temps réel, cartographie spatiale, planification de trajectoire et contrôle terminal, en intégrant progressivement des savoirs issus de différents domaines dans des projets d'ingénierie plus complexes.</p>
+                <p id="bio-08" data-reading-anchor>En intelligence artificielle, ma pratique est progressivement passée des applications de haut niveau au calcul bas niveau, englobant le déploiement de modèles sur la plateforme de calcul Ascend, la détection d'objets YOLO, l'inférence IA embarquée, le développement d'opérateurs Ascend C et l'optimisation des performances. J'ai également participé au développement et à l'optimisation d'opérateurs liés à la Huawei ICT Competition, ainsi qu'à des recherches expérimentales et à la rédaction d'articles sur les performances d'inférence de modèles sur plateforme Ascend. Par ailleurs, j'ai exploré des domaines d'application tels que la reconnaissance de textes anciens, l'IA incarnée et la recherche assistée par IA.</p>
+                <p id="bio-09" data-reading-anchor>Bien entendu, mes projets ne tournent pas tous autour de HarmonyOS et de l'intelligence artificielle. J'ai aussi réalisé des sites personnels, des systèmes de consultation d'informations, des projets liés aux communications, des outils d'automatisation, des jeux et des mods Minecraft. Au-delà du développement individuel, je prends part à la collaboration open source, à la R&amp;D en équipe et aux concours académiques, ce qui m'a amené à pratiquer la gestion de projet, la conception d'architecture technique, la validation expérimentale, la documentation technique et la présentation de résultats. Pour moi, mener un projet est en soi un divertissement : partir d'une idée soudaine, choisir les technologies, concevoir le système, le réaliser et enfin le voir fonctionner réellement est un processus passionnant en lui-même.</p>
+                <p id="bio-10" data-reading-anchor>Actuellement, j'approfondis ma maîtrise de la plateforme de calcul Ascend, de l'architecture de calcul hétérogène CANN et des systèmes d'inférence IA, tout en renforçant mes compétences en algorithmique et en ingénierie C++ et en explorant Rust et le développement système. Les grands modèles de langage (LLM) constituent également l'un de mes principaux axes d'apprentissage et de recherche. Des fondements mathématiques du Transformer, de l'architecture des modèles et des mécanismes d'attention jusqu'aux opérateurs bas niveau, aux frameworks d'inférence et aux systèmes d'agents de haut niveau, j'aspire à construire une compréhension plus complète. Je suis de près la recherche mondiale de pointe et l'évolution des modèles d'IA, je lis régulièrement des articles scientifiques et je partage parfois mes réflexions sur Bilibili. Les paradigmes du génie logiciel à l'ère de l'IA m'intéressent aussi beaucoup — en particulier les agents IA, le Harness Engineering, la collaboration multi-agents et les workflows de R&amp;D automatisés — et j'essaie d'intégrer ces approches dans mes propres projets. Plutôt que d'utiliser simplement l'IA pour assister le codage, ce qui me fascine vraiment, c'est de concevoir des systèmes permettant à l'intelligence artificielle de participer durablement à des tâches d'ingénierie complexes, et de voir comment cette mutation redéfinira l'avenir du développement logiciel et de la recherche scientifique.</p>
+                <h4 class="bio-chapter"><span aria-hidden="true">04</span>Au-delà du code</h4>
+                <p id="bio-11" data-reading-anchor>Hors du code, j'adore la course à pied et le cyclisme, et mon appareil photo comme mon drone m'accompagnent systématiquement lors de mes sorties (grand partisan de DJI et Hasselblad). Pour moi, le plaisir de la photographie dépasse largement l'image finale : il réside dans l'ingéniosité de la composition lorsqu'on change de point de vue, l'exploration de différents styles narratifs et la démarche créative qui consiste à se renouveler sur des bases existantes. Je suis un grand passionné de smartphones et de high-tech ; mes camarades et amis me demandent souvent conseil avant de changer d'appareil, et dès qu'une conférence de lancement a lieu, je suis forcément sur le direct. La musique occupe également une place indissociable de ma vie. J'ai obtenu un certificat de niveau 6 en trompette (même si je ne sais plus vraiment en jouer aujourd'hui) et j'ai appris un peu de piano en autodidacte. Que ce soit dans les transports ou en pleine concentration à écrire du code et déboguer des pages web ou du matériel, la musique n'est pas seulement un fond qui filtre le bruit, mais une résonance au diapason de mon inspiration. J'aime aussi suivre la Formule 1, avec Mercedes-AMG comme écurie de cœur (félicitations à Kimi pour son titre WDC 2026). Si je reste attaché aux machines de performance pure comme Porsche et AMG, je suis aussi de près les avancées des véhicules à énergies nouvelles chinois.</p>
+                <p id="bio-12" data-reading-anchor>Côté jeux vidéo, je suis un joueur vétéran de Minecraft et un peu un « érudit du lore de Genshin » (sans doute). En ce moment, je joue à Arknights et Neverness to Everness, tout en restant actif sur des jeux de rythme comme Arcaea et Phigros ; j'aime beaucoup les personnages de Zenless Zone Zero. Dans Identity V, je joue Mad Eyes et la Sculptrice — j'ai atteint une fois le rang Peak Tier VII avec un badge A sur Mad Eyes — et côté Survivants je joue principalement l'Antiquaire et l'Enchanteresse. Sur Clash Royale, j'affectionne l'archétype Golem, avec comme deck principal un deck Golem Clone conçu par mes soins. Sur Steam, mon jeu préféré est Resident Evil Requiem (Resident Evil 9). Je suis aussi passionné de simulation de vol : nous avons beau être déjà en 2026, je joue toujours à FSX, ce jeu a bercé mon enfance.</p>
+                <p id="bio-13" data-reading-anchor>Bien qu'étudiant en sciences, je nourris une profonde curiosité pour les cultures du monde et j'aime découvrir les coutumes et traditions de chaque pays. Les concours d'éloquence en anglais durant ma scolarité ainsi que deux années de débat parlementaire britannique (BP) m'ont donné de solides bases linguistiques. Récemment, j'apprends aussi le français. Du chant éthéré de Cécile Corbel aux paysages romantiques de Fontaine ; de la mélodie envoûtante de « La Vaguelette » aux répliques classiques de « Molière » — le charme de la langue française ne cesse de m'attirer toujours plus loin dans ses profondeurs.</p>
 
               </div>
             </div>
-            <div class="home-bio-prose profile-closing">
+            <div class="home-bio-prose profile-closing" id="bio-closing" data-reading-anchor>
               <p>Qu'il s'agisse de creuser les opérateurs bas niveau et l'architecture des grands modèles ou de garder intacte ma curiosité pour les sciences du vivant et les cultures du monde, j'ai toujours pensé qu'au-delà de la technique, rester une personne riche, nuancée et vivante compte tout autant. Cet espace rassemble mes projets, mes réflexions et mon quotidien. Si vous vous intéressez à l'intelligence artificielle, au développement système ou aux approches interdisciplinaires — ou si nous partageons simplement les mêmes passions — n'hésitez pas à me contacter.</p>
               <p>Ravi de faire votre connaissance.</p>
               <p class="home-bio-sign">— Ray<br>20 décembre 2026</p>
@@ -452,32 +485,51 @@
             <span class="home-chapter-num" aria-hidden="true">02</span>
             <p class="home-kicker" lang="en">PROJECTS</p>
             <h2 class="home-chapter-title" id="projects-title">Mes Projets</h2>
-            <p class="home-chapter-subtitle">Transformer la passion en projets, et les projets en œuvres durables.</p>
           </div>
           <div class="home-projects-header-side">
+            <p class="home-chapter-subtitle">Transformer la passion en projets, et les projets en œuvres durables.</p>
             <p class="home-projects-desc">Des projets que je pilote ou auxquels je participe, couvrant HarmonyOS et Ascend, les flux de travail IA, l’expérimentation scientifique et la collaboration open source.</p>
-
           </div>
         </header>
-          <div class="home-project-filters" role="group" aria-label="Filtrer les projets">
+        <div class="project-toolbar">
+            <div class="home-project-filters" role="group" aria-label="Filtrer les projets">
               <button class="home-filter-btn is-active" type="button" data-project-tab="featured" aria-pressed="true">Sélection (6)</button>
               <button class="home-filter-btn" type="button" data-project-tab="all-main" aria-pressed="false">Projets principaux (14)</button>
               <button class="home-filter-btn" type="button" data-project-tab="harmony-ascend" aria-pressed="false">HarmonyOS et Ascend</button>
               <button class="home-filter-btn" type="button" data-project-tab="ai-science" aria-pressed="false">IA et recherche</button>
               <button class="home-filter-btn" type="button" data-project-tab="archive" aria-pressed="false">Autres projets (11)</button>
+              <button class="home-filter-btn" type="button" data-project-tab="all" aria-pressed="false">Tout (25)</button>
             </div>
-          <div class="home-project-settings">
+            <div class="project-layout" role="group" aria-label="Présentation des projets">
+              <button type="button" data-project-layout="index" aria-pressed="true" aria-label="Index illustré" title="Index illustré">
+                <svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 4.5h8v15H3zM14 5h8m-8 7h8m-8 7h8"/></svg>
+              </button>
+              <button type="button" data-project-layout="grid" aria-pressed="false" aria-label="Vue en grille" title="Vue en grille">
+                <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>
+              </button>
+            </div>
+        </div>
+        <div class="home-project-settings">
           <p class="home-filter-status" id="home-project-count" aria-live="polite" role="status">6 projets sélectionnés · 14 principaux · 11 autres</p>
           <button type="button" id="project-descriptions" aria-pressed="false" data-collapse="Masquer les descriptions">Afficher les descriptions</button>
         </div>
 
         <!-- Part 1: Main Projects -->
         <div class="home-projects-group" id="main-projects-group">
+          <div class="project-exhibit" aria-hidden="true">
+            <div class="project-frames"></div>
+            <div class="project-caption">
+              <span class="project-position"></span>
+              <span class="project-meter"></span>
+              <span class="project-total"></span>
+              <span class="project-current-name"></span>
+            </div>
+          </div>
           <div class="home-projects-showcase" id="main-projects-list">
             <!-- 1. Dashboard (Featured Flagship 1) -->
             <article class="home-project-card is-flagship" data-project-card data-featured="true" data-categories="harmony-ascend apps-games">
               <a class="home-project-media" href="projects/Dashboard.html" aria-label="Dashboard · Marché des applications" tabindex="-1" aria-hidden="true">
-                <img src="../static/resources/main_page/dashboard.png" alt="Dashboard · Marché des applications" loading="lazy" decoding="async">
+                <img src="../static/resources/main_page/dashboard.webp" alt="Dashboard · Marché des applications" loading="lazy" decoding="async">
               </a>
               <div class="home-project-body">
                 <div class="home-project-meta">
@@ -517,7 +569,7 @@
             <!-- 3. WeakSignal (Featured 3) -->
             <article class="home-project-card" data-project-card data-featured="true" data-categories="engineering ai-science">
               <a class="home-project-media is-contain-light" href="projects/WeakSignal.html" aria-label="Mesure de Signaux Faibles par Amplification à Levier Optique" tabindex="-1" aria-hidden="true">
-                <img src="../static/resources/main_page/signal.png" alt="Mesure de Signaux Faibles par Amplification à Levier Optique" loading="lazy" decoding="async">
+                <img src="../static/resources/main_page/signal.webp" alt="Mesure de Signaux Faibles par Amplification à Levier Optique" loading="lazy" decoding="async">
               </a>
               <div class="home-project-body">
                 <div class="home-project-meta">
@@ -555,7 +607,7 @@
             <!-- 5. QiZhi01 (Featured 5) -->
             <article class="home-project-card" data-project-card data-featured="true" data-categories="harmony-ascend ai-science">
               <a class="home-project-media" href="projects/QiZhi01.html" aria-label="Qizhi01 · Ascend AI Full-Stack" tabindex="-1" aria-hidden="true">
-                <img src="../static/resources/main_page/ascend310.png" alt="Qizhi01 · Ascend AI Full-Stack" loading="lazy" decoding="async">
+                <img src="../static/resources/main_page/ascend310.webp" alt="Qizhi01 · Ascend AI Full-Stack" loading="lazy" decoding="async">
               </a>
               <div class="home-project-body">
                 <div class="home-project-meta">
@@ -573,7 +625,8 @@
 
             <!-- 6. SmartShed (Featured 6) -->
             <article class="home-project-card" data-project-card data-featured="true" data-categories="harmony-ascend engineering">
-              <a class="home-project-media is-contain-light is-logo-pad" href="projects/SmartShed.html" aria-label="SmartShed — Serre Intelligente" tabindex="-1" aria-hidden="true">
+              <a class="home-project-media is-shed" href="projects/SmartShed.html" aria-label="SmartShed — Serre Intelligente" tabindex="-1" aria-hidden="true">
+                <img src="../static/resources/openharmony/smartshed.webp" alt="Illustration de la serre SmartShed" width="800" height="800" loading="lazy" decoding="async">
                 <img src="../static/resources/main_page/openharmony.png" alt="SmartShed — Serre Intelligente" loading="lazy" decoding="async">
               </a>
               <div class="home-project-body">
@@ -612,7 +665,7 @@
             <!-- 8. Biology -->
             <article class="home-project-card" data-project-card data-categories="ai-science">
               <a class="home-project-media is-contain-light" href="projects/Biology.html" aria-label="Projets de biologie" tabindex="-1" aria-hidden="true">
-                <img src="../static/resources/main_page/bio.png" alt="Projets de biologie" loading="lazy" decoding="async">
+                <img src="../static/resources/main_page/bio.webp" alt="Projets de biologie" loading="lazy" decoding="async">
               </a>
               <div class="home-project-body">
                 <div class="home-project-meta">
@@ -631,7 +684,7 @@
             <!-- 9. SPM -->
             <article class="home-project-card" data-project-card data-categories="apps-games">
               <a class="home-project-media" href="projects/SPM.html" aria-label="Sweet Potato Mod" tabindex="-1" aria-hidden="true">
-                <img src="../static/resources/main_page/spm.png" alt="Sweet Potato Mod" loading="lazy" decoding="async">
+                <img src="../static/resources/main_page/spm.webp" alt="Sweet Potato Mod" loading="lazy" decoding="async">
               </a>
               <div class="home-project-body">
                 <div class="home-project-meta">
@@ -669,7 +722,7 @@
             <!-- 11. Difficult Rocket -->
             <article class="home-project-card" data-project-card data-categories="apps-games engineering">
               <a class="home-project-media" href="https://dr.shenjack.top/" target="_blank" rel="noopener" aria-label="Difficult Rocket (Collaboration)" tabindex="-1" aria-hidden="true">
-                <img src="../static/resources/main_page/dr.png" alt="Difficult Rocket (Collaboration)" loading="lazy" decoding="async">
+                <img src="../static/resources/main_page/dr.webp" alt="Difficult Rocket (Collaboration)" loading="lazy" decoding="async">
               </a>
               <div class="home-project-body">
                 <div class="home-project-meta">
@@ -688,7 +741,7 @@
             <!-- 12. Rock Paper Scissors -->
             <article class="home-project-card" data-project-card data-categories="ai-science engineering">
               <a class="home-project-media" href="projects/RockPaperScissors.html" aria-label="Détection Pierre-Papier-Ciseaux" tabindex="-1" aria-hidden="true">
-                <img src="../static/resources/main_page/rps.png" alt="Détection Pierre-Papier-Ciseaux" loading="lazy" decoding="async">
+                <img src="../static/resources/main_page/rps.webp" alt="Détection Pierre-Papier-Ciseaux" loading="lazy" decoding="async">
               </a>
               <div class="home-project-body">
                 <div class="home-project-meta">
@@ -707,7 +760,7 @@
             <!-- 13. TextVideoGen -->
             <article class="home-project-card" data-project-card data-categories="ai-science">
               <a class="home-project-media is-textvideogen" href="projects/TextVideoGen.html" aria-label="TextVideoGen" tabindex="-1" aria-hidden="true">
-                <img src="../static/resources/main_page/textvideogen.png" alt="TextVideoGen" loading="lazy" decoding="async">
+                <img src="../static/resources/main_page/textvideogen.webp" alt="TextVideoGen" loading="lazy" decoding="async">
               </a>
               <div class="home-project-body">
                 <div class="home-project-meta">
@@ -726,7 +779,7 @@
             <!-- 14. YoloSecurityPlatform -->
             <article class="home-project-card" data-project-card data-categories="harmony-ascend ai-science engineering">
               <a class="home-project-media is-security" href="projects/YoloSecurityPlatform.html" aria-label="Plateforme de surveillance IA" tabindex="-1" aria-hidden="true">
-                <img src="../static/resources/main_page/security.png" alt="Plateforme de surveillance IA" loading="lazy" decoding="async">
+                <img src="../static/resources/main_page/security.webp" alt="Plateforme de surveillance IA" loading="lazy" decoding="async">
               </a>
               <div class="home-project-body">
                 <div class="home-project-meta">
@@ -1073,7 +1126,7 @@
           <div class="home-life-pair">
             <a class="home-life-feature" href="life/piano.html" data-reveal>
               <div class="home-life-visual">
-                <img src="../static/resources/main_page/piano.png" alt="Piano" loading="lazy" decoding="async">
+                <img src="../static/resources/main_page/piano.webp" alt="Piano" loading="lazy" decoding="async">
               </div>
               <div class="home-life-copy">
                 <div class="home-life-heading-row">
@@ -1085,7 +1138,7 @@
             </a>
             <a class="home-life-feature" href="life/books.html" data-reveal>
               <div class="home-life-visual">
-                <img src="../static/resources/main_page/books.png" alt="Liste de livres" loading="lazy" decoding="async">
+                <img src="../static/resources/main_page/books.webp" alt="Liste de livres" loading="lazy" decoding="async">
               </div>
               <div class="home-life-copy">
                 <div class="home-life-heading-row">

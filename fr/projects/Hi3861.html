@@ -3,17 +3,51 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Hi3861 | Ray Chen</title>
+  <title>Hi3861 · Projets embarqués sous OpenHarmony | Ray Chen</title>
   <meta name="description" content="Quatre projets OpenHarmony sur la carte Hi3861 présentent les feux de circulation, les LED colorées, la surveillance de l’environnement et les commandes AT.">
   <meta name="keywords" content="Hi3861, OpenHarmony, développement embarqué, HarmonyOS, GPIO, PWM, I2C, ADC, capteurs, feux tricolores, surveillance environnementale, IoT, Internet des objets, Ray Chen">
   <!-- site-meta -->
   <meta name="author" content="Ray Chen">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <meta name="googlebot" content="index, follow, max-image-preview:large">
-  <meta name="application-name" content="Ray Chen's Website">
+  <meta name="application-name" content="Portfolio de Ray Chen">
   <meta name="theme-color" content="#090a0b">
   <meta name="color-scheme" content="dark">
   <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+  <script>addEventListener('pagereveal', function revealRoute(event) {
+    const transition = event.viewTransition;
+    if (!transition) return;
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    const page = url => new URL(url).pathname.replace(/^\/(en|fr)\//, '/').replace(/\/index\.html$/, '/');
+    const to = page(location.href);
+    function skip() {
+        // Skipping before the snapshot intentionally rejects ready, not finished.
+        transition.ready.catch(error => {
+            if (error.name !== 'AbortError') throw error;
+        });
+        transition.skipTransition();
+    }
+    // A deep article link can still be positioning its sticky chapter bar.
+    // Let the browser expose the actual target and its controls immediately.
+    if (motion.matches || (location.hash && to !== '/')) {
+        skip();
+        return;
+    }
+    const activation = window.navigation?.activation;
+    if (!activation?.from?.url) return;
+    const from = page(activation.from.url);
+    const root = document.documentElement;
+    if (from === to) root.dataset.route = 'translate';
+    else if (to === '/') root.dataset.route = 'return';
+    else if (from === '/') root.dataset.route = 'enter';
+    else root.dataset.route = activation.from.index > activation.entry.index ? 'previous' : 'next';
+    const update = () => { if (motion.matches) skip(); };
+    motion.addEventListener('change', update);
+    transition.finished.then(() => {
+        motion.removeEventListener('change', update);
+        delete root.dataset.route;
+    });
+});</script>
 
   <link rel="canonical" href="https://rayawa.top/fr/projects/Hi3861.html">
   <link rel="alternate" hreflang="zh-CN" href="https://rayawa.top/projects/Hi3861.html">
@@ -23,32 +57,34 @@
   <link rel="icon" type="image/png" sizes="96x96" href="/static/resources/icons/ray.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/static/resources/icons/apple-touch-icon.png">
 
-  <meta property="og:type" content="website">
-  <meta property="og:site_name" content="Ray Chen's Website">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Portfolio de Ray Chen">
   <meta property="og:locale" content="fr_FR">
   <meta property="og:locale:alternate" content="zh_CN">
   <meta property="og:locale:alternate" content="en_US">
   <meta property="og:url" content="https://rayawa.top/fr/projects/Hi3861.html">
-  <meta property="og:title" content="Hi3861 | Ray Chen">
+  <meta property="og:title" content="Hi3861 · Projets embarqués sous OpenHarmony | Ray Chen">
   <meta property="og:description" content="Quatre projets OpenHarmony sur la carte Hi3861 présentent les feux de circulation, les LED colorées, la surveillance de l’environnement et les commandes AT.">
   <meta property="og:image" content="https://rayawa.top/static/resources/social/fr/Hi3861.jpg">
   <meta property="og:image:secure_url" content="https://rayawa.top/static/resources/social/fr/Hi3861.jpg">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Hi3861 — Logo OpenHarmony">
+  <meta property="og:image:alt" content="Hi3861 · Projets embarqués sous OpenHarmony — Logo OpenHarmony">
+  <meta property="article:author" content="https://rayawa.top/fr/">
+  <meta property="article:section" content="Études de cas">
 
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@Rayawa">
   <meta name="twitter:creator" content="@Rayawa">
   <meta name="twitter:url" content="https://rayawa.top/fr/projects/Hi3861.html">
-  <meta name="twitter:title" content="Hi3861 | Ray Chen">
+  <meta name="twitter:title" content="Hi3861 · Projets embarqués sous OpenHarmony | Ray Chen">
   <meta name="twitter:description" content="Quatre projets OpenHarmony sur la carte Hi3861 présentent les feux de circulation, les LED colorées, la surveillance de l’environnement et les commandes AT.">
   <meta name="twitter:image" content="https://rayawa.top/static/resources/social/fr/Hi3861.jpg">
-  <meta name="twitter:image:alt" content="Hi3861 — Logo OpenHarmony">
+  <meta name="twitter:image:alt" content="Hi3861 · Projets embarqués sous OpenHarmony — Logo OpenHarmony">
 
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"WebPage","@id":"https://rayawa.top/fr/projects/Hi3861.html#webpage","url":"https://rayawa.top/fr/projects/Hi3861.html","name":"Hi3861 | Ray Chen","description":"Quatre projets OpenHarmony sur la carte Hi3861 présentent les feux de circulation, les LED colorées, la surveillance de l’environnement et les commandes AT.","inLanguage":"fr","isPartOf":{"@type":"WebSite","@id":"https://rayawa.top/#website","name":"Ray Chen's Website","url":"https://rayawa.top/"},"author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://rayawa.top/static/resources/social/fr/Hi3861.jpg","width":1200,"height":630,"caption":"Hi3861 — Logo OpenHarmony"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Accueil","item":"https://rayawa.top/fr/"},{"@type":"ListItem","position":2,"name":"Hi3861","item":"https://rayawa.top/fr/projects/Hi3861.html"}]}}
+  {"@context":"https://schema.org","@type":"WebPage","@id":"https://rayawa.top/fr/projects/Hi3861.html#webpage","url":"https://rayawa.top/fr/projects/Hi3861.html","name":"Hi3861 · Projets embarqués sous OpenHarmony | Ray Chen","description":"Quatre projets OpenHarmony sur la carte Hi3861 présentent les feux de circulation, les LED colorées, la surveillance de l’environnement et les commandes AT.","inLanguage":"fr","isPartOf":{"@type":"WebSite","@id":"https://rayawa.top/#website","name":"Ray Chen's Website","url":"https://rayawa.top/"},"author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://rayawa.top/static/resources/social/fr/Hi3861.jpg","width":1200,"height":630,"encodingFormat":"image/jpeg","caption":"Hi3861 · Projets embarqués sous OpenHarmony — Logo OpenHarmony"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Accueil","item":"https://rayawa.top/fr/"},{"@type":"ListItem","position":2,"name":"Hi3861 · Projets embarqués sous OpenHarmony","item":"https://rayawa.top/fr/projects/Hi3861.html"}]},"mainEntity":{"@type":"TechArticle","headline":"Hi3861 · Projets embarqués sous OpenHarmony","image":"https://rayawa.top/static/resources/social/fr/Hi3861.jpg","description":"Quatre projets OpenHarmony sur la carte Hi3861 présentent les feux de circulation, les LED colorées, la surveillance de l’environnement et les commandes AT.","author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"inLanguage":"fr","mainEntityOfPage":"https://rayawa.top/fr/projects/Hi3861.html"}}
   </script>
   <!-- /site-meta -->
 
@@ -127,7 +163,18 @@
       <article><h3>Comment le consulter</h3><p>Choisir une carte en suivant l’ordre des modules de cette page, vérifier le brochage et les périphériques, puis ouvrir le README correspondant pour l’arborescence des sources et les étapes de compilation. Une page de lecture du README complet est également fournie ; reproduire les résultats physiques exige la carte et les composants correspondants.</p></article>
       </div>
     </section>
-    <section class="hi-panel">
+    <nav class="pe-toc" aria-label="Navigation par chapitre">
+      <div class="pe-toc-inner">
+        <a class="pe-toc-pill" href="#modules">Structure</a>
+        <a class="pe-toc-pill" href="#mod-1"><b>01</b> Feu tricolore</a>
+        <a class="pe-toc-pill" href="#mod-2"><b>02</b> Éclairage RVB</a>
+        <a class="pe-toc-pill" href="#mod-3"><b>03</b> Environnement</a>
+        <a class="pe-toc-pill" href="#mod-4"><b>04</b> Commandes AT</a>
+        <a class="pe-toc-pill" href="#build">Compilation</a>
+      </div>
+    </nav>
+
+    <section class="hi-panel" id="modules" data-reading-anchor>
       <div class="hi-panel-head">
         <h2>Structure du projet</h2>
         <p>Organisation modulaire.</p>
@@ -141,7 +188,7 @@ environment
 at_command</pre>
     </section>
 
-    <section class="hi-module hi-module-traffic">
+    <section class="hi-module hi-module-traffic" id="mod-1" data-reading-anchor>
       <div class="hi-module-head">
         <span class="hi-module-index">01</span>
         <div>
@@ -165,7 +212,7 @@ at_command</pre>
       </article>
     </section>
 
-    <section class="hi-module hi-module-colorful">
+    <section class="hi-module hi-module-colorful" id="mod-2" data-reading-anchor>
       <div class="hi-module-head">
         <span class="hi-module-index">02</span>
         <div>
@@ -189,7 +236,7 @@ at_command</pre>
       </article>
     </section>
 
-    <section class="hi-module hi-module-environment">
+    <section class="hi-module hi-module-environment" id="mod-3" data-reading-anchor>
       <div class="hi-module-head">
         <span class="hi-module-index">03</span>
         <div>
@@ -213,7 +260,7 @@ at_command</pre>
       </article>
     </section>
 
-    <section class="hi-module hi-module-at">
+    <section class="hi-module hi-module-at" id="mod-4" data-reading-anchor>
       <div class="hi-module-head">
         <span class="hi-module-index">04</span>
         <div>
@@ -233,7 +280,7 @@ at_command</pre>
       </div>
     </section>
 
-    <section class="hi-panel hi-panel-double">
+    <section class="hi-panel hi-panel-double" id="build" data-reading-anchor>
       <article class="hi-card">
         <h2>Flux de compilation</h2>
         <div><ol><li>Sélection du module</li><li>Sélection du fichier</li><li>hb build</li><li>Flash HiBurn</li><li>Vérification série</li></ol></div>
@@ -260,5 +307,6 @@ at_command</pre>
 <script src="/static/js/footer.js"></script>
   <script src="/static/vendor/particles.js/particles.min.js"></script>
 <script src="/static/js/common.js?v=20261226"></script>
+  <script src="/static/js/chapters.js"></script>
 </body>
 </html>

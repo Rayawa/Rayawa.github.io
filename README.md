@@ -126,9 +126,9 @@ Rayawa.github.io/
     │   ├── app-projects.css        # ElvaCos, Loci, and ComplexSweeper showcase styles
     │   ├── markdown-page.css       # Markdown rendering page styles
     │   ├── home.css                # Homepage
+    │   ├── work.css                # Project index, artwork and grid view
     │   ├── portfolio.css           # Shared inner page theme
     │   ├── project-editorial.css   # Project articles
-    │   ├── index.css               # Earlier homepage styles
     │   ├── 404.css                 # 404 page styles
     │   ├── ascend310.css           # Ascend project styles
     │   ├── astracar.css            # AstraPlusCar project styles
@@ -150,7 +150,8 @@ Rayawa.github.io/
     │   ├── footer.js               # Footer injection
     │   ├── index.js                # Opening, contact form and photography
     │   ├── home.js                 # Profile, project filters and gallery
-    │   ├── project-editorial.js    # Chapter index and interactive views
+    │   ├── chapters.js             # Sticky article index and compact chapter picker
+    │   ├── project-editorial.js    # Interactive project views
     │   ├── gene.js                 # Genetic engineering interactive lab logic
     │   ├── xxh.js                  # XXH test logic
     │   ├── signal-lightbox.js      # Signal project lightbox (keyboard/previous/next)

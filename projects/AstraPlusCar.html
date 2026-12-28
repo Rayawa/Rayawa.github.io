@@ -3,17 +3,51 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>AstraPlus智能小车 | Ray Chen</title>
-  <meta name="description" content="AstraPlusCar 将昇腾计算板、深度相机、激光雷达和鸿蒙控制端组合成室内移动机器人。查看实车、704 办公室三维重建、导航模式与安全机制。">
+  <title>AstraPlus 智能小车与室内建图 | Ray Chen</title>
+  <meta name="description" content="AstraPlusCar 是一辆由 HarmonyOS 终端控制的室内移动机器人。查看实车、RGB-D 相机与激光雷达配置，探索 704 办公室的三维重建和二维地图。">
   <meta name="keywords" content="AstraPlusCar, 智能小车, 室内移动机器人, Orange Pi AI Pro, Ascend, RGB-D, Astra Plus, HarmonyOS, 704SDI, Ray Chen, Rayawa">
   <!-- site-meta -->
   <meta name="author" content="Ray Chen">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <meta name="googlebot" content="index, follow, max-image-preview:large">
-  <meta name="application-name" content="Ray Chen's Website">
+  <meta name="application-name" content="Ray Chen 的个人网站">
   <meta name="theme-color" content="#090a0b">
   <meta name="color-scheme" content="dark">
   <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+  <script>addEventListener('pagereveal', function revealRoute(event) {
+    const transition = event.viewTransition;
+    if (!transition) return;
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    const page = url => new URL(url).pathname.replace(/^\/(en|fr)\//, '/').replace(/\/index\.html$/, '/');
+    const to = page(location.href);
+    function skip() {
+        // Skipping before the snapshot intentionally rejects ready, not finished.
+        transition.ready.catch(error => {
+            if (error.name !== 'AbortError') throw error;
+        });
+        transition.skipTransition();
+    }
+    // A deep article link can still be positioning its sticky chapter bar.
+    // Let the browser expose the actual target and its controls immediately.
+    if (motion.matches || (location.hash && to !== '/')) {
+        skip();
+        return;
+    }
+    const activation = window.navigation?.activation;
+    if (!activation?.from?.url) return;
+    const from = page(activation.from.url);
+    const root = document.documentElement;
+    if (from === to) root.dataset.route = 'translate';
+    else if (to === '/') root.dataset.route = 'return';
+    else if (from === '/') root.dataset.route = 'enter';
+    else root.dataset.route = activation.from.index > activation.entry.index ? 'previous' : 'next';
+    const update = () => { if (motion.matches) skip(); };
+    motion.addEventListener('change', update);
+    transition.finished.then(() => {
+        motion.removeEventListener('change', update);
+        delete root.dataset.route;
+    });
+});</script>
 
   <link rel="canonical" href="https://rayawa.top/projects/AstraPlusCar.html">
   <link rel="alternate" hreflang="zh-CN" href="https://rayawa.top/projects/AstraPlusCar.html">
@@ -24,33 +58,33 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/static/resources/icons/apple-touch-icon.png">
 
   <meta property="og:type" content="article">
-  <meta property="og:site_name" content="Ray Chen's Website">
+  <meta property="og:site_name" content="Ray Chen 的个人网站">
   <meta property="og:locale" content="zh_CN">
   <meta property="og:locale:alternate" content="en_US">
   <meta property="og:locale:alternate" content="fr_FR">
   <meta property="og:url" content="https://rayawa.top/projects/AstraPlusCar.html">
-  <meta property="og:title" content="AstraPlus智能小车 | Ray Chen">
-  <meta property="og:description" content="AstraPlusCar 将昇腾计算板、深度相机、激光雷达和鸿蒙控制端组合成室内移动机器人。查看实车、704 办公室三维重建、导航模式与安全机制。">
+  <meta property="og:title" content="AstraPlus 智能小车与室内建图 | Ray Chen">
+  <meta property="og:description" content="AstraPlusCar 是一辆由 HarmonyOS 终端控制的室内移动机器人。查看实车、RGB-D 相机与激光雷达配置，探索 704 办公室的三维重建和二维地图。">
   <meta property="og:image" content="https://rayawa.top/static/resources/social/zh/AstraPlusCar.jpg">
   <meta property="og:image:secure_url" content="https://rayawa.top/static/resources/social/zh/AstraPlusCar.jpg">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="AstraPlus智能小车 — 装有摄像头和传感器的小车实物">
+  <meta property="og:image:alt" content="AstraPlus 智能小车与室内建图 — 装有摄像头和传感器的小车实物">
   <meta property="article:author" content="https://rayawa.top/">
-  <meta property="article:section" content="项目">
+  <meta property="article:section" content="项目记录">
 
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@Rayawa">
   <meta name="twitter:creator" content="@Rayawa">
   <meta name="twitter:url" content="https://rayawa.top/projects/AstraPlusCar.html">
-  <meta name="twitter:title" content="AstraPlus智能小车 | Ray Chen">
-  <meta name="twitter:description" content="AstraPlusCar 将昇腾计算板、深度相机、激光雷达和鸿蒙控制端组合成室内移动机器人。查看实车、704 办公室三维重建、导航模式与安全机制。">
+  <meta name="twitter:title" content="AstraPlus 智能小车与室内建图 | Ray Chen">
+  <meta name="twitter:description" content="AstraPlusCar 是一辆由 HarmonyOS 终端控制的室内移动机器人。查看实车、RGB-D 相机与激光雷达配置，探索 704 办公室的三维重建和二维地图。">
   <meta name="twitter:image" content="https://rayawa.top/static/resources/social/zh/AstraPlusCar.jpg">
-  <meta name="twitter:image:alt" content="AstraPlus智能小车 — 装有摄像头和传感器的小车实物">
+  <meta name="twitter:image:alt" content="AstraPlus 智能小车与室内建图 — 装有摄像头和传感器的小车实物">
 
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"WebPage","@id":"https://rayawa.top/projects/AstraPlusCar.html#webpage","url":"https://rayawa.top/projects/AstraPlusCar.html","name":"AstraPlus智能小车 | Ray Chen","description":"AstraPlusCar 将昇腾计算板、深度相机、激光雷达和鸿蒙控制端组合成室内移动机器人。查看实车、704 办公室三维重建、导航模式与安全机制。","inLanguage":"zh-CN","isPartOf":{"@type":"WebSite","@id":"https://rayawa.top/#website","name":"Ray Chen's Website","url":"https://rayawa.top/"},"author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://rayawa.top/static/resources/social/zh/AstraPlusCar.jpg","width":1200,"height":630,"caption":"AstraPlus智能小车 — 装有摄像头和传感器的小车实物"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://rayawa.top/"},{"@type":"ListItem","position":2,"name":"AstraPlus智能小车","item":"https://rayawa.top/projects/AstraPlusCar.html"}]},"mainEntity":{"@type":"TechArticle","headline":"AstraPlus智能小车","image":"https://rayawa.top/static/resources/social/zh/AstraPlusCar.jpg","author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"inLanguage":"zh-CN","mainEntityOfPage":"https://rayawa.top/projects/AstraPlusCar.html"}}
+  {"@context":"https://schema.org","@type":"WebPage","@id":"https://rayawa.top/projects/AstraPlusCar.html#webpage","url":"https://rayawa.top/projects/AstraPlusCar.html","name":"AstraPlus 智能小车与室内建图 | Ray Chen","description":"AstraPlusCar 是一辆由 HarmonyOS 终端控制的室内移动机器人。查看实车、RGB-D 相机与激光雷达配置，探索 704 办公室的三维重建和二维地图。","inLanguage":"zh-CN","isPartOf":{"@type":"WebSite","@id":"https://rayawa.top/#website","name":"Ray Chen's Website","url":"https://rayawa.top/"},"author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://rayawa.top/static/resources/social/zh/AstraPlusCar.jpg","width":1200,"height":630,"encodingFormat":"image/jpeg","caption":"AstraPlus 智能小车与室内建图 — 装有摄像头和传感器的小车实物"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://rayawa.top/"},{"@type":"ListItem","position":2,"name":"AstraPlus 智能小车与室内建图","item":"https://rayawa.top/projects/AstraPlusCar.html"}]},"mainEntity":{"@type":"TechArticle","headline":"AstraPlus 智能小车与室内建图","image":"https://rayawa.top/static/resources/social/zh/AstraPlusCar.jpg","description":"AstraPlusCar 是一辆由 HarmonyOS 终端控制的室内移动机器人。查看实车、RGB-D 相机与激光雷达配置，探索 704 办公室的三维重建和二维地图。","author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"inLanguage":"zh-CN","mainEntityOfPage":"https://rayawa.top/projects/AstraPlusCar.html"}}
   </script>
   <!-- /site-meta -->
 
@@ -132,7 +166,7 @@
       </div>
     </nav>
 
-    <section class="pe-section" id="office-scan">
+    <section class="pe-section" id="office-scan" data-reading-anchor>
       <div class="pe-section-head">
         <h2>01 · 实景成果：704 办公室 3D 重建与 2D 地图</h2>
         <p class="pe-section-intro">上面那张实车照片拍的地方，就是下面这座三维场景。借助建图模式的 SSH <code>scan</code> 流程，我们用 Astra Plus 与激光雷达对 704 办公室做了 12 轮高低位扫描（<code>s1</code>–<code>s12</code>），经 RGB-D 里程计与 2.7 cm TSDF 体素融合，以 <strong>1.81–1.97 cm</strong> 的局部配准 RMSE 拼合出交互式 <code>704SDI</code> 场景，并自动投影为 5 cm 分辨率的候选占据栅格地图（<code>704sdi-final-v1</code>，194×138 栅格）。</p>
@@ -190,7 +224,7 @@
       </aside>
     </section>
 
-    <section class="pe-section" id="modes">
+    <section class="pe-section" id="modes" data-reading-anchor>
       <div class="pe-section-head">
         <h2>02 · 五种模式：从远程探查到室内自主服务</h2>
         <p class="pe-section-intro">一套底盘与两套软件仓库，支撑五种清晰分工的室内工作模式。每张卡片明确标出当前真实进度与下一阶段边界——不把仿真演示写成实车已验收，也不把规划能力混同为现成功能。</p>
@@ -244,7 +278,7 @@
       </div>
     </section>
 
-    <section class="pe-section" id="hardware">
+    <section class="pe-section" id="hardware" data-reading-anchor>
       <div class="pe-section-head">
         <h2>03 · 硬件平台与三层系统架构</h2>
         <p class="pe-section-intro">整个系统零云端依赖，按「应用交互层—通信协同层—车端执行层」三层解耦，代码分布在 <code>AstraPlusCar-device</code> 与 <code>AstraPlusCar-HarmonyOS</code> 两个独立仓库中。除离线测绘保留 SSH <code>scan</code> 外，所有移动端联动全部收口在单一入口 <code>python3 main.py --mode=phone</code>。</p>
@@ -259,7 +293,7 @@
       </div>
 
       <div class="pe-table-wrap">
-        <table class="pe-table">
+        <table class="pe-table" data-stack>
           <thead>
             <tr>
               <th>子系统</th>
@@ -314,7 +348,7 @@
       </aside>
     </section>
 
-    <section class="pe-section" id="vehicle-stack">
+    <section class="pe-section" id="vehicle-stack" data-reading-anchor>
       <div class="pe-section-head">
         <h2>04 · 车端算法：无 ROS2 的轻量化自主引擎</h2>
         <p class="pe-section-intro">为了在资源受限的边缘开发板上摆脱重型中间件开销与多脚本抢占问题，车端用一套纯 Python 统一主程序串联了硬件仲裁、雷达定位、路径规划、动态避障与目标检测。</p>
@@ -340,7 +374,7 @@
       </div>
     </section>
 
-    <section class="pe-section" id="harmonyos">
+    <section class="pe-section" id="harmonyos" data-reading-anchor>
       <div class="pe-section-head">
         <h2>05 · HarmonyOS 控制端与纵深安全防线</h2>
         <p class="pe-section-intro">移动端 <strong>Astra Plus Drive</strong> 基于 HarmonyOS 6（API 23）、ArkTS、ArkUI 与 HDS Design System 原生构建，在单手竖屏操控、横屏双摇杆沉浸监看与严密失效保护之间取得平衡。</p>
@@ -372,7 +406,7 @@
       </div>
     </section>
 
-    <section class="pe-section" id="milestones">
+    <section class="pe-section" id="milestones" data-reading-anchor>
       <div class="pe-section-head">
         <h2>06 · 关键难点攻关、实测数据与演进路线</h2>
         <p class="pe-section-intro">汇总开发与实测中遇到的问题、已验证的数据边界，以及后续实车验收与演进方向。</p>
@@ -456,5 +490,6 @@
   <script src="/static/js/project-editorial.js"></script>
   <script src="/static/vendor/particles.js/particles.min.js"></script>
   <script src="/static/js/common.js?v=20261226"></script>
+  <script src="/static/js/chapters.js"></script>
 </body>
 </html>
