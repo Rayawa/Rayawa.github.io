@@ -36,26 +36,40 @@ async function check(browser) {
             assert.deepEqual([...fonts].sort(), expected, file || '/');
         }
 
-        // Hold the body font in flight. A reader can open the project index
-        // before it arrives. Check both success and failure.
-        for (const fails of [false, true]) {
+        // Hold the body font in flight. Both the first wheel turn and
+        // native links must work before the font succeeds or fails.
+        for (const mode of ['wheel', 'link', 'failure']) {
+            const wheel = mode === 'wheel';
+            await page.emulateMedia({reducedMotion: wheel ? 'no-preference' : 'reduce'});
             const gate = new Promise(resolve => { release = resolve; });
             const font = '**/chinese-fonts/home-text-sc.woff2*';
             await page.route(font, async route => {
                 await gate;
-                if (fails) await route.abort('failed');
+                if (mode === 'failure') await route.abort('failed');
                 else await route.fallback();
             });
             const pending = page.waitForRequest(font);
-            await page.goto(site + '?test=' + fails, {waitUntil: 'domcontentloaded'});
+            await page.goto(site + '?test=' + mode, {waitUntil: 'domcontentloaded'});
             await pending;
-            await page.click('.home-nav-links a[href="#projects"]');
+            if (wheel) {
+                await page.mouse.move(120, 400);
+                await page.mouse.wheel(0, 120);
+                await page.waitForFunction(() => Math.abs(scrollY - innerHeight) <= 1);
+            } else {
+                await page.click('.home-nav-links a[href="#projects"]');
+            }
             await page.waitForFunction(() => !document.body.classList.contains('fonts-loading'));
             release();
             await loaded(page);
             await page.unroute(font);
-            await page.waitForFunction(() => Math.abs(document.querySelector('#projects').getBoundingClientRect().top) <= 2);
-            assert.equal(await page.locator('.home-nav-links [aria-current]').getAttribute('href'), '#projects');
+            await page.waitForFunction(id => Math.abs(document.getElementById(id).getBoundingClientRect().top) <= 2,
+                wheel ? 'overview' : 'projects');
+            if (wheel) {
+                await page.mouse.wheel(0, -120);
+                await page.waitForFunction(() => scrollY < 2);
+            } else {
+                assert.equal(await page.locator('.home-nav-links [aria-current]').getAttribute('href'), '#projects');
+            }
         }
         assert.deepEqual(errors, []);
     } finally {

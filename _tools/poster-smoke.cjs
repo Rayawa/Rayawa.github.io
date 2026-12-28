@@ -72,7 +72,8 @@ async function inspect() {
     if (innerWidth >= 1024 && innerHeight >= 600) {
         check(Math.abs(profile.height - innerHeight) <= 2, 'profile height ' + profile.height);
     }
-    for (const el of document.querySelectorAll('#overview .profile-step, #overview .home-metric, #overview .profile-intro, #overview .home-portrait')) {
+    const components = '.profile-step, .home-metric, .profile-intro, .tagline-pair, .home-portrait';
+    for (const el of document.getElementById('overview').querySelectorAll(components)) {
         check(box(el).bottom <= profile.bottom + 1 && el.scrollWidth <= el.clientWidth + 2, 'profile clipping ' + el.className);
     }
     return issues;

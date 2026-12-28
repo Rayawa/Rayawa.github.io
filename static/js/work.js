@@ -99,7 +99,7 @@ function initProjectBrowser({ byId, language, motion, view }) {
         function track() {
             frame = 0;
             // Never change the target of a focused preview link on scroll.
-            if (!showing.length || preview.contains(document.activeElement)) return;
+            if (!showing.length || scrollY <= 0 || preview.contains(document.activeElement)) return;
             const focused = showing.find(({card}) => {
                 if (!card.contains(document.activeElement)) return false;
                 const bounds = card.getBoundingClientRect();
@@ -219,10 +219,16 @@ function initProjectBrowser({ byId, language, motion, view }) {
             picker.hidden = !compact;
             if (restore) focusFilter();
         }
-        if (window.ResizeObserver) new ResizeObserver(measure).observe(rail);
-        else addEventListener('resize', measure);
-        // Web fonts can change the width of labels without changing the rail.
-        document.fonts.addEventListener('loadingdone', measure);
+        // A font swap can change a label's width without resizing the rail.
+        // Observe the labels too, so skipped content waits for its first layout.
+        if (window.ResizeObserver) {
+            const sizes = new ResizeObserver(measure);
+            for (const item of [rail, ...tabs]) sizes.observe(item);
+        } else {
+            addEventListener('resize', measure);
+            document.fonts.addEventListener('loadingdone', measure);
+            requestAnimationFrame(measure);
+        }
         const labels = {
             zh: {
                 featured: `当前展示 ${featuredCount} 项代表作品，可切换全部 ${projects.length} 项主要项目与 ${archiveCount} 项课程创作`,
@@ -318,7 +324,6 @@ function initProjectBrowser({ byId, language, motion, view }) {
             byId('projects').scrollIntoView({ behavior: motion.matches ? 'instant' : 'smooth' });
         });
         apply(tabs.some(button => button.dataset.projectTab === view.tab) ? view.tab : 'all');
-        if (!window.ResizeObserver) requestAnimationFrame(measure);
     }
 
     initProjectTabs();

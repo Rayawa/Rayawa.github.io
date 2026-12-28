@@ -6,6 +6,7 @@
 - 在 [GUI Challenges 轮播](https://gui-challenges.web.app/carousel/dist/)点选第二张缩略图，检查图片位置、选中态和键盘焦点，对照 [carousel.js](https://github.com/argyleink/gui-challenges/blob/main/carousel/carousel.js)。本站把上下方向键映射到缩略图实际所在行，适应手机横排与桌面双列。图注和序号跟随选图，纵向手势可以继续阅读。
 - 参考 [VitePress 的文档](https://vitepress.dev/guide/markdown)及其 [outline.ts](https://github.com/vuejs/vitepress/blob/main/src/client/theme-default/composables/outline.ts) 处理目录偏移的做法，对照 [Starlight 文档](https://starlight.astro.build/guides/authoring-content/)及其[移动目录组件](https://github.com/withastro/starlight/blob/main/packages/starlight/src/components/MobileTableOfContents.astro)。长篇自述在手机上提供四个直达链接。开发手册在 HTML 内列出六个章节，以样式预留目录高度，脚本可用时再测量实际遮挡范围。
 - 按照 [Chrome 跨文档转场说明](https://developer.chrome.com/docs/web-platform/view-transitions/cross-document)检查两端是否及时声明转场。延迟外部样式复现了进入详情页时浏览器跳过转场的现象。把偏好判断和声明提前到 HTML 头部，保留锚点直达及减弱动画时的原生导航。
+- 参照 [web.dev 关于跳过屏外内容排版的说明](https://web.dev/articles/content-visibility)，在首屏跳过导航索引对远处标题的测量。项目分类同时观察按钮和容器的宽度，避免在字体加载回调里强制计算整片项目区的布局。
 
 ## 延续的版式与交互参考
 

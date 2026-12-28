@@ -129,7 +129,53 @@ async function check(browser) {
     }
 }
 
+// A fragment in the address bar can be many screens behind the reader.
+// Return to the link that was tapped, even when it is not a project.
+async function returnToSource(browser) {
+    const context = await localContext(browser, {
+        viewport: {width: 390, height: 844}, hasTouch: true, reducedMotion: 'reduce'
+    });
+    try {
+        const page = await context.newPage();
+        page.setDefaultTimeout(12000);
+        async function ready() {
+            await page.waitForSelector('body.home-ready');
+            await page.evaluate(async () => {
+                await document.fonts.ready;
+                for (let i = 0; i < 3; i++) await new Promise(requestAnimationFrame);
+            });
+        }
+        for (const locale of ['', 'en/', 'fr/']) {
+            const entry = site + locale + '#overview';
+            await page.goto(entry);
+            await ready();
+            const links = ['.home-star-link'];
+            if (!locale) links.push('.home-life-feature[href$="piano.html"]',
+                '.home-life-feature[href$="books.html"]', 'footer a[href$="thanks.html"]');
+            for (const selector of links) {
+                const link = page.locator(selector);
+                await link.evaluate(a => a.scrollIntoView({block: 'center', behavior: 'instant'}));
+                const before = await link.boundingBox();
+                const url = await link.evaluate(a => a.href);
+                // At 20 px from the centre, the tap is just outside the visible star.
+                const dx = selector === '.home-star-link' ? 20 : 0;
+                await page.touchscreen.tap(before.x + before.width / 2 + dx, before.y + before.height / 2);
+                await page.waitForURL(url);
+                await page.goBack();
+                await page.waitForURL(entry);
+                await ready();
+                const after = await link.boundingBox();
+                assert.ok(Math.abs(after.y - before.y) <= 3,
+                    locale + selector + ' returned at ' + after.y + ' instead of ' + before.y);
+            }
+        }
+    } finally {
+        await context.close();
+    }
+}
+
 runChecks(async (browser, engine) => {
     await check(browser);
+    await returnToSource(browser);
     console.log(engine, 'navigation passed');
 }).catch(error => { console.error(error); process.exitCode = 1; });

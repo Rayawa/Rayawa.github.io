@@ -135,6 +135,12 @@ async function check(browser, engine) {
             await page.setViewportSize({width: 1440, height: 900});
             await page.waitForFunction(() => document.activeElement?.dataset.projectTab === 'featured');
             assert.equal(await selected.getAttribute('aria-pressed'), 'true');
+            // A wider label can overflow the same rail without a window resize.
+            const wideLabels = await page.addStyleTag({content: '.home-filter-btn { font-size: 3rem; }'});
+            await page.waitForFunction(() => document.activeElement === document.querySelector('.project-picker select'));
+            assert.equal(await page.locator('.project-picker select').inputValue(), 'featured');
+            await wideLabels.evaluate(el => el.remove());
+            await page.waitForFunction(() => document.activeElement?.dataset.projectTab === 'featured');
         }
         assert.deepEqual(errors, []);
         console.log(engine, count, 'filter/layout states and', previews, 'previews passed');

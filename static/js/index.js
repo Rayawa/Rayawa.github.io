@@ -188,4 +188,5 @@ function initHeroParallax() {
 
 initHeroParallax();
 initContactForm();
-initParticleMotion(initParticlePointerFollow);
+initParticleMotion(initParticlePointerFollow,
+    document.querySelectorAll('main > .home-page:not(.home-welcome), .footer'));

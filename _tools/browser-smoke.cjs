@@ -26,8 +26,14 @@ async function check(browser, reduced) {
         await page.goto(site);
         await page.waitForSelector('#home.is-stage-entered');
         assert.equal(await page.locator('#loadingScreen').count(), 0);
-        if (!reduced) await page.waitForSelector('#particles-js canvas');
-        assert.equal(await page.locator('#particles-js canvas').count(), reduced ? 0 : 1);
+        await page.waitForSelector('body.home-ready:not(.fonts-loading)');
+        // The first poster is opaque. A chapter starts the canvas only when
+        // a reader reaches it and has not requested reduced motion.
+        const canvas = page.locator('#particles-js canvas');
+        assert.equal(await canvas.count(), 0);
+        await page.evaluate(() => document.getElementById('overview').scrollIntoView({behavior: 'instant'}));
+        if (!reduced) await canvas.waitFor();
+        assert.equal(await canvas.count(), reduced ? 0 : 1);
         // Change the OS preference live without reloading. A hidden canvas alone
         // does not establish that the drawing loop has stopped.
         await page.emulateMedia({ reducedMotion: 'no-preference' });
@@ -40,7 +46,19 @@ async function check(browser, reduced) {
         assert.equal(await frame(), paused);
         await page.emulateMedia({ reducedMotion: 'no-preference' });
         await page.waitForFunction(previous => window.pJSDom[0].pJS.fn.drawAnimFrame !== previous, paused);
-        assert.equal(await page.locator('#particles-js canvas').count(), 1);
+        for (const id of ['pillars', 'bridge-projects', 'bridge-gallery', 'home']) {
+            await page.evaluate(id => document.getElementById(id).scrollIntoView({behavior: 'instant'}), id);
+            await page.waitForFunction(id => Math.abs(document.getElementById(id).getBoundingClientRect().top) <= 1, id);
+            await page.waitForTimeout(180);
+            const stopped = await frame();
+            await page.waitForTimeout(170);
+            assert.equal(await frame(), stopped, id + ' should pause the obscured canvas');
+            if (id !== 'home') {
+                await page.evaluate(() => document.getElementById('projects').scrollIntoView({behavior: 'instant'}));
+                await page.waitForFunction(previous => window.pJSDom[0].pJS.fn.drawAnimFrame !== previous, stopped);
+            }
+        }
+        assert.equal(await canvas.count(), 1);
         if (reduced) await page.emulateMedia({ reducedMotion: 'reduce' });
         assert.ok(await page.isVisible('.profile-intro'));
         await page.mouse.move(480, 450);

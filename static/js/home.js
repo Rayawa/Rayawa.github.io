@@ -60,9 +60,11 @@
                 sessionStorage.setItem(workKey, JSON.stringify({ project, tab, layout, time: Date.now() }));
             } catch (_) { /* History traversal still works without session storage. */ }
         }
-        // On Back a browser can reapply the old fragment, even though the
-        // reader moved to a different section before changing languages.
-        const landmark = link.hreflang && byId(link.hash.slice(1) || 'home');
+        // WebKit can reapply a stale fragment on Back. Local pages such as
+        // Credits, Piano and Books need the source position just as translations do.
+        const landmark = link.hreflang
+            ? byId(link.hash.slice(1) || 'home')
+            : !view.project && link.closest('main [id], footer[id]');
         view.landmark = landmark?.id;
         view.cover = !row && link.matches('.home-project-media');
         view.linkTop = (row || landmark || link).getBoundingClientRect().top;
@@ -166,10 +168,15 @@
         function update() {
             frame = 0;
             if (pending >= 0) return;
+            // All three indexes start after the cover. Reading offscreen
+            // headings here would lay out the archive in the fallback font.
+            if (scrollY <= 0) return select(-1);
             const line = Math.max(byId('navbar').offsetHeight + 18, innerHeight * (chapter ? .42 : .32));
             let index = -1;
             for (const [i, start] of starts.entries()) {
-                if (start && start.getBoundingClientRect().top <= line) index = i;
+                if (!start) continue;
+                if (start.getBoundingClientRect().top > line) break;
+                index = i;
             }
             select(index);
         }
@@ -390,13 +397,14 @@
         // A resized full-height photograph changes every subsequent offset.
         // Preserve an aligned edge only, never pull a reader out of mid-page.
         addEventListener('resize', () => {
+            if (!ranges) return; // No previous edge to preserve on the initial resize.
             const old = ranges;
             const y = scrollY;
             const busy = turn || touch?.sign || viewer?.open || menu?.classList.contains('is-open') ||
                 window.visualViewport?.scale > 1 || document.activeElement?.matches('input, select, textarea, [contenteditable]');
             cancel();
             measure();
-            if (busy || !old) return;
+            if (busy) return;
             const index = old.findIndex(({ start, end }) => Math.abs(y - start) <= 1 || Math.abs(y - end) <= 1);
             if (index < 0) return;
             const edge = Math.abs(y - old[index].start) <= 1 ? 'start' : 'end';

@@ -63,9 +63,23 @@
     font-size: clamp(.95rem, min(1.18vw, 1.95vh), 1.15rem);
     line-height: 1.55;
 }
-/* Keep the two pairs of interests together on each line. */
-.home-overview-tagline:lang(en) { max-width: 24em; }
-.home-overview-tagline:lang(fr) { max-width: 26em; }
+/* Keep each interest intact. A wrapped phrase starts at the same inset,
+   with the decorative separator clipped outside its new line. */
+.tagline-pair {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 1em;
+    overflow: clip;
+    text-wrap: balance;
+}
+.tagline-pair span { position: relative; }
+.tagline-pair span::before {
+    content: "·";
+    position: absolute;
+    right: 100%;
+    width: 1em;
+    text-align: center;
+}
 .profile-intro {
     margin-top: calc(var(--overview-gap) * .65);
     font-size: clamp(.95rem, min(1.2vw, 1.96vh), 1.18rem);
@@ -163,6 +177,13 @@
     border-radius: 50%;
     background: var(--home-black);
     transition: background-color .24s, color .24s;
+}
+/* Enlarge the star's hit area without covering more of the portrait. */
+.home-star-link::after {
+    content: "";
+    position: absolute;
+    inset: -.3125rem;
+    border-radius: 50%;
 }
 .home-star-link:is(:hover, :focus-visible) {
     color: var(--home-black);
@@ -365,7 +386,7 @@
 }
 @media (max-width: 470px), (min-width: 741px) and (max-width: 959px) {
     .home-overview-tagline .tagline-divider { display: none; }
-    .home-overview-tagline span:last-child { display: block; }
+    .home-overview-tagline .tagline-divider + span { display: block; }
 }
 @media (max-width: 430px) {
     .home-overview-tagline { font-size: clamp(.875rem, 3.55vw, .95rem); }

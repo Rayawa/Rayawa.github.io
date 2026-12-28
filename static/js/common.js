@@ -269,13 +269,16 @@ function initParticleMagnetEffect() {
 
 // Pause all three frame loops together. Reuse the original canvas and listeners
 // on resume so changing an OS preference never doubles the particle count.
-function initParticleMotion(startFollow) {
+function initParticleMotion(startFollow, regions) {
     if (!document.getElementById('particles-js') || typeof particlesJS === 'undefined') return;
     const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    // The homepage photographs cover the canvas completely. Only draw while
+    // a translucent section is in view, including on an initial deep link.
+    const visible = regions?.length && window.IntersectionObserver ? new Set() : null;
     let engine, magnet, follow;
     let running = false;
     function update() {
-        const enable = !motion.matches && !document.hidden;
+        const enable = !motion.matches && !document.hidden && (!visible || visible.size > 0);
         if (running === enable) return;
         running = enable;
         if (!engine) {
@@ -293,8 +296,19 @@ function initParticleMotion(startFollow) {
     }
     motion.addEventListener('change', update);
     document.addEventListener('visibilitychange', update);
-    // Let the browser lay out the page before the canvas reads its size.
-    requestAnimationFrame(() => setTimeout(update, 0));
+    if (visible) {
+        const observer = new IntersectionObserver(entries => {
+            for (const {target, isIntersecting} of entries) {
+                if (isIntersecting) visible.add(target);
+                else visible.delete(target);
+            }
+            update();
+        }, {rootMargin: '-2px 0px'}); // Adjacent sections touch at a snapped edge.
+        regions.forEach(region => observer.observe(region));
+    } else {
+        // Let the browser lay out the page before the canvas reads its size.
+        requestAnimationFrame(() => setTimeout(update, 0));
+    }
 }
 
 function initNavbarScroll() {
