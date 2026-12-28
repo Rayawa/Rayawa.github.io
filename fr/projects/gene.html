@@ -13,41 +13,6 @@
   <meta name="application-name" content="Portfolio de Ray Chen">
   <meta name="theme-color" content="#090a0b">
   <meta name="color-scheme" content="dark">
-  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
-  <script>addEventListener('pagereveal', function revealRoute(event) {
-    const transition = event.viewTransition;
-    if (!transition) return;
-    const motion = matchMedia('(prefers-reduced-motion: reduce)');
-    const page = url => new URL(url).pathname.replace(/^\/(en|fr)\//, '/').replace(/\/index\.html$/, '/');
-    const to = page(location.href);
-    function skip() {
-        // Skipping before the snapshot intentionally rejects ready, not finished.
-        transition.ready.catch(error => {
-            if (error.name !== 'AbortError') throw error;
-        });
-        transition.skipTransition();
-    }
-    // A deep article link can still be positioning its sticky chapter bar.
-    // Let the browser expose the actual target and its controls immediately.
-    if (motion.matches || (location.hash && to !== '/')) {
-        skip();
-        return;
-    }
-    const activation = window.navigation?.activation;
-    if (!activation?.from?.url) return;
-    const from = page(activation.from.url);
-    const root = document.documentElement;
-    if (from === to) root.dataset.route = 'translate';
-    else if (to === '/') root.dataset.route = 'return';
-    else if (from === '/') root.dataset.route = 'enter';
-    else root.dataset.route = activation.from.index > activation.entry.index ? 'previous' : 'next';
-    const update = () => { if (motion.matches) skip(); };
-    motion.addEventListener('change', update);
-    transition.finished.then(() => {
-        motion.removeEventListener('change', update);
-        delete root.dataset.route;
-    });
-});</script>
 
   <link rel="canonical" href="https://rayawa.top/fr/projects/gene.html">
   <link rel="alternate" hreflang="zh-CN" href="https://rayawa.top/projects/gene.html">
@@ -80,6 +45,10 @@
   <meta name="twitter:description" content="Un projet pédagogique de biologie de Ray Chen avec des illustrations et des questions sur la transformation par Agrobacterium.">
   <meta name="twitter:image" content="https://rayawa.top/static/resources/social/fr/gene.jpg">
   <meta name="twitter:image:alt" content="Laboratoire interactif Agrobacterium — Feuillage au soleil">
+  <link rel="image_src" href="https://rayawa.top/static/resources/social/fr/gene.jpg">
+  <meta name="thumbnail" content="https://rayawa.top/static/resources/social/fr/gene.jpg">
+  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+  <script src="/static/js/route.js" async blocking="render"></script>
 
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"WebPage","@id":"https://rayawa.top/fr/projects/gene.html#webpage","url":"https://rayawa.top/fr/projects/gene.html","name":"Laboratoire interactif Agrobacterium | Ray Chen","description":"Un projet pédagogique de biologie de Ray Chen avec des illustrations et des questions sur la transformation par Agrobacterium.","inLanguage":"fr","isPartOf":{"@type":"WebSite","@id":"https://rayawa.top/#website","name":"Ray Chen's Website","url":"https://rayawa.top/"},"author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://rayawa.top/static/resources/social/fr/gene.jpg","width":1200,"height":630,"encodingFormat":"image/jpeg","caption":"Laboratoire interactif Agrobacterium — Feuillage au soleil"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Accueil","item":"https://rayawa.top/fr/"},{"@type":"ListItem","position":2,"name":"Laboratoire interactif Agrobacterium","item":"https://rayawa.top/fr/projects/gene.html"}]}}
@@ -88,15 +57,39 @@
 
   <link rel="stylesheet" href="../../static/css/gene.css">
   <link rel="preload" as="font" href="/static/vendor/inter/inter-latin-wght-normal.woff2" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/static/vendor/fontawesome/css/all.min.css">
+  <link rel="stylesheet" href="/static/css/icons.css">
   <link rel="stylesheet" href="/static/css/common.css">
   <link rel="stylesheet" href="/static/css/project-layout.css">
   <link rel="stylesheet" href="/static/vendor/tailwindcss/tools.css">
   <link rel="stylesheet" href="/static/css/portfolio.css">
 </head>
 <body class="project-tool gene-page bg-slate-100 font-sans text-slate-800 select-none min-h-screen flex flex-col portfolio page-gene">
-    <div id="site-navbar"></div>
-    <script src="/static/js/navbar.js"></script>
+    <!-- site-navigation -->
+  <div id="site-navbar" tabindex="-1">
+    <a class="home-skip" href="#main-content">Aller au contenu</a>
+    <nav class="navbar is-visible home-nav" id="navbar" aria-label="Navigation principale">
+      <div class="home-nav-inner">
+        <a class="home-wordmark" href="/fr/index.html">Ray Chen<span aria-hidden="true">.</span></a>
+        <button class="home-menu-button" id="home-menu-button" type="button" aria-label="Menu" aria-expanded="false" aria-controls="home-nav-links">
+          <span class="home-menu-icon" aria-hidden="true"></span>
+        </button>
+        <ul class="home-nav-links" id="home-nav-links">
+          <li><a href="/fr/index.html">Accueil</a></li>
+          <li><a href="/fr/index.html#about">À propos de moi</a></li>
+          <li><a href="/fr/index.html#projects" class="is-active" aria-current="location">Projets</a></li>
+          <li><a href="/fr/index.html#gallery">Galerie et vie</a></li>
+          <li><a href="/fr/index.html#contact" class="home-nav-contact">Me contacter</a></li>
+        </ul>
+        <div class="home-languages" role="group" aria-label="Langue">
+          <a href="/projects/gene.html" lang="zh-CN" hreflang="zh-CN" aria-label="中文">中文</a>
+          <a href="/en/projects/gene.html" lang="en" hreflang="en" aria-label="EN · English">EN</a>
+          <a href="/fr/projects/gene.html" lang="fr" hreflang="fr" aria-label="FR · Français" aria-current="page">FR</a>
+        </div>
+      </div>
+    </nav>
+    <div class="home-menu-scrim" id="home-menu-overlay" aria-hidden="true"></div>
+  </div>
+  <!-- /site-navigation -->
     <header class="project-tool-intro gene-intro">
         <h1>Laboratoire interactif Agrobacterium</h1>
         <p>Suivez les indications et faites glisser les éléments pour parcourir tout le processus : introduire un gène Bt de résistance aux insectes dans le coton grâce à Agrobacterium — extraire le gène cible, construire le vecteur d’expression, l’introduire dans les cellules réceptrices, puis cribler et vérifier. Un dépôt incorrect déclenche une indication immédiate.</p>
@@ -143,7 +136,7 @@
                 </div>
             </div>
 
-            <main class="flex-1 p-6 relative bg-white flex flex-col min-h-[500px]">
+            <main class="flex-1 p-6 relative bg-white flex flex-col min-h-[500px]" id="main-content" tabindex="-1">
                 <!-- Stage 1: Gene Extraction -->
                 <div id="stage-1" class="stage-content h-full flex flex-col items-center justify-center relative">
                     <div class="w-full max-w-4xl flex justify-around items-end gap-12 mt-20">

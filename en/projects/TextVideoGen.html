@@ -13,41 +13,6 @@
   <meta name="application-name" content="Ray Chen’s Portfolio">
   <meta name="theme-color" content="#090a0b">
   <meta name="color-scheme" content="dark">
-  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
-  <script>addEventListener('pagereveal', function revealRoute(event) {
-    const transition = event.viewTransition;
-    if (!transition) return;
-    const motion = matchMedia('(prefers-reduced-motion: reduce)');
-    const page = url => new URL(url).pathname.replace(/^\/(en|fr)\//, '/').replace(/\/index\.html$/, '/');
-    const to = page(location.href);
-    function skip() {
-        // Skipping before the snapshot intentionally rejects ready, not finished.
-        transition.ready.catch(error => {
-            if (error.name !== 'AbortError') throw error;
-        });
-        transition.skipTransition();
-    }
-    // A deep article link can still be positioning its sticky chapter bar.
-    // Let the browser expose the actual target and its controls immediately.
-    if (motion.matches || (location.hash && to !== '/')) {
-        skip();
-        return;
-    }
-    const activation = window.navigation?.activation;
-    if (!activation?.from?.url) return;
-    const from = page(activation.from.url);
-    const root = document.documentElement;
-    if (from === to) root.dataset.route = 'translate';
-    else if (to === '/') root.dataset.route = 'return';
-    else if (from === '/') root.dataset.route = 'enter';
-    else root.dataset.route = activation.from.index > activation.entry.index ? 'previous' : 'next';
-    const update = () => { if (motion.matches) skip(); };
-    motion.addEventListener('change', update);
-    transition.finished.then(() => {
-        motion.removeEventListener('change', update);
-        delete root.dataset.route;
-    });
-});</script>
 
   <link rel="canonical" href="https://rayawa.top/en/projects/TextVideoGen.html">
   <link rel="alternate" hreflang="zh-CN" href="https://rayawa.top/projects/TextVideoGen.html">
@@ -80,6 +45,10 @@
   <meta name="twitter:description" content="TextVideoGen is a local video workspace built around OpenCode. Follow a script through narration, storyboards, browser rendering and FFmpeg assembly.">
   <meta name="twitter:image" content="https://rayawa.top/static/resources/social/en/TextVideoGen.jpg">
   <meta name="twitter:image:alt" content="TextVideoGen · Local Video Production — Opening and middle frames of the sample video">
+  <link rel="image_src" href="https://rayawa.top/static/resources/social/en/TextVideoGen.jpg">
+  <meta name="thumbnail" content="https://rayawa.top/static/resources/social/en/TextVideoGen.jpg">
+  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+  <script src="/static/js/route.js" async blocking="render"></script>
 
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"WebPage","@id":"https://rayawa.top/en/projects/TextVideoGen.html#webpage","url":"https://rayawa.top/en/projects/TextVideoGen.html","name":"TextVideoGen · Local Video Production | Ray Chen","description":"TextVideoGen is a local video workspace built around OpenCode. Follow a script through narration, storyboards, browser rendering and FFmpeg assembly.","inLanguage":"en","isPartOf":{"@type":"WebSite","@id":"https://rayawa.top/#website","name":"Ray Chen's Website","url":"https://rayawa.top/"},"author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://rayawa.top/static/resources/social/en/TextVideoGen.jpg","width":1200,"height":630,"encodingFormat":"image/jpeg","caption":"TextVideoGen · Local Video Production — Opening and middle frames of the sample video"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://rayawa.top/en/"},{"@type":"ListItem","position":2,"name":"TextVideoGen · Local Video Production","item":"https://rayawa.top/en/projects/TextVideoGen.html"}]}}
@@ -87,7 +56,7 @@
   <!-- /site-meta -->
 
   <link rel="preload" as="font" href="/static/vendor/inter/inter-latin-wght-normal.woff2" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/static/vendor/fontawesome/css/all.min.css">
+  <link rel="stylesheet" href="/static/css/icons.css">
   <link rel="stylesheet" href="/static/css/common.css">
   <link rel="stylesheet" href="/static/css/subpage.css">
   <link rel="stylesheet" href="/static/css/project-showcase.css">
@@ -95,11 +64,44 @@
   <link rel="stylesheet" href="/static/css/portfolio.css">
 </head>
 <body class="project-showcase video-project portfolio page-video">
-  <div id="site-navbar"></div>
-  <script src="/static/js/navbar.js"></script>
+  <!-- site-navigation -->
+  <div id="site-navbar" tabindex="-1">
+    <a class="home-skip" href="#main-content">Skip to content</a>
+    <nav class="navbar is-visible home-nav" id="navbar" aria-label="Main navigation">
+      <div class="home-nav-inner">
+        <a class="home-wordmark" href="/en/index.html">Ray Chen<span aria-hidden="true">.</span></a>
+        <button class="home-menu-button" id="home-menu-button" type="button" aria-label="Menu" aria-expanded="false" aria-controls="home-nav-links">
+          <span class="home-menu-icon" aria-hidden="true"></span>
+        </button>
+        <ul class="home-nav-links" id="home-nav-links">
+          <li><a href="/en/index.html">Home</a></li>
+          <li><a href="/en/index.html#about">About Me</a></li>
+          <li><a href="/en/index.html#projects" class="is-active" aria-current="location">Projects</a></li>
+          <li><a href="/en/index.html#gallery">Gallery &amp; Life</a></li>
+          <li><a href="/en/index.html#contact" class="home-nav-contact">Contact Me</a></li>
+          <li class="mobile-tools" hidden>
+            <div class="fab-tools">
+              <button type="button" class="fab-btn fab-refresh"><i class="fas fa-rotate-right" aria-hidden="true"></i><span class="fab-tooltip">Refresh page</span></button>
+              <button type="button" class="fab-btn fab-top is-hidden" id="homeBackTop" inert>
+                <i class="fas fa-arrow-up" aria-hidden="true"></i><span class="fab-tooltip">Back to top</span>
+                <svg class="fab-progress" viewBox="0 0 36 36" aria-hidden="true"><circle class="fab-progress-bar" cx="18" cy="18" r="16" pathLength="100"/></svg>
+              </button>
+            </div>
+          </li>
+        </ul>
+        <div class="home-languages" role="group" aria-label="Language">
+          <a href="/projects/TextVideoGen.html" lang="zh-CN" hreflang="zh-CN" aria-label="中文">中文</a>
+          <a href="/en/projects/TextVideoGen.html" lang="en" hreflang="en" aria-label="EN · English" aria-current="page">EN</a>
+          <a href="/fr/projects/TextVideoGen.html" lang="fr" hreflang="fr" aria-label="FR · Français">FR</a>
+        </div>
+      </div>
+    </nav>
+    <div class="home-menu-scrim" id="home-menu-overlay" aria-hidden="true"></div>
+  </div>
+  <!-- /site-navigation -->
   <div id="particles-js" aria-hidden="true"></div>
 
-  <main class="page project-page pe-page">
+  <main class="page project-page pe-page" id="main-content" tabindex="-1">
     <nav class="story-trail" aria-label="Breadcrumb">
       <a href="../index.html#projects"><span aria-hidden="true">←</span> Projects</a><span class="folio-number" aria-hidden="true">13 / 25</span>
     </nav>
@@ -116,7 +118,7 @@
         </div>
       </div>
       <div class="ps-hero-visual is-vertical story-visual">
-        <img src="../../static/resources/textvideogen/first-screen.png" alt="A vertical video frame generated by TextVideoGen" fetchpriority="high" decoding="async">
+        <img src="../../static/resources/textvideogen/first-screen.png" alt="A vertical video frame generated by TextVideoGen" decoding="async" width="1080" height="1920" loading="lazy" srcset="/static/resources/responsive/first-screen-540.webp 540w, /static/resources/responsive/first-screen-1080.webp 1080w" sizes="auto, (max-width: 760px) 90vw, 390px">
       </div>
     </header>
 
@@ -158,9 +160,9 @@
         <p>An earlier sample, “Four Gates of English Learning”: 1080 × 1920, 30 fps, 18 scenes. Its generated artefacts were cleared during the packaging pass and the project returned to the script stage, so the frames and verification data below are an archived record.</p>
       </div>
       <div class="ps-gallery">
-        <figure><img src="../../static/resources/textvideogen/first-screen.png" alt="English learning video opening" loading="lazy"><figcaption>The opening establishes the hierarchy and visual system.</figcaption></figure>
-        <figure><img src="../../static/resources/textvideogen/mid-scene.png" alt="English learning video middle scene" loading="lazy"><figcaption>Motion graphics explain the input-to-output sequence.</figcaption></figure>
-        <figure><img src="../../static/resources/textvideogen/end-card.png" alt="English learning video end card" loading="lazy"><figcaption>A stable end card preserves the intended final hold.</figcaption></figure>
+        <figure><img src="../../static/resources/textvideogen/first-screen.png" alt="English learning video opening" loading="lazy" width="1080" height="1920" decoding="async" srcset="/static/resources/responsive/first-screen-540.webp 540w, /static/resources/responsive/first-screen-1080.webp 1080w" sizes="auto, (max-width: 760px) 90vw, 390px"><figcaption>The opening establishes the hierarchy and visual system.</figcaption></figure>
+        <figure><img src="../../static/resources/textvideogen/mid-scene.png" alt="English learning video middle scene" loading="lazy" width="1080" height="1920" decoding="async" srcset="/static/resources/responsive/mid-scene-540.webp 540w, /static/resources/responsive/mid-scene-1080.webp 1080w" sizes="auto, (max-width: 760px) 90vw, 390px"><figcaption>Motion graphics explain the input-to-output sequence.</figcaption></figure>
+        <figure><img src="../../static/resources/textvideogen/end-card.png" alt="English learning video end card" loading="lazy" width="1080" height="1920" decoding="async" srcset="/static/resources/responsive/end-card-540.webp 540w, /static/resources/responsive/end-card-1080.webp 1080w" sizes="auto, (max-width: 760px) 90vw, 390px"><figcaption>A stable end card preserves the intended final hold.</figcaption></figure>
       </div>
       <div class="ps-note"><strong>QA evidence (archived):</strong> all 18 scenes are present in order; video/audio duration differs by 0.011667 s; no decode errors, black frames or silence over 0.8 s; nine affected scenes were rerendered and nine unchanged scenes were hash-verified.</div>
     </section>
@@ -201,8 +203,59 @@
     </nav>
   </main>
 
-  <div id="site-footer"></div>
-  <script src="/static/js/footer.js"></script>
+  <!-- site-directory -->
+  <footer class="footer" id="site-footer">
+    <div class="container">
+      <div class="footer-content">
+        <div>
+          <a href="/en/index.html" class="footer-logo">Ray Chen</a>
+          <p class="footer-description">Ray汐 · 清霁Ray · Rayawa</p>
+          <div class="footer-social">
+            <a href="https://github.com/Rayawa" target="_blank" rel="noopener" class="footer-social-link" aria-label="GitHub" title="GitHub"><i class="fab fa-github" aria-hidden="true"></i></a>
+            <a href="https://space.bilibili.com/3546835039815692" target="_blank" rel="noopener" class="footer-social-link" aria-label="Bilibili (Rayawa)" title="Bilibili (Rayawa)"><i class="fab fa-bilibili" aria-hidden="true"></i></a>
+            <a href="https://space.bilibili.com/524181098" target="_blank" rel="noopener" class="footer-social-link" aria-label="Bilibili (Ray汐)" title="Bilibili (Ray汐)"><i class="fab fa-bilibili" aria-hidden="true"></i></a>
+            <a href="https://www.xiaohongshu.com/user/profile/67468e02000000001d02f990" target="_blank" rel="noopener" class="footer-social-link" aria-label="Xiaohongshu" title="Xiaohongshu"><i class="fas fa-camera" aria-hidden="true"></i></a>
+          </div>
+        </div>
+        <div>
+          <h2 class="footer-heading">Projects</h2>
+          <ul class="footer-links">
+            <li><a href="/en/projects/Dashboard.html">Dashboard · App Market</a></li>
+            <li><a href="/en/projects/AstraPlusCar.html">AstraPlus Smart Vehicle</a></li>
+            <li><a href="/en/projects/WeakSignal.html">Weak Signal Measurement</a></li>
+            <li><a href="/en/projects/ElvaCos.html">ElvaCos · Cosplay Planner</a></li>
+            <li><a href="/en/projects/QiZhi01.html">QiZhi01</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2 class="footer-heading">Life</h2>
+          <ul class="footer-links">
+            <li><a href="/en/index.html#gallery">Photography</a></li>
+            <li><a href="/en/life/piano.html">Piano</a></li>
+            <li><a href="/en/life/books.html">Books</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-actions">
+        <a href="/en/thanks.html">Credits</a>
+        <div class="home-footer-langs" role="group" aria-label="Language">
+          <a href="/projects/TextVideoGen.html" lang="zh-CN" hreflang="zh-CN" aria-label="中文">中文</a>
+          <a href="/en/projects/TextVideoGen.html" lang="en" hreflang="en" aria-label="EN · English" aria-current="page">EN</a>
+          <a href="/fr/projects/TextVideoGen.html" lang="fr" hreflang="fr" aria-label="FR · Français">FR</a>
+        </div>
+        <button class="footer-share" type="button" hidden data-share="Share this page" data-copy="Copy link" data-copied="Link copied" data-manual="Select and copy this link">
+          <i class="fas fa-link" aria-hidden="true"></i> <span>Copy link</span>
+        </button>
+        <a href="#site-navbar" class="footer-top">Back to top <span aria-hidden="true">↑</span></a>
+      </div>
+      <div class="share-result" role="status"></div>
+      <div class="copyright">
+        <p>© 2026 Ray Chen. All Rights Reserved.</p>
+        <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener" class="icp-link">京ICP备2025153453号</a>
+      </div>
+    </div>
+  </footer>
+  <!-- /site-directory -->
   <script src="/static/vendor/particles.js/particles.min.js"></script>
   <script src="/static/js/common.js?v=20261226"></script>
 </body>

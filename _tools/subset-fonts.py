@@ -1,6 +1,6 @@
-"""Create the local Noto SC fonts for the site. Run from the repository root."""
+"""Generate the full site fonts and the smaller home and translation subsets."""
+import argparse
 import re
-import sys
 from html.parser import HTMLParser
 from pathlib import Path
 
@@ -8,63 +8,115 @@ from fontTools import subset
 from fontTools.ttLib import TTFont
 from fontTools.varLib.instancer import instantiateVariableFont
 
-src = Path(sys.argv[1])
-dest = Path("static/vendor/chinese-fonts")
-dest.mkdir(parents=True, exist_ok=True)
-body = set()
-display = set()
-chinese = re.compile(r"[\u3000-\u303f\u3400-\u9fff\uf900-\ufaff\uff01-\uff60]")
+ROOT = Path(__file__).resolve().parents[1]
+DEST = ROOT / "static/vendor/chinese-fonts"
+CHINESE = re.compile(r"[\u3000-\u303f\u3400-\u9fff\uf900-\ufaff\uff01-\uff60]")
+PUNCTUATION = set("，。？！《》〈〉（）【】、；：～％")
+HOME_TITLES = {"home-overview-title", "home-chapter-title", "home-bridge-heading", "home-bridge-sub", "pillar-name"}
+
 
 class Text(HTMLParser):
-    def __init__(self):
+    def __init__(self, home=False):
         super().__init__()
+        self.home = home
+        self.body = set()
+        self.display = set()
         self.heading = None
+        self.thanks = False
 
     def handle_starttag(self, tag, attrs):
         classes = set(dict(attrs).get("class", "").split())
-        if tag in ("title", "h1", "h2", "h3", "h4", "summary") or classes.intersection(
-            {"piano-section-label", "books-column-header", "pillar-name"}
-        ):
+        # Match the serif selectors in home.css and portfolio.css. Only the
+        # credits page uses that typeface for its level-two headings.
+        title = tag == "h1" or (self.thanks and tag == "h2")
+        if (self.home and classes & HOME_TITLES) or (not self.home and (
+            title or classes & {"piano-section-label", "books-column-header"}
+        )):
             self.heading = tag
-        for name, value in attrs:
-            if name in ('alt','placeholder','title','aria-label','data-caption','data-close','data-open','data-pause','data-play'):
-                self.handle_data(value or "")
+        for key, value in attrs:
+            if key in ("alt", "placeholder", "title", "aria-label") or key.startswith("data-"):
+                self.body.update(CHINESE.findall(value or ""))
 
     def handle_endtag(self, tag):
         if tag == self.heading:
             self.heading = None
 
     def handle_data(self, data):
-        chars = chinese.findall(data)
-        body.update(chars)
+        chars = CHINESE.findall(data)
+        self.body.update(chars)
         if self.heading:
-            display.update(chars)
+            self.display.update(chars)
 
-for pattern in ('*.html', 'life/*.html', 'projects/*.html'):
-    for page in Path('.').glob(pattern):
-        Text().feed(page.read_text())
-viewer = Path("static/resources/astrapluscar/room.html")
-Text().feed(viewer.read_text().split("</head>", 1)[0])
-for js in list(Path('static/js').glob('*.js'))+[Path('static/resources/openharmony/README.md')]:
-    body.update(chinese.findall(js.read_text()))
-body.update(chinese.findall("，。？！《》〈〉（）【】、；：～％"))
-display.update(chinese.findall("，。？！《》〈〉（）【】、；：～％"))
+    def include(self, path):
+        self.body.update(CHINESE.findall(path.read_text(encoding="utf-8")))
 
-def build(name, chars, file, weight=None):
-    font = TTFont(src / (name + ".ttf"), recalcTimestamp=False)
+
+def collect():
+    site, home, labels = Text(), Text(home=True), Text()
+    for pattern in ("*.html", "life/*.html", "projects/*.html"):
+        for page in ROOT.glob(pattern):
+            site.thanks = page.name == "thanks.html"
+            site.feed(page.read_text(encoding="utf-8"))
+    viewer = ROOT / "static/resources/astrapluscar/room.html"
+    site.feed(viewer.read_text(encoding="utf-8").split("</head>", 1)[0])
+    for script in (ROOT / "static/js").glob("*.js"):
+        site.include(script)
+    site.include(ROOT / "static/resources/openharmony/README.md")
+
+    # Translated pages still show names, occasional CJK titles and the language picker.
+    for language in ("en", "fr"):
+        for page in (ROOT / language).rglob("*.html"):
+            # The handbook includes a full Chinese article in each locale.
+            # Its stylesheet uses the same body font as the Chinese edition.
+            if page.name != "Hi3861-readme.html":
+                labels.feed(page.read_text(encoding="utf-8").split("</head>", 1)[1])
+    home.feed((ROOT / "index.html").read_text(encoding="utf-8").split("</head>", 1)[1])
+    for script in ("common.js", "index.js", "home.js", "work.js"):
+        home.include(ROOT / "static/js" / script)
+
+    return [
+        ("text-sc.woff2", site.body | labels.body | PUNCTUATION, None),
+        ("display-sc.woff2", site.display | PUNCTUATION, 600),
+        ("home-text-sc.woff2", home.body | PUNCTUATION, None),
+        ("home-display-sc.woff2", home.display, 600),
+        ("labels-sc.woff2", labels.body, None),
+    ]
+
+
+def build(src, chars, path, weight):
+    font = TTFont(src, recalcTimestamp=False)
     options = subset.Options()
-    options.hinting=False
-    options.layout_features=['kern','locl','ccmp','palt','halt']
-    options.name_IDs=[0,1,2,3,4,5,6,13,14,16,17,25,256]
-    sub=subset.Subsetter(options)
-    sub.populate(text="".join(sorted(chars)))
-    sub.subset(font)
+    options.hinting = False
+    options.layout_features = ["kern", "locl", "ccmp", "palt", "halt"]
+    options.name_IDs = [0, 1, 2, 3, 4, 5, 6, 13, 14, 16, 17, 25, 256]
+    tool = subset.Subsetter(options)
+    tool.populate(text="".join(sorted(chars)))
+    tool.subset(font)
     if weight:
-        font = instantiateVariableFont(font, {"wght": weight}, inplace=True)
-    font.flavor="woff2"
-    font.save(dest/file)
-    missing=chars.difference(map(chr,font.getBestCmap()))
-    print(file,len(chars),'glyphs', (dest/file).stat().st_size, "bytes", "missing", ''.join(sorted(missing)))
+        instantiateVariableFont(font, {"wght": weight}, inplace=True)
+    font.flavor = "woff2"
+    font.save(path)
 
-build("NotoSerifSC",display,"display-sc.woff2",600)
-build("NotoSansSC",body,"text-sc.woff2")
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    run = parser.add_mutually_exclusive_group(required=True)
+    run.add_argument("source", type=Path, nargs="?", help="folder containing the Noto Sans SC and Serif SC variable TTFs")
+    run.add_argument("--check", action="store_true", help="only verify coverage of the checked-in subsets")
+    args = parser.parse_args()
+    failures = []
+    for name, codes, weight in collect():
+        file = DEST / name
+        if args.source:
+            source = "NotoSerifSC.ttf" if weight else "NotoSansSC.ttf"
+            build(args.source / source, codes, file, weight)
+        if not file.exists():
+            failures.append(f"Missing {name}")
+            continue
+        with TTFont(file) as font:
+            missing = codes.difference(map(chr, font.getBestCmap()))
+        print(name, len(codes), "characters", file.stat().st_size, "bytes", flush=True)
+        if missing:
+            failures.append(f"{name} missing {''.join(sorted(missing))}")
+    if failures:
+        raise SystemExit("\n".join(failures))

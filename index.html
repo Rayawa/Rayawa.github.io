@@ -13,41 +13,6 @@
   <meta name="application-name" content="Ray Chen 的个人网站">
   <meta name="theme-color" content="#090a0b">
   <meta name="color-scheme" content="dark">
-  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
-  <script>addEventListener('pagereveal', function revealRoute(event) {
-    const transition = event.viewTransition;
-    if (!transition) return;
-    const motion = matchMedia('(prefers-reduced-motion: reduce)');
-    const page = url => new URL(url).pathname.replace(/^\/(en|fr)\//, '/').replace(/\/index\.html$/, '/');
-    const to = page(location.href);
-    function skip() {
-        // Skipping before the snapshot intentionally rejects ready, not finished.
-        transition.ready.catch(error => {
-            if (error.name !== 'AbortError') throw error;
-        });
-        transition.skipTransition();
-    }
-    // A deep article link can still be positioning its sticky chapter bar.
-    // Let the browser expose the actual target and its controls immediately.
-    if (motion.matches || (location.hash && to !== '/')) {
-        skip();
-        return;
-    }
-    const activation = window.navigation?.activation;
-    if (!activation?.from?.url) return;
-    const from = page(activation.from.url);
-    const root = document.documentElement;
-    if (from === to) root.dataset.route = 'translate';
-    else if (to === '/') root.dataset.route = 'return';
-    else if (from === '/') root.dataset.route = 'enter';
-    else root.dataset.route = activation.from.index > activation.entry.index ? 'previous' : 'next';
-    const update = () => { if (motion.matches) skip(); };
-    motion.addEventListener('change', update);
-    transition.finished.then(() => {
-        motion.removeEventListener('change', update);
-        delete root.dataset.route;
-    });
-});</script>
 
   <link rel="canonical" href="https://rayawa.top/">
   <link rel="describedby" href="/llms.txt">
@@ -81,87 +46,82 @@
   <meta name="twitter:description" content="我是 Ray Chen，北方工业大学计算机科学与技术专业学生。这里有我的个人自述、昇腾 AI 和鸿蒙项目、机器人实践，还有航拍作品、书单与钢琴练习记录。">
   <meta name="twitter:image" content="https://rayawa.top/static/resources/social/zh/index.jpg">
   <meta name="twitter:image:alt" content="Ray Chen · Everything is possible by code. — 码头与碧蓝海面的航拍">
+  <link rel="image_src" href="https://rayawa.top/static/resources/social/zh/index.jpg">
+  <meta name="thumbnail" content="https://rayawa.top/static/resources/social/zh/index.jpg">
+  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+  <script src="/static/js/route.js" async blocking="render"></script>
 
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"ProfilePage","@id":"https://rayawa.top/#webpage","url":"https://rayawa.top/","name":"Ray Chen · 昇腾 AI、鸿蒙开发与摄影","description":"我是 Ray Chen，北方工业大学计算机科学与技术专业学生。这里有我的个人自述、昇腾 AI 和鸿蒙项目、机器人实践，还有航拍作品、书单与钢琴练习记录。","inLanguage":"zh-CN","isPartOf":{"@type":"WebSite","@id":"https://rayawa.top/#website","name":"Ray Chen's Website","url":"https://rayawa.top/"},"author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://rayawa.top/static/resources/social/zh/index.jpg","width":1200,"height":630,"encodingFormat":"image/jpeg","caption":"Ray Chen · Everything is possible by code. — 码头与碧蓝海面的航拍"},"mainEntity":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/","alternateName":["Rayawa","Ray汐","清霁Ray"],"image":"https://rayawa.top/ray.jpg","sameAs":["https://github.com/Rayawa","https://space.bilibili.com/3546835039815692","https://www.xiaohongshu.com/user/profile/67468e02000000001d02f990"]}}
+  {"@context":"https://schema.org","@type":"ProfilePage","@id":"https://rayawa.top/#webpage","url":"https://rayawa.top/","name":"Ray Chen · 昇腾 AI、鸿蒙开发与摄影","description":"我是 Ray Chen，北方工业大学计算机科学与技术专业学生。这里有我的个人自述、昇腾 AI 和鸿蒙项目、机器人实践，还有航拍作品、书单与钢琴练习记录。","inLanguage":"zh-CN","isPartOf":{"@type":"WebSite","@id":"https://rayawa.top/#website","name":"Ray Chen's Website","url":"https://rayawa.top/"},"author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://rayawa.top/static/resources/social/zh/index.jpg","width":1200,"height":630,"encodingFormat":"image/jpeg","caption":"Ray Chen · Everything is possible by code. — 码头与碧蓝海面的航拍"},"mentions":{"@type":"ItemList","name":"项目","numberOfItems":25,"itemListElement":[{"@type":"ListItem","position":1,"name":"Dashboard应用看板","url":"https://rayawa.top/projects/Dashboard.html"},{"@type":"ListItem","position":2,"name":"AstraPlus智能小车","url":"https://rayawa.top/projects/AstraPlusCar.html"},{"@type":"ListItem","position":3,"name":"基于光杠杆放大的微弱电信号测量系统","url":"https://rayawa.top/projects/WeakSignal.html"},{"@type":"ListItem","position":4,"name":"绮秀 ElvaCos","url":"https://rayawa.top/projects/ElvaCos.html"},{"@type":"ListItem","position":5,"name":"基于启智01与开源鸿蒙5.0.3的肺炎病灶检测","url":"https://rayawa.top/projects/QiZhi01.html"},{"@type":"ListItem","position":6,"name":"基于Hi3861的智慧大棚系统","url":"https://rayawa.top/projects/SmartShed.html"},{"@type":"ListItem","position":7,"name":"时迹 Loci","url":"https://rayawa.top/projects/Loci.html"},{"@type":"ListItem","position":8,"name":"生物学项目","url":"https://rayawa.top/projects/Biology.html"},{"@type":"ListItem","position":9,"name":"Sweet Potato Mod","url":"https://rayawa.top/projects/SPM.html"},{"@type":"ListItem","position":10,"name":"复扫雷 ComplexSweeper","url":"https://rayawa.top/projects/ComplexSweeper.html"},{"@type":"ListItem","position":11,"name":"Difficult Rocket","url":"https://dr.shenjack.top/"},{"@type":"ListItem","position":12,"name":"Rock Paper Scissors","url":"https://rayawa.top/projects/RockPaperScissors.html"},{"@type":"ListItem","position":13,"name":"TextVideoGen 文本视频工作区","url":"https://rayawa.top/projects/TextVideoGen.html"},{"@type":"ListItem","position":14,"name":"校园智能安防远程监控平台","url":"https://rayawa.top/projects/YoloSecurityPlatform.html"},{"@type":"ListItem","position":15,"name":"学校论文","url":"https://rayawa.top/projects/SchoolPapers.html"},{"@type":"ListItem","position":16,"name":"Hi3861嵌入式开发","url":"https://rayawa.top/projects/Hi3861.html"},{"@type":"ListItem","position":17,"name":"基于MindSpore的猫狗识别","url":"https://rayawa.top/projects/PetSnap.html"},{"@type":"ListItem","position":18,"name":"《寿怡红群芳开夜宴》"},{"@type":"ListItem","position":19,"name":"毕业纪念册"},{"@type":"ListItem","position":20,"name":"whn生日"},{"@type":"ListItem","position":21,"name":"基于链表的汽车租赁管理系统","url":"https://rayawa.top/projects/CarRent.html"},{"@type":"ListItem","position":22,"name":"基于C#的数字通信系统模拟器","url":"https://rayawa.top/projects/CommChain.html"},{"@type":"ListItem","position":23,"name":"高考录取结果查询工具","url":"https://rayawa.top/projects/GaokaoQuery.html"},{"@type":"ListItem","position":24,"name":"第五人格，启动！","url":"https://rayawa.top/projects/idv.html"},{"@type":"ListItem","position":25,"name":"xxh的感情契合度测试","url":"https://rayawa.top/projects/xxh.html"}]},"mainEntity":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/","alternateName":["Rayawa","Ray汐","清霁Ray"],"image":"https://rayawa.top/ray.jpg","sameAs":["https://github.com/Rayawa","https://space.bilibili.com/3546835039815692","https://www.xiaohongshu.com/user/profile/67468e02000000001d02f990"]}}
   </script>
   <!-- /site-meta -->
 
   <link rel="preload" as="font" href="static/vendor/inter/inter-latin-wght-normal.woff2" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="static/vendor/fontawesome/css/all.min.css">
+  <link rel="stylesheet" href="static/css/icons.css">
   <link rel="stylesheet" href="static/css/common.css">
   <link rel="stylesheet" href="static/css/home.css">
+  <link rel="stylesheet" href="static/css/overview.css">
   <link rel="stylesheet" href="static/css/work.css">
-  <link rel="prefetch" href="projects/QiZhi01.html">
-  <link rel="prefetch" href="projects/Biology.html">
-  <link rel="prefetch" href="projects/Dashboard.html">
-  <link rel="prefetch" href="projects/SPM.html">
-  <noscript><style>.loading-screen { display: none !important; }</style></noscript>
 </head>
 
 <body class="is-homepage ray-home">
-  <!-- Opening Preloader -->
-  <div id="loadingScreen" class="loading-screen" role="status" aria-live="polite" aria-label="页面加载中">
-    <div class="loading-content">
-      <div class="loading-brand">
-        <span class="loading-logo" id="loadingLogo"></span><span class="loading-cursor" aria-hidden="true"></span>
-      </div>
-      <div class="loading-bar-wrap" aria-hidden="true">
-        <div class="loading-bar" id="loadingBar"></div>
-      </div>
-      <div class="loading-counter">
-        <span class="loading-percent" id="loadingPercent">0</span><span class="loading-pct-sign">%</span>
-      </div>
-      <p class="loading-hint" lang="en">Everything is possible by code.</p>
-    </div>
-  </div>
-
   <div id="particles-js" aria-hidden="true"></div>
-  <a class="home-skip" href="#main-content">跳到主要内容</a>
-
-  <nav class="navbar is-visible home-nav" id="navbar" aria-label="主导航">
-    <div class="home-nav-inner">
-      <a class="home-wordmark" href="#home">RayChen<span aria-hidden="true">.</span></a>
-      <button class="home-menu-button" id="home-menu-button" type="button" aria-label="菜单" aria-expanded="false" aria-controls="home-nav-links">
-        <span class="home-menu-icon" aria-hidden="true"></span>
-      </button>
-      <ul class="home-nav-links" id="home-nav-links">
-        <li><a href="#about">关于我</a></li>
-        <li><a href="#projects">项目</a></li>
-        <li><a href="#gallery">摄影与生活</a></li>
-        <li><a class="home-nav-contact" href="#contact" lang="en">Let’s Talk</a></li>
-      </ul>
-      <div class="home-languages" role="group" aria-label="切换语言">
-        <a href="index.html" hreflang="zh-CN" aria-current="page">中文</a>
-        <a href="en/index.html" lang="en" hreflang="en" aria-label="EN · English">EN</a>
-        <a href="fr/index.html" lang="fr" hreflang="fr" aria-label="FR · Français">FR</a>
+  <!-- site-navigation -->
+  <div id="site-navbar" tabindex="-1">
+    <a class="home-skip" href="#main-content">跳到主要内容</a>
+    <nav class="navbar is-visible home-nav" id="navbar" aria-label="主导航">
+      <div class="home-nav-inner">
+        <a class="home-wordmark" href="#home">Ray Chen<span aria-hidden="true">.</span></a>
+        <button class="home-menu-button" id="home-menu-button" type="button" aria-label="菜单" aria-expanded="false" aria-controls="home-nav-links">
+          <span class="home-menu-icon" aria-hidden="true"></span>
+        </button>
+        <ul class="home-nav-links" id="home-nav-links">
+          <li><a href="#about">关于我</a></li>
+          <li><a href="#projects">项目</a></li>
+          <li><a href="#gallery">摄影与生活</a></li>
+          <li><a href="#contact" class="home-nav-contact">联系我</a></li>
+          <li class="mobile-tools" hidden>
+            <div class="fab-tools">
+              <button type="button" class="fab-btn fab-top is-hidden" id="homeBackTop" inert>
+                <i class="fas fa-arrow-up" aria-hidden="true"></i><span class="fab-tooltip">返回顶部</span>
+                <svg class="fab-progress" viewBox="0 0 36 36" aria-hidden="true"><circle class="fab-progress-bar" cx="18" cy="18" r="16" pathLength="100"/></svg>
+              </button>
+            </div>
+          </li>
+        </ul>
+        <div class="home-languages" role="group" aria-label="切换语言">
+          <a href="/index.html" lang="zh-CN" hreflang="zh-CN" aria-label="中文" aria-current="page">中文</a>
+          <a href="/en/index.html" lang="en" hreflang="en" aria-label="EN · English">EN</a>
+          <a href="/fr/index.html" lang="fr" hreflang="fr" aria-label="FR · Français">FR</a>
+        </div>
       </div>
-    </div>
-  </nav>
-  <div class="home-menu-scrim" id="home-menu-overlay" aria-hidden="true"></div>
+    </nav>
+    <div class="home-menu-scrim" id="home-menu-overlay" aria-hidden="true"></div>
+  </div>
+  <!-- /site-navigation -->
 
   <main id="main-content" tabindex="-1">
     <!-- Page 1: Hero Welcome -->
-    <section class="home-page home-welcome" id="home" aria-labelledby="welcome-title" data-home-scroll data-snap-stage="hero" data-snap-next="#overview">
-      <div class="home-welcome-stage" data-home-stage>
+    <section class="home-page home-welcome" id="home" aria-labelledby="welcome-title">
+      <div class="home-welcome-stage">
         <div class="home-welcome-media">
           <img class="home-welcome-image" src="static/resources/home/harbor-aerial.webp" alt="" width="1920" height="1081" fetchpriority="high" decoding="async">
         </div>
         <div class="home-welcome-inner">
           <div class="home-welcome-copy" lang="en">
+            <p class="visually-hidden" lang="zh-CN">昇腾 AI、鸿蒙开发与摄影</p>
             <h1 id="welcome-title">
               <span class="home-motto-main">
-                <span class="motto-word" style="--motto-delay: 0.14s">Everything</span>
-                <span class="motto-word" style="--motto-delay: 0.42s">is possible</span>
+                <span class="motto-word">Everything</span>
+                <span class="motto-word">is possible</span>
               </span>
               <span class="home-motto-line">
-                <span class="motto-word motto-word-accent" style="--motto-delay: 0.72s">by code.</span>
+                <span class="motto-word motto-word-accent">by code.</span>
               </span>
             </h1>
           </div>
           <a class="home-scroll-cue" href="#overview" aria-label="前往个人总览">
             <span class="scroll-cue-track" aria-hidden="true">
-              <span class="scroll-cue-charge"></span>
               <span class="scroll-cue-beam"></span>
             </span>
             <span class="scroll-cue-chevrons" aria-hidden="true">
@@ -175,7 +135,7 @@
         </div>
       </div>
     </section>
-    <section class="home-page home-overview" id="overview" aria-labelledby="overview-title" data-snap-stage="block" data-snap-next="#pillars">
+    <section class="home-page home-overview" id="overview" aria-labelledby="overview-title">
       <div class="home-block-stage">
         <div class="home-shell">
           <div class="home-overview-top">
@@ -195,10 +155,10 @@
             </div>
 
             <figure class="home-portrait" data-reveal>
-              <img class="home-portrait-landscape is-current" src="static/resources/home/field/cave-mouth.webp" srcset="static/resources/home/field/cave-mouth-880.webp 880w, static/resources/home/field/cave-mouth.webp 1920w" sizes="(max-width: 900px) 90vw, 44vw" alt="" loading="lazy" decoding="async">
+              <img class="home-portrait-landscape is-current" src="static/resources/home/field/cave-mouth.webp" srcset="static/resources/home/field/cave-mouth-880.webp 880w, static/resources/home/field/cave-mouth.webp 1920w" sizes="(max-width: 900px) 90vw, 44vw" alt="" loading="lazy" decoding="async" width="1920" height="1440">
               <div class="home-portrait-circle-wrap">
                 <div class="home-portrait-frame">
-                  <img src="ray.jpg" alt="Ray Chen 的头像" width="480" height="480" loading="lazy" decoding="async">
+                  <img src="ray.jpg" alt="Ray Chen 的头像" width="480" height="480" loading="lazy" decoding="async" srcset="/static/resources/responsive/avatar-320.webp 320w" sizes="auto, 128px">
                 </div>
                 <div class="home-star-badge" id="heroStar">
                   <a href="thanks.html" class="home-star-link" aria-label="查看致谢页面" title="致谢">
@@ -266,7 +226,6 @@
         </div>
         <a class="home-scroll-cue" href="#pillars" aria-label="前往三大内容篇章">
           <span class="scroll-cue-track" aria-hidden="true">
-            <span class="scroll-cue-charge"></span>
             <span class="scroll-cue-beam"></span>
           </span>
           <span class="scroll-cue-chevrons" aria-hidden="true">
@@ -280,26 +239,26 @@
     </section>
 
     <!-- Photography Transition 1: Three-Pillar Gateway -->
-    <section class="home-photo-bridge home-pillars" id="pillars" data-photo-bridge data-snap-stage="bridge" data-snap-next="#about" aria-label="三大内容篇章">
+    <section class="home-photo-bridge home-pillars" id="pillars" aria-label="三大内容篇章">
       <div class="home-bridge-stage">
 
         <nav class="home-pillars-nav" aria-label="首页篇章入口">
           <a class="home-pillar-link" href="#about">
-            <img src="static/resources/home/field/headland-880.webp" loading="lazy" alt="" decoding="async">
+            <img src="static/resources/home/field/headland-880.webp" loading="lazy" alt="" decoding="async" width="880" height="587">
             <span class="pillar-num">01</span>
             <span class="pillar-name">关于我</span>
             <span class="pillar-arrow" aria-hidden="true">↘</span>
           </a>
 
           <a class="home-pillar-link" href="#projects">
-            <img src="static/resources/main_page/gallery/IMG_20250723_174511.jpg" loading="lazy" alt="" decoding="async">
+            <img src="static/resources/main_page/gallery/IMG_20250723_174511.jpg" loading="lazy" alt="" decoding="async" width="1000" height="750" srcset="/static/resources/responsive/project-intro-1000.webp 1000w" sizes="auto, (max-width: 900px) 100vw, 48vw">
             <span class="pillar-num">02</span>
             <span class="pillar-name">项目</span>
                       <span class="pillar-arrow" aria-hidden="true">↘</span>
           </a>
 
           <a class="home-pillar-link" href="#gallery">
-            <img src="static/resources/home/field/anchorage-880.webp" loading="lazy" alt="" decoding="async">
+            <img src="static/resources/home/field/anchorage-880.webp" loading="lazy" alt="" decoding="async" width="880" height="496">
             <span class="pillar-num">03</span>
             <span class="pillar-name">摄影与生活</span>
                       <span class="pillar-arrow" aria-hidden="true">↘</span>
@@ -307,7 +266,6 @@
         </nav>
         <a class="home-scroll-cue" href="#about" aria-label="前往关于我">
           <span class="scroll-cue-track" aria-hidden="true">
-            <span class="scroll-cue-charge"></span>
             <span class="scroll-cue-beam"></span>
           </span>
           <span class="scroll-cue-chevrons" aria-hidden="true">
@@ -319,7 +277,7 @@
         </a>
       </div>
     </section>
-    <section class="home-page home-chapter home-chapter-about" id="about" aria-labelledby="about-title" data-snap-stage="about" data-snap-next="#bridge-projects">
+    <section class="home-page home-chapter home-chapter-about" id="about" aria-labelledby="about-title">
       <div class="about-scroll-pane" id="about-scroll-pane">
         <div class="home-shell home-split-layout">
         <header class="home-chapter-anchor">
@@ -445,6 +403,12 @@
           <div class="home-subblock-head" id="about-bio-toggle">
             <span class="home-subblock-label" lang="en">PROFILE &amp; ARCHIVE</span>
             <h3>个人自述</h3>
+            <nav class="home-subnav home-bio-index" aria-label="个人自述">
+              <a href="#bio-01">童年的代码与高中实验室</a>
+              <a href="#bio-03">大学与鸿蒙开发</a>
+              <a href="#bio-06">从应用到智能硬件</a>
+              <a href="#bio-11">代码之外</a>
+            </nav>
           </div>
 
           <div id="about-bio-full">
@@ -478,7 +442,6 @@
       <div class="home-block-cue">
         <a class="home-scroll-cue" href="#bridge-projects" aria-label="前往项目篇章">
           <span class="scroll-cue-track" aria-hidden="true">
-            <span class="scroll-cue-charge"></span>
             <span class="scroll-cue-beam"></span>
           </span>
           <span class="scroll-cue-chevrons" aria-hidden="true">
@@ -492,12 +455,12 @@
     </section>
 
     <!-- Photography Transition 2: About -> Projects -->
-    <section class="home-photo-bridge" id="bridge-projects" data-photo-bridge data-snap-stage="bridge" data-snap-next="#projects" aria-label="项目篇章过渡">
+    <section class="home-photo-bridge" id="bridge-projects" aria-label="项目篇章过渡">
       <div class="home-bridge-stage">
         <div class="home-bridge-frame" aria-hidden="true">
           <picture>
             <source media="(max-width: 700px)" srcset="static/resources/home/field/forest-road-880.webp">
-            <img src="static/resources/home/field/forest-road.webp" alt="" loading="lazy" decoding="async">
+            <img src="static/resources/home/field/forest-road.webp" alt="" loading="lazy" decoding="async" width="1920" height="1081">
           </picture>
         </div>
         <div class="home-bridge-copy">
@@ -507,7 +470,6 @@
         </div>
         <a class="home-scroll-cue" href="#projects" aria-label="前往项目">
           <span class="scroll-cue-track" aria-hidden="true">
-            <span class="scroll-cue-charge"></span>
             <span class="scroll-cue-beam"></span>
           </span>
           <span class="scroll-cue-chevrons" aria-hidden="true">
@@ -522,7 +484,7 @@
     </section>
 
     <!-- Chapter 02: Projects -->
-    <section class="home-page home-chapter home-chapter-projects" id="projects" aria-labelledby="projects-title" data-snap-stage="projects" data-snap-next="#bridge-gallery">
+    <section class="home-page home-chapter home-chapter-projects" id="projects" aria-labelledby="projects-title">
       <div class="home-shell">
         <header class="home-projects-header">
           <div class="home-projects-header-main">
@@ -561,6 +523,7 @@
         <div class="projects-scroll-pane" id="projects-scroll-pane">
         <!-- Part 1: Main Projects -->
         <div class="home-projects-group" id="main-projects-group">
+          <h3 class="visually-hidden">主要项目</h3>
           <div class="project-exhibit">
             <div class="project-frames"></div>
             <div class="project-exhibit-details">
@@ -571,7 +534,7 @@
                 <span class="project-exhibit-cat"></span>
               </div>
               <div class="project-exhibit-head">
-                <h4 class="project-current-name">Dashboard应用看板</h4>
+                <p class="project-current-name">Dashboard应用看板</p>
                 <a class="project-exhibit-link home-editorial-link" href="projects/Dashboard.html">查看详情 <span aria-hidden="true">↗</span></a>
               </div>
               <p class="project-exhibit-desc"></p>
@@ -585,7 +548,7 @@
             <!-- 1. Dashboard (Featured Flagship 1) -->
             <article class="home-project-card is-flagship" data-project-card data-featured="true" data-categories="harmony-ascend apps-games">
               <a class="home-project-media" href="projects/Dashboard.html" aria-label="查看 Dashboard应用看板 详情" tabindex="-1" aria-hidden="true">
-                <img src="static/resources/main_page/dashboard.webp" alt="Dashboard应用看板项目封面" loading="lazy" decoding="async">
+                <img src="static/resources/main_page/dashboard.webp" alt="Dashboard应用看板项目封面" loading="lazy" decoding="async" width="1000" height="563">
               </a>
               <div class="home-project-body">
                 <div class="home-project-meta">
@@ -605,8 +568,8 @@
             <!-- 2. AstraPlusCar (Featured Flagship 2) -->
             <article class="home-project-card is-flagship" data-project-card data-featured="true" data-categories="harmony-ascend ai-science engineering">
               <a class="home-project-media is-astracar" href="projects/AstraPlusCar.html" aria-label="查看 AstraPlus智能小车 详情" tabindex="-1" aria-hidden="true">
-                <img class="home-project-photo" src="static/resources/astrapluscar/vehicle.jpg" alt="" loading="lazy" decoding="async">
-                <img src="static/resources/main_page/astracar.svg" alt="AstraPlus智能小车系统示意图" loading="lazy" decoding="async">
+                <img class="home-project-photo" src="static/resources/astrapluscar/vehicle.jpg" alt="" loading="lazy" decoding="async" width="1024" height="768" srcset="/static/resources/responsive/vehicle-320.webp 320w, /static/resources/responsive/vehicle-1024.webp 1024w" sizes="auto, (max-width: 900px) 90vw, (max-width: 1456px) 40vw, 580px">
+                <img src="static/resources/main_page/astracar.svg" alt="AstraPlus智能小车系统示意图" loading="lazy" decoding="async" width="1200" height="600">
               </a>
               <div class="home-project-body">
                 <div class="home-project-meta">
@@ -625,7 +588,7 @@
             <!-- 3. WeakSignal (Featured 3) -->
             <article class="home-project-card" data-project-card data-featured="true" data-categories="engineering ai-science">
               <a class="home-project-media is-contain-light" href="projects/WeakSignal.html" aria-label="查看 基于光杠杆放大的微弱电信号测量系统 详情" tabindex="-1" aria-hidden="true">
-                <img src="static/resources/main_page/signal.webp" alt="基于光杠杆放大的微弱电信号测量系统电路示意图" loading="lazy" decoding="async">
+                <img src="static/resources/main_page/signal.webp" alt="基于光杠杆放大的微弱电信号测量系统电路示意图" loading="lazy" decoding="async" width="1000" height="779">
               </a>
               <div class="home-project-body">
                 <div class="home-project-meta">
@@ -644,7 +607,7 @@
             <!-- 4. ElvaCos (Featured 4) -->
             <article class="home-project-card" data-project-card data-featured="true" data-categories="harmony-ascend apps-games">
               <a class="home-project-media" href="projects/ElvaCos.html" aria-label="查看 绮秀 ElvaCos 详情" tabindex="-1" aria-hidden="true">
-                <img src="static/resources/main_page/elvacos.webp" alt="绮秀 ElvaCos 应用封面" loading="lazy" decoding="async">
+                <img src="static/resources/main_page/elvacos.webp" alt="绮秀 ElvaCos 应用封面" loading="lazy" decoding="async" width="1024" height="576">
               </a>
               <div class="home-project-body">
                 <div class="home-project-meta">
@@ -663,7 +626,7 @@
             <!-- 5. QiZhi01 (Featured 5) -->
             <article class="home-project-card" data-project-card data-featured="true" data-categories="harmony-ascend ai-science">
               <a class="home-project-media" href="projects/QiZhi01.html" aria-label="查看 基于启智01与开源鸿蒙5.0.3的肺炎病灶检测 详情" tabindex="-1" aria-hidden="true">
-                <img src="static/resources/main_page/ascend310.webp" alt="基于启智01与开源鸿蒙5.0.3的肺炎病灶检测封面" loading="lazy" decoding="async">
+                <img src="static/resources/main_page/ascend310.webp" alt="基于启智01与开源鸿蒙5.0.3的肺炎病灶检测封面" loading="lazy" decoding="async" width="1024" height="1024">
               </a>
               <div class="home-project-body">
                 <div class="home-project-meta">
@@ -683,7 +646,7 @@
             <article class="home-project-card" data-project-card data-featured="true" data-categories="harmony-ascend engineering">
               <a class="home-project-media is-shed" href="projects/SmartShed.html" aria-label="查看 基于Hi3861的智慧大棚系统 详情" tabindex="-1" aria-hidden="true">
                 <img src="static/resources/openharmony/smartshed.webp" alt="智慧大棚项目的温室插画" width="800" height="800" loading="lazy" decoding="async">
-                <img src="static/resources/main_page/openharmony.png" alt="OpenHarmony 标志" loading="lazy" decoding="async">
+                <img src="static/resources/main_page/openharmony.png" alt="OpenHarmony 标志" loading="lazy" decoding="async" width="367" height="207">
               </a>
               <div class="home-project-body">
                 <div class="home-project-meta">
@@ -702,7 +665,7 @@
             <!-- 7. Loci -->
             <article class="home-project-card" data-project-card data-categories="harmony-ascend apps-games">
               <a class="home-project-media" href="projects/Loci.html" aria-label="查看 时迹 Loci 详情" tabindex="-1" aria-hidden="true">
-                <img src="static/resources/main_page/loci.webp" alt="时迹 Loci 应用封面" loading="lazy" decoding="async">
+                <img src="static/resources/main_page/loci.webp" alt="时迹 Loci 应用封面" loading="lazy" decoding="async" width="1024" height="576">
               </a>
               <div class="home-project-body">
                 <div class="home-project-meta">
@@ -721,7 +684,7 @@
             <!-- 8. Biology -->
             <article class="home-project-card" data-project-card data-categories="ai-science">
               <a class="home-project-media is-contain-light" href="projects/Biology.html" aria-label="查看 生物学项目 详情" tabindex="-1" aria-hidden="true">
-                <img src="static/resources/main_page/bio.webp" alt="生物学项目分子生物学反应图示" loading="lazy" decoding="async">
+                <img src="static/resources/main_page/bio.webp" alt="生物学项目分子生物学反应图示" loading="lazy" decoding="async" width="1000" height="498">
               </a>
               <div class="home-project-body">
                 <div class="home-project-meta">
@@ -740,7 +703,7 @@
             <!-- 9. SPM -->
             <article class="home-project-card" data-project-card data-categories="apps-games">
               <a class="home-project-media" href="projects/SPM.html" aria-label="查看 Sweet Potato Mod 详情" tabindex="-1" aria-hidden="true">
-                <img src="static/resources/main_page/spm.webp" alt="Sweet Potato Mod 游戏内场景截图" loading="lazy" decoding="async">
+                <img src="static/resources/main_page/spm.webp" alt="Sweet Potato Mod 游戏内场景截图" loading="lazy" decoding="async" width="1000" height="560">
               </a>
               <div class="home-project-body">
                 <div class="home-project-meta">
@@ -759,7 +722,7 @@
             <!-- 10. ComplexSweeper -->
             <article class="home-project-card" data-project-card data-categories="harmony-ascend apps-games">
               <a class="home-project-media" href="projects/ComplexSweeper.html" aria-label="查看 复扫雷 ComplexSweeper 详情" tabindex="-1" aria-hidden="true">
-                <img src="static/resources/main_page/complexsweeper.webp" alt="复扫雷 ComplexSweeper 应用封面" loading="lazy" decoding="async">
+                <img src="static/resources/main_page/complexsweeper.webp" alt="复扫雷 ComplexSweeper 应用封面" loading="lazy" decoding="async" width="1024" height="576">
               </a>
               <div class="home-project-body">
                 <div class="home-project-meta">
@@ -778,7 +741,7 @@
             <!-- 11. Difficult Rocket -->
             <article class="home-project-card" data-project-card data-categories="apps-games engineering">
               <a class="home-project-media" href="https://dr.shenjack.top/" target="_blank" rel="noopener" aria-label="访问 Difficult Rocket 外部网站" tabindex="-1" aria-hidden="true">
-                <img src="static/resources/main_page/dr.webp" alt="Difficult Rocket 火箭模拟截图" loading="lazy" decoding="async">
+                <img src="static/resources/main_page/dr.webp" alt="Difficult Rocket 火箭模拟截图" loading="lazy" decoding="async" width="949" height="762">
               </a>
               <div class="home-project-body">
                 <div class="home-project-meta">
@@ -797,7 +760,7 @@
             <!-- 12. Rock Paper Scissors -->
             <article class="home-project-card" data-project-card data-categories="ai-science engineering">
               <a class="home-project-media" href="projects/RockPaperScissors.html" aria-label="查看 Rock Paper Scissors 详情" tabindex="-1" aria-hidden="true">
-                <img src="static/resources/main_page/rps.webp" alt="Rock Paper Scissors 手势识别项目封面" loading="lazy" decoding="async">
+                <img src="static/resources/main_page/rps.webp" alt="Rock Paper Scissors 手势识别项目封面" loading="lazy" decoding="async" width="1200" height="563">
               </a>
               <div class="home-project-body">
                 <div class="home-project-meta">
@@ -816,7 +779,7 @@
             <!-- 13. TextVideoGen -->
             <article class="home-project-card" data-project-card data-categories="ai-science">
               <a class="home-project-media is-textvideogen" href="projects/TextVideoGen.html" aria-label="查看 TextVideoGen 文本视频工作区 详情" tabindex="-1" aria-hidden="true">
-                <img src="static/resources/main_page/textvideogen.webp" alt="TextVideoGen 文本视频工作区渲染画面" loading="lazy" decoding="async">
+                <img src="static/resources/main_page/textvideogen.webp" alt="TextVideoGen 文本视频工作区渲染画面" loading="lazy" decoding="async" width="1080" height="1920">
               </a>
               <div class="home-project-body">
                 <div class="home-project-meta">
@@ -835,7 +798,7 @@
             <!-- 14. YoloSecurityPlatform -->
             <article class="home-project-card" data-project-card data-categories="harmony-ascend ai-science engineering">
               <a class="home-project-media is-security" href="projects/YoloSecurityPlatform.html" aria-label="查看 校园智能安防远程监控平台 详情" tabindex="-1" aria-hidden="true">
-                <img src="static/resources/main_page/security.webp" alt="校园智能安防远程监控平台界面截图" loading="lazy" decoding="async">
+                <img src="static/resources/main_page/security.webp" alt="校园智能安防远程监控平台界面截图" loading="lazy" decoding="async" width="1200" height="658">
               </a>
               <div class="home-project-body">
                 <div class="home-project-meta">
@@ -984,7 +947,6 @@
       <div class="home-block-cue">
         <a class="home-scroll-cue" href="#bridge-gallery" aria-label="前往摄影篇章">
           <span class="scroll-cue-track" aria-hidden="true">
-            <span class="scroll-cue-charge"></span>
             <span class="scroll-cue-beam"></span>
           </span>
           <span class="scroll-cue-chevrons" aria-hidden="true">
@@ -996,12 +958,12 @@
         </a>
       </div>
     </section>
-    <section class="home-photo-bridge is-cinematic" id="bridge-gallery" data-photo-bridge data-snap-stage="bridge" data-snap-next="#gallery" aria-label="摄影篇章过渡">
+    <section class="home-photo-bridge is-cinematic" id="bridge-gallery" aria-label="摄影篇章过渡">
       <div class="home-bridge-stage">
         <div class="home-bridge-frame" aria-hidden="true">
           <picture>
             <source media="(max-width: 700px)" srcset="static/resources/home/field/snowline.webp">
-            <img src="static/resources/main_page/gallery/dji_fly_20260211_211740_918_1770820121735_photo_optimized.jpg" alt="" loading="lazy" decoding="async">
+            <img src="static/resources/main_page/gallery/dji_fly_20260211_211740_918_1770820121735_photo_optimized.jpg" alt="" loading="lazy" decoding="async" width="1000" height="563">
           </picture>
         </div>
         <div class="home-bridge-copy">
@@ -1011,7 +973,6 @@
         </div>
         <a class="home-scroll-cue" href="#gallery" aria-label="前往摄影与生活">
           <span class="scroll-cue-track" aria-hidden="true">
-            <span class="scroll-cue-charge"></span>
             <span class="scroll-cue-beam"></span>
           </span>
           <span class="scroll-cue-chevrons" aria-hidden="true">
@@ -1026,19 +987,21 @@
     </section>
 
     <!-- Chapter 03: Photography & Life -->
-    <section class="home-page home-chapter home-chapter-gallery" id="gallery" aria-labelledby="gallery-title" data-snap-stage="gallery" data-snap-next="#contact">
+    <section class="home-page home-chapter home-chapter-gallery" id="gallery" aria-labelledby="gallery-title">
       <div class="gallery-scroll-pane" id="gallery-scroll-pane">
       <div class="home-shell">
         <header class="home-gallery-header">
-          <div class="home-gallery-header-main">
+          <div class="home-gallery-heading">
             <span class="home-chapter-num" aria-hidden="true">03</span>
             <p class="home-kicker" lang="en">PHOTOGRAPHY &amp; LIFE</p>
             <h2 class="home-chapter-title" id="gallery-title">摄影与生活</h2>
-            <p class="home-chapter-subtitle">以俯瞰视角重构地表纹理，用快门捕捉代码世界之外的瞬间。</p>
           </div>
-          <a class="home-editorial-link" href="https://www.xiaohongshu.com/user/profile/67468e02000000001d02f990" target="_blank" rel="noopener">
-            在小红书查看更多摄影作品 <span aria-hidden="true">↗</span>
-          </a>
+          <div class="home-gallery-header-side">
+            <p class="home-chapter-subtitle">以俯瞰视角重构地表纹理，用快门捕捉代码世界之外的瞬间。</p>
+            <a class="home-editorial-link" href="https://www.xiaohongshu.com/user/profile/67468e02000000001d02f990" target="_blank" rel="noopener">
+              在小红书查看更多摄影作品 <span aria-hidden="true">↗</span>
+            </a>
+          </div>
         </header>
 
         <!-- Cinema Photography Carousel -->
@@ -1052,17 +1015,17 @@
           <div class="gallery-track">
             <div class="gallery-slide active">
               <a class="gallery-slide-link" href="https://www.xiaohongshu.com/user/profile/67468e02000000001d02f990" target="_blank" rel="noopener">
-                <img src="static/resources/main_page/gallery/gallery_2026_01.jpg" alt="暮色晚霞中的海湾、棕榈剪影与停泊帆船" loading="lazy" decoding="async" data-thumb="static/resources/home/thumbs/01.webp">
+                <img src="static/resources/main_page/gallery/gallery_2026_01.jpg" alt="暮色晚霞中的海湾、棕榈剪影与停泊帆船" loading="lazy" decoding="async" data-thumb="static/resources/home/thumbs/01.webp" width="1600" height="1067">
               </a>
             </div>
             <div class="gallery-slide">
               <a class="gallery-slide-link" href="https://www.xiaohongshu.com/user/profile/67468e02000000001d02f990" target="_blank" rel="noopener">
-                <img src="static/resources/main_page/gallery/gallery_2026_03.jpg" alt="海浪拍打层叠岩壁与岸边礁石间的彩色浮标" loading="lazy" decoding="async" data-thumb="static/resources/home/thumbs/03.webp">
+                <img src="static/resources/main_page/gallery/gallery_2026_03.jpg" alt="海浪拍打层叠岩壁与岸边礁石间的彩色浮标" loading="lazy" decoding="async" data-thumb="static/resources/home/thumbs/03.webp" width="1600" height="1200">
               </a>
             </div>
             <div class="gallery-slide">
               <a class="gallery-slide-link" href="https://www.xiaohongshu.com/user/profile/67468e02000000001d02f990" target="_blank" rel="noopener">
-                <img src="static/resources/main_page/gallery/IMG_20260210_171544.jpg" alt="蓝调夜色中的雪山渔村港湾与灯光倒影" loading="lazy" decoding="async" data-thumb="static/resources/home/thumbs/04.webp">
+                <img src="static/resources/main_page/gallery/IMG_20260210_171544.jpg" alt="蓝调夜色中的雪山渔村港湾与灯光倒影" loading="lazy" decoding="async" data-thumb="static/resources/home/thumbs/04.webp" width="1000" height="750">
               </a>
             </div>
             <div class="gallery-slide">
@@ -1077,53 +1040,53 @@
             </div>
             <div class="gallery-slide">
               <a class="gallery-slide-link" href="https://www.xiaohongshu.com/user/profile/67468e02000000001d02f990" target="_blank" rel="noopener">
-                <img src="static/resources/main_page/gallery/DJI_0733.jpg" alt="航拍秋色中的蜿蜒河道" loading="lazy" decoding="async" data-thumb="static/resources/home/thumbs/07.webp">
+                <img src="static/resources/main_page/gallery/DJI_0733.jpg" alt="航拍秋色中的蜿蜒河道" loading="lazy" decoding="async" data-thumb="static/resources/home/thumbs/07.webp" width="1500" height="844">
               </a>
             </div>
             <div class="gallery-slide">
               <a class="gallery-slide-link" href="https://www.xiaohongshu.com/user/profile/67468e02000000001d02f990" target="_blank" rel="noopener">
-                <img src="static/resources/main_page/gallery/DJI_0942.jpg" alt="航拍雪覆海岸与村落" loading="lazy" decoding="async" data-thumb="static/resources/home/thumbs/08.webp">
+                <img src="static/resources/main_page/gallery/DJI_0942.jpg" alt="航拍雪覆海岸与村落" loading="lazy" decoding="async" data-thumb="static/resources/home/thumbs/08.webp" width="1500" height="844">
               </a>
             </div>
             <div class="gallery-slide">
               <a class="gallery-slide-link" href="https://www.xiaohongshu.com/user/profile/67468e02000000001d02f990" target="_blank" rel="noopener">
-                <img src="static/resources/main_page/gallery/IMG_20250701_181148.jpg" alt="光影间舒展的翠绿三叶草叶丛" loading="lazy" decoding="async" data-thumb="static/resources/home/thumbs/09.webp">
+                <img src="static/resources/main_page/gallery/IMG_20250701_181148.jpg" alt="光影间舒展的翠绿三叶草叶丛" loading="lazy" decoding="async" data-thumb="static/resources/home/thumbs/09.webp" width="1000" height="750">
               </a>
             </div>
             <div class="gallery-slide">
               <a class="gallery-slide-link" href="https://www.xiaohongshu.com/user/profile/67468e02000000001d02f990" target="_blank" rel="noopener">
-                <img src="static/resources/main_page/gallery/IMG_20260212_155345.jpg" alt="粉紫色暮光下的雪山渔港与渔船倒影" loading="lazy" decoding="async" data-thumb="static/resources/home/thumbs/11.webp">
+                <img src="static/resources/main_page/gallery/IMG_20260212_155345.jpg" alt="粉紫色暮光下的雪山渔港与渔船倒影" loading="lazy" decoding="async" data-thumb="static/resources/home/thumbs/11.webp" width="1000" height="750">
               </a>
             </div>
             <div class="gallery-slide">
               <a class="gallery-slide-link" href="https://www.xiaohongshu.com/user/profile/67468e02000000001d02f990" target="_blank" rel="noopener">
-                <img src="static/resources/main_page/gallery/dji_fly_20240529_190550_626_1716983652734_photo_optimized.jpg" alt="垂直航拍环形人行天桥与城市十字路网" loading="lazy" decoding="async" data-thumb="static/resources/home/thumbs/12.webp">
+                <img src="static/resources/main_page/gallery/dji_fly_20240529_190550_626_1716983652734_photo_optimized.jpg" alt="垂直航拍环形人行天桥与城市十字路网" loading="lazy" decoding="async" data-thumb="static/resources/home/thumbs/12.webp" width="1000" height="563">
               </a>
             </div>
             <div class="gallery-slide">
               <a class="gallery-slide-link" href="https://www.xiaohongshu.com/user/profile/67468e02000000001d02f990" target="_blank" rel="noopener">
-                <img src="static/resources/main_page/gallery/微信图片_20240529100845.jpg" alt="航拍沙丘脊线上蜿蜒前行的徒步队伍" loading="lazy" decoding="async" data-thumb="static/resources/home/thumbs/14.webp">
+                <img src="static/resources/main_page/gallery/微信图片_20240529100845.jpg" alt="航拍沙丘脊线上蜿蜒前行的徒步队伍" loading="lazy" decoding="async" data-thumb="static/resources/home/thumbs/14.webp" width="1000" height="532">
               </a>
             </div>
 
             <div class="gallery-slide" data-collection="journeys">
               <a class="gallery-slide-link" href="https://www.xiaohongshu.com/user/profile/67468e02000000001d02f990" target="_blank" rel="noopener">
-                <img src="static/resources/home/field/first-light.webp" alt="阳光落在雪山和临海的渔村上" loading="lazy" decoding="async" data-thumb="static/resources/home/thumbs/15.webp">
+                <img src="static/resources/home/field/first-light.webp" alt="阳光落在雪山和临海的渔村上" loading="lazy" decoding="async" data-thumb="static/resources/home/thumbs/15.webp" width="1920" height="1081">
               </a>
             </div>
             <div class="gallery-slide" data-collection="journeys">
               <a class="gallery-slide-link" href="https://www.xiaohongshu.com/user/profile/67468e02000000001d02f990" target="_blank" rel="noopener">
-                <img src="static/resources/home/field/night-bridge.webp" alt="蓝调时刻，桥上的灯火连接两岸" loading="lazy" decoding="async" data-thumb="static/resources/home/thumbs/16.webp">
+                <img src="static/resources/home/field/night-bridge.webp" alt="蓝调时刻，桥上的灯火连接两岸" loading="lazy" decoding="async" data-thumb="static/resources/home/thumbs/16.webp" width="1441" height="1920">
               </a>
             </div>
             <div class="gallery-slide" data-collection="journeys">
               <a class="gallery-slide-link" href="https://www.xiaohongshu.com/user/profile/67468e02000000001d02f990" target="_blank" rel="noopener">
-                <img src="static/resources/home/field/fishing-boat.webp" alt="雪港里驶向海鸟的渔船" loading="lazy" decoding="async" data-thumb="static/resources/home/thumbs/21.webp">
+                <img src="static/resources/home/field/fishing-boat.webp" alt="雪港里驶向海鸟的渔船" loading="lazy" decoding="async" data-thumb="static/resources/home/thumbs/21.webp" width="1920" height="1280">
               </a>
             </div>
             <div class="gallery-slide" data-collection="journeys">
               <a class="gallery-slide-link" href="https://www.xiaohongshu.com/user/profile/67468e02000000001d02f990" target="_blank" rel="noopener">
-                <img src="static/resources/home/field/rock-pools.webp" alt="雪覆礁石之间的潮水" loading="lazy" decoding="async" data-thumb="static/resources/home/thumbs/23.webp">
+                <img src="static/resources/home/field/rock-pools.webp" alt="雪覆礁石之间的潮水" loading="lazy" decoding="async" data-thumb="static/resources/home/thumbs/23.webp" width="1440" height="1920">
               </a>
             </div>
           </div>
@@ -1159,7 +1122,7 @@
           <div class="home-life-pair">
             <a class="home-life-feature" href="life/piano.html" data-reveal>
               <div class="home-life-visual">
-                <img src="static/resources/main_page/piano.webp" alt="钢琴与乐谱" loading="lazy" decoding="async">
+                <img src="static/resources/main_page/piano.webp" alt="钢琴与乐谱" loading="lazy" decoding="async" width="948" height="534">
               </div>
               <div class="home-life-copy">
                 <div class="home-life-heading-row">
@@ -1171,7 +1134,7 @@
             </a>
             <a class="home-life-feature" href="life/books.html" data-reveal>
               <div class="home-life-visual">
-                <img src="static/resources/main_page/books.webp" alt="阅读与书单" loading="lazy" decoding="async">
+                <img src="static/resources/main_page/books.webp" alt="阅读与书单" loading="lazy" decoding="async" width="1000" height="750">
               </div>
               <div class="home-life-copy">
                 <div class="home-life-heading-row">
@@ -1207,7 +1170,6 @@
       <div class="home-block-cue">
         <a class="home-scroll-cue" href="#contact" aria-label="前往联系我">
           <span class="scroll-cue-track" aria-hidden="true">
-            <span class="scroll-cue-charge"></span>
             <span class="scroll-cue-beam"></span>
           </span>
           <span class="scroll-cue-chevrons" aria-hidden="true">
@@ -1221,7 +1183,7 @@
     </section>
 
     <!-- Contact Section: Let's Talk -->
-    <section class="home-page home-contact" id="contact" aria-labelledby="contact-title" data-snap-stage="release">
+    <section class="home-page home-contact" id="contact" aria-labelledby="contact-title">
       <div class="home-shell">
 
         <div class="home-contact-grid">
@@ -1233,16 +1195,24 @@
           <p class="home-contact-subtitle">项目合作 · 技术交流 · 摄影约稿 · 或者聊聊想法。</p>
         </header>
             <div class="home-email-stack" data-reveal>
+              <span class="home-contact-label">邮箱</span>
               <a class="home-contact-email" href="mailto:rayawa299@gmail.com">rayawa299@gmail.com</a>
             </div>
 
-            <p class="home-contact-meta" data-reveal>
-              <a href="https://rayawa.top/" target="_blank" rel="noopener">rayawa.top</a>
-              <span aria-hidden="true">·</span>
-              <a href="tencent://message/?uin=2265695808">QQ 2265695808</a>
-              <span aria-hidden="true">·</span>
-              <span>北京，中国</span>
-            </p>
+            <dl class="home-contact-meta" data-reveal>
+              <div>
+                <dt class="home-contact-label">网站</dt>
+                <dd><a href="https://rayawa.top/" target="_blank" rel="noopener">rayawa.top</a></dd>
+              </div>
+              <div>
+                <dt class="home-contact-label">QQ</dt>
+                <dd><a href="tencent://message/?uin=2265695808">2265695808</a></dd>
+              </div>
+              <div>
+                <dt class="home-contact-label">所在地</dt>
+                <dd>北京，中国</dd>
+              </div>
+            </dl>
 
             <div class="home-social-block" data-reveal>
               <h3 class="home-social-heading">我的链接</h3>
@@ -1299,36 +1269,71 @@
               <textarea id="message" rows="4" aria-describedby="message-hint" placeholder="请输入您的消息..." required></textarea>
               <p class="home-form-hint" id="message-hint">姓名不足以让我想起您是谁时，请补充说明，否则可能被后端误判为垃圾邮件</p>
             </div>
-            <button type="submit">发送消息 <span aria-hidden="true">↗</span></button>
+            <div class="home-form-actions">
+              <button type="submit" disabled>发送消息 <span aria-hidden="true">↗</span></button>
+              <p class="home-form-status" role="status" aria-atomic="true">
+                <a class="home-editorial-link" href="mailto:rayawa299@gmail.com">通过邮件联系 <span aria-hidden="true">↗</span></a>
+              </p>
+            </div>
           </form>
         </div>
       </div>
     </section>
   </main>
 
-  <footer class="home-footer">
-    <div id="site-footer"></div>
-    <div class="home-shell home-footer-inner">
-      <a href="#home" class="home-wordmark">RayChen<span aria-hidden="true">.</span></a>
-      <p>© 2026 Ray Chen <span aria-hidden="true">·</span> <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener">京ICP备2025153453号</a></p>
-      <div class="home-footer-right">
-        <nav aria-label="页脚">
-          <a href="thanks.html">致谢</a>
-          <a href="#home">返回顶部</a>
-        </nav>
-        <div class="home-footer-langs" aria-label="语言版本">
-          <a href="index.html" hreflang="zh-CN" aria-current="page">中文</a>
-          <a href="en/index.html" lang="en" hreflang="en">EN</a>
-          <a href="fr/index.html" lang="fr" hreflang="fr">FR</a>
+  <!-- site-directory -->
+  <footer class="footer" id="site-footer">
+    <div class="container">
+      <div class="footer-content">
+        <div>
+          <a href="#home" class="footer-logo">Ray Chen</a>
+          <p class="footer-description">Ray汐 · 清霁Ray · Rayawa</p>
+          <div class="footer-social">
+            <a href="https://github.com/Rayawa" target="_blank" rel="noopener" class="footer-social-link" aria-label="GitHub" title="GitHub"><i class="fab fa-github" aria-hidden="true"></i></a>
+            <a href="https://space.bilibili.com/3546835039815692" target="_blank" rel="noopener" class="footer-social-link" aria-label="Bilibili (Rayawa)" title="Bilibili (Rayawa)"><i class="fab fa-bilibili" aria-hidden="true"></i></a>
+            <a href="https://space.bilibili.com/524181098" target="_blank" rel="noopener" class="footer-social-link" aria-label="Bilibili (Ray汐)" title="Bilibili (Ray汐)"><i class="fab fa-bilibili" aria-hidden="true"></i></a>
+            <a href="https://www.xiaohongshu.com/user/profile/67468e02000000001d02f990" target="_blank" rel="noopener" class="footer-social-link" aria-label="Xiaohongshu" title="Xiaohongshu"><i class="fas fa-camera" aria-hidden="true"></i></a>
+          </div>
         </div>
+        <div>
+          <h2 class="footer-heading">项目</h2>
+          <ul class="footer-links">
+            <li><a href="/projects/Dashboard.html">华为应用市场看板</a></li>
+            <li><a href="/projects/AstraPlusCar.html">AstraPlus智能小车</a></li>
+            <li><a href="/projects/WeakSignal.html">光杠杆微弱电信号测量</a></li>
+            <li><a href="/projects/ElvaCos.html">绮秀 ElvaCos</a></li>
+            <li><a href="/projects/QiZhi01.html">QiZhi01</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2 class="footer-heading">生活</h2>
+          <ul class="footer-links">
+            <li><a href="#gallery">摄影与生活</a></li>
+            <li><a href="/life/piano.html">钢琴</a></li>
+            <li><a href="/life/books.html">书单</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-actions">
+        <a href="/thanks.html">致谢</a>
+        <div class="home-footer-langs" role="group" aria-label="切换语言">
+          <a href="/index.html" lang="zh-CN" hreflang="zh-CN" aria-label="中文" aria-current="page">中文</a>
+          <a href="/en/index.html" lang="en" hreflang="en" aria-label="EN · English">EN</a>
+          <a href="/fr/index.html" lang="fr" hreflang="fr" aria-label="FR · Français">FR</a>
+        </div>
+        <button class="footer-share" type="button" hidden data-share="分享本页" data-copy="复制链接" data-copied="链接已复制" data-manual="请选择并复制下方链接">
+          <i class="fas fa-link" aria-hidden="true"></i> <span>复制链接</span>
+        </button>
+        <a href="#site-navbar" class="footer-top">返回顶部 <span aria-hidden="true">↑</span></a>
+      </div>
+      <div class="share-result" role="status"></div>
+      <div class="copyright">
+        <p>© 2026 Ray Chen. All Rights Reserved.</p>
+        <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener" class="icp-link">京ICP备2025153453号</a>
       </div>
     </div>
   </footer>
-
-  <button type="button" class="home-back-top" id="homeBackTop" aria-label="返回顶部" title="返回顶部">
-    <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5m-6 6 6-6 6 6"/></svg>
-    <span>返回顶部</span>
-  </button>
+  <!-- /site-directory -->
 
   <!-- JavaScript -->
   <script data-goatcounter="https://rayawa.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
@@ -1336,7 +1341,7 @@
   <script src="static/js/common.js?v=20261226"></script>
   <script src="static/js/index.js?v=20261226"></script>
 
-  <script src="static/js/footer.js"></script>
+  <script src="static/js/work.js"></script>
   <script src="static/js/home.js"></script>
 
 </body></html>

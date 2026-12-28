@@ -269,13 +269,16 @@ function initParticleMagnetEffect() {
 
 // Pause all three frame loops together. Reuse the original canvas and listeners
 // on resume so changing an OS preference never doubles the particle count.
-function initParticleMotion(startFollow) {
+function initParticleMotion(startFollow, regions) {
     if (!document.getElementById('particles-js') || typeof particlesJS === 'undefined') return;
     const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    // The homepage photographs cover the canvas completely. Only draw while
+    // a translucent section is in view, including on an initial deep link.
+    const visible = regions?.length && window.IntersectionObserver ? new Set() : null;
     let engine, magnet, follow;
     let running = false;
     function update() {
-        const enable = !motion.matches && !document.hidden;
+        const enable = !motion.matches && !document.hidden && (!visible || visible.size > 0);
         if (running === enable) return;
         running = enable;
         if (!engine) {
@@ -293,7 +296,19 @@ function initParticleMotion(startFollow) {
     }
     motion.addEventListener('change', update);
     document.addEventListener('visibilitychange', update);
-    update();
+    if (visible) {
+        const observer = new IntersectionObserver(entries => {
+            for (const {target, isIntersecting} of entries) {
+                if (isIntersecting) visible.add(target);
+                else visible.delete(target);
+            }
+            update();
+        }, {rootMargin: '-2px 0px'}); // Adjacent sections touch at a snapped edge.
+        regions.forEach(region => observer.observe(region));
+    } else {
+        // Let the browser lay out the page before the canvas reads its size.
+        requestAnimationFrame(() => setTimeout(update, 0));
+    }
 }
 
 function initNavbarScroll() {
@@ -303,17 +318,30 @@ function initNavbarScroll() {
     line.className = 'reading-progress';
     line.setAttribute('aria-hidden', 'true');
     nav.append(line);
+    const top = document.getElementById('homeBackTop');
+    const ring = top?.querySelector('.fab-progress-bar');
+    const home = document.body.classList.contains('is-homepage');
     const short = matchMedia('(max-height: 520px)');
     const canHide = !document.querySelector('.pe-toc, .md-page');
-    let last = scrollY;
+    let last;
     let frame = 0;
     let end = 0;
 
     function paint() {
         frame = 0;
         const y = Math.max(0, Math.min(scrollY, end));
+        last ??= y;
+        const progress = end ? y / end : 0;
         nav.classList.toggle('scrolled', y > 50);
-        line.style.transform = `scaleX(${end ? y / end : 0})`;
+        line.style.transform = `scaleX(${progress})`;
+        if (top) {
+            const hidden = y <= (home ? innerHeight * .75 : 260);
+            if (top.inert !== hidden) {
+                top.inert = hidden;
+                top.classList.toggle('is-hidden', hidden);
+            }
+            if (!hidden) ring.style.strokeDashoffset = 100 * (1 - progress);
+        }
         // Free vertical space in landscape. Keep a sticky chapter index anchored.
         if (canHide && short.matches && !prefersReducedMotion() && y > 120 && y < end - 12) {
             if (y - last > 52 || last - y > 8) {
@@ -333,158 +361,128 @@ function initNavbarScroll() {
         schedule();
     }
     if (window.ResizeObserver) new ResizeObserver(measure).observe(document.body);
+    else requestAnimationFrame(measure);
     addEventListener('resize', measure);
-    addEventListener('pageshow', measure);
+    addEventListener('pageshow', event => {
+        if (event.persisted) measure();
+    });
     addEventListener('scroll', schedule, { passive: true });
     nav.addEventListener('focusin', () => nav.classList.remove('is-reading'));
-    measure();
 }
 
 function initMobileMenu() {
-    const button = document.querySelector('.home-menu-button');
-    const links = document.querySelector('.home-nav-links');
-    const overlay = document.querySelector('.home-menu-scrim');
+    const button = document.getElementById('home-menu-button');
+    const links = document.getElementById('home-nav-links');
+    const overlay = document.getElementById('home-menu-overlay');
     if (!button || !links || !overlay) return;
+    const compact = matchMedia('(max-width: 800px)');
+    const languages = document.querySelector('.home-languages');
+    const item = links.querySelector('.mobile-tools');
+    const tools = item?.querySelector('.fab-tools');
 
     function setOpen(open) {
         button.setAttribute('aria-expanded', String(open));
         links.classList.toggle('is-open', open);
         overlay.classList.toggle('is-visible', open);
+        if (open) links.scrollTop = 0;
     }
+
+    // Keep the tab order in sync with the visible order, including after rotation.
+    function arrange() {
+        const active = document.activeElement;
+        setOpen(false);
+        if (compact.matches) button.before(languages);
+        else links.after(languages);
+        if (tools) {
+            item.hidden = !compact.matches;
+            (compact.matches ? item : document.body).append(tools);
+        }
+        if (compact.matches && links.contains(active)) button.focus({ preventScroll: true });
+        else if (languages.contains(active) || tools?.contains(active)) active.focus({ preventScroll: true });
+    }
+
     button.addEventListener('click', () => setOpen(button.getAttribute('aria-expanded') !== 'true'));
+    button.addEventListener('keydown', event => {
+        if (event.key !== 'ArrowDown' || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+        event.preventDefault();
+        setOpen(true);
+        links.querySelector('a').focus();
+    });
     links.addEventListener('click', event => {
-        if (event.target.closest('a, .fab-btn')) setOpen(false);
+        if (compact.matches && event.target.closest('a, button')) setOpen(false);
     });
     overlay.addEventListener('click', () => setOpen(false));
     document.addEventListener('keydown', event => {
-        if (event.key === 'Escape' && links.classList.contains('is-open')) {
+        if (!event.defaultPrevented && event.key === 'Escape' && links.classList.contains('is-open')) {
             setOpen(false);
-            button.focus();
+            button.focus({ preventScroll: true });
         }
     });
     document.addEventListener('focusin', event => {
-        if (!event.target.closest('.home-nav')) setOpen(false);
+        if (links.classList.contains('is-open') && !links.contains(event.target) && event.target !== button) setOpen(false);
     });
-    window.matchMedia('(max-width: 800px)').addEventListener('change', () => setOpen(false));
+    compact.addEventListener('change', arrange);
     window.addEventListener('pageshow', () => setOpen(false));
+    arrange();
 }
 
-function initFloatingTools() {
-    var existing = document.querySelector('.fab-tools');
-    if (existing) existing.remove();
+function initReadingTools() {
+    const top = document.getElementById('homeBackTop');
+    if (!top) return;
+    top.addEventListener('click', () => {
+        document.querySelector('main')?.focus({ preventScroll: true });
+        window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'instant' : 'smooth' });
+    });
+    document.querySelector('.fab-refresh')?.addEventListener('click', () => {
+        // A running questionnaire may cancel the refresh to protect unsaved answers.
+        const check = new Event('xxh-refresh-check', { cancelable: true });
+        if (window.dispatchEvent(check)) window.location.reload();
+    });
+}
 
-    var wrapper = document.createElement('div');
-    wrapper.className = 'fab-tools';
+function initShare() {
+    const button = document.querySelector('.footer-share');
+    const url = document.querySelector('link[rel="canonical"]')?.href;
+    if (!button || !url) return;
+    const label = button.querySelector('span');
+    const result = document.querySelector('.share-result');
+    const t = button.dataset;
+    const data = { title: document.title, url };
+    let native = false;
+    try {
+        native = typeof navigator.share === 'function' && (!navigator.canShare || navigator.canShare(data));
+    } catch { /* Some embedded browsers restrict the Web Share API. */ }
+    label.textContent = native ? t.share : t.copy;
+    button.hidden = false;
+    let reset;
 
-    var refreshBtn = document.createElement('button');
-    refreshBtn.type = 'button';
-    refreshBtn.className = 'fab-btn fab-refresh';
-    refreshBtn.innerHTML = '<i class="fas fa-rotate-right"></i><span class="fab-tooltip"></span>';
-
-    var topBtn = document.createElement('button');
-    topBtn.type = 'button';
-    topBtn.className = 'fab-btn fab-top is-hidden';
-    topBtn.innerHTML = '<i class="fas fa-arrow-up"></i><span class="fab-tooltip"></span><svg class="fab-progress" viewBox="0 0 36 36"><circle class="fab-progress-bg" cx="18" cy="18" r="16"/><circle class="fab-progress-bar" cx="18" cy="18" r="16"/></svg>';
-
-    wrapper.appendChild(refreshBtn);
-    wrapper.appendChild(topBtn);
-    const menu = document.querySelector('.home-nav-links');
-    const small = window.matchMedia('(max-width: 800px)');
-    const item = document.createElement('li');
-    item.className = 'mobile-tools';
-    function placeTools() {
-        if (small.matches && menu) {
-            item.append(wrapper);
-            menu.append(item);
-        } else {
-            document.body.append(wrapper);
-            item.remove();
-        }
-    }
-    small.addEventListener('change', placeTools);
-    placeTools();
-
-    function updateLabels() {
-        var htmlLang = document.documentElement.lang || 'zh-CN';
-        var refreshText, topText;
-        if (htmlLang.startsWith('en')) {
-            refreshText = 'Refresh page';
-            topText = 'Back to top';
-        } else if (htmlLang.startsWith('fr')) {
-            refreshText = 'Rafraîchir la page';
-            topText = 'Retour en haut';
-        } else {
-            refreshText = '刷新页面';
-            topText = '回到顶部';
-        }
-        refreshBtn.setAttribute('aria-label', refreshText);
-        refreshBtn.setAttribute('title', refreshText);
-        refreshBtn.querySelector('.fab-tooltip').textContent = refreshText;
-        topBtn.setAttribute('aria-label', topText);
-        topBtn.setAttribute('title', topText);
-        topBtn.querySelector('.fab-tooltip').textContent = topText;
+    function manual() {
+        // Leave the canonical URL selectable when a browser denies clipboard access.
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.readOnly = true;
+        input.value = url;
+        input.setAttribute('aria-label', t.manual);
+        result.replaceChildren(t.manual, input);
+        input.focus();
+        input.select();
     }
 
-    updateLabels();
-
-    window.addEventListener('localechange', function() {
-        updateLabels();
-    });
-
-    refreshBtn.addEventListener('click', function() {
-        var cancelled = false;
-        var checkEvent = new CustomEvent('xxh-refresh-check', {
-            detail: { cancel: function() { cancelled = true; } }
-        });
-        window.dispatchEvent(checkEvent);
-        if (cancelled) return;
-
-        if (prefersReducedMotion()) return window.location.reload();
-        refreshBtn.classList.add('is-spinning');
-        var fadeTargets = getLanguageFadeTargets();
-        fadeTargets.forEach(function(el) { el.classList.add('lang-fade-target', 'is-leaving'); });
-        window.setTimeout(function() {
-            window.location.reload();
-        }, 460);
-    });
-
-    topBtn.addEventListener('click', function() {
-        topBtn.classList.add('is-hidden');
-        window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
-        setTimeout(function() {
-            topBtn.blur();
-        }, 100);
-        var checkScroll = function() {
-            if (window.scrollY <= 10) {
-                topBtn.classList.add('is-hidden');
-                window.removeEventListener('scroll', checkScroll);
+    button.addEventListener('click', async () => {
+        clearTimeout(reset);
+        result.replaceChildren();
+        try {
+            if (native) {
+                await navigator.share(data);
+            } else {
+                await navigator.clipboard.writeText(url);
+                result.textContent = t.copied;
+                reset = setTimeout(() => result.replaceChildren(), 3000);
             }
-        };
-        window.addEventListener('scroll', checkScroll, { passive: true });
-        setTimeout(function() {
-            window.removeEventListener('scroll', checkScroll);
-            if (window.scrollY > 260) {
-                topBtn.classList.remove('is-hidden');
-            }
-        }, 1500);
-    });
-
-    var scrollHeight = Math.max(document.body.scrollHeight, document.documentElement.scrollHeight) - window.innerHeight;
-
-    function onScroll() {
-        var show = window.scrollY > 260;
-        topBtn.classList.toggle('is-hidden', !show);
-
-        scrollHeight = Math.max(document.body.scrollHeight, document.documentElement.scrollHeight) - window.innerHeight;
-        if (scrollHeight > 0) {
-            var progress = Math.min(window.scrollY / scrollHeight, 1);
-            var bar = topBtn.querySelector('.fab-progress-bar');
-            if (bar) bar.style.strokeDashoffset = 100.53 - progress * 100.53;
+        } catch (error) {
+            if (!native || error.name !== 'AbortError') manual();
         }
-    }
-
-    window.addEventListener('scroll', onScroll, { passive: true });
-    onScroll();
+    });
 }
 
 function prefersReducedMotion() {
@@ -516,45 +514,27 @@ function revealSections() {
     targets.forEach(target => observer.observe(target));
 }
 
-function getLanguageFadeTargets() {
-    return Array.from(document.querySelectorAll([
-        '.navbar',
-        '.page',
-        '.wrap',
-        '.footer',
-        '.fab-tools',
-    ].join(',')));
-}
-
-function initPageLeaveTransitions() {
-    // Keep ordinary links native, including history, downloads, modified clicks and failed loads.
-    // The browser takes care of the old/new page snapshots when both documents opt in.
+function initAnchorMotion() {
     const motion = matchMedia('(prefers-reduced-motion: reduce)');
-    // Let initial fragments and history traversal settle instantly. WebKit can
-    // otherwise start scrolling to the old hash *after* restoring a project row.
-    window.addEventListener('pagehide', () => document.documentElement.classList.remove('smooth-links'));
+    const root = document.documentElement;
+    const reset = () => root.classList.remove('smooth-links');
+    // Let the native link action handle focus, URL and history. Scope smoothing
+    // to this activation so later keyboard or history navigation stays instant.
+    window.addEventListener('pagehide', reset);
     document.addEventListener('click', event => {
-        if (event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        if (motion.matches || event.defaultPrevented || event.button || event.metaKey ||
+            event.ctrlKey || event.shiftKey || event.altKey) return;
         const link = event.target.closest('a[href]');
-        if (!link || link.target || link.hasAttribute('download') || link.origin !== location.origin) return;
-        if (link.pathname === location.pathname && link.search === location.search) {
-            if (link.hash) document.documentElement.classList.add('smooth-links');
-            return;
-        }
-        if (!/(?:\.html|\/)$/.test(link.pathname)) return;
-        try {
-            sessionStorage.setItem('rayawa_navigating', '1');
-        } catch (_) { /* Optional hint to skip the intro. */ }
-    });
-    window.addEventListener('pageshow', event => {
-        if (!event.persisted) return;
-        try { sessionStorage.removeItem('rayawa_navigating'); } catch (_) { /* Storage disabled. */ }
+        if (!link?.hash || link.target || link.hasAttribute('download') || link.origin !== location.origin ||
+            link.pathname !== location.pathname || link.search !== location.search) return;
+        root.classList.add('smooth-links');
+        requestAnimationFrame(reset);
     });
     motion.addEventListener('change', () => {
-        if (motion.matches) {
-            document.getAnimations().forEach(animation => {
-                if (animation.effect?.target?.closest('main, .home-nav, .gallery-lightbox')) animation.cancel();
-            });
+        if (!motion.matches) return;
+        reset();
+        for (const animation of document.getAnimations()) {
+            if (animation.effect?.target?.closest('main, .home-nav, .gallery-lightbox')) animation.cancel();
         }
     });
 }
@@ -640,63 +620,58 @@ function initArticleScrolling() {
         fr: ['Bloc de code à défilement horizontal', 'Formule à défilement horizontal', 'Tableau à défilement horizontal']
     }[document.documentElement.lang.split('-')[0]];
 
-    function observeBlocks() {
-        const blocks = Array.from(page.querySelectorAll(selector))
-            .filter(block => !block.matches('[tabindex], [role], [aria-label], [aria-labelledby]'));
-        if (!blocks.length) return;
-        // WebKit does not consistently pan a focused overflow region with the arrow keys.
-        function pan(event) {
-            if (event.target !== event.currentTarget || event.defaultPrevented ||
-                event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-            const direction = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
-            if (!direction) return;
-            const block = event.currentTarget;
-            event.preventDefault();
-            block.scrollLeft += direction * Math.max(40, Math.round(block.clientWidth / 6));
-        }
-        function sync(block) {
-            const wide = block.clientWidth > 0 && block.scrollWidth > block.clientWidth + 1;
-            if (wide === block.hasAttribute('tabindex')) return;
-            if (wide) {
-                const kind = block.matches('pre') ? 0 : block.matches('.pe-formula, .signal-formula-block') ? 1 : 2;
-                block.tabIndex = 0;
-                if (!block.matches('table')) block.setAttribute('role', 'group');
-                block.setAttribute('aria-label', names[kind]);
-                block.addEventListener('keydown', pan);
-            } else {
-                block.removeEventListener('keydown', pan);
-                block.removeAttribute('tabindex');
-                block.removeAttribute('role');
-                block.removeAttribute('aria-label');
-            }
-        }
-        if (window.ResizeObserver) {
-            const observer = new ResizeObserver(entries => entries.forEach(entry => sync(entry.target)));
-            blocks.forEach(block => observer.observe(block));
-        } else {
-            window.addEventListener('resize', () => blocks.forEach(sync));
-        }
-        document.fonts.ready.then(() => blocks.forEach(sync));
+    const blocks = Array.from(page.querySelectorAll(selector))
+        .filter(block => !block.matches('[tabindex], [role], [aria-label], [aria-labelledby]'));
+    if (!blocks.length) return;
+    // WebKit does not consistently pan a focused overflow region with the arrow keys.
+    function pan(event) {
+        if (event.target !== event.currentTarget || event.defaultPrevented ||
+            event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+        const direction = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
+        if (!direction) return;
+        const block = event.currentTarget;
+        event.preventDefault();
+        block.scrollLeft += direction * Math.max(40, Math.round(block.clientWidth / 6));
     }
-    observeBlocks();
-    document.addEventListener('handbook-ready', observeBlocks, { once: true });
+    function sync(block) {
+        const wide = block.clientWidth > 0 && block.scrollWidth > block.clientWidth + 1;
+        if (wide === block.hasAttribute('tabindex')) return;
+        if (wide) {
+            const kind = block.matches('pre') ? 0 : block.matches('.pe-formula, .signal-formula-block') ? 1 : 2;
+            block.tabIndex = 0;
+            if (!block.matches('table')) block.setAttribute('role', 'group');
+            block.setAttribute('aria-label', names[kind]);
+            block.addEventListener('keydown', pan);
+        } else {
+            block.removeEventListener('keydown', pan);
+            block.removeAttribute('tabindex');
+            block.removeAttribute('role');
+            block.removeAttribute('aria-label');
+        }
+    }
+    if (window.ResizeObserver) {
+        const observer = new ResizeObserver(entries => entries.forEach(entry => sync(entry.target)));
+        blocks.forEach(block => observer.observe(block));
+    } else {
+        window.addEventListener('resize', () => blocks.forEach(sync));
+    }
+    document.fonts.ready.then(() => blocks.forEach(sync));
 }
 
 function initSite() {
     initLanguageSwitchPosition();
     initNavbarScroll();
     initMobileMenu();
+    initReadingTools();
+    initAnchorMotion();
+    initShare();
     revealSections();
     const lang = document.documentElement.lang.split('-')[0];
     try { localStorage.setItem('rayawa_locale', lang); } catch (_) { /* Optional preference. */ }
     if (document.body.classList.contains('is-homepage')) return;
     initProjectTables();
     initArticleScrolling();
-    const page = document.querySelector('.page');
-    if (page) page.classList.add('content-ready');
     initParticleMotion();
-    initFloatingTools();
-    initPageLeaveTransitions();
 }
 
 if (document.readyState === 'loading') {
