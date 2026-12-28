@@ -35,24 +35,24 @@ A personal portfolio website deployed on GitHub Pages, presenting technical proj
 - Optimized loading performance
 
 ### 🎨 Visual features
-- Home loading animation: Brand wordmark typing, SVG progress ring, and percentage indicator
-- Glassmorphism cards (`glass-card`) and progressive scroll reveal animations (`reveal`)
+- Aerial opening, typed wordmark and loading progress
+- Editorial project pages with photographs, captions and a sticky chapter index
 - Floating utility buttons: Back to top with a scroll progress ring, and page refresh
-- Card-based project layouts and consistent tags
+- A filterable project index and expandable descriptions
 - Dark theme for comfortable viewing
-- Page fade-in/fade-out transitions and gradual language-switch transitions
+- Native scrolling, reduced motion support and cross-document transitions where available
 
 ### 📊 Content modules
 1. **Introduction**: Basic information, current focus, technologies and fields, and selected achievements
-2. **Projects**: Primary project cards and secondary mini-cards, some linking to standalone sites. Primary projects are dashboard, AstraPlusCar, ElvaCos, WeakSignal, QiZhi01, ComplexSweeper, SmartShed, and Loci, followed by TextVideoGen, biology, SPM, Rock Paper Scissors, campus security, and Difficult Rocket.
-3. **Photography and life**: Photo gallery, piano, reading list, drawing, and other interests
+2. **Projects** — 14 primary projects and 11 course or personal works. Six are featured by default.
+3. **Photography and life** — 14 selected photos, 9 travel photos, piano, books, drawing and other interests
 4. **Contact**: Social links including GitHub, Xiaohongshu, and Bilibili
 5. **Acknowledgments page** (`thanks.html`) and **404 page** (`404.html`)
 
 ### 🔍 SEO and sharing
 - Reciprocal multilingual `canonical` and `hreflang` links
-- Open Graph and Twitter Card metadata, with `ray.jpg` as the sharing image
-- Home page `<link rel="prefetch">` hints for key project pages to accelerate navigation
+- Localized descriptions, JSON-LD, Open Graph and Twitter Cards with individual 1200 × 630 previews
+- [Design sources and licenses](docs/design-sources.md) · [Metadata and asset maintenance](docs/site-maintenance.md)
 
 ## 📁 Project structure
 
@@ -62,7 +62,7 @@ Rayawa.github.io/
 ├── thanks.html                 # Acknowledgments
 ├── 404.html                    # 404 error page
 ├── favicon.ico                 # Site icon
-├── ray.jpg                     # Portrait / social sharing image (OG Image)
+├── ray.jpg                     # Profile image
 ├── README.md                   # Project documentation
 │
 ├── .github/
@@ -118,14 +118,17 @@ Rayawa.github.io/
 │   └── maintenance-2026-10-20.md
 │
 └── static/                     # Static assets (shared components)
-    ├── css/                    # Stylesheets (21)
+    ├── css/                    # Stylesheets
     │   ├── common.css              # Shared styles (navigation, footer, particles, transitions, etc.)
     │   ├── subpage.css             # Shared subpage styles
     │   ├── project-layout.css      # Shared project layouts (brief/guide/category tags)
     │   ├── project-showcase.css    # ps-* showcase project styles
     │   ├── app-projects.css        # ElvaCos, Loci, and ComplexSweeper showcase styles
     │   ├── markdown-page.css       # Markdown rendering page styles
-    │   ├── index.css               # Home styles
+    │   ├── home.css                # Homepage
+    │   ├── work.css                # Project index, artwork and grid view
+    │   ├── portfolio.css           # Shared inner page theme
+    │   ├── project-editorial.css   # Project articles
     │   ├── 404.css                 # 404 page styles
     │   ├── ascend310.css           # Ascend project styles
     │   ├── astracar.css            # AstraPlusCar project styles
@@ -141,11 +144,14 @@ Rayawa.github.io/
     │   ├── piano.css               # Piano page styles
     │   └── drawing.css             # Drawing theme styles (reserved, not referenced yet)
     │
-    ├── js/                     # JavaScript files (8)
+    ├── js/                     # JavaScript
     │   ├── common.js               # Shared scripts (particles, floating tools, transitions, scroll reveal)
     │   ├── navbar.js               # Navigation injection with language switching
     │   ├── footer.js               # Footer injection
-    │   ├── index.js                # Home script (loading, gallery carousel, contact form, parallax)
+    │   ├── index.js                # Opening, contact form and photography
+    │   ├── home.js                 # Profile, project filters and gallery
+    │   ├── chapters.js             # Sticky article index and compact chapter picker
+    │   ├── project-editorial.js    # Interactive project views
     │   ├── gene.js                 # Genetic engineering interactive lab logic
     │   ├── xxh.js                  # XXH test logic
     │   ├── signal-lightbox.js      # Signal project lightbox (keyboard/previous/next)
@@ -172,9 +178,9 @@ Rayawa.github.io/
 
 - **Frontend**: HTML5, CSS3, JavaScript (ES6+), without frameworks or build steps
 - **Architecture**: Static multilingual architecture without runtime dynamic i18n
-- **Shared components**: Script-injected navigation and footer, maintained from one source across the site
-- **Icons**: Font Awesome 6.4.0 (CDN) and inline SVG
-- **Fonts**: Google Fonts (Inter / JetBrains Mono), with system fallbacks
+- Shared navigation and footer styles, with script-generated navigation on inner pages
+- Locally hosted Font Awesome 6.4.0 and inline SVG
+- Local Inter, Noto Sans SC and Noto Serif SC subsets with system fallbacks
 - **Animation**: CSS3 transitions and animations, particles.js backgrounds
 - **Interactions**: Markdown rendering through `marked`, image lightboxes, and interactive experiment simulations
 - **Deployment**: Automatic GitHub Actions + GitHub Pages build and publication
@@ -224,7 +230,7 @@ GitHub Actions deploys the site automatically. See `.github/workflows/jekyll-gh-
    `navbar.js` / `footer.js` automatically derive the language prefix and relative hierarchy from `document.documentElement.lang`
    and the current path, so links do not need manual maintenance.
 
-3. Complete the SEO head (`canonical` and three `hreflang` entries), matching similar project pages.
+3. Keep the metadata markers, set each title, summary and keywords, then follow the [maintenance guide](docs/site-maintenance.md).
 
 4. Add page-specific styles if needed.
    - Create a CSS file in `static/css/`.

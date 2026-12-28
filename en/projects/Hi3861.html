@@ -3,57 +3,113 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Hi3861 | Ray Chen</title>
-  <meta name="description" content="An OpenHarmony-based Hi3861 embedded project covering traffic light, colorful light, environment monitoring, and AT command modules.">
+  <title>Hi3861 · OpenHarmony Embedded Projects | Ray Chen</title>
+  <meta name="description" content="Explore four OpenHarmony projects on the Hi3861 board, covering traffic lights, colour LEDs, environmental monitoring and AT commands.">
   <meta name="keywords" content="Hi3861, OpenHarmony, embedded development, HarmonyOS, GPIO, PWM, I2C, ADC, sensors, traffic lights, environmental monitoring, IoT, Internet of Things, Ray Chen">
+  <!-- site-meta -->
   <meta name="author" content="Ray Chen">
-  <meta name="robots" content="index, follow">
-  <meta name="googlebot" content="index, follow">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="googlebot" content="index, follow, max-image-preview:large">
+  <meta name="application-name" content="Ray Chen’s Portfolio">
+  <meta name="theme-color" content="#090a0b">
+  <meta name="color-scheme" content="dark">
+  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+  <script>addEventListener('pagereveal', function revealRoute(event) {
+    const transition = event.viewTransition;
+    if (!transition) return;
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    const page = url => new URL(url).pathname.replace(/^\/(en|fr)\//, '/').replace(/\/index\.html$/, '/');
+    const to = page(location.href);
+    function skip() {
+        // Skipping before the snapshot intentionally rejects ready, not finished.
+        transition.ready.catch(error => {
+            if (error.name !== 'AbortError') throw error;
+        });
+        transition.skipTransition();
+    }
+    // A deep article link can still be positioning its sticky chapter bar.
+    // Let the browser expose the actual target and its controls immediately.
+    if (motion.matches || (location.hash && to !== '/')) {
+        skip();
+        return;
+    }
+    const activation = window.navigation?.activation;
+    if (!activation?.from?.url) return;
+    const from = page(activation.from.url);
+    const root = document.documentElement;
+    if (from === to) root.dataset.route = 'translate';
+    else if (to === '/') root.dataset.route = 'return';
+    else if (from === '/') root.dataset.route = 'enter';
+    else root.dataset.route = activation.from.index > activation.entry.index ? 'previous' : 'next';
+    const update = () => { if (motion.matches) skip(); };
+    motion.addEventListener('change', update);
+    transition.finished.then(() => {
+        motion.removeEventListener('change', update);
+        delete root.dataset.route;
+    });
+});</script>
 
   <link rel="canonical" href="https://rayawa.top/en/projects/Hi3861.html">
   <link rel="alternate" hreflang="zh-CN" href="https://rayawa.top/projects/Hi3861.html">
   <link rel="alternate" hreflang="en" href="https://rayawa.top/en/projects/Hi3861.html">
   <link rel="alternate" hreflang="fr" href="https://rayawa.top/fr/projects/Hi3861.html">
   <link rel="alternate" hreflang="x-default" href="https://rayawa.top/projects/Hi3861.html">
-  <link rel="apple-touch-icon" href="https://rayawa.top/ray.jpg">
+  <link rel="icon" type="image/png" sizes="96x96" href="/static/resources/icons/ray.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/static/resources/icons/apple-touch-icon.png">
 
-  <meta property="og:type" content="website">
-  <meta property="og:url" content="https://rayawa.top/en/projects/Hi3861.html">
-  <meta property="og:title" content="Hi3861 | Ray Chen">
-  <meta property="og:description" content="An OpenHarmony-based Hi3861 embedded project covering traffic light, colorful light, environment monitoring, and AT command modules.">
-  <meta property="og:image" content="https://rayawa.top/ray.jpg">
-  <meta property="og:image:width" content="480">
-  <meta property="og:image:height" content="480">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Ray Chen’s Portfolio">
   <meta property="og:locale" content="en_US">
-  <meta property="og:site_name" content="Ray Chen's Website">
+  <meta property="og:locale:alternate" content="zh_CN">
+  <meta property="og:locale:alternate" content="fr_FR">
+  <meta property="og:url" content="https://rayawa.top/en/projects/Hi3861.html">
+  <meta property="og:title" content="Hi3861 · OpenHarmony Embedded Projects | Ray Chen">
+  <meta property="og:description" content="Explore four OpenHarmony projects on the Hi3861 board, covering traffic lights, colour LEDs, environmental monitoring and AT commands.">
+  <meta property="og:image" content="https://rayawa.top/static/resources/social/en/Hi3861.jpg">
+  <meta property="og:image:secure_url" content="https://rayawa.top/static/resources/social/en/Hi3861.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Hi3861 · OpenHarmony Embedded Projects — OpenHarmony logo">
+  <meta property="article:author" content="https://rayawa.top/en/">
+  <meta property="article:section" content="Project notes">
 
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@Rayawa">
+  <meta name="twitter:creator" content="@Rayawa">
   <meta name="twitter:url" content="https://rayawa.top/en/projects/Hi3861.html">
-  <meta name="twitter:title" content="Hi3861 | Ray Chen">
-  <meta name="twitter:description" content="An OpenHarmony-based Hi3861 embedded project covering traffic light, colorful light, environment monitoring, and AT command modules.">
-  <meta name="twitter:image" content="https://rayawa.top/ray.jpg">
+  <meta name="twitter:title" content="Hi3861 · OpenHarmony Embedded Projects | Ray Chen">
+  <meta name="twitter:description" content="Explore four OpenHarmony projects on the Hi3861 board, covering traffic lights, colour LEDs, environmental monitoring and AT commands.">
+  <meta name="twitter:image" content="https://rayawa.top/static/resources/social/en/Hi3861.jpg">
+  <meta name="twitter:image:alt" content="Hi3861 · OpenHarmony Embedded Projects — OpenHarmony logo">
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"WebPage","@id":"https://rayawa.top/en/projects/Hi3861.html#webpage","url":"https://rayawa.top/en/projects/Hi3861.html","name":"Hi3861 · OpenHarmony Embedded Projects | Ray Chen","description":"Explore four OpenHarmony projects on the Hi3861 board, covering traffic lights, colour LEDs, environmental monitoring and AT commands.","inLanguage":"en","isPartOf":{"@type":"WebSite","@id":"https://rayawa.top/#website","name":"Ray Chen's Website","url":"https://rayawa.top/"},"author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://rayawa.top/static/resources/social/en/Hi3861.jpg","width":1200,"height":630,"encodingFormat":"image/jpeg","caption":"Hi3861 · OpenHarmony Embedded Projects — OpenHarmony logo"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://rayawa.top/en/"},{"@type":"ListItem","position":2,"name":"Hi3861 · OpenHarmony Embedded Projects","item":"https://rayawa.top/en/projects/Hi3861.html"}]},"mainEntity":{"@type":"TechArticle","headline":"Hi3861 · OpenHarmony Embedded Projects","image":"https://rayawa.top/static/resources/social/en/Hi3861.jpg","description":"Explore four OpenHarmony projects on the Hi3861 board, covering traffic lights, colour LEDs, environmental monitoring and AT commands.","author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"inLanguage":"en","mainEntityOfPage":"https://rayawa.top/en/projects/Hi3861.html"}}
+  </script>
+  <!-- /site-meta -->
+
+  <link rel="preload" as="font" href="/static/vendor/inter/inter-latin-wght-normal.woff2" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/static/vendor/fontawesome/css/all.min.css">
   <link rel="stylesheet" href="/static/css/common.css">
   <link rel="stylesheet" href="/static/css/subpage.css">
   <link rel="stylesheet" href="/static/css/hi3861.css">
   <link rel="stylesheet" href="/static/css/project-layout.css">
-
-  <meta name="theme-color" content="#0b1325">
-  <link rel="icon" type="image/x-icon" href="/favicon.ico">
+  <link rel="stylesheet" href="/static/css/portfolio.css">
 </head>
-<body>
+<body class="portfolio page-hi">
   <!-- 导航栏组件 -->
   <div id="site-navbar"></div>
   <script src="/static/js/navbar.js"></script>
 
-  <div id="particles-js"></div>
+  <div id="particles-js" aria-hidden="true"></div>
 
-  <main class="page project-page hi-page">
-    <section class="project-intro hi-hero">
+  <main class="page project-page hi-page pe-page">
+    <nav class="story-trail" aria-label="Breadcrumb">
+      <a href="../index.html#projects"><span aria-hidden="true">←</span> Projects</a><span class="folio-number" aria-hidden="true">16 / 25</span>
+    </nav>
+
+    <header class="story-hero with-media" data-title="short">
+      <div class="story-copy">
       <div class="hi-hero-badge"></div>
       <h1>Hi3861</h1>
       <p class="hi-hero-desc">An OpenHarmony-based Hi3861 embedded project covering traffic light, colorful light, environment monitoring, and AT command modules.</p>
@@ -61,7 +117,11 @@
         <a class="button" href="https://github.com/Rayawa/Hi3861-Embbed" target="_blank" rel="noopener">Open GitHub Repository</a>
         <a class="button-outline" href="Hi3861-readme.html">Open README</a>
       </div>
-      <div class="hi-overview-grid">
+
+    </div>
+      <figure class="story-visual"><img src="/static/resources/main_page/openharmony.png" alt="" decoding="async"></figure>
+    </header>
+    <div class="hi-overview-grid">
         <article class="hi-overview-card">
           <div class="hi-overview-index">01</div>
           <h2>Traffic Light Board</h2>
@@ -83,7 +143,6 @@
           <p>Custom AT command and serial communication flow.</p>
         </article>
       </div>
-    </section>
 
     <section class="project-brief" aria-label="At a glance">
 
@@ -104,7 +163,18 @@
       <article><h3>How to read it</h3><p>Choose a board following the module order on this page, check the pin assignments and peripherals, then open the corresponding README for the source layout and build steps. A full README reading page is also provided; reproducing the physical results requires the matching board and components.</p></article>
       </div>
     </section>
-    <section class="hi-panel">
+    <nav class="pe-toc" aria-label="Chapter navigation">
+      <div class="pe-toc-inner">
+        <a class="pe-toc-pill" href="#modules">Structure</a>
+        <a class="pe-toc-pill" href="#mod-1"><b>01</b> Traffic light</a>
+        <a class="pe-toc-pill" href="#mod-2"><b>02</b> RGB light</a>
+        <a class="pe-toc-pill" href="#mod-3"><b>03</b> Environment</a>
+        <a class="pe-toc-pill" href="#mod-4"><b>04</b> AT commands</a>
+        <a class="pe-toc-pill" href="#build">Build</a>
+      </div>
+    </nav>
+
+    <section class="hi-panel" id="modules" data-reading-anchor>
       <div class="hi-panel-head">
         <h2>Project Structure</h2>
         <p>Modular directories for independent activation and testing.</p>
@@ -122,7 +192,7 @@ samgr
 startup</pre>
     </section>
 
-    <section class="hi-module hi-module-traffic">
+    <section class="hi-module hi-module-traffic" id="mod-1" data-reading-anchor>
       <div class="hi-module-head">
         <span class="hi-module-index">01</span>
         <div>
@@ -146,7 +216,7 @@ startup</pre>
       </article>
     </section>
 
-    <section class="hi-module hi-module-colorful">
+    <section class="hi-module hi-module-colorful" id="mod-2" data-reading-anchor>
       <div class="hi-module-head">
         <span class="hi-module-index">02</span>
         <div>
@@ -170,7 +240,7 @@ startup</pre>
       </article>
     </section>
 
-    <section class="hi-module hi-module-environment">
+    <section class="hi-module hi-module-environment" id="mod-3" data-reading-anchor>
       <div class="hi-module-head">
         <span class="hi-module-index">03</span>
         <div>
@@ -194,7 +264,7 @@ startup</pre>
       </article>
     </section>
 
-    <section class="hi-module hi-module-at">
+    <section class="hi-module hi-module-at" id="mod-4" data-reading-anchor>
       <div class="hi-module-head">
         <span class="hi-module-index">04</span>
         <div>
@@ -214,7 +284,7 @@ startup</pre>
       </div>
     </section>
 
-    <section class="hi-panel hi-panel-double">
+    <section class="hi-panel hi-panel-double" id="build" data-reading-anchor>
       <article class="hi-card">
         <h2>Build Flow</h2>
         <div><ol><li>Select module in rayawa/BUILD.gn</li><li>Select source in module BUILD.gn</li><li>Run hb build</li><li>Flash with HiBurn</li><li>Check UART output</li></ol></div>
@@ -224,12 +294,23 @@ startup</pre>
         <div><ul><li>GPIO PWM I2C ADC</li><li>OpenHarmony CMSIS RTOS2 HiAT</li><li>GN Ninja hb</li><li>HiBurn UART tools</li></ul></div>
       </article>
     </section>
-    <div class="bottombar"><a href="../index.html#projects"><i class="fas fa-arrow-left"></i> Back to projects</a></div>
+    <nav class="bottombar project-navigation" aria-label="Browse projects">
+      <a class="story-neighbor" rel="prev" href="SchoolPapers.html">
+        <span>← Previous project</span>
+        <strong>School Papers</strong>
+      </a>
+      <a href="../index.html#projects"><i class="fas fa-arrow-left"></i> Back to projects</a>
+      <a class="story-neighbor" rel="next" href="PetSnap.html">
+        <span>Next project →</span>
+        <strong>Cat and Dog Recognition with MindSpore</strong>
+      </a>
+    </nav>
   </main>
 
   <div id="site-footer"></div>
 <script src="/static/js/footer.js"></script>
   <script src="/static/vendor/particles.js/particles.min.js"></script>
-<script src="/static/js/common.js?v=20261030-particles-59e3aaa"></script>
+<script src="/static/js/common.js?v=20261226"></script>
+  <script src="/static/js/chapters.js"></script>
 </body>
 </html>

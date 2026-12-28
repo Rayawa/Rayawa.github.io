@@ -1,0 +1,69 @@
+# 页面、分享卡片和交互检查
+
+站点可直接由静态服务器提供。以下工具只在维护和检查时使用，浏览网页不需要 Node、Python 或在线字库。设计选型、下载包与许可见[设计来源](design-sources.md)。
+
+## 维护每页的分享信息
+
+1. 在各语言 HTML 的 `<head>` 中修改 `<title>`、`description` 和 `keywords`，保留 `site-meta` 注释边界。维护项目页时，中文、英文和法文使用相同的文件名和相对目录。
+2. 在 [artwork.cjs](../_tools/artwork.cjs) 设置封面文件和各语言的画面说明。封面从 `static/resources/` 取用。较长的中文标题可在 [render-social.cjs](../_tools/render-social.cjs) 的 `breaks` 中按词组指定换行。渲染器会检查分行内容与页面标题是否一致。
+3. 运行 `node _tools/metadata.cjs`，同步静态 HTML 中的规范网址、语言互链、图标、抓取策略、Open Graph、Twitter Card、JSON-LD 和站点地图。摘要修改后无需重新绘图。新增页面时还要核对 [metadata.cjs](../_tools/metadata.cjs) 中的页面分类。
+4. 标题或图片有变时，运行下方渲染命令。指定 HTML 路径可以只更新部分卡片。省略路径时会更新全部。卡片在 `static/resources/social/{zh,en,fr}/` 中，部署时与页面一同提供。论文页取分组标题及篇数，手册页取原始 README 的章节名，改动这些内容也需重新制图。书单、钢琴和论文的 JSON-LD 列表由正文生成。
+5. 运行 `node --test tests/*.cjs` 和 `git diff --check`。前者包含依赖早期 Git 版本的粒子回归检查。只有静态目录时可独立运行 `node --test tests/portfolio.test.cjs`。
+
+主域名沿用 `https://rayawa.top`。三语首页的规范地址分别为 `/`、`/en/`、`/fr/`。每组语言页面包含自身、另两个语言和默认中文的链接。404 采用 `noindex`，不列入站点地图。独立的 704SDI 查看器只有中文版本。两者都没有生成不存在的翻译链接。保留既有的 `@Rayawa` 分享账号。未推测文章发布日期或更新时间。
+
+相关规范见 [Open Graph](https://ogp.me/)、[多语言版本](https://developers.google.com/search/docs/specialty/international/localized-versions)、[结构化数据](https://developers.google.com/search/docs/appearance/structured-data/intro-structured-data) 和 [站点地图](https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap)。
+
+## 可选的离线浏览器检查与制图
+
+在仓库根目录执行。以下示例把可选依赖装到临时目录，浏览器检查和制图时只读取本地文件。已有 Playwright 环境时可直接使用对应的模块和浏览器路径。
+
+```sh
+TOOLS_DIR="$(mktemp -d)"
+npm install --prefix "$TOOLS_DIR" playwright-core@1.66.1
+export NODE_PATH="$TOOLS_DIR/node_modules"
+export PLAYWRIGHT_BROWSERS_PATH="$TOOLS_DIR/browsers"
+"$TOOLS_DIR/node_modules/.bin/playwright-core" install chromium webkit firefox
+node _tools/browser-smoke.cjs
+node _tools/render-social.cjs projects/AstraPlusCar.html en/projects/AstraPlusCar.html fr/projects/AstraPlusCar.html
+```
+
+也可以把 `CHROME_PATH` 设为本机 Chrome 可执行文件路径，运行 `node _tools/browser-smoke.cjs chromium`。脚本分别用正常和减弱动画偏好打开网页，覆盖滚轮停下后的位置、章节跳转、相册切换与放大、浏览器返回归位、切换语言、手机导航、代码横向滚动、表格和积分操作。测试会在页面打开时切换动画偏好，检查粒子是否真正暂停和恢复，不发送联系表单。
+
+## 维护三语导航和项目表格
+
+- 普通内页在对应段落上加 `data-reading-anchor`。三种语言使用相同的 `id` 和阅读顺序。切换语言时，[公共脚本](../static/js/common.js)按当前阅读位置选取目标，读者滚过原链接所指的章节后仍能跳到相应段落。
+- 长文的 `.pe-toc-inner` 中按顺序放置对应的章节链接，引入 [chapters.js](../static/js/chapters.js)。目录宽度不足时自动增加原生选单。Hi3861 手册的目录在 Markdown 加载后生成，修改二级标题时同步更新 [hi3861-readme.js](../static/js/hi3861-readme.js) 中的标题、锚点和译名。
+- 首页在当前标签页切换语言时，通过 `sessionStorage` 一次性传递个人介绍选项、项目筛选、展开项、相册和播放状态。目标网址须完全匹配，超过 30 秒失效。表单内容不参与传递。禁用存储时仍可通过锚点跳转。
+- 从详情页点击“项目”回首页时，仅在同一标签页、来源项目匹配且不超过 30 分钟时恢复筛选和布局。浏览器返回另用当前历史条目恢复离开时的位置。目录和网格的样式在 [work.css](../static/css/work.css)，图文联动及滚动对齐在 [home.js](../static/js/home.js)。
+- 首页只在手势结束、滚动不少于 64 像素且仍朝向章节入口时对齐。补齐距离取 56 像素、窗口高度的 7% 和本次位移的三分之一中的最小值作为上限。键盘、缩放、表单、弹窗和减弱动画模式不启动吸附。带章节锚点的内页直接定位，常规页面的转场判断由 [metadata.cjs](../_tools/metadata.cjs) 写入页面头部。
+- 需要在窄屏逐条阅读的表格使用 `<table data-stack>`。请用单行表头，保持每行列数相同，避免合并单元格。脚本从原表头提取字段名，窄屏显示名称、状态及其余字段，宽屏沿用原表格。短数值表无需加此属性。
+
+## 中文字体与照片
+
+中文标题与正文的 WOFF2 文件是站点用字子集。新增中文文本后，可将 [Noto Sans SC](https://github.com/google/fonts/tree/main/ofl/notosanssc) 与 [Noto Serif SC](https://github.com/google/fonts/tree/main/ofl/notoserifsc) 的可变 TTF 分别保存为同一个目录下的 `NotoSansSC.ttf`、`NotoSerifSC.ttf`。在装有 FontTools 4.60.2 和 Brotli 的 Python 环境中执行 `python3 _tools/subset-fonts.py 字体目录`。检查输出中是否报告缺字，并保留随字体提供的 OFL 文本。
+
+新增摄影作品先在副本上处理方向及色彩空间，再导出无拍摄信息的 WebP 和缩略图。相册主图与缩略图通过 `data-thumb` 配对。检查原件、网页副本和分享图时要分开核对。仓库内的旧照片仍使用历史文件名，此次没有改写 Git 历史。
+
+首页的 11 张项目和生活封面使用同名 WebP，文件合计从 6,994,258 字节降到 521,140 字节，减少约 92.5%。原始 PNG 继续留在 `static/resources/main_page/`，供分享图渲染和旧链接使用。这个比例只统计这 11 张封面。
+
+## 本轮本地验证
+
+|范围|结果|
+|---|---|
+|静态文档|17 项 Node 测试通过。检查 83 页的规范地址、语言互链、Open Graph、Twitter Card、结构化数据和 83 张独立的 1200 × 630 JPEG，核对相册和封面副本中的元数据。站点地图列入 82 页。|
+|正文保留|对照最初的 82 页，忽略空白后，8,520 个非空正文片段都能在相应页面找到。630 个按页去重的链接或媒体目标中，616 个地址不变，14 处改用同名 WebP。对照更换封面后的检查点，9,254 个正文片段、952 个链接或媒体目标与 809 个原有 ID 均保留。|
+|响应式|Chrome 159、WebKit 27.2、Firefox 162 各检查 82 页，宽度为 320、375、390、550、667、768、801、844、900、932、959、960、1024、1280、1440、1920 像素，含三种手机横屏。3,936 个组合未发现页面横向溢出、意外裁切、图片错误、重复 ID、失效页内锚点或缺失图标。|
+|项目目录|三语首页 × 三种引擎 × 13 个宽度 × 两种布局 × 六个筛选项 × 展开和收起两种状态，共 2,808 组检查通过。逐项核对了标题、技术栈、简介与原有链接。|
+|真实入口|从首页提示进入自述、切换语言、浏览项目、打开详情、分别使用历史返回与项目链接、进入相册和页尾。桌面与手机视口分别检查正常及减弱动画，三种引擎共 12 组流程、192 个检查点。另复测快速进入内页章节后切换语言 66 次。|
+|滚动与动画|三种引擎的正常和减弱动画回归流程共 6 组均通过。Chrome 模拟触控另完成 16 项测试，含按住、松开、反向拖动、正文滚动及相册手势。实测距离入口还剩 32 像素时只在松手后对齐，减弱动画下位置不变。|
+|可访问性|Chrome 中对 82 页的初始状态分别在 390 和 1280 像素运行 axe-core。164 个组合在所选 WCAG 2.0、2.1 A/AA 自动规则下均未报告违规。|
+|来源|按[校验清单](design-archives.sha256)核对 36 份下载包，SHA-256 全部匹配。采用和仅供比较的示例分别列于[设计来源](design-sources.md)。|
+
+## 先前检查点
+
+此前针对 7 组三语长文检查了 756 次章节跳转。Chrome 两次连续运行分别完成 250 次和 243 次跳转后提前关闭。按文章分两批重跑后，108 次与 144 次跳转均通过。统计仅计入两批完整结果。WebKit 和 Firefox 各连续完成 252 次。同期还完成 48 次返回归位、300 次表格布局检查和 60 次粒子状态检查。
+
+上一轮另检查过 63 组三语首页流程、174 项内页交互和独立查看器。三种引擎分别验证了 1366、390、320、844 像素下的 WebGL2 加载与二维切换，并在 Chrome 模拟 WebGL 不可用时验证了静态预览和二维操作。本轮仅更新查看器头部的站点和分享信息，已逐字节核对 `</head>` 后的内容及模型数据与检查点一致。
+
+以上结果来自本地文件、无头浏览器和模拟视口。浏览器脚本覆盖主要回归流程，完整的多尺寸统计来自单独的批量检查。未进行真机、人工读屏、线上社交平台抓取、实际表单投递或发布验证。

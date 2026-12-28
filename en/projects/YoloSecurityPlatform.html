@@ -3,59 +3,112 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>AI Security Monitoring Platform | Ray Chen</title>
-  <meta name="description" content="A security-monitoring course project. FastAPI and YOLOv5 analyse images and videos; Spring Boot turns results into alerts, stores them in MySQL and sends updates through WebSocket to Web and HarmonyOS clients.">
+  <title>Campus Monitoring with YOLOv5 | Ray Chen</title>
+  <meta name="description" content="A campus monitoring course project combining YOLOv5 image analysis, Spring Boot alerts and live updates in web and HarmonyOS clients.">
   <meta name="keywords" content="AI Security Monitoring Platform, Ray Chen, Rayawa">
+  <!-- site-meta -->
   <meta name="author" content="Ray Chen">
-  <meta name="robots" content="index, follow">
-  <meta name="googlebot" content="index, follow">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="googlebot" content="index, follow, max-image-preview:large">
+  <meta name="application-name" content="Ray Chen’s Portfolio">
+  <meta name="theme-color" content="#090a0b">
+  <meta name="color-scheme" content="dark">
+  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+  <script>addEventListener('pagereveal', function revealRoute(event) {
+    const transition = event.viewTransition;
+    if (!transition) return;
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    const page = url => new URL(url).pathname.replace(/^\/(en|fr)\//, '/').replace(/\/index\.html$/, '/');
+    const to = page(location.href);
+    function skip() {
+        // Skipping before the snapshot intentionally rejects ready, not finished.
+        transition.ready.catch(error => {
+            if (error.name !== 'AbortError') throw error;
+        });
+        transition.skipTransition();
+    }
+    // A deep article link can still be positioning its sticky chapter bar.
+    // Let the browser expose the actual target and its controls immediately.
+    if (motion.matches || (location.hash && to !== '/')) {
+        skip();
+        return;
+    }
+    const activation = window.navigation?.activation;
+    if (!activation?.from?.url) return;
+    const from = page(activation.from.url);
+    const root = document.documentElement;
+    if (from === to) root.dataset.route = 'translate';
+    else if (to === '/') root.dataset.route = 'return';
+    else if (from === '/') root.dataset.route = 'enter';
+    else root.dataset.route = activation.from.index > activation.entry.index ? 'previous' : 'next';
+    const update = () => { if (motion.matches) skip(); };
+    motion.addEventListener('change', update);
+    transition.finished.then(() => {
+        motion.removeEventListener('change', update);
+        delete root.dataset.route;
+    });
+});</script>
 
   <link rel="canonical" href="https://rayawa.top/en/projects/YoloSecurityPlatform.html">
   <link rel="alternate" hreflang="zh-CN" href="https://rayawa.top/projects/YoloSecurityPlatform.html">
   <link rel="alternate" hreflang="en" href="https://rayawa.top/en/projects/YoloSecurityPlatform.html">
   <link rel="alternate" hreflang="fr" href="https://rayawa.top/fr/projects/YoloSecurityPlatform.html">
   <link rel="alternate" hreflang="x-default" href="https://rayawa.top/projects/YoloSecurityPlatform.html">
-  <link rel="apple-touch-icon" href="https://rayawa.top/ray.jpg">
+  <link rel="icon" type="image/png" sizes="96x96" href="/static/resources/icons/ray.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/static/resources/icons/apple-touch-icon.png">
 
   <meta property="og:type" content="website">
-  <meta property="og:url" content="https://rayawa.top/en/projects/YoloSecurityPlatform.html">
-  <meta property="og:title" content="AI Security Monitoring Platform | Ray Chen">
-  <meta property="og:description" content="A security-monitoring course project. FastAPI and YOLOv5 analyse images and videos; Spring Boot turns results into alerts, stores them in MySQL and sends updates through WebSocket to Web and HarmonyOS clients.">
-  <meta property="og:image" content="https://rayawa.top/ray.jpg">
-  <meta property="og:image:width" content="480">
-  <meta property="og:image:height" content="480">
+  <meta property="og:site_name" content="Ray Chen’s Portfolio">
   <meta property="og:locale" content="en_US">
-  <meta property="og:site_name" content="Ray Chen's Website">
+  <meta property="og:locale:alternate" content="zh_CN">
+  <meta property="og:locale:alternate" content="fr_FR">
+  <meta property="og:url" content="https://rayawa.top/en/projects/YoloSecurityPlatform.html">
+  <meta property="og:title" content="Campus Monitoring with YOLOv5 | Ray Chen">
+  <meta property="og:description" content="A campus monitoring course project combining YOLOv5 image analysis, Spring Boot alerts and live updates in web and HarmonyOS clients.">
+  <meta property="og:image" content="https://rayawa.top/static/resources/social/en/YoloSecurityPlatform.jpg">
+  <meta property="og:image:secure_url" content="https://rayawa.top/static/resources/social/en/YoloSecurityPlatform.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Campus Monitoring with YOLOv5 — Monitoring dashboard interface">
 
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@Rayawa">
+  <meta name="twitter:creator" content="@Rayawa">
   <meta name="twitter:url" content="https://rayawa.top/en/projects/YoloSecurityPlatform.html">
-  <meta name="twitter:title" content="AI Security Monitoring Platform | Ray Chen">
-  <meta name="twitter:description" content="A security-monitoring course project. FastAPI and YOLOv5 analyse images and videos; Spring Boot turns results into alerts, stores them in MySQL and sends updates through WebSocket to Web and HarmonyOS clients.">
-  <meta name="twitter:image" content="https://rayawa.top/ray.jpg">
+  <meta name="twitter:title" content="Campus Monitoring with YOLOv5 | Ray Chen">
+  <meta name="twitter:description" content="A campus monitoring course project combining YOLOv5 image analysis, Spring Boot alerts and live updates in web and HarmonyOS clients.">
+  <meta name="twitter:image" content="https://rayawa.top/static/resources/social/en/YoloSecurityPlatform.jpg">
+  <meta name="twitter:image:alt" content="Campus Monitoring with YOLOv5 — Monitoring dashboard interface">
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"WebPage","@id":"https://rayawa.top/en/projects/YoloSecurityPlatform.html#webpage","url":"https://rayawa.top/en/projects/YoloSecurityPlatform.html","name":"Campus Monitoring with YOLOv5 | Ray Chen","description":"A campus monitoring course project combining YOLOv5 image analysis, Spring Boot alerts and live updates in web and HarmonyOS clients.","inLanguage":"en","isPartOf":{"@type":"WebSite","@id":"https://rayawa.top/#website","name":"Ray Chen's Website","url":"https://rayawa.top/"},"author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://rayawa.top/static/resources/social/en/YoloSecurityPlatform.jpg","width":1200,"height":630,"encodingFormat":"image/jpeg","caption":"Campus Monitoring with YOLOv5 — Monitoring dashboard interface"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://rayawa.top/en/"},{"@type":"ListItem","position":2,"name":"Campus Monitoring with YOLOv5","item":"https://rayawa.top/en/projects/YoloSecurityPlatform.html"}]}}
+  </script>
+  <!-- /site-meta -->
+
+  <link rel="preload" as="font" href="/static/vendor/inter/inter-latin-wght-normal.woff2" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/static/vendor/fontawesome/css/all.min.css">
   <link rel="stylesheet" href="/static/css/common.css">
   <link rel="stylesheet" href="/static/css/subpage.css">
   <link rel="stylesheet" href="/static/css/project-showcase.css">
   <link rel="stylesheet" href="/static/css/project-layout.css">
-
-  <meta name="theme-color" content="#0b1325">
-  <link rel="icon" type="image/x-icon" href="/favicon.ico">
+  <link rel="stylesheet" href="/static/css/portfolio.css">
 </head>
-<body class="project-showcase security-project">
-  <div id="site-navbar"></div><script src="/static/js/navbar.js"></script><div id="particles-js"></div>
-  <main class="page project-page">
-    <section class="project-intro ps-hero">
-      <div class="ps-hero-copy"><span class="ps-eyebrow"><i class="fas fa-shield-halved"></i> AI Vision · Full Stack · Real-time</span><h1>AI Security Monitoring Platform</h1><p>A security-monitoring course project. FastAPI and YOLOv5 analyse images and videos; Spring Boot turns results into alerts, stores them in MySQL and sends updates through WebSocket to Web and HarmonyOS clients.</p><div class="ps-actions"><a class="ps-button is-ghost" href="#architecture"><i class="fas fa-diagram-project"></i> Explore the Flow</a></div></div>
-      <div class="ps-hero-visual"><img src="../../static/resources/main_page/security.png" alt="Security monitoring dashboard" fetchpriority="high"></div>
-    </section>
+<body class="project-showcase security-project portfolio page-security">
+  <div id="site-navbar"></div><script src="/static/js/navbar.js"></script><div id="particles-js" aria-hidden="true"></div>
+  <main class="page project-page pe-page">
+    <nav class="story-trail" aria-label="Breadcrumb">
+      <a href="../index.html#projects"><span aria-hidden="true">←</span> Projects</a><span class="folio-number" aria-hidden="true">14 / 25</span>
+    </nav>
+
+    <header class="story-hero with-media" data-title="mid">
+      <div class="ps-hero-copy story-copy"><span class="ps-eyebrow"><i class="fas fa-shield-halved"></i> AI Vision · Full Stack · Real-time</span><h1>AI Security Monitoring Platform</h1><p>A security-monitoring course project. FastAPI and YOLOv5 analyse images and videos; Spring Boot turns results into alerts, stores them in MySQL and sends updates through WebSocket to Web and HarmonyOS clients.</p><div class="ps-actions"><a class="ps-button is-ghost" href="#architecture"><i class="fas fa-diagram-project"></i> Explore the Flow</a></div></div>
+      <div class="ps-hero-visual story-visual"><img src="../../static/resources/main_page/security.webp" alt="Security monitoring dashboard" fetchpriority="high" decoding="async"></div>
+    </header>
     <section class="ps-metrics" aria-label="Project metrics"><div class="ps-metric"><strong>5</strong><span>Core admin views</span></div><div class="ps-metric"><strong>6 Types</strong><span>Business alert rules</span></div><div class="ps-metric"><strong>≈ 2s</strong><span>Watch-folder scan cycle</span></div><div class="ps-metric"><strong>3 Clients</strong><span>Web · OpenAPI · HarmonyOS</span></div></section>
 
 
-    <section class="ps-section" id="screens">
+    <section class="ps-section" id="screens" data-reading-anchor>
       <div class="ps-section-head">
         <h2>Screenshots</h2>
         <p>The admin interface includes a monitoring dashboard and login page, served as static files by Spring Boot.</p>
@@ -79,17 +132,27 @@
       <article class="ps-card"><span class="ps-card-icon"><i class="fas fa-box-archive"></i></span><h3>Evidence Archive</h3><p>Annotated detections and video contact sheets remain attached to their alert records.</p></article>
     </div></section>
 
-    <section class="ps-section" id="architecture"><div class="ps-section-head"><h2>The alert journey</h2><p>Manual submissions and the ai-watch folder share the same backend workflow.</p></div><div class="ps-flow">
+    <section class="ps-section" id="architecture" data-reading-anchor><div class="ps-section-head"><h2>The alert journey</h2><p>Manual submissions and the ai-watch folder share the same backend workflow.</p></div><div class="ps-flow">
       <article class="ps-flow-step"><small>01 · Input</small><h3>Field Media</h3><p>Image URL, uploaded file, or watched image/video.</p></article><article class="ps-flow-step"><small>02 · Vision</small><h3>FastAPI + YOLO</h3><p>Inference, annotation and frame aggregation.</p></article><article class="ps-flow-step"><small>03 · Rules</small><h3>Spring Boot</h3><p>Mapping, validation and transaction control.</p></article><article class="ps-flow-step"><small>04 · Data</small><h3>MySQL 8</h3><p>Devices, alerts, states and evidence.</p></article><article class="ps-flow-step"><small>05 · Delivery</small><h3>WebSocket</h3><p>Live events reach every connected console.</p></article>
     </div></section>
 
-    <section class="ps-section"><div class="ps-section-head"><h2>Traceable detections</h2><p>Operators can review the boxes behind an alert instead of trusting an opaque result.</p></div><figure class="ps-wide-shot"><img src="../../static/resources/security/annotated-detection.jpg" alt="YOLO person detections in a classroom" loading="lazy"><figcaption class="ps-caption">A contact sheet of annotated video samples, stored as evidence with the generated alert.</figcaption></figure></section>
+    <section class="ps-section" id="features" data-reading-anchor><div class="ps-section-head"><h2>Traceable detections</h2><p>Operators can review the boxes behind an alert instead of trusting an opaque result.</p></div><figure class="ps-wide-shot"><img src="../../static/resources/security/annotated-detection.jpg" alt="YOLO person detections in a classroom" loading="lazy"><figcaption class="ps-caption">A contact sheet of annotated video samples, stored as evidence with the generated alert.</figcaption></figure></section>
 
-    <section class="ps-section"><div class="ps-section-head"><h2>HarmonyOS client</h2><p>The mobile client combines ArkWeb with device-aware interaction and native sharing.</p></div><div class="ps-grid-3"><article class="ps-card"><span class="ps-card-icon"><i class="fas fa-mobile-screen"></i></span><h3>ArkTS + ArkWeb</h3><p>Connect by LAN address with navigation, loading progress and demo-session sign-in.</p></article><article class="ps-card"><span class="ps-card-icon"><i class="fas fa-hand"></i></span><h3>Grip Awareness</h3><p>The floating action control adapts to left- or right-hand holding status.</p></article><article class="ps-card"><span class="ps-card-icon"><i class="fas fa-share-nodes"></i></span><h3>HarmonyShare</h3><p>Tap-to-share and air gestures transfer a controlled demo session to nearby devices.</p></article></div></section>
+    <section class="ps-section" id="harmonyos" data-reading-anchor><div class="ps-section-head"><h2>HarmonyOS client</h2><p>The mobile client combines ArkWeb with device-aware interaction and native sharing.</p></div><div class="ps-grid-3"><article class="ps-card"><span class="ps-card-icon"><i class="fas fa-mobile-screen"></i></span><h3>ArkTS + ArkWeb</h3><p>Connect by LAN address with navigation, loading progress and demo-session sign-in.</p></article><article class="ps-card"><span class="ps-card-icon"><i class="fas fa-hand"></i></span><h3>Grip Awareness</h3><p>The floating action control adapts to left- or right-hand holding status.</p></article><article class="ps-card"><span class="ps-card-icon"><i class="fas fa-share-nodes"></i></span><h3>HarmonyShare</h3><p>Tap-to-share and air gestures transfer a controlled demo session to nearby devices.</p></article></div></section>
 
     <section class="ps-section"><div class="ps-section-head"><h2>Technology</h2><p>A coordinated browser, business, vision, data and device stack.</p></div><div class="ps-stack"><span class="ps-tag">Java 17</span><span class="ps-tag">Spring Boot 3.3</span><span class="ps-tag">MyBatis-Plus</span><span class="ps-tag">MySQL 8</span><span class="ps-tag">Vue 3</span><span class="ps-tag">WebSocket</span><span class="ps-tag">Python</span><span class="ps-tag">FastAPI</span><span class="ps-tag">YOLOv5</span><span class="ps-tag">OpenCV</span><span class="ps-tag">ArkTS</span><span class="ps-tag">ArkWeb</span><span class="ps-tag">Docker Compose</span></div></section>
-    <div class="bottombar"><a href="../index.html#projects"><i class="fas fa-arrow-left"></i> Back to projects</a></div>
+    <nav class="bottombar project-navigation" aria-label="Browse projects">
+      <a class="story-neighbor" rel="prev" href="TextVideoGen.html">
+        <span>← Previous project</span>
+        <strong>TextVideoGen</strong>
+      </a>
+      <a href="../index.html#projects"><i class="fas fa-arrow-left"></i> Back to projects</a>
+      <a class="story-neighbor" rel="next" href="SchoolPapers.html">
+        <span>Next project →</span>
+        <strong>School Papers</strong>
+      </a>
+    </nav>
   </main>
-  <div id="site-footer"></div><script src="/static/js/footer.js"></script><script src="/static/vendor/particles.js/particles.min.js"></script><script src="/static/js/common.js?v=20261030-particles-59e3aaa"></script>
+  <div id="site-footer"></div><script src="/static/js/footer.js"></script><script src="/static/vendor/particles.js/particles.min.js"></script><script src="/static/js/common.js?v=20261226"></script>
 </body>
 </html>

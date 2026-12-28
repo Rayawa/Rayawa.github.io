@@ -3,106 +3,173 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Qizhi01 · Ascend AI Full-Stack | Ray Chen</title>
-  <meta name="description" content="Porting OpenHarmony 5.0 to Huawei Ascend 310B and building an X-ray AI diagnosis app — a full-stack journey from kernel patches to NPU inference.">
+  <title>Qizhi01 · OpenHarmony and On-Device X-Ray Analysis | Ray Chen</title>
+  <meta name="description" content="A Qizhi01 engineering project on porting OpenHarmony to Ascend 310B, deploying a model and building a prototype chest X-ray image viewer with on-device inference.">
   <meta name="keywords" content="Qizhi01, Ascend 310B, OpenHarmony, system porting, NPU inference, YOLOv5, X-ray, AI diagnosis, CANN, MindSpore Lite, kernel driver, full-stack, Ray Chen">
+  <!-- site-meta -->
   <meta name="author" content="Ray Chen">
-  <meta name="robots" content="index, follow">
-  <meta name="googlebot" content="index, follow">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="googlebot" content="index, follow, max-image-preview:large">
+  <meta name="application-name" content="Ray Chen’s Portfolio">
+  <meta name="theme-color" content="#090a0b">
+  <meta name="color-scheme" content="dark">
+  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+  <script>addEventListener('pagereveal', function revealRoute(event) {
+    const transition = event.viewTransition;
+    if (!transition) return;
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    const page = url => new URL(url).pathname.replace(/^\/(en|fr)\//, '/').replace(/\/index\.html$/, '/');
+    const to = page(location.href);
+    function skip() {
+        // Skipping before the snapshot intentionally rejects ready, not finished.
+        transition.ready.catch(error => {
+            if (error.name !== 'AbortError') throw error;
+        });
+        transition.skipTransition();
+    }
+    // A deep article link can still be positioning its sticky chapter bar.
+    // Let the browser expose the actual target and its controls immediately.
+    if (motion.matches || (location.hash && to !== '/')) {
+        skip();
+        return;
+    }
+    const activation = window.navigation?.activation;
+    if (!activation?.from?.url) return;
+    const from = page(activation.from.url);
+    const root = document.documentElement;
+    if (from === to) root.dataset.route = 'translate';
+    else if (to === '/') root.dataset.route = 'return';
+    else if (from === '/') root.dataset.route = 'enter';
+    else root.dataset.route = activation.from.index > activation.entry.index ? 'previous' : 'next';
+    const update = () => { if (motion.matches) skip(); };
+    motion.addEventListener('change', update);
+    transition.finished.then(() => {
+        motion.removeEventListener('change', update);
+        delete root.dataset.route;
+    });
+});</script>
 
   <link rel="canonical" href="https://rayawa.top/en/projects/QiZhi01.html">
   <link rel="alternate" hreflang="zh-CN" href="https://rayawa.top/projects/QiZhi01.html">
   <link rel="alternate" hreflang="en" href="https://rayawa.top/en/projects/QiZhi01.html">
   <link rel="alternate" hreflang="fr" href="https://rayawa.top/fr/projects/QiZhi01.html">
   <link rel="alternate" hreflang="x-default" href="https://rayawa.top/projects/QiZhi01.html">
-  <link rel="apple-touch-icon" href="https://rayawa.top/ray.jpg">
+  <link rel="icon" type="image/png" sizes="96x96" href="/static/resources/icons/ray.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/static/resources/icons/apple-touch-icon.png">
 
-  <meta property="og:type" content="website">
-  <meta property="og:url" content="https://rayawa.top/en/projects/QiZhi01.html">
-  <meta property="og:title" content="Qizhi01 · Ascend AI Full-Stack | Ray Chen">
-  <meta property="og:description" content="Porting OpenHarmony 5.0 to Huawei Ascend 310B and building an X-ray AI diagnosis app.">
-  <meta property="og:image" content="https://rayawa.top/ray.jpg">
-  <meta property="og:image:width" content="480">
-  <meta property="og:image:height" content="480">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Ray Chen’s Portfolio">
   <meta property="og:locale" content="en_US">
-  <meta property="og:site_name" content="Ray Chen's Website">
+  <meta property="og:locale:alternate" content="zh_CN">
+  <meta property="og:locale:alternate" content="fr_FR">
+  <meta property="og:url" content="https://rayawa.top/en/projects/QiZhi01.html">
+  <meta property="og:title" content="Qizhi01 · OpenHarmony and On-Device X-Ray Analysis | Ray Chen">
+  <meta property="og:description" content="A Qizhi01 engineering project on porting OpenHarmony to Ascend 310B, deploying a model and building a prototype chest X-ray image viewer with on-device inference.">
+  <meta property="og:image" content="https://rayawa.top/static/resources/social/en/QiZhi01.jpg">
+  <meta property="og:image:secure_url" content="https://rayawa.top/static/resources/social/en/QiZhi01.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Qizhi01 · OpenHarmony and On-Device X-Ray Analysis — Illustration of lungs and a processor">
+  <meta property="article:author" content="https://rayawa.top/en/">
+  <meta property="article:section" content="Project notes">
 
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@Rayawa">
+  <meta name="twitter:creator" content="@Rayawa">
   <meta name="twitter:url" content="https://rayawa.top/en/projects/QiZhi01.html">
-  <meta name="twitter:title" content="Qizhi01 · Ascend AI Full-Stack | Ray Chen">
-  <meta name="twitter:description" content="Porting OpenHarmony 5.0 to Huawei Ascend 310B and building an X-ray AI diagnosis app.">
-  <meta name="twitter:image" content="https://rayawa.top/ray.jpg">
+  <meta name="twitter:title" content="Qizhi01 · OpenHarmony and On-Device X-Ray Analysis | Ray Chen">
+  <meta name="twitter:description" content="A Qizhi01 engineering project on porting OpenHarmony to Ascend 310B, deploying a model and building a prototype chest X-ray image viewer with on-device inference.">
+  <meta name="twitter:image" content="https://rayawa.top/static/resources/social/en/QiZhi01.jpg">
+  <meta name="twitter:image:alt" content="Qizhi01 · OpenHarmony and On-Device X-Ray Analysis — Illustration of lungs and a processor">
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"WebPage","@id":"https://rayawa.top/en/projects/QiZhi01.html#webpage","url":"https://rayawa.top/en/projects/QiZhi01.html","name":"Qizhi01 · OpenHarmony and On-Device X-Ray Analysis | Ray Chen","description":"A Qizhi01 engineering project on porting OpenHarmony to Ascend 310B, deploying a model and building a prototype chest X-ray image viewer with on-device inference.","inLanguage":"en","isPartOf":{"@type":"WebSite","@id":"https://rayawa.top/#website","name":"Ray Chen's Website","url":"https://rayawa.top/"},"author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://rayawa.top/static/resources/social/en/QiZhi01.jpg","width":1200,"height":630,"encodingFormat":"image/jpeg","caption":"Qizhi01 · OpenHarmony and On-Device X-Ray Analysis — Illustration of lungs and a processor"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://rayawa.top/en/"},{"@type":"ListItem","position":2,"name":"Qizhi01 · OpenHarmony and On-Device X-Ray Analysis","item":"https://rayawa.top/en/projects/QiZhi01.html"}]},"mainEntity":{"@type":"TechArticle","headline":"Qizhi01 · OpenHarmony and On-Device X-Ray Analysis","image":"https://rayawa.top/static/resources/social/en/QiZhi01.jpg","description":"A Qizhi01 engineering project on porting OpenHarmony to Ascend 310B, deploying a model and building a prototype chest X-ray image viewer with on-device inference.","author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"inLanguage":"en","mainEntityOfPage":"https://rayawa.top/en/projects/QiZhi01.html"}}
+  </script>
+  <!-- /site-meta -->
+
+  <link rel="preload" as="font" href="/static/vendor/inter/inter-latin-wght-normal.woff2" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/static/vendor/fontawesome/css/all.min.css">
   <link rel="stylesheet" href="/static/css/common.css">
   <link rel="stylesheet" href="/static/css/subpage.css">
   <link rel="stylesheet" href="/static/css/ascend310.css">
   <link rel="stylesheet" href="/static/css/project-layout.css">
-
-  <meta name="theme-color" content="#0b1325">
-  <link rel="icon" type="image/x-icon" href="/favicon.ico">
+  <link rel="stylesheet" href="/static/css/portfolio.css">
 </head>
-<body>
+<body class="portfolio page-qizhi">
   <div id="site-navbar"></div>
   <script src="/static/js/navbar.js"></script>
 
-  <div id="particles-js"></div>
+  <div id="particles-js" aria-hidden="true"></div>
 
-  <main class="page project-page">
-    <section class="project-intro ascend-hero">
+  <main class="page project-page pe-page">
+    <nav class="story-trail" aria-label="Breadcrumb">
+      <a href="../index.html#projects"><span aria-hidden="true">←</span> Projects</a><span class="folio-number" aria-hidden="true">05 / 25</span>
+    </nav>
+
+    <header class="story-hero with-media" data-title="mid">
+      <div class="story-copy">
       <span class="hero-badge">Ascend AI Full-Stack</span>
-      <h1>Qizhi01 · Ascend AI Full-Stack<br><small style="font-size:0.45em;font-weight:300;color:rgba(255,255,255,0.6);">—— OpenHarmony on Ascend 310B, plus an NPU-powered X-ray app</small></h1>
+      <h1>Qizhi01 · Ascend AI Full-Stack<br><small>—— OpenHarmony on Ascend 310B, plus an NPU-powered X-ray app</small></h1>
       <p>An OpenHarmony 5.0.3 port for the QiZhi01 Ascend 310B kit, with an ArkTS chest X-ray analysis interface. The system work covers kernel, drivers and build tools; the app has MindSpore Lite CPU and CANN ACL NPU inference paths.</p>
       <div class="single-action">
         <a class="button" href="https://github.com/Rayawa/QiZhi01-HarmonyOS" target="_blank" rel="noopener"><i class="fab fa-github"></i> App source</a>
         <a class="button" href="https://github.com/Rayawa/QiZhi01-OpenHarmony" target="_blank" rel="noopener"><i class="fab fa-github"></i> System port source</a>
       </div>
-    </section>
-    <div class="as-chapter-wrap">
+    </div>
+      <figure class="story-visual"><img src="/static/resources/main_page/ascend310.webp" alt="" decoding="async"></figure>
+    </header>
+    <nav class="pe-toc" aria-label="Chapter navigation">
+      <div class="pe-toc-inner">
+        <a class="pe-toc-pill" href="#background"><b>01</b> Background</a>
+        <a class="pe-toc-pill" href="#porting"><b>02</b> System port</a>
+        <a class="pe-toc-pill" href="#xray-app"><b>03</b> Application</a>
+        <a class="pe-toc-pill" href="#summary"><b>04</b> Key takeaways</a>
+      </div>
+    </nav>
+
+    <div class="as-chapter-wrap" id="background" data-reading-anchor>
       <section class="as-panel">
         <div class="as-panel-head">
-          <h2><i class="fas fa-info-circle" style="color:#a855f7;margin-right:0.5rem;"></i>Background</h2>
+          <h2><i class="fas fa-info-circle" style="margin-right:0.5rem;"></i>Background</h2>
         </div>
         <div class="as-card">
-          <p style="line-height:1.8;color:rgba(255,255,255,0.7);margin-bottom:1rem;">
-            Our lab has a <strong style="color:#fff;">Qizhi01 developer kit</strong> equipped with a Huawei <strong style="color:#fff;">Ascend 310B</strong> NPU. Out of the box it only came with a Linux SDK — I wanted to run <strong style="color:#fff;">OpenHarmony</strong> on it and put that NPU to real use. The project naturally split into two layers: the bottom layer is a system-level port of OpenHarmony 5.0.3, and the top layer is <strong style="color:#fff;">Ascend X-Ray Expert</strong> — a HarmonyOS app built with ArkTS that uses YOLOv5s inference to detect conditions like pneumonia and tuberculosis in chest X-rays. Two inference paths were implemented: MindSpore Lite on CPU and CANN ACL on NPU, both verified and functional.
+          <p style="line-height:1.8; margin-bottom:1rem;">
+            Our lab has a <strong>Qizhi01 developer kit</strong> equipped with a Huawei <strong>Ascend 310B</strong> NPU. Out of the box it only came with a Linux SDK — I wanted to run <strong>OpenHarmony</strong> on it and put that NPU to real use. The project naturally split into two layers: the bottom layer is a system-level port of OpenHarmony 5.0.3, and the top layer is <strong>Ascend X-Ray Expert</strong> — a HarmonyOS app built with ArkTS that uses YOLOv5s inference to detect conditions like pneumonia and tuberculosis in chest X-rays. Two inference paths were implemented: MindSpore Lite on CPU and CANN ACL on NPU, both verified and functional.
           </p>
         </div>
       </section>
     </div>
 
-    <div class="as-chapter-wrap">
+    <div class="as-chapter-wrap" id="porting" data-reading-anchor>
       <section class="as-panel">
         <div class="as-panel-head">
-          <h2><i class="fas fa-microchip" style="color:#34d399;margin-right:0.5rem;"></i>OpenHarmony System Porting</h2>
+          <h2><i class="fas fa-microchip" style="margin-right:0.5rem;"></i>OpenHarmony System Porting</h2>
           <p>The Ascend 310B chipset differs from any officially supported OpenHarmony board, requiring adaptation from the ground up</p>
         </div>
         <div class="as-card">
-          <h3><i class="fas fa-list-check" style="color:#34d399;"></i> What was adapted</h3>
+          <h3><i class="fas fa-list-check"></i> What was adapted</h3>
           <div class="as-grid-2" style="margin-top:0.8rem;">
-            <div style="padding:0.9rem;background:rgba(52,211,153,0.05);border-radius:10px;border-left:3px solid #34d399;">
-              <strong style="color:#34d399;font-size:0.88rem;">GPU Graphics</strong>
-              <p style="font-size:0.82rem;color:rgba(255,255,255,0.58);margin-top:0.3rem;">Leveraged Mali GPU's open-source Panfrost driver, implemented HAL against OpenHarmony's Display Composer VDI interface</p>
+            <div style="padding:0.9rem; border-left:3px solid #34d399;">
+              <strong style="font-size:0.88rem;">GPU Graphics</strong>
+              <p style="font-size:0.82rem; margin-top:0.3rem;">Leveraged Mali GPU's open-source Panfrost driver, implemented HAL against OpenHarmony's Display Composer VDI interface</p>
             </div>
-            <div style="padding:0.9rem;background:rgba(52,211,153,0.05);border-radius:10px;border-left:3px solid #34d399;">
-              <strong style="color:#34d399;font-size:0.88rem;">HDMI & Dual Display</strong>
-              <p style="font-size:0.82rem;color:rgba(255,255,255,0.58);margin-top:0.3rem;">HDMI output with dual-screen support, involving framebuffer management and VSync synchronization</p>
+            <div style="padding:0.9rem; border-left:3px solid #34d399;">
+              <strong style="font-size:0.88rem;">HDMI & Dual Display</strong>
+              <p style="font-size:0.82rem; margin-top:0.3rem;">HDMI output with dual-screen support, involving framebuffer management and VSync synchronization</p>
             </div>
-            <div style="padding:0.9rem;background:rgba(52,211,153,0.05);border-radius:10px;border-left:3px solid #34d399;">
-              <strong style="color:#34d399;font-size:0.88rem;">Camera & Audio</strong>
-              <p style="font-size:0.82rem;color:rgba(255,255,255,0.58);margin-top:0.3rem;">V4L2 drivers for USB and MIPI CSI cameras, ALSA audio and HDMI audio output</p>
+            <div style="padding:0.9rem; border-left:3px solid #34d399;">
+              <strong style="font-size:0.88rem;">Camera & Audio</strong>
+              <p style="font-size:0.82rem; margin-top:0.3rem;">V4L2 drivers for USB and MIPI CSI cameras, ALSA audio and HDMI audio output</p>
             </div>
-            <div style="padding:0.9rem;background:rgba(52,211,153,0.05);border-radius:10px;border-left:3px solid #34d399;">
-              <strong style="color:#34d399;font-size:0.88rem;">NPU Inference Environment</strong>
-              <p style="font-size:0.82rem;color:rgba(255,255,255,0.58);margin-top:0.3rem;">Set up CANN inference, validated YOLOv5 models, and successfully ran MindIE Qwen3-0.6B LLM on-device</p>
+            <div style="padding:0.9rem; border-left:3px solid #34d399;">
+              <strong style="font-size:0.88rem;">NPU Inference Environment</strong>
+              <p style="font-size:0.82rem; margin-top:0.3rem;">Set up CANN inference, validated YOLOv5 models, and successfully ran MindIE Qwen3-0.6B LLM on-device</p>
             </div>
           </div>
         </div>
         <div class="as-card">
-          <h3><i class="fas fa-tools" style="color:#34d399;"></i> Technical details</h3>
+          <h3><i class="fas fa-tools"></i> Technical details</h3>
           <ul>
             <li>Applied <strong>43 patches</strong> to OpenHarmony mainline, covering the build system, HDF driver framework, GPU 2D/3D, SELinux, Camera V4L2, Audio ALSA, multi-display, HDC debugging, power management, and more</li>
             <li>Built/ported <strong>20+ kernel modules</strong>: panfrost.ko (GPU), svm.ko (NPU), Bluetooth/WiFi, various V4L2 drivers</li>
@@ -128,47 +195,47 @@
       </section>
     </div>
 
-    <div class="as-chapter-wrap">
+    <div class="as-chapter-wrap" id="xray-app" data-reading-anchor>
       <section class="as-panel">
         <div class="as-panel-head">
-          <h2><i class="fas fa-mobile-alt" style="color:#06b6d4;margin-right:0.5rem;"></i>Ascend X-Ray Expert</h2>
+          <h2><i class="fas fa-mobile-alt" style="margin-right:0.5rem;"></i>Ascend X-Ray Expert</h2>
           <p>HarmonyOS 5.0.3 (API15) · ArkTS + ArkUI · Dual inference engines</p>
         </div>
         <div class="as-card">
-          <h3><i class="fas fa-x-ray" style="color:#06b6d4;"></i> Five-class detection</h3>
-          <p style="line-height:1.8;color:rgba(255,255,255,0.7);">YOLOv5s object detection on chest X-rays, classifying into five categories. Medical imaging is a natural fit for edge NPU inference — hospitals cannot send patient data to the cloud due to privacy and latency constraints.</p>
+          <h3><i class="fas fa-x-ray"></i> Five-class detection</h3>
+          <p style="line-height:1.8;">YOLOv5s object detection on chest X-rays, classifying into five categories. Medical imaging is a natural fit for edge NPU inference — hospitals cannot send patient data to the cloud due to privacy and latency constraints.</p>
           <div class="as-grid" style="margin-top:1rem; padding: 0;">
-            <div style="padding:0.9rem;background:rgba(239,68,68,0.06);border-radius:10px;border-left:3px solid #ef4444;text-align:center;">
-              <strong style="color:#ef4444;font-size:0.88rem;">Pneumonia (Bacteria)</strong>
+            <div style="padding:0.9rem; border-left:3px solid #ef4444; text-align:center;">
+              <strong style="font-size:0.88rem;">Pneumonia (Bacteria)</strong>
             </div>
-            <div style="padding:0.9rem;background:rgba(245,158,11,0.06);border-radius:10px;border-left:3px solid #f59e0b;text-align:center;">
-              <strong style="color:#f59e0b;font-size:0.88rem;">Pneumonia (Virus)</strong>
+            <div style="padding:0.9rem; border-left:3px solid #f59e0b; text-align:center;">
+              <strong style="font-size:0.88rem;">Pneumonia (Virus)</strong>
             </div>
-            <div style="padding:0.9rem;background:rgba(6,182,212,0.06);border-radius:10px;border-left:3px solid #06b6d4;text-align:center;">
-              <strong style="color:#06b6d4;font-size:0.88rem;">Sick (Other)</strong>
+            <div style="padding:0.9rem; border-left:3px solid #06b6d4; text-align:center;">
+              <strong style="font-size:0.88rem;">Sick (Other)</strong>
             </div>
-            <div style="padding:0.9rem;background:rgba(52,211,153,0.06);border-radius:10px;border-left:3px solid #34d399;text-align:center;">
-              <strong style="color:#34d399;font-size:0.88rem;">Healthy</strong>
+            <div style="padding:0.9rem; border-left:3px solid #34d399; text-align:center;">
+              <strong style="font-size:0.88rem;">Healthy</strong>
             </div>
-            <div style="padding:0.9rem;background:rgba(168,85,247,0.06);border-radius:10px;border-left:3px solid #a855f7;text-align:center;">
-              <strong style="color:#a855f7;font-size:0.88rem;">Tuberculosis</strong>
+            <div style="padding:0.9rem; border-left:3px solid #a855f7; text-align:center;">
+              <strong style="font-size:0.88rem;">Tuberculosis</strong>
             </div>
           </div>
         </div>
         <div class="as-card">
-          <h3><i class="fas fa-code-branch" style="color:#f59e0b;"></i> Dual inference engines</h3>
-          <p style="line-height:1.8;color:rgba(255,255,255,0.7);margin-bottom:0.8rem;">Both CPU and NPU inference paths were implemented as part of the full-stack exercise:</p>
+          <h3><i class="fas fa-code-branch"></i> Dual inference engines</h3>
+          <p style="line-height:1.8; margin-bottom:0.8rem;">Both CPU and NPU inference paths were implemented as part of the full-stack exercise:</p>
           <div class="as-grid-2" style="padding: 0;">
-            <div style="padding:1rem;background:rgba(6,182,212,0.06);border-radius:10px;border:1px solid rgba(6,182,212,0.12);">
-              <strong style="color:#06b6d4;font-size:0.9rem;display:block;margin-bottom:0.5rem;"><i class="fas fa-cube"></i> MindSpore Lite (CPU)</strong>
-              <p style="font-size:0.82rem;color:rgba(255,255,255,0.6);line-height:1.6;">
+            <div style="padding:1rem; border:1px solid rgba(6,182,212,0.12);">
+              <strong style="font-size:0.9rem; display:block; margin-bottom:0.5rem;"><i class="fas fa-cube"></i> MindSpore Lite (CPU)</strong>
+              <p style="font-size:0.82rem; line-height:1.6;">
                 Uses HarmonyOS's built-in MindSpore Lite Kit to load <code>.ms</code> model files, 2-thread CPU inference.<br>
                 Preprocessing (RGBA → float normalization) and postprocessing (NMS, IoU) all implemented in ArkTS.
               </p>
             </div>
-            <div style="padding:1rem;background:rgba(168,85,247,0.06);border-radius:10px;border:1px solid rgba(168,85,247,0.12);">
-              <strong style="color:#a855f7;font-size:0.9rem;display:block;margin-bottom:0.5rem;"><i class="fas fa-microchip"></i> CANN ACL (NPU)</strong>
-              <p style="font-size:0.82rem;color:rgba(255,255,255,0.6);line-height:1.6;">
+            <div style="padding:1rem; border:1px solid rgba(168,85,247,0.12);">
+              <strong style="font-size:0.9rem; display:block; margin-bottom:0.5rem;"><i class="fas fa-microchip"></i> CANN ACL (NPU)</strong>
+              <p style="font-size:0.82rem; line-height:1.6;">
                 C++ side: <code>dlopen</code> loads <code>libacl_runtime.so</code>, then <code>aclInit → aclrtSetDevice → aclrtCreateContext → aclrtCreateStream</code>, with <code>aclmdlLoadFromFile</code> loading the <code>.om</code> offline model.<br>
                 Exposes <code>initYoloEngine</code> and <code>runYoloInference</code> to ArkTS via NAPI.
               </p>
@@ -176,7 +243,7 @@
           </div>
         </div>
         <div class="as-card">
-          <h3><i class="fas fa-arrow-right" style="color:#f59e0b;"></i> Inference pipeline</h3>
+          <h3><i class="fas fa-arrow-right"></i> Inference pipeline</h3>
           <div class="as-flow-list">
             <div class="as-flow-item">
               <div class="as-flow-icon app"><i class="fas fa-image"></i></div>
@@ -235,7 +302,7 @@
     <div class="as-chapter-wrap">
       <section class="as-panel">
         <div class="as-panel-head">
-          <h2><i class="fas fa-arrow-down" style="color:#a855f7;margin-right:0.5rem;"></i>Architecture Overview</h2>
+          <h2><i class="fas fa-arrow-down" style="margin-right:0.5rem;"></i>Architecture Overview</h2>
           <p>Complete four-layer stack from hardware to application</p>
         </div>
         <div class="as-arch-diagram">
@@ -262,39 +329,39 @@
       </section>
     </div>
 
-    <div class="as-chapter-wrap">
+    <div class="as-chapter-wrap" id="summary" data-reading-anchor>
       <section class="as-panel">
         <div class="as-panel-head">
-          <h2><i class="fas fa-star" style="color:#f59e0b;margin-right:0.5rem;"></i>Key Takeaways</h2>
+          <h2><i class="fas fa-star" style="margin-right:0.5rem;"></i>Key Takeaways</h2>
         </div>
         <div class="as-grid">
-          <div class="as-minicard" style="text-align:left;padding:1.2rem;">
-            <i class="fas fa-layer-group" style="color:#a855f7;"></i>
+          <div class="as-minicard" style="text-align:left; padding:1.2rem;">
+            <i class="fas fa-layer-group"></i>
             <strong>End-to-end full stack</strong>
             <p>From kernel patches and HAL adaptation to ArkUI application development — the complete embedded system chain.</p>
           </div>
-          <div class="as-minicard" style="text-align:left;padding:1.2rem;">
-            <i class="fas fa-code-branch" style="color:#06b6d4;"></i>
+          <div class="as-minicard" style="text-align:left; padding:1.2rem;">
+            <i class="fas fa-code-branch"></i>
             <strong>Dual inference engines</strong>
             <p>MindSpore Lite (CPU) and CANN ACL (NPU) both verified, with the NPU offering significantly lower inference latency.</p>
           </div>
-          <div class="as-minicard" style="text-align:left;padding:1.2rem;">
-            <i class="fas fa-x-ray" style="color:#ef4444;"></i>
+          <div class="as-minicard" style="text-align:left; padding:1.2rem;">
+            <i class="fas fa-x-ray"></i>
             <strong>Medical use case</strong>
             <p>X-ray analysis demands privacy and low latency — edge NPU inference addresses both requirements naturally.</p>
           </div>
-          <div class="as-minicard" style="text-align:left;padding:1.2rem;">
-            <i class="fas fa-language" style="color:#f59e0b;"></i>
+          <div class="as-minicard" style="text-align:left; padding:1.2rem;">
+            <i class="fas fa-language"></i>
             <strong>LLM on edge NPU</strong>
             <p>Successfully ran Qwen3-0.6B via MindIE on the Ascend 310B, validating small LLM viability on embedded NPUs.</p>
           </div>
-          <div class="as-minicard" style="text-align:left;padding:1.2rem;">
-            <i class="fas fa-rocket" style="color:#34d399;"></i>
+          <div class="as-minicard" style="text-align:left; padding:1.2rem;">
+            <i class="fas fa-rocket"></i>
             <strong>One-click build</strong>
             <p><code>build.sh</code> automates source pull, patch application, and full compilation for streamlined reproduction.</p>
           </div>
-          <div class="as-minicard" style="text-align:left;padding:1.2rem;">
-            <i class="fas fa-plug" style="color:#ec4899;"></i>
+          <div class="as-minicard" style="text-align:left; padding:1.2rem;">
+            <i class="fas fa-plug"></i>
             <strong>NAPI bridge</strong>
             <p>C++ CANN inference engine seamlessly integrated into the ArkTS application layer via NAPI.</p>
           </div>
@@ -302,12 +369,23 @@
       </section>
     </div>
     <section class="ps-section"><div class="ps-section-head"><h2>Demonstration</h2></div><p class="ps-note">Chest X-ray classification demonstrates on-device inference and is not intended for clinical diagnosis.</p></section>
-    <div class="bottombar"><a href="../index.html#projects"><i class="fas fa-arrow-left"></i> Back to projects</a></div>
+    <nav class="bottombar project-navigation" aria-label="Browse projects">
+      <a class="story-neighbor" rel="prev" href="ElvaCos.html">
+        <span>← Previous project</span>
+        <strong>ElvaCos · Cosplay Planner</strong>
+      </a>
+      <a href="../index.html#projects"><i class="fas fa-arrow-left"></i> Back to projects</a>
+      <a class="story-neighbor" rel="next" href="SmartShed.html">
+        <span>Next project →</span>
+        <strong>SmartShed Smart Greenhouse</strong>
+      </a>
+    </nav>
   </main>
 
   <div id="site-footer"></div>
   <script src="/static/js/footer.js"></script>
   <script src="/static/vendor/particles.js/particles.min.js"></script>
-  <script src="/static/js/common.js?v=20261030-particles-59e3aaa"></script>
+  <script src="/static/js/common.js?v=20261226"></script>
+  <script src="/static/js/chapters.js"></script>
 </body>
 </html>

@@ -3,57 +3,113 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Rock Paper Scissors Detection | Ray Chen</title>
-  <meta name="description" content="2026 Summer Python Course Projects: Python fundamentals exercises, California housing price regression prediction, student digital behavior analysis, YOLO11n Rock Paper Scissors gesture recognition.">
+  <title>Rock Paper Scissors · Python and YOLO11n | Ray Chen</title>
+  <meta name="description" content="Ray Chen’s summer Python coursework includes regression, student behaviour analysis and a YOLO11n demo that recognises rock, paper and scissors gestures.">
   <meta name="keywords" content="Python, Machine Learning, Deep Learning, YOLO11n, Random Forest, California Housing, Gesture Recognition, scikit-learn, Ultralytics, RockPaperScissors, Ray Chen">
+  <!-- site-meta -->
   <meta name="author" content="Ray Chen">
-  <meta name="robots" content="index, follow">
-  <meta name="googlebot" content="index, follow">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="googlebot" content="index, follow, max-image-preview:large">
+  <meta name="application-name" content="Ray Chen’s Portfolio">
+  <meta name="theme-color" content="#090a0b">
+  <meta name="color-scheme" content="dark">
+  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+  <script>addEventListener('pagereveal', function revealRoute(event) {
+    const transition = event.viewTransition;
+    if (!transition) return;
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    const page = url => new URL(url).pathname.replace(/^\/(en|fr)\//, '/').replace(/\/index\.html$/, '/');
+    const to = page(location.href);
+    function skip() {
+        // Skipping before the snapshot intentionally rejects ready, not finished.
+        transition.ready.catch(error => {
+            if (error.name !== 'AbortError') throw error;
+        });
+        transition.skipTransition();
+    }
+    // A deep article link can still be positioning its sticky chapter bar.
+    // Let the browser expose the actual target and its controls immediately.
+    if (motion.matches || (location.hash && to !== '/')) {
+        skip();
+        return;
+    }
+    const activation = window.navigation?.activation;
+    if (!activation?.from?.url) return;
+    const from = page(activation.from.url);
+    const root = document.documentElement;
+    if (from === to) root.dataset.route = 'translate';
+    else if (to === '/') root.dataset.route = 'return';
+    else if (from === '/') root.dataset.route = 'enter';
+    else root.dataset.route = activation.from.index > activation.entry.index ? 'previous' : 'next';
+    const update = () => { if (motion.matches) skip(); };
+    motion.addEventListener('change', update);
+    transition.finished.then(() => {
+        motion.removeEventListener('change', update);
+        delete root.dataset.route;
+    });
+});</script>
 
   <link rel="canonical" href="https://rayawa.top/en/projects/RockPaperScissors.html">
   <link rel="alternate" hreflang="zh-CN" href="https://rayawa.top/projects/RockPaperScissors.html">
   <link rel="alternate" hreflang="en" href="https://rayawa.top/en/projects/RockPaperScissors.html">
   <link rel="alternate" hreflang="fr" href="https://rayawa.top/fr/projects/RockPaperScissors.html">
   <link rel="alternate" hreflang="x-default" href="https://rayawa.top/projects/RockPaperScissors.html">
-  <link rel="apple-touch-icon" href="https://rayawa.top/ray.jpg">
+  <link rel="icon" type="image/png" sizes="96x96" href="/static/resources/icons/ray.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/static/resources/icons/apple-touch-icon.png">
 
-  <meta property="og:type" content="website">
-  <meta property="og:url" content="https://rayawa.top/en/projects/RockPaperScissors.html">
-  <meta property="og:title" content="Rock Paper Scissors Detection | Ray Chen">
-  <meta property="og:description" content="2026 Summer Python Course Projects: Python fundamentals exercises, California housing price regression prediction, student digital behavior analysis, YOLO11n Rock Paper Scissors gesture recognition.">
-  <meta property="og:image" content="https://rayawa.top/ray.jpg">
-  <meta property="og:image:width" content="480">
-  <meta property="og:image:height" content="480">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Ray Chen’s Portfolio">
   <meta property="og:locale" content="en_US">
-  <meta property="og:site_name" content="Ray Chen's Website">
+  <meta property="og:locale:alternate" content="zh_CN">
+  <meta property="og:locale:alternate" content="fr_FR">
+  <meta property="og:url" content="https://rayawa.top/en/projects/RockPaperScissors.html">
+  <meta property="og:title" content="Rock Paper Scissors · Python and YOLO11n | Ray Chen">
+  <meta property="og:description" content="Ray Chen’s summer Python coursework includes regression, student behaviour analysis and a YOLO11n demo that recognises rock, paper and scissors gestures.">
+  <meta property="og:image" content="https://rayawa.top/static/resources/social/en/RockPaperScissors.jpg">
+  <meta property="og:image:secure_url" content="https://rayawa.top/static/resources/social/en/RockPaperScissors.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Rock Paper Scissors · Python and YOLO11n — Hand gesture detection preview">
+  <meta property="article:author" content="https://rayawa.top/en/">
+  <meta property="article:section" content="Project notes">
 
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@Rayawa">
+  <meta name="twitter:creator" content="@Rayawa">
   <meta name="twitter:url" content="https://rayawa.top/en/projects/RockPaperScissors.html">
-  <meta name="twitter:title" content="Rock Paper Scissors Detection | Ray Chen">
-  <meta name="twitter:description" content="2026 Summer Python Course Projects: Python fundamentals exercises, California housing price regression prediction, student digital behavior analysis, YOLO11n Rock Paper Scissors gesture recognition.">
-  <meta name="twitter:image" content="https://rayawa.top/ray.jpg">
+  <meta name="twitter:title" content="Rock Paper Scissors · Python and YOLO11n | Ray Chen">
+  <meta name="twitter:description" content="Ray Chen’s summer Python coursework includes regression, student behaviour analysis and a YOLO11n demo that recognises rock, paper and scissors gestures.">
+  <meta name="twitter:image" content="https://rayawa.top/static/resources/social/en/RockPaperScissors.jpg">
+  <meta name="twitter:image:alt" content="Rock Paper Scissors · Python and YOLO11n — Hand gesture detection preview">
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"WebPage","@id":"https://rayawa.top/en/projects/RockPaperScissors.html#webpage","url":"https://rayawa.top/en/projects/RockPaperScissors.html","name":"Rock Paper Scissors · Python and YOLO11n | Ray Chen","description":"Ray Chen’s summer Python coursework includes regression, student behaviour analysis and a YOLO11n demo that recognises rock, paper and scissors gestures.","inLanguage":"en","isPartOf":{"@type":"WebSite","@id":"https://rayawa.top/#website","name":"Ray Chen's Website","url":"https://rayawa.top/"},"author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://rayawa.top/static/resources/social/en/RockPaperScissors.jpg","width":1200,"height":630,"encodingFormat":"image/jpeg","caption":"Rock Paper Scissors · Python and YOLO11n — Hand gesture detection preview"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://rayawa.top/en/"},{"@type":"ListItem","position":2,"name":"Rock Paper Scissors · Python and YOLO11n","item":"https://rayawa.top/en/projects/RockPaperScissors.html"}]},"mainEntity":{"@type":"TechArticle","headline":"Rock Paper Scissors · Python and YOLO11n","image":"https://rayawa.top/static/resources/social/en/RockPaperScissors.jpg","description":"Ray Chen’s summer Python coursework includes regression, student behaviour analysis and a YOLO11n demo that recognises rock, paper and scissors gestures.","author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"inLanguage":"en","mainEntityOfPage":"https://rayawa.top/en/projects/RockPaperScissors.html"}}
+  </script>
+  <!-- /site-meta -->
+
+  <link rel="preload" as="font" href="/static/vendor/inter/inter-latin-wght-normal.woff2" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/static/vendor/fontawesome/css/all.min.css">
   <link rel="stylesheet" href="/static/css/common.css">
   <link rel="stylesheet" href="/static/css/subpage.css">
   <link rel="stylesheet" href="/static/css/rockpaperscissors.css">
   <link rel="stylesheet" href="/static/css/project-layout.css">
-
-  <meta name="theme-color" content="#0b1325">
-  <link rel="icon" type="image/x-icon" href="/favicon.ico">
+  <link rel="stylesheet" href="/static/css/portfolio.css">
 </head>
-<body>
+<body class="portfolio page-rps">
   <div id="site-navbar"></div>
   <script src="/static/js/navbar.js"></script>
 
-  <div id="particles-js"></div>
+  <div id="particles-js" aria-hidden="true"></div>
 
-  <main class="page project-page">
+  <main class="page project-page pe-page">
     <!-- ===== Hero ===== -->
-    <section class="project-intro hero-card">
+    <nav class="story-trail" aria-label="Breadcrumb">
+      <a href="../index.html#projects"><span aria-hidden="true">←</span> Projects</a><span class="folio-number" aria-hidden="true">12 / 25</span>
+    </nav>
+
+    <header class="story-hero with-media" data-title="mid">
+      <div class="story-copy">
       <span class="hero-badge">Python · Machine Learning · Deep Learning</span>
       <h1>Rock Paper Scissors Detection</h1>
       <p>2026 Summer Python Course Project Collection covering Python fundamentals, machine learning regression prediction, student behavior data analysis, and YOLO11n-based Rock Paper Scissors gesture recognition.</p>
@@ -61,7 +117,9 @@
         <a class="button" href="https://github.com/Rayawa/RockPaperSissors" target="_blank" rel="noopener"><i class="fab fa-github"></i> GitHub Repository</a>
         <a class="button button-outline" href="#project3"><i class="fas fa-camera"></i> Gesture Recognition</a>
       </div>
-    </section>
+    </div>
+      <figure class="story-visual"><img src="/static/resources/main_page/rps.webp" alt="" decoding="async"></figure>
+    </header>
 
     <section class="project-brief" aria-label="At a glance">
 
@@ -86,7 +144,17 @@
       <img src="../../static/resources/rps/rps.gif" alt="Rock Paper Scissors Detection Demo" loading="lazy">
     </div>
 
-    <div class="rps-overview-grid">
+    <nav class="pe-toc" aria-label="Chapter navigation">
+      <div class="pe-toc-inner">
+        <a class="pe-toc-pill" href="#stages">Overview</a>
+        <a class="pe-toc-pill" href="#p1"><b>1</b> Python basics</a>
+        <a class="pe-toc-pill" href="#p2-1"><b>2-1</b> Housing prices</a>
+        <a class="pe-toc-pill" href="#p2-2"><b>2-2</b> Student performance</a>
+        <a class="pe-toc-pill" href="#project3"><b>3</b> Hand gestures</a>
+      </div>
+    </nav>
+
+    <div class="rps-overview-grid" id="stages" data-reading-anchor>
         <div class="rps-overview-card">
           <span class="rps-overview-index">Project 1</span>
           <h2>Python Fundamentals Exercises</h2>
@@ -110,7 +178,7 @@
       </div>
 
     <!-- ===== Project 1 ===== -->
-    <section class="rps-panel">
+    <section class="rps-panel" id="p1" data-reading-anchor>
       <div class="rps-sub-header">
         <span class="sub-number">Project 1</span>
         <div>
@@ -148,7 +216,7 @@
     </section>
 
     <!-- ===== Project 2-1 ===== -->
-    <section class="rps-panel">
+    <section class="rps-panel" id="p2-1" data-reading-anchor>
       <div class="rps-sub-header">
         <span class="sub-number">Project 2-1</span>
         <div>
@@ -200,7 +268,7 @@
     </section>
 
     <!-- ===== Project 2-2 ===== -->
-    <section class="rps-panel">
+    <section class="rps-panel" id="p2-2" data-reading-anchor>
       <div class="rps-sub-header">
         <span class="sub-number">Project 2-2</span>
         <div>
@@ -262,7 +330,7 @@
     </section>
 
     <!-- ===== Project 3 ===== -->
-    <section class="rps-panel" id="project3">
+    <section class="rps-panel" id="project3" data-reading-anchor>
       <div class="rps-sub-header">
         <span class="sub-number">Project 3</span>
         <div>
@@ -320,7 +388,7 @@
           <h3><i class="fas fa-check-circle"></i> Validation Set</h3>
           <div class="rps-metric">
             <span class="rps-metric-name">mAP50 (All)</span>
-            <span class="rps-metric-value" style="color:#f59e0b;font-size:1rem;">0.940</span>
+            <span class="rps-metric-value" style="font-size:1rem;">0.940</span>
           </div>
           <div class="rps-metric">
             <span class="rps-metric-name">mAP50-95</span>
@@ -343,7 +411,7 @@
           <h3><i class="fas fa-flask"></i> Test Set</h3>
           <div class="rps-metric">
             <span class="rps-metric-name">mAP50 (All)</span>
-            <span class="rps-metric-value" style="color:#f59e0b;font-size:1rem;">0.934</span>
+            <span class="rps-metric-value" style="font-size:1rem;">0.934</span>
           </div>
           <div class="rps-metric">
             <span class="rps-metric-name">mAP50-95</span>
@@ -363,19 +431,19 @@
       <!-- Per-Class Breakdown -->
       <div class="rps-card-full">
         <h3><i class="fas fa-list"></i> Per-Class Performance</h3>
-        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-top:0.8rem;">
-          <div class="rps-card" style="background:rgba(255,255,255,0.03);">
-            <p style="color:#fff;font-weight:600;margin-bottom:0.4rem;">📄 Paper</p>
+        <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:1rem; margin-top:0.8rem;">
+          <div class="rps-card">
+            <p style="font-weight:600; margin-bottom:0.4rem;">📄 Paper</p>
             <div class="rps-metric"><span class="rps-metric-name">Val mAP50</span><span class="rps-metric-value">0.936</span></div>
             <div class="rps-metric"><span class="rps-metric-name">Test mAP50</span><span class="rps-metric-value">0.904</span></div>
           </div>
-          <div class="rps-card" style="background:rgba(255,255,255,0.03);">
-            <p style="color:#fff;font-weight:600;margin-bottom:0.4rem;">🪨 Rock</p>
+          <div class="rps-card">
+            <p style="font-weight:600; margin-bottom:0.4rem;">🪨 Rock</p>
             <div class="rps-metric"><span class="rps-metric-name">Val mAP50</span><span class="rps-metric-value">0.943</span></div>
             <div class="rps-metric"><span class="rps-metric-name">Test mAP50</span><span class="rps-metric-value">0.951</span></div>
           </div>
-          <div class="rps-card" style="background:rgba(255,255,255,0.03);">
-            <p style="color:#fff;font-weight:600;margin-bottom:0.4rem;">✂️ Scissors</p>
+          <div class="rps-card">
+            <p style="font-weight:600; margin-bottom:0.4rem;">✂️ Scissors</p>
             <div class="rps-metric"><span class="rps-metric-name">Val mAP50</span><span class="rps-metric-value">0.940</span></div>
             <div class="rps-metric"><span class="rps-metric-name">Test mAP50</span><span class="rps-metric-value">0.947</span></div>
           </div>
@@ -422,12 +490,23 @@
         <span class="rps-tag data">CUDA</span>
       </div>
     </section>
-    <div class="bottombar"><a href="../index.html#projects"><i class="fas fa-arrow-left"></i> Back to projects</a></div>
+    <nav class="bottombar project-navigation" aria-label="Browse projects">
+      <a class="story-neighbor" rel="prev" href="ComplexSweeper.html">
+        <span>← Previous project</span>
+        <strong>ComplexSweeper · Complex Mines</strong>
+      </a>
+      <a href="../index.html#projects"><i class="fas fa-arrow-left"></i> Back to projects</a>
+      <a class="story-neighbor" rel="next" href="TextVideoGen.html">
+        <span>Next project →</span>
+        <strong>TextVideoGen</strong>
+      </a>
+    </nav>
   </main>
 
   <div id="site-footer"></div>
   <script src="/static/js/footer.js"></script>
   <script src="/static/vendor/particles.js/particles.min.js"></script>
-  <script src="/static/js/common.js?v=20261030-particles-59e3aaa"></script>
+  <script src="/static/js/common.js?v=20261226"></script>
+  <script src="/static/js/chapters.js"></script>
 </body>
 </html>

@@ -3,18 +3,22 @@ function initParticles() {
     if (typeof particlesJS === 'undefined') return;
     var el = document.getElementById('particles-js');
     if (!el) return;
+    // Draw in the theme's final colour. Filtering a viewport-sized canvas on each frame
+    // is particularly expensive while scrolling under a fixed navigation bar.
+    var color = window.getComputedStyle && window.getComputedStyle(el).getPropertyValue('--particle-color').trim();
+    color = color || '#6366f1';
     var isMobile = window.innerWidth <= 900;
     particlesJS('particles-js', {
         particles: {
             number: { value: isMobile ? 35 : 72, density: { enable: true, value_area: isMobile ? 600 : 950 } },
-            color: { value: '#6366f1' },
+            color: { value: color },
             shape: { type: 'circle' },
             opacity: { value: 0.42, random: true },
             size: { value: 3.2, random: true },
             line_linked: {
                 enable: true,
                 distance: isMobile ? 110 : 140,
-                color: '#6366f1',
+                color: color,
                 opacity: 0.15,
                 width: 1,
             },
@@ -75,6 +79,8 @@ function initParticleMagnetEffect() {
         var isMobile = window.innerWidth <= 900;
         var frameSkip = isMobile ? 2 : 1;
         var slowStreak = 0;
+        var animationFrame;
+        var running = true;
 
         function getOpacityValue(p) {
             if (p && p.opacity && typeof p.opacity.value === 'number') return p.opacity.value;
@@ -137,6 +143,7 @@ function initParticleMagnetEffect() {
         }
 
         function setPointer(clientX, clientY) {
+            if (!running) return;
             var rect = canvasEl.getBoundingClientRect();
             if (rect.width <= 0 || rect.height <= 0) return;
             if (clientX < rect.left || clientX > rect.right || clientY < rect.top || clientY > rect.bottom) {
@@ -170,7 +177,7 @@ function initParticleMagnetEffect() {
 
             frame += 1;
             if (frame % frameSkip !== 0) {
-                requestAnimationFrame(tick);
+                animationFrame = requestAnimationFrame(tick);
                 return;
             }
 
@@ -234,14 +241,24 @@ function initParticleMagnetEffect() {
                 maintainSparseRegions();
             }
 
-            requestAnimationFrame(tick);
+            animationFrame = requestAnimationFrame(tick);
         }
 
         tick(0);
-        return true;
+        return function (enabled) {
+            running = enabled;
+            if (enabled) {
+                lastTime = 0;
+                animationFrame = requestAnimationFrame(tick);
+            } else {
+                pointer.active = false;
+                cancelAnimationFrame(animationFrame);
+            }
+        };
     }
 
-    if (boot()) return;
+    var control = boot();
+    if (control) return control;
     var timer = setInterval(function() {
         retry += 1;
         if (boot() || retry >= maxRetry) {
@@ -250,70 +267,106 @@ function initParticleMagnetEffect() {
     }, 120);
 }
 
+// Pause all three frame loops together. Reuse the original canvas and listeners
+// on resume so changing an OS preference never doubles the particle count.
+function initParticleMotion(startFollow) {
+    if (!document.getElementById('particles-js') || typeof particlesJS === 'undefined') return;
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    let engine, magnet, follow;
+    let running = false;
+    function update() {
+        const enable = !motion.matches && !document.hidden;
+        if (running === enable) return;
+        running = enable;
+        if (!engine) {
+            initParticles();
+            engine = window.pJSDom?.[0]?.pJS;
+            if (!engine) return;
+            magnet = initParticleMagnetEffect();
+            follow = startFollow?.();
+            return;
+        }
+        if (enable) engine.fn.vendors.draw();
+        else cancelAnimationFrame(engine.fn.drawAnimFrame);
+        magnet?.(enable);
+        follow?.(enable);
+    }
+    motion.addEventListener('change', update);
+    document.addEventListener('visibilitychange', update);
+    update();
+}
+
 function initNavbarScroll() {
-    var navbar = document.getElementById('navbar');
-    if (!navbar) return;
-    window.addEventListener('scroll', function() {
-        navbar.classList.toggle('scrolled', window.scrollY > 50);
-    }, { passive: true });
-    navbar.classList.toggle('scrolled', window.scrollY > 50);
+    const nav = document.getElementById('navbar');
+    if (!nav) return;
+    const line = document.createElement('span');
+    line.className = 'reading-progress';
+    line.setAttribute('aria-hidden', 'true');
+    nav.append(line);
+    const short = matchMedia('(max-height: 520px)');
+    const canHide = !document.querySelector('.pe-toc, .md-page');
+    let last = scrollY;
+    let frame = 0;
+    let end = 0;
+
+    function paint() {
+        frame = 0;
+        const y = Math.max(0, Math.min(scrollY, end));
+        nav.classList.toggle('scrolled', y > 50);
+        line.style.transform = `scaleX(${end ? y / end : 0})`;
+        // Free vertical space in landscape. Keep a sticky chapter index anchored.
+        if (canHide && short.matches && !prefersReducedMotion() && y > 120 && y < end - 12) {
+            if (y - last > 52 || last - y > 8) {
+                nav.classList.toggle('is-reading', y > last);
+                last = y;
+            }
+        } else {
+            nav.classList.remove('is-reading');
+            last = y;
+        }
+    }
+    function schedule() {
+        if (!frame) frame = requestAnimationFrame(paint);
+    }
+    function measure() {
+        end = Math.max(0, document.documentElement.scrollHeight - innerHeight);
+        schedule();
+    }
+    if (window.ResizeObserver) new ResizeObserver(measure).observe(document.body);
+    addEventListener('resize', measure);
+    addEventListener('pageshow', measure);
+    addEventListener('scroll', schedule, { passive: true });
+    nav.addEventListener('focusin', () => nav.classList.remove('is-reading'));
+    measure();
 }
 
 function initMobileMenu() {
-    var mobileMenuBtn = document.getElementById('mobileMenuBtn');
-    var navLinks = document.querySelector('.nav-links');
-    if (!mobileMenuBtn || !navLinks) return;
+    const button = document.querySelector('.home-menu-button');
+    const links = document.querySelector('.home-nav-links');
+    const overlay = document.querySelector('.home-menu-scrim');
+    if (!button || !links || !overlay) return;
 
-    var overlay = document.createElement('div');
-    overlay.className = 'mobile-overlay';
-    document.body.appendChild(overlay);
-
-    function closeMenu() {
-        navLinks.classList.remove('mobile-open');
-        mobileMenuBtn.setAttribute('aria-expanded', 'false');
-        overlay.classList.remove('is-visible');
+    function setOpen(open) {
+        button.setAttribute('aria-expanded', String(open));
+        links.classList.toggle('is-open', open);
+        overlay.classList.toggle('is-visible', open);
     }
-
-    function openMenu() {
-        navLinks.classList.add('mobile-open');
-        mobileMenuBtn.setAttribute('aria-expanded', 'true');
-        overlay.classList.add('is-visible');
-    }
-
-    mobileMenuBtn.addEventListener('click', function(e) {
-        e.stopPropagation();
-        if (navLinks.classList.contains('mobile-open')) {
-            closeMenu();
-        } else {
-            openMenu();
+    button.addEventListener('click', () => setOpen(button.getAttribute('aria-expanded') !== 'true'));
+    links.addEventListener('click', event => {
+        if (event.target.closest('a, .fab-btn')) setOpen(false);
+    });
+    overlay.addEventListener('click', () => setOpen(false));
+    document.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && links.classList.contains('is-open')) {
+            setOpen(false);
+            button.focus();
         }
     });
-
-    navLinks.addEventListener('click', function(e) {
-        e.stopPropagation();
+    document.addEventListener('focusin', event => {
+        if (!event.target.closest('.home-nav')) setOpen(false);
     });
-
-    navLinks.querySelectorAll('a').forEach(function(link) {
-        link.addEventListener('click', function() {
-            if (window.innerWidth <= 900) {
-                closeMenu();
-            }
-        });
-    });
-
-    overlay.addEventListener('click', closeMenu);
-
-    document.addEventListener('click', function(e) {
-        if (navLinks.classList.contains('mobile-open') && !navLinks.contains(e.target) && !mobileMenuBtn.contains(e.target)) {
-            closeMenu();
-        }
-    });
-
-    window.addEventListener('resize', function() {
-        if (window.innerWidth > 900) {
-            closeMenu();
-        }
-    });
+    window.matchMedia('(max-width: 800px)').addEventListener('change', () => setOpen(false));
+    window.addEventListener('pageshow', () => setOpen(false));
 }
 
 function initFloatingTools() {
@@ -335,7 +388,21 @@ function initFloatingTools() {
 
     wrapper.appendChild(refreshBtn);
     wrapper.appendChild(topBtn);
-    document.body.appendChild(wrapper);
+    const menu = document.querySelector('.home-nav-links');
+    const small = window.matchMedia('(max-width: 800px)');
+    const item = document.createElement('li');
+    item.className = 'mobile-tools';
+    function placeTools() {
+        if (small.matches && menu) {
+            item.append(wrapper);
+            menu.append(item);
+        } else {
+            document.body.append(wrapper);
+            item.remove();
+        }
+    }
+    small.addEventListener('change', placeTools);
+    placeTools();
 
     function updateLabels() {
         var htmlLang = document.documentElement.lang || 'zh-CN';
@@ -372,6 +439,7 @@ function initFloatingTools() {
         window.dispatchEvent(checkEvent);
         if (cancelled) return;
 
+        if (prefersReducedMotion()) return window.location.reload();
         refreshBtn.classList.add('is-spinning');
         var fadeTargets = getLanguageFadeTargets();
         fadeTargets.forEach(function(el) { el.classList.add('lang-fade-target', 'is-leaving'); });
@@ -388,7 +456,7 @@ function initFloatingTools() {
         }, 100);
         var checkScroll = function() {
             if (window.scrollY <= 10) {
-                topBtn.classList.remove('is-hidden');
+                topBtn.classList.add('is-hidden');
                 window.removeEventListener('scroll', checkScroll);
             }
         };
@@ -423,67 +491,29 @@ function prefersReducedMotion() {
     return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 }
 
-function initSmoothScroll() {
-    document.querySelectorAll('a[href^="#"]').forEach(function(anchor) {
-        anchor.addEventListener('click', function(e) {
-            var targetId = anchor.getAttribute('href');
-            if (!targetId || targetId === '#') return;
-            e.preventDefault();
-            var targetElement = document.querySelector(targetId);
-            if (!targetElement) return;
-            // CSS 的 scroll-behavior 管不到显式请求 smooth 的 JS 调用
-            targetElement.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
-        });
-    });
-}
-
-function detectLocaleFromPath() {
-    var path = window.location.pathname;
-    if (path.indexOf('/fr/') === 0 || path === '/fr') return 'fr';
-    if (path.indexOf('/en/') === 0 || path === '/en') return 'en';
-    return null;
-}
-
-function detectLocaleFromHTML() {
-    var htmlLang = document.documentElement.lang || '';
-    if (htmlLang.startsWith('fr')) return 'fr';
-    if (htmlLang.startsWith('en')) return 'en';
-    if (htmlLang.startsWith('zh')) return 'zh';
-    return null;
-}
-
-var detectedLocale = detectLocaleFromPath();
-var htmlLocale = detectLocaleFromHTML();
-var pageLocale = detectedLocale || htmlLocale;
-if (pageLocale) {
-    localStorage.setItem('rayawa_locale', pageLocale);
-}
-var storedLocale = localStorage.getItem('rayawa_locale');
-var locale = pageLocale || storedLocale || 'zh';
-var TRANSITION_MS = 420;
-var REVEAL_ROW_TOLERANCE = 14;
-
-function sortByVisualFlow(elements) {
-    return elements.slice().sort(function(a, b) {
-        var ra = a.getBoundingClientRect();
-        var rb = b.getBoundingClientRect();
-        var topDiff = ra.top - rb.top;
-        if (Math.abs(topDiff) > REVEAL_ROW_TOLERANCE) return topDiff;
-        var leftDiff = ra.left - rb.left;
-        if (Math.abs(leftDiff) > 1) return leftDiff;
-        return 0;
-    });
-}
-
-function setLocale(lang, opts) {
-    opts = opts || {};
-    locale = lang;
-    if (!opts.noPersist) localStorage.setItem('rayawa_locale', lang);
-    document.documentElement.lang = lang === 'zh' ? 'zh-CN' : lang === 'fr' ? 'fr' : 'en';
-    document.querySelectorAll('.lang-btn').forEach(function(btn) {
-        btn.classList.toggle('active', btn.dataset.lang === lang);
-    });
-    window.dispatchEvent(new CustomEvent('localechange', { detail: { lang: lang } }));
+// Keep all content readable if animations, JavaScript or IntersectionObserver are unavailable.
+function revealSections() {
+    if (prefersReducedMotion() || !window.IntersectionObserver || !Element.prototype.animate) return;
+    const targets = document.querySelectorAll(
+        '[data-reveal], .home-projects-header, .home-gallery-header, .home-about-block > .home-subblock-head, ' +
+        '.page > .pe-section, .page > .ps-section, .page > .astra-section, ' +
+        '.piano-section, .books-column, .thanks-group'
+    );
+    const observer = new IntersectionObserver(entries => {
+        for (const {target, isIntersecting, boundingClientRect: rect} of entries) {
+            if (!isIntersecting) continue;
+            observer.unobserve(target);
+            // Don't replay the first screen, a restored scroll position or a deep link.
+            if (rect.top < innerHeight * .55 || target.matches(':target, :focus-within') || prefersReducedMotion()) continue;
+            const part = target.querySelector(':scope > h2, :scope > .pe-section-head, :scope > .ps-section-head') || target;
+            if (part === target && rect.height > innerHeight) continue;
+            part.animate([
+                { opacity: .52, transform: 'translateY(12px)' },
+                { opacity: 1, transform: 'none' }
+            ], { duration: 410, easing: 'cubic-bezier(.22, 1, .36, 1)' });
+        }
+    }, { rootMargin: '0px 0px -5% 0px' });
+    targets.forEach(target => observer.observe(target));
 }
 
 function getLanguageFadeTargets() {
@@ -496,490 +526,181 @@ function getLanguageFadeTargets() {
     ].join(',')));
 }
 
-function runLanguageFadeTransition(callback) {
-    var targets = getLanguageFadeTargets();
-    targets.forEach(function(el) { el.classList.add('lang-fade-target', 'is-leaving'); });
-    setTimeout(function() {
-        callback();
-        targets.forEach(function(el) { el.classList.remove('is-leaving'); });
-        targets.forEach(function(el) { el.classList.add('is-entering'); });
-        requestAnimationFrame(function() {
-            requestAnimationFrame(function() {
-                targets.forEach(function(el) { el.classList.add('is-arriving'); });
-                setTimeout(function() {
-                    targets.forEach(function(el) { el.classList.remove('lang-fade-target', 'is-entering', 'is-arriving'); });
-                }, TRANSITION_MS);
-            });
-        });
-    }, TRANSITION_MS);
-}
-
-function initLanguageSwitcher() {
-    document.querySelectorAll('.lang-btn').forEach(function(btn) {
-        btn.addEventListener('click', function() {
-            var lang = btn.dataset.lang;
-            if (lang && lang !== locale) {
-                runLanguageFadeTransition(function() {
-                    setLocale(lang);
-                });
-            }
-        });
-    });
-}
-
-function initPageEntrance() {
-    var isHomepage = !!document.getElementById('loadingScreen');
-    
-    // 页面加载时立即清除所有过渡状态
-    clearPageTransitionStates();
-
-    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches && !isHomepage) {
-        sessionStorage.removeItem('rayawa_navigating');
-        setLocale(locale, { noPersist: true });
-        var reducedNavbar = document.querySelector('.navbar');
-        if (reducedNavbar) reducedNavbar.classList.add('is-visible');
-        var reducedPage = document.querySelector('.page');
-        if (reducedPage) reducedPage.classList.add('content-ready');
-        return;
-    }
-    
-    // 检查页面是否从缓存加载（浏览器后退/前进）
-    var isFromCache = false;
-    window.addEventListener('pageshow', function(e) {
-        if (e.persisted) {
-            isFromCache = true;
-            // 清除所有过渡状态
-            clearPageTransitionStates();
-            sessionStorage.removeItem('rayawa_navigating');
-            
-            // 立即显示内容
-            var navbar = document.querySelector('.navbar');
-            if (navbar) navbar.classList.add('is-visible');
-            
-            var pageEl = document.querySelector('.page');
-            if (pageEl) pageEl.classList.add('content-ready');
-            
-            // 设置语言
-            setLocale(locale, { noPersist: true });
-            
-            // 触发子页面显示动画
-            setTimeout(function() {
-                if (typeof initSubpageReveal === 'function') {
-                    initSubpageReveal();
-                }
-            }, 100);
-        }
-    }, { once: true });
-
-    if (isHomepage) {
-        var navbar = document.querySelector('.navbar');
-        if (navbar) {
-            function showNavbar() {
-                requestAnimationFrame(function() {
-                    navbar.classList.add('is-visible');
-                });
-            }
-            if (sessionStorage.getItem('rayawa_loaded') || isFromCache) {
-                showNavbar();
-            } else {
-                window.addEventListener('loadingScreenDone', showNavbar);
-            }
-        }
-        return;
-    }
-
-    var navbar = document.querySelector('.navbar');
-    var isNavigating = sessionStorage.getItem('rayawa_navigating') === '1';
-    sessionStorage.removeItem('rayawa_navigating');
-
-    // 如果是从缓存加载或正在导航，立即显示内容
-    if (isNavigating || isFromCache) {
-        setLocale(locale, { noPersist: true });
-        if (navbar) navbar.classList.add('is-visible');
-
-        var pageEl = document.querySelector('.page');
-        if (pageEl) pageEl.classList.add('content-ready');
-
-        // 只有在导航时显示过渡层，从缓存加载时不显示
-        if (isNavigating && !isFromCache) {
-            var overlay = document.createElement('div');
-            overlay.className = 'page-transition-overlay';
-            document.body.appendChild(overlay);
-
-            requestAnimationFrame(function() {
-                requestAnimationFrame(function() {
-                    overlay.style.animation = 'pageOverlayOut 0.42s cubic-bezier(0.2, 0.8, 0.2, 1) forwards';
-                    setTimeout(function() { overlay.remove(); }, TRANSITION_MS + 40);
-                });
-            });
-        }
-        return;
-    }
-
-    var entrance = document.createElement('div');
-    entrance.className = 'page-entrance';
-    document.body.appendChild(entrance);
-
-    var done = false;
-
-    function finish() {
-        if (done) return;
-        done = true;
-        setLocale(locale, { noPersist: true });
-        if (navbar) navbar.classList.add('is-visible');
-        var pageEl = document.querySelector('.page');
-        if (pageEl) pageEl.classList.add('content-ready');
-        setTimeout(function() {
-            entrance.classList.add('is-done');
-            setTimeout(function() {
-                entrance.remove();
-            }, 1000);
-        }, 350);
-    }
-
-    window.addEventListener('load', function() {
-        setTimeout(finish, 400);
-    });
-
-    setTimeout(finish, 2500);
-}
-
-function initSubpageReveal() {
-    var isSubpage = !document.getElementById('loadingScreen');
-    if (!isSubpage) return;
-    if (window.__subpageRevealInitialized) return;
-    // 提前置位：早退路径（页面暂无内容）不应导致整个流程被重复执行。
-    // JS 注入内容的页面改用 window.refreshSubpageReveal() 重新扫描。
-    window.__subpageRevealInitialized = true;
-
-    var isThanks = !!document.querySelector('.thanks-section');
-    var isBio = !!document.querySelector('.pcr-lab');
-    var projectPage = document.querySelector('.project-page');
-
-    // 项目页的顶层章节：一次只揭示一个。
-    // project-brief / project-guide / project-footer-links 显式列出，
-    // 避免它们只能靠“恰好是 <section>”被通配命中。
-    var PROJECT_CHAPTERS = [
-        'section', 'header', 'article', 'img',
-        '.as-chapter-wrap', '.ss-chapter-wrap', '.hi-overview-grid',
-        '.rps-overview-grid', '.rps-sub-header', '.rps-grid', '.rps-grid-2',
-        '.rps-card-full', '.rps-tags', '.rps-hero-image',
-        '.project-brief', '.project-guide', '.project-footer-links',
-        '.bottombar', '.astra-back'
-    ].join(', ');
-
-    // 兜底：没有 .project-page 的页面（404、life/*）与工具型页面
-    var FALLBACK_ITEMS = [
-        '.hero-card', '.card', '.feature-card', '.glass-card',
-        '.hi-card', '.hi-overview-card', '.doc-card', '.thesis-card',
-        '.social-card', '.project-card', '.single-action', '.button-row',
-        '.dev-section', '.notice-list', '.spm-section', '.books-board',
-        '.metric-card-small', '.metric-card', '.info-card', '.note-card',
-        '.highlight-card', '.case-item', '.team-item',
-        '.access-metrics-card', '.hero-section', '.content-section',
-        '.hero-tags-wrapper', '.platform-grid', '.download-section',
-        '.api-section', '.acknowledgments-section', '.license-section',
-        '.tech-subsection', '.card-image', '.piano-card',
-        '.project-brief', '.project-guide', '.project-footer-links',
-        '.bottombar',
-        '.project-tool > .project-brief', '.project-tool > .project-guide',
-        '.project-tool-content > .project-brief', '.project-tool-content > .project-guide'
-    ].join(', ');
-
-    function tagRevealTargets() {
-        if (isThanks) {
-            var thanksHero = document.querySelector('.hero-card');
-            if (thanksHero) thanksHero.classList.add('subpage-reveal');
-            var groups = document.querySelectorAll('.thanks-group');
-            groups.forEach(function(el) {
-                el.classList.add('subpage-reveal');
-            });
-            return;
-        }
-
-        if (isBio) {
-            var heroCard = document.querySelector('.hero-card');
-            if (heroCard) {
-                heroCard.classList.add('subpage-reveal');
-            }
-            document.querySelectorAll('.project-brief, .project-guide').forEach(function(el) {
-                el.classList.add('subpage-reveal');
-            });
-            var parts = document.querySelectorAll('.pcr-lab, .thesis-archive, .hero-interactive');
-            parts.forEach(function(part, partIdx) {
-                var delay = (partIdx + 1) * 150;
-                var children = part.querySelectorAll('.section-header, .pcr-result, .pcr-docs, .doc-card, .thesis-featured, .thesis-grid, .thesis-card, .interactive-content');
-                children.forEach(function(child) {
-                    child.classList.add('subpage-reveal');
-                    child.style.setProperty('--subpage-delay', delay + 'ms');
-                });
-            });
-            return;
-        }
-
-        if (projectPage) {
-            // 一次揭示一个顶层章节；各项目页用自己命名的章节类也能命中。
-            Array.from(projectPage.children).forEach(function(el) {
-                // xxh 落地页自带 xxh-landing-in 入场动画，叠加会导致重复动画
-                if (el.classList.contains('xxh-landing')) return;
-                if (el.matches(PROJECT_CHAPTERS)) {
-                    el.classList.add('subpage-reveal');
-                }
-            });
-            return;
-        }
-
-        var items = document.querySelectorAll(FALLBACK_ITEMS);
-        if (!items.length) return;
-
-        sortByVisualFlow(Array.from(items)).forEach(function(el) {
-            el.classList.add('subpage-reveal');
-        });
-    }
-
-    var observer = null;
-    var revealEls = [];
-    var scrollCheckTimer = null;
-
-    // 收集尚未揭示的目标并分配错峰延迟。可重复调用。
-    function collectTargets() {
-        revealEls = Array.from(document.querySelectorAll('.subpage-reveal'))
-            .filter(function(el) { return !el.classList.contains('is-visible'); });
-
-        sortByVisualFlow(revealEls).forEach(function(el, idx) {
-            if (!el.style.getPropertyValue('--subpage-delay')) {
-                el.style.setProperty('--subpage-delay', ((idx % 4) * 70) + 'ms');
-            }
-        });
-        return revealEls;
-    }
-
-    function revealEl(el) {
-        if (el.classList.contains('is-visible')) return;
-        el.classList.add('is-visible');
-        // 动画完成后移除 will-change 以释放内存
-        window.setTimeout(function() {
-            el.style.willChange = 'auto';
-        }, 600);
-        if (observer) observer.unobserve(el);
-    }
-
-    // 初始化IntersectionObserver
-    function initObserver() {
-        if (observer) observer.disconnect();
-
-        observer = new IntersectionObserver(function(entries) {
-            entries.forEach(function(entry) {
-                if (entry.isIntersecting) {
-                    revealEl(entry.target);
-                }
-            });
-        }, { threshold: 0.06, rootMargin: '0px 0px -20px 0px' });
-
-        revealEls.forEach(function(el) {
-            if (!el.classList.contains('is-visible')) {
-                observer.observe(el);
-            }
-        });
-    }
-
-    function checkVisibleEls() {
-        var vh = window.innerHeight;
-        var scrollY = window.scrollY;
-
-        revealEls.forEach(function(el) {
-            if (el.classList.contains('is-visible')) return;
-            var rect = el.getBoundingClientRect();
-            var elementTop = rect.top + scrollY;
-            var elementBottom = rect.bottom + scrollY;
-            var viewportTop = scrollY;
-            var viewportBottom = scrollY + vh;
-
-            // 检查元素是否在视口内或接近视口
-            if ((rect.top < vh && rect.bottom > 0) ||
-                (elementTop < viewportBottom + 100 && elementBottom > viewportTop - 100)) {
-                revealEl(el);
-            }
-        });
-    }
-
-    function onScrollCheck() {
-        if (scrollCheckTimer) return;
-        scrollCheckTimer = window.setTimeout(function() {
-            scrollCheckTimer = null;
-            checkVisibleEls();
-            var allVisible = revealEls.every(function(el) {
-                return el.classList.contains('is-visible');
-            });
-            if (allVisible && observer) {
-                window.removeEventListener('scroll', onScrollCheck);
-                observer.disconnect();
-                observer = null;
-            }
-        }, 150);
-    }
-
-    function attachScrollCheck() {
-        window.removeEventListener('scroll', onScrollCheck);
-        window.addEventListener('scroll', onScrollCheck, { passive: true });
-    }
-
-    // 供用 JS 注入内容的页面（xxh、基因工程实验室）在渲染完成后调用，
-    // 重新扫描新增元素并纳入观察。
-    window.refreshSubpageReveal = function() {
-        tagRevealTargets();
-        collectTargets();
-        if (!revealEls.length) return;
-
-        if (typeof IntersectionObserver !== 'function') {
-            revealEls.slice().forEach(revealEl);
-            return;
-        }
-
-        if (observer) {
-            revealEls.forEach(function(el) {
-                if (!el.classList.contains('is-visible')) observer.observe(el);
-            });
-        } else {
-            initObserver();
-        }
-        attachScrollCheck();
-        checkVisibleEls();
-    };
-
-    tagRevealTargets();
-    collectTargets();
-
-    if (!revealEls.length) return;
-
-    if (typeof IntersectionObserver !== 'function') {
-        revealEls.forEach(revealEl);
-        return;
-    }
-
-    // 初始化观察器
-    initObserver();
-
-    // 立即检查可见元素
-    checkVisibleEls();
-
-    // 添加滚动监听
-    attachScrollCheck();
-
-    // 添加resize监听，重新检查可见元素
-    window.addEventListener('resize', function() {
-        checkVisibleEls();
-        if (observer) {
-            observer.disconnect();
-            initObserver();
-        }
-    }, { passive: true });
-    
-    // 添加页面显示事件监听，处理从缓存加载的情况
-    window.addEventListener('pageshow', function(e) {
-        if (e.persisted) {
-            setTimeout(function() {
-                checkVisibleEls();
-                if (observer) {
-                    observer.disconnect();
-                    initObserver();
-                }
-            }, 300);
-        }
-    });
-}
-
-function clearPageTransitionStates() {
-    document.body.classList.remove('page-leaving', 'is-loading');
-    document.querySelectorAll('.navbar').forEach(function(navbar) {
-        navbar.classList.remove('navbar-leaving');
-    });
-    document.querySelectorAll('.page-transition-overlay').forEach(function(el) { el.remove(); });
-    document.querySelectorAll('.page-entrance').forEach(function(el) { el.remove(); });
-}
-
 function initPageLeaveTransitions() {
-    window.addEventListener('pageshow', function(e) {
-        if (e.persisted) {
-            clearPageTransitionStates();
-            sessionStorage.removeItem('rayawa_navigating');
-            
-            var navbar = document.querySelector('.navbar');
-            if (navbar) navbar.classList.add('is-visible');
-            
-            var pageEl = document.querySelector('.page');
-            if (pageEl) pageEl.classList.add('content-ready');
-            
-            if (typeof initSubpageReveal === 'function') {
-                setTimeout(function() {
-                    initSubpageReveal();
-                }, 100);
-            }
+    // Keep ordinary links native, including history, downloads, modified clicks and failed loads.
+    // The browser takes care of the old/new page snapshots when both documents opt in.
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    // Let initial fragments and history traversal settle instantly. WebKit can
+    // otherwise start scrolling to the old hash *after* restoring a project row.
+    window.addEventListener('pagehide', () => document.documentElement.classList.remove('smooth-links'));
+    document.addEventListener('click', event => {
+        if (event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        const link = event.target.closest('a[href]');
+        if (!link || link.target || link.hasAttribute('download') || link.origin !== location.origin) return;
+        if (link.pathname === location.pathname && link.search === location.search) {
+            if (link.hash) document.documentElement.classList.add('smooth-links');
+            return;
         }
+        if (!/(?:\.html|\/)$/.test(link.pathname)) return;
+        try {
+            sessionStorage.setItem('rayawa_navigating', '1');
+        } catch (_) { /* Optional hint to skip the intro. */ }
     });
-
-    document.addEventListener('click', function(e) {
-        var anchor = e.target.closest('a[href]');
-        if (!anchor) return;
-        if (e.defaultPrevented) return;
-        var href = anchor.getAttribute('href') || '';
-        if (!href || href.startsWith('#')) return;
-        if (anchor.target === '_blank' || anchor.hasAttribute('download')) return;
-        if (href.startsWith('mailto:') || href.startsWith('tel:') || href.startsWith('javascript:')) return;
-
-        var destination;
-        try { destination = new URL(anchor.href, window.location.href); } catch(ex) { return; }
-        if (destination.origin !== window.location.origin) return;
-        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
-        e.preventDefault();
-
-        document.body.classList.add('page-leaving');
-
-        var navbar = document.querySelector('.navbar');
-        if (navbar) navbar.classList.add('navbar-leaving');
-
-        var overlay = document.createElement('div');
-        overlay.className = 'page-transition-overlay';
-        document.body.appendChild(overlay);
-
-        sessionStorage.setItem('rayawa_navigating', '1');
-
-        setTimeout(function() {
-            window.location.href = destination.href;
-        }, TRANSITION_MS);
+    window.addEventListener('pageshow', event => {
+        if (!event.persisted) return;
+        try { sessionStorage.removeItem('rayawa_navigating'); } catch (_) { /* Storage disabled. */ }
+    });
+    motion.addEventListener('change', () => {
+        if (motion.matches) {
+            document.getAnimations().forEach(animation => {
+                if (animation.effect?.target?.closest('main, .home-nav, .gallery-lightbox')) animation.cancel();
+            });
+        }
     });
 }
 
-function initCommon() {
-    initPageEntrance();
-    initParticles();
-    initParticleMagnetEffect();
+// Only use landmarks shared by the translations. The URL fragment can be several
+// chapters behind after a reader has scrolled past a link destination.
+function initLanguageSwitchPosition() {
+    const home = document.body.classList.contains('is-homepage');
+    const targets = home
+        ? 'main > section[id], .home-about-block[id], main [data-reading-anchor][id], #galleryCarousel, #life'
+        : 'main [data-reading-anchor][id]';
+
+    function update(event) {
+        const link = event.target.closest?.('.home-languages a[hreflang], .home-footer-langs a[hreflang]');
+        if (!link || event.defaultPrevented) return;
+        const landmarks = document.querySelectorAll(targets);
+        if (!landmarks.length) {
+            link.hash = document.getElementById(location.hash.slice(1)) ? location.hash : '';
+            return;
+        }
+        const header = document.getElementById('navbar')?.offsetHeight || 0;
+        const chapters = document.querySelector('.pe-toc')?.offsetHeight || 0;
+        const line = Math.max(header + chapters + 22, innerHeight * (home ? .4 : .28));
+        let current = '';
+        let closest = -Infinity;
+        for (const element of landmarks) {
+            const rect = element.getBoundingClientRect();
+            if (!rect.height || rect.top <= closest) continue;
+            // A short profile paragraph can fit several times in a desktop
+            // viewport. Use the same top edge as its anchor, so toggling
+            // languages repeatedly never advances through the article.
+            const limit = home && element.hasAttribute('data-reading-anchor')
+                ? header + (parseFloat(getComputedStyle(element).scrollMarginTop) || 0) + 4
+                : line;
+            if (rect.top > limit) continue;
+            current = element.id;
+            closest = rect.top;
+        }
+        link.hash = current === 'home' ? '' : current;
+    }
+    // Pointer down also covers opening the link in a new tab, and click covers keyboard use.
+    document.addEventListener('pointerdown', update, true);
+    document.addEventListener('click', update, true);
+}
+
+// Filament Group's Tablesaw stack example, adapted to our project specifications.
+// Keep one table, with the original column headings available to assistive technology.
+function initProjectTables() {
+    for (const table of document.querySelectorAll('table[data-stack]')) {
+        const headings = table.tHead?.rows[0]?.cells;
+        const rows = Array.from(table.tBodies).flatMap(group => Array.from(group.rows));
+        if (!headings || rows.some(row => row.cells.length !== headings.length)) continue;
+        table.setAttribute('role', 'table');
+        for (const part of [table.tHead, ...table.tBodies]) part.setAttribute('role', 'rowgroup');
+        for (const row of table.rows) row.setAttribute('role', 'row');
+        for (const heading of headings) {
+            heading.scope = 'col';
+            heading.setAttribute('role', 'columnheader');
+        }
+        for (const row of rows) {
+            for (const cell of row.cells) {
+                const label = document.createElement('span');
+                label.className = 'table-field-label';
+                label.setAttribute('aria-hidden', 'true');
+                label.textContent = headings[cell.cellIndex].textContent.trim();
+                cell.setAttribute('role', 'cell');
+                cell.prepend(label);
+            }
+        }
+        table.classList.add('has-field-labels');
+    }
+}
+
+// Only add a tab stop when a reader needs to pan. Leave interactive tab panels
+// and their existing focus handling alone.
+function initArticleScrolling() {
+    const page = document.querySelector('main.page');
+    if (!page) return;
+    const selector = 'pre:not([data-pane]), .pe-formula, .signal-formula-block, .pe-table-wrap, .astra-table-wrap, .markdown-body table';
+    const names = {
+        zh: ['可横向滚动的代码块', '可横向滚动的公式', '可横向滚动的表格'],
+        en: ['Scrollable code block', 'Scrollable formula', 'Scrollable table'],
+        fr: ['Bloc de code à défilement horizontal', 'Formule à défilement horizontal', 'Tableau à défilement horizontal']
+    }[document.documentElement.lang.split('-')[0]];
+
+    function observeBlocks() {
+        const blocks = Array.from(page.querySelectorAll(selector))
+            .filter(block => !block.matches('[tabindex], [role], [aria-label], [aria-labelledby]'));
+        if (!blocks.length) return;
+        // WebKit does not consistently pan a focused overflow region with the arrow keys.
+        function pan(event) {
+            if (event.target !== event.currentTarget || event.defaultPrevented ||
+                event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+            const direction = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
+            if (!direction) return;
+            const block = event.currentTarget;
+            event.preventDefault();
+            block.scrollLeft += direction * Math.max(40, Math.round(block.clientWidth / 6));
+        }
+        function sync(block) {
+            const wide = block.clientWidth > 0 && block.scrollWidth > block.clientWidth + 1;
+            if (wide === block.hasAttribute('tabindex')) return;
+            if (wide) {
+                const kind = block.matches('pre') ? 0 : block.matches('.pe-formula, .signal-formula-block') ? 1 : 2;
+                block.tabIndex = 0;
+                if (!block.matches('table')) block.setAttribute('role', 'group');
+                block.setAttribute('aria-label', names[kind]);
+                block.addEventListener('keydown', pan);
+            } else {
+                block.removeEventListener('keydown', pan);
+                block.removeAttribute('tabindex');
+                block.removeAttribute('role');
+                block.removeAttribute('aria-label');
+            }
+        }
+        if (window.ResizeObserver) {
+            const observer = new ResizeObserver(entries => entries.forEach(entry => sync(entry.target)));
+            blocks.forEach(block => observer.observe(block));
+        } else {
+            window.addEventListener('resize', () => blocks.forEach(sync));
+        }
+        document.fonts.ready.then(() => blocks.forEach(sync));
+    }
+    observeBlocks();
+    document.addEventListener('handbook-ready', observeBlocks, { once: true });
+}
+
+function initSite() {
+    initLanguageSwitchPosition();
     initNavbarScroll();
     initMobileMenu();
+    revealSections();
+    const lang = document.documentElement.lang.split('-')[0];
+    try { localStorage.setItem('rayawa_locale', lang); } catch (_) { /* Optional preference. */ }
+    if (document.body.classList.contains('is-homepage')) return;
+    initProjectTables();
+    initArticleScrolling();
+    const page = document.querySelector('.page');
+    if (page) page.classList.add('content-ready');
+    initParticleMotion();
     initFloatingTools();
-    initSmoothScroll();
-    initLanguageSwitcher();
-    initSubpageReveal();
     initPageLeaveTransitions();
 }
 
-if (!window.__HOME_JS && !document.body.classList.contains('is-homepage')) {
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', initCommon);
-    } else {
-        initCommon();
-    }
-} else if (document.body.classList.contains('is-homepage')) {
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', function() {
-            initNavbarScroll();
-            initMobileMenu();
-            initFloatingTools();
-        });
-    } else {
-        initNavbarScroll();
-        initMobileMenu();
-        initFloatingTools();
-    }
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initSite);
+} else {
+    initSite();
 }

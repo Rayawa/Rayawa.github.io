@@ -3,62 +3,118 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>PetSnap · Classification chat / chien | Ray Chen</title>
-  <meta name="description" content="PetSnap est une application HarmonyOS native de classification chat/chien avec MindSpore Lite : galerie ou appareil photo, inférence CPU MobileNetV2 locale et apparence claire / sombre.">
+  <title>PetSnap · Reconnaissance des chats et des chiens | Ray Chen</title>
+  <meta name="description" content="PetSnap distingue les chats des chiens dans les photos prises ou importées sur HarmonyOS. MobileNetV2 et MindSpore Lite effectuent le calcul sur l’appareil.">
   <meta name="keywords" content="MindSpore, MobileNetV2, classification chats et chiens, apprentissage par transfert, MindSpore Lite, inférence embarquée, HarmonyOS, apprentissage profond, Ascend, Ray Chen">
+  <!-- site-meta -->
   <meta name="author" content="Ray Chen">
-  <meta name="robots" content="index, follow">
-  <meta name="googlebot" content="index, follow">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="googlebot" content="index, follow, max-image-preview:large">
+  <meta name="application-name" content="Portfolio de Ray Chen">
+  <meta name="theme-color" content="#090a0b">
+  <meta name="color-scheme" content="dark">
+  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+  <script>addEventListener('pagereveal', function revealRoute(event) {
+    const transition = event.viewTransition;
+    if (!transition) return;
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    const page = url => new URL(url).pathname.replace(/^\/(en|fr)\//, '/').replace(/\/index\.html$/, '/');
+    const to = page(location.href);
+    function skip() {
+        // Skipping before the snapshot intentionally rejects ready, not finished.
+        transition.ready.catch(error => {
+            if (error.name !== 'AbortError') throw error;
+        });
+        transition.skipTransition();
+    }
+    // A deep article link can still be positioning its sticky chapter bar.
+    // Let the browser expose the actual target and its controls immediately.
+    if (motion.matches || (location.hash && to !== '/')) {
+        skip();
+        return;
+    }
+    const activation = window.navigation?.activation;
+    if (!activation?.from?.url) return;
+    const from = page(activation.from.url);
+    const root = document.documentElement;
+    if (from === to) root.dataset.route = 'translate';
+    else if (to === '/') root.dataset.route = 'return';
+    else if (from === '/') root.dataset.route = 'enter';
+    else root.dataset.route = activation.from.index > activation.entry.index ? 'previous' : 'next';
+    const update = () => { if (motion.matches) skip(); };
+    motion.addEventListener('change', update);
+    transition.finished.then(() => {
+        motion.removeEventListener('change', update);
+        delete root.dataset.route;
+    });
+});</script>
 
   <link rel="canonical" href="https://rayawa.top/fr/projects/PetSnap.html">
   <link rel="alternate" hreflang="zh-CN" href="https://rayawa.top/projects/PetSnap.html">
   <link rel="alternate" hreflang="en" href="https://rayawa.top/en/projects/PetSnap.html">
   <link rel="alternate" hreflang="fr" href="https://rayawa.top/fr/projects/PetSnap.html">
   <link rel="alternate" hreflang="x-default" href="https://rayawa.top/projects/PetSnap.html">
-  <link rel="apple-touch-icon" href="https://rayawa.top/ray.jpg">
+  <link rel="icon" type="image/png" sizes="96x96" href="/static/resources/icons/ray.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/static/resources/icons/apple-touch-icon.png">
 
   <meta property="og:type" content="website">
-  <meta property="og:url" content="https://rayawa.top/fr/projects/PetSnap.html">
-  <meta property="og:title" content="PetSnap · Classification chat / chien | Ray Chen">
-  <meta property="og:description" content="PetSnap est une application HarmonyOS native de classification chat/chien avec MindSpore Lite : galerie ou appareil photo, inférence CPU MobileNetV2 locale et apparence claire / sombre.">
-  <meta property="og:image" content="https://rayawa.top/ray.jpg">
-  <meta property="og:image:width" content="480">
-  <meta property="og:image:height" content="480">
+  <meta property="og:site_name" content="Portfolio de Ray Chen">
   <meta property="og:locale" content="fr_FR">
-  <meta property="og:site_name" content="Ray Chen's Website">
+  <meta property="og:locale:alternate" content="zh_CN">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:url" content="https://rayawa.top/fr/projects/PetSnap.html">
+  <meta property="og:title" content="PetSnap · Reconnaissance des chats et des chiens | Ray Chen">
+  <meta property="og:description" content="PetSnap distingue les chats des chiens dans les photos prises ou importées sur HarmonyOS. MobileNetV2 et MindSpore Lite effectuent le calcul sur l’appareil.">
+  <meta property="og:image" content="https://rayawa.top/static/resources/social/fr/PetSnap.jpg">
+  <meta property="og:image:secure_url" content="https://rayawa.top/static/resources/social/fr/PetSnap.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="PetSnap · Reconnaissance des chats et des chiens — Icône de chat et de chien sur fond rouge et bleu">
 
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@Rayawa">
+  <meta name="twitter:creator" content="@Rayawa">
   <meta name="twitter:url" content="https://rayawa.top/fr/projects/PetSnap.html">
-  <meta name="twitter:title" content="PetSnap · Classification chat / chien | Ray Chen">
-  <meta name="twitter:description" content="PetSnap est une application HarmonyOS native de classification chat/chien avec MindSpore Lite : galerie ou appareil photo, inférence CPU MobileNetV2 locale et apparence claire / sombre.">
-  <meta name="twitter:image" content="https://rayawa.top/ray.jpg">
+  <meta name="twitter:title" content="PetSnap · Reconnaissance des chats et des chiens | Ray Chen">
+  <meta name="twitter:description" content="PetSnap distingue les chats des chiens dans les photos prises ou importées sur HarmonyOS. MobileNetV2 et MindSpore Lite effectuent le calcul sur l’appareil.">
+  <meta name="twitter:image" content="https://rayawa.top/static/resources/social/fr/PetSnap.jpg">
+  <meta name="twitter:image:alt" content="PetSnap · Reconnaissance des chats et des chiens — Icône de chat et de chien sur fond rouge et bleu">
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"WebPage","@id":"https://rayawa.top/fr/projects/PetSnap.html#webpage","url":"https://rayawa.top/fr/projects/PetSnap.html","name":"PetSnap · Reconnaissance des chats et des chiens | Ray Chen","description":"PetSnap distingue les chats des chiens dans les photos prises ou importées sur HarmonyOS. MobileNetV2 et MindSpore Lite effectuent le calcul sur l’appareil.","inLanguage":"fr","isPartOf":{"@type":"WebSite","@id":"https://rayawa.top/#website","name":"Ray Chen's Website","url":"https://rayawa.top/"},"author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://rayawa.top/static/resources/social/fr/PetSnap.jpg","width":1200,"height":630,"encodingFormat":"image/jpeg","caption":"PetSnap · Reconnaissance des chats et des chiens — Icône de chat et de chien sur fond rouge et bleu"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Accueil","item":"https://rayawa.top/fr/"},{"@type":"ListItem","position":2,"name":"PetSnap · Reconnaissance des chats et des chiens","item":"https://rayawa.top/fr/projects/PetSnap.html"}]}}
+  </script>
+  <!-- /site-meta -->
+
+  <link rel="preload" as="font" href="/static/vendor/inter/inter-latin-wght-normal.woff2" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/static/vendor/fontawesome/css/all.min.css">
   <link rel="stylesheet" href="/static/css/common.css">
   <link rel="stylesheet" href="/static/css/subpage.css">
   <link rel="stylesheet" href="/static/css/project-showcase.css">
   <link rel="stylesheet" href="/static/css/project-layout.css">
-
-  <meta name="theme-color" content="#0b1325">
-  <link rel="icon" type="image/x-icon" href="/favicon.ico">
+  <link rel="stylesheet" href="/static/css/portfolio.css">
 </head>
-<body>
+<body class="portfolio page-petsnap">
   <div id="site-navbar"></div>
   <script src="/static/js/navbar.js"></script>
-  <div id="particles-js"></div>
-  <main class="page project-page">
-    <section class="project-intro hero-card">
+  <div id="particles-js" aria-hidden="true"></div>
+  <main class="page project-page pe-page">
+    <nav class="story-trail" aria-label="Fil d’Ariane">
+      <a href="../index.html#projects"><span aria-hidden="true">←</span> Projets</a><span class="folio-number" aria-hidden="true">17 / 25</span>
+    </nav>
+
+    <header class="story-hero with-media" data-title="mid">
+      <div class="story-copy">
 
       <span class="project-category">HarmonyOS et Ascend</span>
       <h1>PetSnap · Classification chat / chien</h1>
       <p>PetSnap est une application HarmonyOS native de classification chat/chien avec MindSpore Lite : galerie ou appareil photo, inférence CPU MobileNetV2 locale et apparence claire / sombre.</p>
       <div class="ps-actions"><a class="ps-button is-ghost" href="https://github.com/Rayawa/PetSnap" target="_blank" rel="noopener">HarmonyOS · Dépôt GitHub <i class="fas fa-arrow-up-right-from-square"></i></a></div>
-    </section>
+    </div>
+      <figure class="story-visual"><img src="/static/resources/apps/petsnap-icon.png" alt="" decoding="async"></figure>
+    </header>
 
-    <section class="ps-section">
+    <section class="ps-section" id="ribbon" data-reading-anchor>
       <div class="ps-section-head"><h2>De l’entraînement à une application native</h2></div>
       <div class="ps-grid-3">
         <article class="ps-card"><h3>Origine du modèle</h3><p>L’expérience MindSpore / MobileNetV2 fige le réseau principal et affine la tête de classification sur Kaggle Cats vs Dogs. Ses étapes d’entraînement et de conversion sont documentées séparément du client HarmonyOS actuel.</p></article>
@@ -73,12 +129,22 @@
         <article class="ps-card"><h3>Notes de développement</h3><p>L’entraînement suit une expérience de classification chat/chien avec MindSpore / MobileNetV2. Le dépôt public contient le client HarmonyOS, le prétraitement et le chargement du modèle.</p></article>
       </div>
     </section>
-    <div class="bottombar"><a href="../index.html#projects"><i class="fas fa-arrow-left"></i> Retour aux projets</a></div>
+    <nav class="bottombar project-navigation" aria-label="Parcourir les projets">
+      <a class="story-neighbor" rel="prev" href="Hi3861.html">
+        <span>← Projet précédent</span>
+        <strong>OpenHarmony Hi3861</strong>
+      </a>
+      <a href="../index.html#projects"><i class="fas fa-arrow-left"></i> Retour aux projets</a>
+      <a class="story-neighbor" rel="next" href="CarRent.html">
+        <span>Projet suivant →</span>
+        <strong>Système de gestion de location de voitures par liste chaînée</strong>
+      </a>
+    </nav>
   </main>
   <div id="site-footer"></div>
   <script src="/static/js/footer.js"></script>
   <script src="/static/vendor/particles.js/particles.min.js"></script>
-  <script src="/static/js/common.js?v=20261030-particles-59e3aaa"></script>
+  <script src="/static/js/common.js?v=20261226"></script>
 </body>
 </html>
 

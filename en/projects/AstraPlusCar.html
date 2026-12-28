@@ -3,52 +3,109 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>AstraPlusCar · Smart Vehicle | Ray Chen</title>
-  <meta name="description" content="AstraPlusCar is a multi-mode indoor mobile robot built on Orange Pi AI Pro (Ascend), Astra Plus RGB-D, 2D lidar, a four-wheel mecanum chassis and HarmonyOS (Astra Plus Drive), spanning mapping, manual, map, voice and patrol modes with the interactive 704SDI 2D/3D office reconstruction.">
+  <title>AstraPlusCar · Indoor Robotics and Mapping | Ray Chen</title>
+  <meta name="description" content="AstraPlusCar pairs an Ascend board, an RGB-D camera and lidar with HarmonyOS controls. Explore the robot and its interactive 3D map of office 704.">
   <meta name="keywords" content="AstraPlusCar, Smart Vehicle, Indoor Mobile Robot, Orange Pi AI Pro, Ascend, RGB-D, Astra Plus, HarmonyOS, 704SDI, Ray Chen, Rayawa">
+  <!-- site-meta -->
   <meta name="author" content="Ray Chen">
-  <meta name="robots" content="index, follow">
-  <meta name="googlebot" content="index, follow">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="googlebot" content="index, follow, max-image-preview:large">
+  <meta name="application-name" content="Ray Chen’s Portfolio">
+  <meta name="theme-color" content="#090a0b">
+  <meta name="color-scheme" content="dark">
+  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+  <script>addEventListener('pagereveal', function revealRoute(event) {
+    const transition = event.viewTransition;
+    if (!transition) return;
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    const page = url => new URL(url).pathname.replace(/^\/(en|fr)\//, '/').replace(/\/index\.html$/, '/');
+    const to = page(location.href);
+    function skip() {
+        // Skipping before the snapshot intentionally rejects ready, not finished.
+        transition.ready.catch(error => {
+            if (error.name !== 'AbortError') throw error;
+        });
+        transition.skipTransition();
+    }
+    // A deep article link can still be positioning its sticky chapter bar.
+    // Let the browser expose the actual target and its controls immediately.
+    if (motion.matches || (location.hash && to !== '/')) {
+        skip();
+        return;
+    }
+    const activation = window.navigation?.activation;
+    if (!activation?.from?.url) return;
+    const from = page(activation.from.url);
+    const root = document.documentElement;
+    if (from === to) root.dataset.route = 'translate';
+    else if (to === '/') root.dataset.route = 'return';
+    else if (from === '/') root.dataset.route = 'enter';
+    else root.dataset.route = activation.from.index > activation.entry.index ? 'previous' : 'next';
+    const update = () => { if (motion.matches) skip(); };
+    motion.addEventListener('change', update);
+    transition.finished.then(() => {
+        motion.removeEventListener('change', update);
+        delete root.dataset.route;
+    });
+});</script>
 
   <link rel="canonical" href="https://rayawa.top/en/projects/AstraPlusCar.html">
   <link rel="alternate" hreflang="zh-CN" href="https://rayawa.top/projects/AstraPlusCar.html">
   <link rel="alternate" hreflang="en" href="https://rayawa.top/en/projects/AstraPlusCar.html">
   <link rel="alternate" hreflang="fr" href="https://rayawa.top/fr/projects/AstraPlusCar.html">
   <link rel="alternate" hreflang="x-default" href="https://rayawa.top/projects/AstraPlusCar.html">
-  <link rel="apple-touch-icon" href="https://rayawa.top/ray.jpg">
+  <link rel="icon" type="image/png" sizes="96x96" href="/static/resources/icons/ray.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/static/resources/icons/apple-touch-icon.png">
 
-  <meta property="og:type" content="website">
-  <meta property="og:url" content="https://rayawa.top/en/projects/AstraPlusCar.html">
-  <meta property="og:title" content="AstraPlusCar · Smart Vehicle | Ray Chen">
-  <meta property="og:description" content="From real hardware and RGB-D 3D reconstruction to a ROS2-free autonomy engine and native HarmonyOS controller, featuring the interactive 704SDI office map.">
-  <meta property="og:image" content="https://rayawa.top/static/resources/astrapluscar/vehicle.jpg">
-  <meta property="og:image:width" content="1024">
-  <meta property="og:image:height" content="768">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Ray Chen’s Portfolio">
   <meta property="og:locale" content="en_US">
-  <meta property="og:site_name" content="Ray Chen's Website">
+  <meta property="og:locale:alternate" content="zh_CN">
+  <meta property="og:locale:alternate" content="fr_FR">
+  <meta property="og:url" content="https://rayawa.top/en/projects/AstraPlusCar.html">
+  <meta property="og:title" content="AstraPlusCar · Indoor Robotics and Mapping | Ray Chen">
+  <meta property="og:description" content="AstraPlusCar pairs an Ascend board, an RGB-D camera and lidar with HarmonyOS controls. Explore the robot and its interactive 3D map of office 704.">
+  <meta property="og:image" content="https://rayawa.top/static/resources/social/en/AstraPlusCar.jpg">
+  <meta property="og:image:secure_url" content="https://rayawa.top/static/resources/social/en/AstraPlusCar.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="AstraPlusCar · Indoor Robotics and Mapping — The robot car with its camera and sensors">
+  <meta property="article:author" content="https://rayawa.top/en/">
+  <meta property="article:section" content="Project notes">
 
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@Rayawa">
+  <meta name="twitter:creator" content="@Rayawa">
   <meta name="twitter:url" content="https://rayawa.top/en/projects/AstraPlusCar.html">
-  <meta name="twitter:title" content="AstraPlusCar · Smart Vehicle | Ray Chen">
-  <meta name="twitter:description" content="From real hardware and RGB-D 3D reconstruction to a ROS2-free autonomy engine and native HarmonyOS controller, featuring the interactive 704SDI office map.">
-  <meta name="twitter:image" content="https://rayawa.top/static/resources/astrapluscar/vehicle.jpg">
+  <meta name="twitter:title" content="AstraPlusCar · Indoor Robotics and Mapping | Ray Chen">
+  <meta name="twitter:description" content="AstraPlusCar pairs an Ascend board, an RGB-D camera and lidar with HarmonyOS controls. Explore the robot and its interactive 3D map of office 704.">
+  <meta name="twitter:image" content="https://rayawa.top/static/resources/social/en/AstraPlusCar.jpg">
+  <meta name="twitter:image:alt" content="AstraPlusCar · Indoor Robotics and Mapping — The robot car with its camera and sensors">
 
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"WebPage","@id":"https://rayawa.top/en/projects/AstraPlusCar.html#webpage","url":"https://rayawa.top/en/projects/AstraPlusCar.html","name":"AstraPlusCar · Indoor Robotics and Mapping | Ray Chen","description":"AstraPlusCar pairs an Ascend board, an RGB-D camera and lidar with HarmonyOS controls. Explore the robot and its interactive 3D map of office 704.","inLanguage":"en","isPartOf":{"@type":"WebSite","@id":"https://rayawa.top/#website","name":"Ray Chen's Website","url":"https://rayawa.top/"},"author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://rayawa.top/static/resources/social/en/AstraPlusCar.jpg","width":1200,"height":630,"encodingFormat":"image/jpeg","caption":"AstraPlusCar · Indoor Robotics and Mapping — The robot car with its camera and sensors"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://rayawa.top/en/"},{"@type":"ListItem","position":2,"name":"AstraPlusCar · Indoor Robotics and Mapping","item":"https://rayawa.top/en/projects/AstraPlusCar.html"}]},"mainEntity":{"@type":"TechArticle","headline":"AstraPlusCar · Indoor Robotics and Mapping","image":"https://rayawa.top/static/resources/social/en/AstraPlusCar.jpg","description":"AstraPlusCar pairs an Ascend board, an RGB-D camera and lidar with HarmonyOS controls. Explore the robot and its interactive 3D map of office 704.","author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"inLanguage":"en","mainEntityOfPage":"https://rayawa.top/en/projects/AstraPlusCar.html"}}
+  </script>
+  <!-- /site-meta -->
+
+  <link rel="preload" as="font" href="/static/vendor/inter/inter-latin-wght-normal.woff2" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/static/vendor/fontawesome/css/all.min.css">
   <link rel="stylesheet" href="/static/css/common.css">
   <link rel="stylesheet" href="/static/css/subpage.css">
   <link rel="stylesheet" href="/static/css/astracar.css">
   <link rel="stylesheet" href="/static/css/project-layout.css">
-
-  <meta name="theme-color" content="#0b1325">
-  <link rel="icon" type="image/x-icon" href="/favicon.ico">
+  <link rel="stylesheet" href="/static/css/portfolio.css">
 </head>
-<body>
+<body class="portfolio page-astra">
   <div id="site-navbar"></div><script src="/static/js/navbar.js"></script>
-  <div id="particles-js"></div>
-  <main class="page project-page astra-page">
-    <header class="project-intro astra-hero">
-      <div class="astra-hero-grid">
-        <div>
+  <div id="particles-js" aria-hidden="true"></div>
+  <main class="page project-page astra-page pe-page">
+    <nav class="story-trail" aria-label="Breadcrumb">
+      <a href="../index.html#projects"><span aria-hidden="true">←</span> Projects</a><span class="folio-number" aria-hidden="true">02 / 25</span>
+    </nav>
+
+    <header class="story-hero with-media" data-title="short">
+      <div class="story-copy">
           <span class="project-category">HarmonyOS &amp; Ascend</span>
           <div class="astra-kicker">Indoor Mobile Robot · Orange Pi AI Pro · RGB-D · HarmonyOS</div>
           <h1>Astra<span>Plus</span>Car</h1>
@@ -58,29 +115,29 @@
             <a href="https://github.com/Rayawa/AstraPlusCar-device" target="_blank" rel="noopener"><i class="fab fa-github"></i> Device repo</a>
             <a href="https://github.com/Rayawa/AstraPlusCar-HarmonyOS" target="_blank" rel="noopener"><i class="fab fa-github"></i> HarmonyOS app</a>
           </div>
-          <nav class="astra-toc" aria-label="Chapter navigation">
-            <a href="#office-scan"><b>01</b> 3D map</a>
-            <a href="#modes"><b>02</b> Five modes</a>
-            <a href="#hardware"><b>03</b> Hardware</a>
-            <a href="#vehicle-stack"><b>04</b> Vehicle stack</a>
-            <a href="#harmonyos"><b>05</b> App &amp; safety</a>
-            <a href="#milestones"><b>06</b> Results</a>
-          </nav>
+
         </div>
-        <figure class="astra-hero-photo">
-          <img src="../../static/resources/astrapluscar/vehicle.jpg" alt="AstraPlusCar physical robot photo showing the top Orange Pi webcam, Orbbec Astra Plus depth camera, mid-bay lidar and four mecanum wheels" width="1024" height="768" fetchpriority="high">
+      <figure class="astra-hero-photo story-visual">
+          <img src="../../static/resources/astrapluscar/vehicle.jpg" alt="AstraPlusCar physical robot photo showing the top Orange Pi webcam, Orbbec Astra Plus depth camera, mid-bay lidar and four mecanum wheels" width="1024" height="768" fetchpriority="high" decoding="async">
           <figcaption>Photographed inside office 704: top upward-angled Orange Pi webcam, forward Orbbec Astra Plus RGB-D camera, mid-bay lidar and four-wheel mecanum chassis.</figcaption>
         </figure>
-      </div>
-      <div class="astra-glance" aria-label="Project highlights at a glance">
+    </header>
+    <div class="astra-glance" aria-label="Project highlights at a glance">
         <div class="astra-glance-item"><strong>5 modes</strong><span>Mapping · Manual · Map · Voice · Patrol</span></div>
         <div class="astra-glance-item"><strong>3.21M tris / 1.43M pts</strong><span>12 RGB-D scans of office 704</span></div>
         <div class="astra-glance-item"><strong>29.99 FPS dual stream</strong><span>3 short MJPEG lanes + seq isolation</span></div>
         <div class="astra-glance-item"><strong>600 ms / 1200 ms</strong><span>Independent manual &amp; auto watchdogs</span></div>
       </div>
-    </header>
+    <nav class="astra-toc pe-toc" aria-label="Chapter navigation"><div class="pe-toc-inner">
+            <a href="#office-scan" class="pe-toc-pill"><b>01</b> 3D map</a>
+            <a href="#modes" class="pe-toc-pill"><b>02</b> Five modes</a>
+            <a href="#hardware" class="pe-toc-pill"><b>03</b> Hardware</a>
+            <a href="#vehicle-stack" class="pe-toc-pill"><b>04</b> Vehicle stack</a>
+            <a href="#harmonyos" class="pe-toc-pill"><b>05</b> App &amp; safety</a>
+            <a href="#milestones" class="pe-toc-pill"><b>06</b> Results</a>
+          </div></nav>
 
-    <section class="astra-section" id="office-scan">
+    <section class="astra-section" id="office-scan" data-reading-anchor>
       <div class="astra-sec-head">
         <span class="astra-sec-num">01</span>
         <h2>Inside office 704: 3D reconstruction &amp; 2D map</h2>
@@ -122,7 +179,7 @@
       <div class="astra-note">Single offline HTML file (~33 MB) embedding compressed mesh, point cloud and 2D floor plan; requires WebGL2 (automatic static fallback) and uses a Chinese viewer UI. As a prototype map reference and calibration baseline, <strong>it is not proof that autonomous navigation or target detection has passed physical-vehicle acceptance</strong>.</div>
     </section>
 
-    <section class="astra-section" id="modes">
+    <section class="astra-section" id="modes" data-reading-anchor>
       <div class="astra-sec-head">
         <span class="astra-sec-num">02</span>
         <h2>Five modes: from remote driving to indoor autonomy</h2>
@@ -177,7 +234,7 @@
       </div>
     </section>
 
-    <section class="astra-section" id="hardware">
+    <section class="astra-section" id="hardware" data-reading-anchor>
       <div class="astra-sec-head">
         <span class="astra-sec-num">03</span>
         <h2>Hardware platform &amp; three-layer architecture</h2>
@@ -192,7 +249,7 @@
         <div><strong>Vehicle execution layer</strong><small>Orange Pi AI Pro · <code>main.py --mode=phone</code><br>Dual cams · Lidar · I²C mecanum chassis</small></div>
       </div>
       <div class="astra-table-wrap">
-        <table class="astra-table">
+        <table class="astra-table" data-stack>
           <thead>
             <tr>
               <th>Subsystem</th>
@@ -244,7 +301,7 @@
       <div class="astra-note">Note: Unverified board revisions, motor/gearbox specs, exact lidar sub-model and Wi-Fi band are intentionally left unguessed until final nameplate inspection before acceptance.</div>
     </section>
 
-    <section class="astra-section" id="vehicle-stack">
+    <section class="astra-section" id="vehicle-stack" data-reading-anchor>
       <div class="astra-sec-head">
         <span class="astra-sec-num">04</span>
         <h2>Vehicle stack: a lightweight, ROS2-free autonomy engine</h2>
@@ -271,7 +328,7 @@
       </div>
     </section>
 
-    <section class="astra-section" id="harmonyos">
+    <section class="astra-section" id="harmonyos" data-reading-anchor>
       <div class="astra-sec-head">
         <span class="astra-sec-num">05</span>
         <h2>HarmonyOS controller &amp; defense-in-depth safety</h2>
@@ -300,7 +357,7 @@
       </div>
     </section>
 
-    <section class="astra-section" id="milestones">
+    <section class="astra-section" id="milestones" data-reading-anchor>
       <div class="astra-sec-head">
         <span class="astra-sec-num">06</span>
         <h2>Engineering challenges, metrics &amp; roadmap</h2>
@@ -360,9 +417,21 @@
       <div class="astra-note">Stack: Orange Pi AI Pro (Ascend) · Linux · Python · Orbbec Astra Plus (RGB-D) · Open3D / TSDF · Slamtec Lidar · Mecanum Wheels (I²C) · HTTP API · Short MJPEG · ArkTS · HarmonyOS API 23 · ArkUI / HDS · WebGL2</div>
     </section>
 
-    <div class="bottombar"><a href="../index.html#projects"><i class="fas fa-arrow-left"></i> Back to projects</a></div>
+    <nav class="bottombar project-navigation" aria-label="Browse projects">
+      <a class="story-neighbor" rel="prev" href="Dashboard.html">
+        <span>← Previous project</span>
+        <strong>Dashboard · App Market</strong>
+      </a>
+      <a href="../index.html#projects"><i class="fas fa-arrow-left"></i> Back to projects</a>
+      <a class="story-neighbor" rel="next" href="WeakSignal.html">
+        <span>Next project →</span>
+        <strong>Weak Signal Measurement with Optical Lever Amplification</strong>
+      </a>
+    </nav>
   </main>
   <div id="site-footer"></div><script src="/static/js/footer.js"></script>
-  <script src="/static/vendor/particles.js/particles.min.js"></script><script src="/static/js/common.js?v=20261030-particles-59e3aaa"></script>
+  <script src="/static/vendor/particles.js/particles.min.js"></script><script src="/static/js/common.js?v=20261226"></script>
+  <script src="/static/js/chapters.js"></script>
+  <script src="/static/js/project-editorial.js"></script>
 </body>
 </html>

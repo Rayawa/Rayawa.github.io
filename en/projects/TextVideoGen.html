@@ -3,56 +3,109 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>TextVideoGen | Ray Chen</title>
-  <meta name="description" content="TextVideoGen is a local video workspace I use through OpenCode. Scripts, voice, storyboards and assets are saved by stage. Browser-rendered animation and FFmpeg produce the video, with individual scenes available for revision.">
+  <title>TextVideoGen · Local Video Production | Ray Chen</title>
+  <meta name="description" content="TextVideoGen is a local video workspace built around OpenCode. Follow a script through narration, storyboards, browser rendering and FFmpeg assembly.">
   <meta name="keywords" content="TextVideoGen, VideoTextGen, OpenCode, video automation, FFmpeg, Playwright, Voicebox, WhisperX, TypeScript, Ray Chen">
+  <!-- site-meta -->
   <meta name="author" content="Ray Chen">
-  <meta name="robots" content="index, follow">
-  <meta name="googlebot" content="index, follow">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="googlebot" content="index, follow, max-image-preview:large">
+  <meta name="application-name" content="Ray Chen’s Portfolio">
+  <meta name="theme-color" content="#090a0b">
+  <meta name="color-scheme" content="dark">
+  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+  <script>addEventListener('pagereveal', function revealRoute(event) {
+    const transition = event.viewTransition;
+    if (!transition) return;
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    const page = url => new URL(url).pathname.replace(/^\/(en|fr)\//, '/').replace(/\/index\.html$/, '/');
+    const to = page(location.href);
+    function skip() {
+        // Skipping before the snapshot intentionally rejects ready, not finished.
+        transition.ready.catch(error => {
+            if (error.name !== 'AbortError') throw error;
+        });
+        transition.skipTransition();
+    }
+    // A deep article link can still be positioning its sticky chapter bar.
+    // Let the browser expose the actual target and its controls immediately.
+    if (motion.matches || (location.hash && to !== '/')) {
+        skip();
+        return;
+    }
+    const activation = window.navigation?.activation;
+    if (!activation?.from?.url) return;
+    const from = page(activation.from.url);
+    const root = document.documentElement;
+    if (from === to) root.dataset.route = 'translate';
+    else if (to === '/') root.dataset.route = 'return';
+    else if (from === '/') root.dataset.route = 'enter';
+    else root.dataset.route = activation.from.index > activation.entry.index ? 'previous' : 'next';
+    const update = () => { if (motion.matches) skip(); };
+    motion.addEventListener('change', update);
+    transition.finished.then(() => {
+        motion.removeEventListener('change', update);
+        delete root.dataset.route;
+    });
+});</script>
 
   <link rel="canonical" href="https://rayawa.top/en/projects/TextVideoGen.html">
   <link rel="alternate" hreflang="zh-CN" href="https://rayawa.top/projects/TextVideoGen.html">
   <link rel="alternate" hreflang="en" href="https://rayawa.top/en/projects/TextVideoGen.html">
   <link rel="alternate" hreflang="fr" href="https://rayawa.top/fr/projects/TextVideoGen.html">
   <link rel="alternate" hreflang="x-default" href="https://rayawa.top/projects/TextVideoGen.html">
-  <link rel="apple-touch-icon" href="https://rayawa.top/ray.jpg">
+  <link rel="icon" type="image/png" sizes="96x96" href="/static/resources/icons/ray.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/static/resources/icons/apple-touch-icon.png">
 
   <meta property="og:type" content="website">
-  <meta property="og:url" content="https://rayawa.top/en/projects/TextVideoGen.html">
-  <meta property="og:title" content="TextVideoGen | Ray Chen">
-  <meta property="og:description" content="TextVideoGen is a local video workspace I use through OpenCode. Scripts, voice, storyboards and assets are saved by stage. Browser-rendered animation and FFmpeg produce the video, with individual scenes available for revision.">
-  <meta property="og:image" content="https://rayawa.top/ray.jpg">
-  <meta property="og:image:width" content="480">
-  <meta property="og:image:height" content="480">
+  <meta property="og:site_name" content="Ray Chen’s Portfolio">
   <meta property="og:locale" content="en_US">
-  <meta property="og:site_name" content="Ray Chen's Website">
+  <meta property="og:locale:alternate" content="zh_CN">
+  <meta property="og:locale:alternate" content="fr_FR">
+  <meta property="og:url" content="https://rayawa.top/en/projects/TextVideoGen.html">
+  <meta property="og:title" content="TextVideoGen · Local Video Production | Ray Chen">
+  <meta property="og:description" content="TextVideoGen is a local video workspace built around OpenCode. Follow a script through narration, storyboards, browser rendering and FFmpeg assembly.">
+  <meta property="og:image" content="https://rayawa.top/static/resources/social/en/TextVideoGen.jpg">
+  <meta property="og:image:secure_url" content="https://rayawa.top/static/resources/social/en/TextVideoGen.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="TextVideoGen · Local Video Production — Opening and middle frames of the sample video">
 
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@Rayawa">
+  <meta name="twitter:creator" content="@Rayawa">
   <meta name="twitter:url" content="https://rayawa.top/en/projects/TextVideoGen.html">
-  <meta name="twitter:title" content="TextVideoGen | Ray Chen">
-  <meta name="twitter:description" content="TextVideoGen is a local video workspace I use through OpenCode. Scripts, voice, storyboards and assets are saved by stage. Browser-rendered animation and FFmpeg produce the video, with individual scenes available for revision.">
-  <meta name="twitter:image" content="https://rayawa.top/ray.jpg">
+  <meta name="twitter:title" content="TextVideoGen · Local Video Production | Ray Chen">
+  <meta name="twitter:description" content="TextVideoGen is a local video workspace built around OpenCode. Follow a script through narration, storyboards, browser rendering and FFmpeg assembly.">
+  <meta name="twitter:image" content="https://rayawa.top/static/resources/social/en/TextVideoGen.jpg">
+  <meta name="twitter:image:alt" content="TextVideoGen · Local Video Production — Opening and middle frames of the sample video">
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"WebPage","@id":"https://rayawa.top/en/projects/TextVideoGen.html#webpage","url":"https://rayawa.top/en/projects/TextVideoGen.html","name":"TextVideoGen · Local Video Production | Ray Chen","description":"TextVideoGen is a local video workspace built around OpenCode. Follow a script through narration, storyboards, browser rendering and FFmpeg assembly.","inLanguage":"en","isPartOf":{"@type":"WebSite","@id":"https://rayawa.top/#website","name":"Ray Chen's Website","url":"https://rayawa.top/"},"author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://rayawa.top/static/resources/social/en/TextVideoGen.jpg","width":1200,"height":630,"encodingFormat":"image/jpeg","caption":"TextVideoGen · Local Video Production — Opening and middle frames of the sample video"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://rayawa.top/en/"},{"@type":"ListItem","position":2,"name":"TextVideoGen · Local Video Production","item":"https://rayawa.top/en/projects/TextVideoGen.html"}]}}
+  </script>
+  <!-- /site-meta -->
+
+  <link rel="preload" as="font" href="/static/vendor/inter/inter-latin-wght-normal.woff2" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/static/vendor/fontawesome/css/all.min.css">
   <link rel="stylesheet" href="/static/css/common.css">
   <link rel="stylesheet" href="/static/css/subpage.css">
   <link rel="stylesheet" href="/static/css/project-showcase.css">
   <link rel="stylesheet" href="/static/css/project-layout.css">
-
-  <meta name="theme-color" content="#0b1325">
-  <link rel="icon" type="image/x-icon" href="/favicon.ico">
+  <link rel="stylesheet" href="/static/css/portfolio.css">
 </head>
-<body class="project-showcase video-project">
+<body class="project-showcase video-project portfolio page-video">
   <div id="site-navbar"></div>
   <script src="/static/js/navbar.js"></script>
-  <div id="particles-js"></div>
+  <div id="particles-js" aria-hidden="true"></div>
 
-  <main class="page project-page">
-    <section class="project-intro ps-hero">
-      <div class="ps-hero-copy">
+  <main class="page project-page pe-page">
+    <nav class="story-trail" aria-label="Breadcrumb">
+      <a href="../index.html#projects"><span aria-hidden="true">←</span> Projects</a><span class="folio-number" aria-hidden="true">13 / 25</span>
+    </nav>
+
+    <header class="story-hero with-media" data-title="short">
+      <div class="ps-hero-copy story-copy">
         <span class="ps-eyebrow"><i class="fas fa-clapperboard"></i> Local-first · Reproducible · Reviewable</span>
         <h1>TextVideoGen</h1>
         <p>TextVideoGen is a local video workspace I use through OpenCode. Scripts, voice, storyboards and assets are saved by stage. Browser-rendered animation and FFmpeg produce the video, with individual scenes available for revision.</p>
@@ -62,15 +115,15 @@
           <a class="ps-button is-ghost" href="#pipeline"><i class="fas fa-route"></i> Explore the Pipeline</a>
         </div>
       </div>
-      <div class="ps-hero-visual is-vertical">
-        <img src="../../static/resources/textvideogen/first-screen.png" alt="A vertical video frame generated by TextVideoGen" fetchpriority="high">
+      <div class="ps-hero-visual is-vertical story-visual">
+        <img src="../../static/resources/textvideogen/first-screen.png" alt="A vertical video frame generated by TextVideoGen" fetchpriority="high" decoding="async">
       </div>
-    </section>
+    </header>
 
     <section class="ps-section"><div class="ps-section-head"><h2>How it works</h2></div><p class="ps-note">OpenCode agents and skills run 13 stages. Voicebox provides speech, WhisperX aligns timing, Playwright renders HTML/SVG scenes and FFmpeg assembles the video. JSON Schemas and logs record stage outputs and help determine which scenes need rebuilding after a change.</p></section>
     <section class="ps-section"><div class="ps-section-head"><h2>Current status</h2></div><p class="ps-note">Currently supports macOS Apple Silicon, with a v0.1.0 source release. Production runs through OpenCode; an independent one-click production API is not implemented. The package excludes private projects, models and the runtime. The sample below is an archive.</p></section>
 
-    <section class="ps-section" id="pipeline">
+    <section class="ps-section" id="pipeline" data-reading-anchor>
       <div class="ps-section-head">
         <h2>Production pipeline</h2>
         <p>GPT handles creative work, direction, revision scope and the final gate; DeepSeek handles collation, metadata and preliminary checks, whose results must be reviewed.</p>
@@ -85,7 +138,7 @@
       </div>
     </section>
 
-    <section class="ps-section">
+    <section class="ps-section" id="rendering" data-reading-anchor>
       <div class="ps-section-head">
         <h2>From HTML Motion to video</h2>
         <p>Browser rendering and an FFmpeg media pipeline combine expressive motion with precise timing; the shared renderer defaults to 30 fps and can switch to 60 fps for fast movement.</p>
@@ -99,7 +152,7 @@
       </div>
     </section>
 
-    <section class="ps-section" id="sample">
+    <section class="ps-section" id="sample" data-reading-anchor>
       <div class="ps-section-head">
         <h2>Archived sample output</h2>
         <p>An earlier sample, “Four Gates of English Learning”: 1080 × 1920, 30 fps, 18 scenes. Its generated artefacts were cleared during the packaging pass and the project returned to the script stage, so the frames and verification data below are an archived record.</p>
@@ -112,7 +165,7 @@
       <div class="ps-note"><strong>QA evidence (archived):</strong> all 18 scenes are present in order; video/audio duration differs by 0.011667 s; no decode errors, black frames or silence over 0.8 s; nine affected scenes were rerendered and nine unchanged scenes were hash-verified.</div>
     </section>
 
-    <section class="ps-section">
+    <section class="ps-section" id="cli" data-reading-anchor>
       <div class="ps-section-head">
         <h2>Getting started and everyday commands</h2>
         <p>Every entry point lives in bin/, with separate commands for setup, projects, logging, delivery and packaging.</p>
@@ -135,12 +188,22 @@
       </div>
     </section>
 
-    <div class="bottombar"><a href="../index.html#projects"><i class="fas fa-arrow-left"></i> Back to projects</a></div>
+    <nav class="bottombar project-navigation" aria-label="Browse projects">
+      <a class="story-neighbor" rel="prev" href="RockPaperScissors.html">
+        <span>← Previous project</span>
+        <strong>Rock Paper Scissors Detection</strong>
+      </a>
+      <a href="../index.html#projects"><i class="fas fa-arrow-left"></i> Back to projects</a>
+      <a class="story-neighbor" rel="next" href="YoloSecurityPlatform.html">
+        <span>Next project →</span>
+        <strong>AI Security Monitoring Platform</strong>
+      </a>
+    </nav>
   </main>
 
   <div id="site-footer"></div>
   <script src="/static/js/footer.js"></script>
   <script src="/static/vendor/particles.js/particles.min.js"></script>
-  <script src="/static/js/common.js?v=20261030-particles-59e3aaa"></script>
+  <script src="/static/js/common.js?v=20261226"></script>
 </body>
 </html>

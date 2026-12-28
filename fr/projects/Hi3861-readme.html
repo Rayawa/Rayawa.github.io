@@ -3,59 +3,114 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Hi3861 README | Ray Chen</title>
-  <meta name="description" content="Documentation complète du projet OpenHarmony Hi3861">
-  <meta name="keywords" content="Hi3861, OpenHarmony, README, documentation, développement embarqué, HarmonyOS, docs projet, guide développeur, Ray Chen">
+  <title>Hi3861 · Manuel de développement en chinois | Ray Chen</title>
+  <meta name="description" content="Le README original en chinois du projet Hi3861 sous OpenHarmony, avec sommaire en français, quatre exercices et les étapes de compilation et de programmation.">
+  <meta name="keywords" content="Hi3861, OpenHarmony, README, manuel en chinois, systèmes embarqués, compilation, programmation, Ray Chen">
+  <!-- site-meta -->
   <meta name="author" content="Ray Chen">
-  <meta name="robots" content="index, follow">
-  <meta name="googlebot" content="index, follow">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="googlebot" content="index, follow, max-image-preview:large">
+  <meta name="application-name" content="Portfolio de Ray Chen">
+  <meta name="theme-color" content="#090a0b">
+  <meta name="color-scheme" content="dark">
+  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+  <script>addEventListener('pagereveal', function revealRoute(event) {
+    const transition = event.viewTransition;
+    if (!transition) return;
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    const page = url => new URL(url).pathname.replace(/^\/(en|fr)\//, '/').replace(/\/index\.html$/, '/');
+    const to = page(location.href);
+    function skip() {
+        // Skipping before the snapshot intentionally rejects ready, not finished.
+        transition.ready.catch(error => {
+            if (error.name !== 'AbortError') throw error;
+        });
+        transition.skipTransition();
+    }
+    // A deep article link can still be positioning its sticky chapter bar.
+    // Let the browser expose the actual target and its controls immediately.
+    if (motion.matches || (location.hash && to !== '/')) {
+        skip();
+        return;
+    }
+    const activation = window.navigation?.activation;
+    if (!activation?.from?.url) return;
+    const from = page(activation.from.url);
+    const root = document.documentElement;
+    if (from === to) root.dataset.route = 'translate';
+    else if (to === '/') root.dataset.route = 'return';
+    else if (from === '/') root.dataset.route = 'enter';
+    else root.dataset.route = activation.from.index > activation.entry.index ? 'previous' : 'next';
+    const update = () => { if (motion.matches) skip(); };
+    motion.addEventListener('change', update);
+    transition.finished.then(() => {
+        motion.removeEventListener('change', update);
+        delete root.dataset.route;
+    });
+});</script>
 
   <link rel="canonical" href="https://rayawa.top/fr/projects/Hi3861-readme.html">
   <link rel="alternate" hreflang="zh-CN" href="https://rayawa.top/projects/Hi3861-readme.html">
   <link rel="alternate" hreflang="en" href="https://rayawa.top/en/projects/Hi3861-readme.html">
   <link rel="alternate" hreflang="fr" href="https://rayawa.top/fr/projects/Hi3861-readme.html">
   <link rel="alternate" hreflang="x-default" href="https://rayawa.top/projects/Hi3861-readme.html">
-  <link rel="apple-touch-icon" href="https://rayawa.top/ray.jpg">
+  <link rel="icon" type="image/png" sizes="96x96" href="/static/resources/icons/ray.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/static/resources/icons/apple-touch-icon.png">
 
-  <meta property="og:type" content="website">
-  <meta property="og:url" content="https://rayawa.top/fr/projects/Hi3861-readme.html">
-  <meta property="og:title" content="Hi3861 README | Ray Chen">
-  <meta property="og:description" content="Documentation complète du projet OpenHarmony Hi3861">
-  <meta property="og:image" content="https://rayawa.top/ray.jpg">
-  <meta property="og:image:width" content="480">
-  <meta property="og:image:height" content="480">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Portfolio de Ray Chen">
   <meta property="og:locale" content="fr_FR">
-  <meta property="og:site_name" content="Site Web de Ray Chen">
+  <meta property="og:locale:alternate" content="zh_CN">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:url" content="https://rayawa.top/fr/projects/Hi3861-readme.html">
+  <meta property="og:title" content="Hi3861 · Manuel de développement en chinois | Ray Chen">
+  <meta property="og:description" content="Le README original en chinois du projet Hi3861 sous OpenHarmony, avec sommaire en français, quatre exercices et les étapes de compilation et de programmation.">
+  <meta property="og:image" content="https://rayawa.top/static/resources/social/fr/Hi3861-readme.jpg">
+  <meta property="og:image:secure_url" content="https://rayawa.top/static/resources/social/fr/Hi3861-readme.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Hi3861 · Manuel de développement en chinois — Les six chapitres du manuel en chinois">
+  <meta property="article:author" content="https://rayawa.top/fr/">
+  <meta property="article:section" content="Études de cas">
 
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@Rayawa">
+  <meta name="twitter:creator" content="@Rayawa">
   <meta name="twitter:url" content="https://rayawa.top/fr/projects/Hi3861-readme.html">
-  <meta name="twitter:title" content="Hi3861 README | Ray Chen">
-  <meta name="twitter:description" content="Documentation complète du projet OpenHarmony Hi3861">
-  <meta name="twitter:image" content="https://rayawa.top/ray.jpg">
+  <meta name="twitter:title" content="Hi3861 · Manuel de développement en chinois | Ray Chen">
+  <meta name="twitter:description" content="Le README original en chinois du projet Hi3861 sous OpenHarmony, avec sommaire en français, quatre exercices et les étapes de compilation et de programmation.">
+  <meta name="twitter:image" content="https://rayawa.top/static/resources/social/fr/Hi3861-readme.jpg">
+  <meta name="twitter:image:alt" content="Hi3861 · Manuel de développement en chinois — Les six chapitres du manuel en chinois">
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/github-markdown-css/5.8.1/github-markdown.min.css">
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"WebPage","@id":"https://rayawa.top/fr/projects/Hi3861-readme.html#webpage","url":"https://rayawa.top/fr/projects/Hi3861-readme.html","name":"Hi3861 · Manuel de développement en chinois | Ray Chen","description":"Le README original en chinois du projet Hi3861 sous OpenHarmony, avec sommaire en français, quatre exercices et les étapes de compilation et de programmation.","inLanguage":"fr","isPartOf":{"@type":"WebSite","@id":"https://rayawa.top/#website","name":"Ray Chen's Website","url":"https://rayawa.top/"},"author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://rayawa.top/static/resources/social/fr/Hi3861-readme.jpg","width":1200,"height":630,"encodingFormat":"image/jpeg","caption":"Hi3861 · Manuel de développement en chinois — Les six chapitres du manuel en chinois"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Accueil","item":"https://rayawa.top/fr/"},{"@type":"ListItem","position":2,"name":"Hi3861","item":"https://rayawa.top/fr/projects/Hi3861.html"},{"@type":"ListItem","position":3,"name":"Hi3861 · Manuel de développement en chinois","item":"https://rayawa.top/fr/projects/Hi3861-readme.html"}]},"mainEntity":{"@type":"TechArticle","headline":"Hi3861 · Manuel de développement en chinois","image":"https://rayawa.top/static/resources/social/fr/Hi3861-readme.jpg","description":"Le README original en chinois du projet Hi3861 sous OpenHarmony, avec sommaire en français, quatre exercices et les étapes de compilation et de programmation.","author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"inLanguage":"zh-CN","mainEntityOfPage":"https://rayawa.top/fr/projects/Hi3861-readme.html"}}
+  </script>
+  <!-- /site-meta -->
+
+  <link rel="preload" as="font" href="/static/vendor/inter/inter-latin-wght-normal.woff2" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/static/vendor/fontawesome/css/all.min.css">
   <link rel="stylesheet" href="/static/css/common.css">
   <link rel="stylesheet" href="/static/css/subpage.css">
   <link rel="stylesheet" href="/static/css/markdown-page.css">
   <link rel="stylesheet" href="/static/css/hi3861-readme.css">
   <link rel="stylesheet" href="/static/css/project-layout.css">
-
-  <meta name="theme-color" content="#0b1325">
-  <link rel="icon" type="image/x-icon" href="/favicon.ico">
+  <link rel="stylesheet" href="/static/css/portfolio.css">
 </head>
-<body>
+<body class="portfolio page-hi3861-readme">
   <!-- 导航栏组件 -->
   <div id="site-navbar"></div>
   <script src="/static/js/navbar.js"></script>
 
-  <div id="particles-js"></div>
+  <div id="particles-js" aria-hidden="true"></div>
 
-  <main class="page project-page md-page">
-    <section class="project-intro hero-card">
+  <main class="page project-page md-page pe-page">
+    <nav class="story-trail" aria-label="Fil d’Ariane">
+      <a href="../index.html#projects"><span aria-hidden="true">←</span> Projets</a>
+    </nav>
+
+    <header class="story-hero text-only" data-title="short">
+      <div class="story-copy">
       <h1>Hi3861 README</h1>
       <p>Le manuel complet de la série d’expériences Hi3861, organisé en quatre modules — feu de circulation, éclairage coloré, surveillance environnementale et commandes AT personnalisées — couvrant le câblage, les fichiers de programme et les étapes de compilation.</p>
 <div class="single-action">
@@ -63,7 +118,8 @@
         <a class="button" href="../../static/resources/openharmony/README.md" target="_blank" rel="noopener">Ouvrir le Markdown brut</a>
         <a class="button-outline" href="Hi3861.html">Retour à Hi3861</a>
       </div>
-    </section>
+    </div>
+    </header>
 
     <section class="md-wrap">
       <article id="mdContainer" class="markdown-body"></article>
@@ -72,10 +128,11 @@
   </main>
 
   <div id="site-footer"></div>
-<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script src="/static/vendor/marked/marked.min.js"></script>
     <script src="/static/js/footer.js"></script>
   <script src="/static/vendor/particles.js/particles.min.js"></script>
+  <script src="/static/js/chapters.js"></script>
   <script src="/static/js/hi3861-readme.js"></script>
-    <script src="/static/js/common.js?v=20261030-particles-59e3aaa"></script>
+    <script src="/static/js/common.js?v=20261226"></script>
 </body>
 </html>

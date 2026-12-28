@@ -3,60 +3,120 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>ComplexSweeper · Démineur complexe | Ray Chen</title>
-  <meta name="description" content="Portages natifs du démineur complexe de Qingyuexiao : modes circulaire et Minkowski, apparence couleur / monochrome et sources publiques HarmonyOS, Android et Apple dans un dépôt commun.">
+  <title>ComplexSweeper · Démineur à nombres complexes | Ray Chen</title>
+  <meta name="description" content="ComplexSweeper adapte le jeu de logique de Qingyuexiao à HarmonyOS, Android et Apple. Découvrez les deux modes de calcul, les thèmes et le code des applications.">
   <meta name="keywords" content="ComplexSweeper, HarmonyOS, Ray Chen, Rayawa">
+  <!-- site-meta -->
   <meta name="author" content="Ray Chen">
-  <meta name="robots" content="index, follow">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="googlebot" content="index, follow, max-image-preview:large">
+  <meta name="application-name" content="Portfolio de Ray Chen">
+  <meta name="theme-color" content="#090a0b">
+  <meta name="color-scheme" content="dark">
+  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+  <script>addEventListener('pagereveal', function revealRoute(event) {
+    const transition = event.viewTransition;
+    if (!transition) return;
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    const page = url => new URL(url).pathname.replace(/^\/(en|fr)\//, '/').replace(/\/index\.html$/, '/');
+    const to = page(location.href);
+    function skip() {
+        // Skipping before the snapshot intentionally rejects ready, not finished.
+        transition.ready.catch(error => {
+            if (error.name !== 'AbortError') throw error;
+        });
+        transition.skipTransition();
+    }
+    // A deep article link can still be positioning its sticky chapter bar.
+    // Let the browser expose the actual target and its controls immediately.
+    if (motion.matches || (location.hash && to !== '/')) {
+        skip();
+        return;
+    }
+    const activation = window.navigation?.activation;
+    if (!activation?.from?.url) return;
+    const from = page(activation.from.url);
+    const root = document.documentElement;
+    if (from === to) root.dataset.route = 'translate';
+    else if (to === '/') root.dataset.route = 'return';
+    else if (from === '/') root.dataset.route = 'enter';
+    else root.dataset.route = activation.from.index > activation.entry.index ? 'previous' : 'next';
+    const update = () => { if (motion.matches) skip(); };
+    motion.addEventListener('change', update);
+    transition.finished.then(() => {
+        motion.removeEventListener('change', update);
+        delete root.dataset.route;
+    });
+});</script>
+
   <link rel="canonical" href="https://rayawa.top/fr/projects/ComplexSweeper.html">
   <link rel="alternate" hreflang="zh-CN" href="https://rayawa.top/projects/ComplexSweeper.html">
   <link rel="alternate" hreflang="en" href="https://rayawa.top/en/projects/ComplexSweeper.html">
   <link rel="alternate" hreflang="fr" href="https://rayawa.top/fr/projects/ComplexSweeper.html">
   <link rel="alternate" hreflang="x-default" href="https://rayawa.top/projects/ComplexSweeper.html">
+  <link rel="icon" type="image/png" sizes="96x96" href="/static/resources/icons/ray.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/static/resources/icons/apple-touch-icon.png">
+
   <meta property="og:type" content="website">
-  <meta property="og:url" content="https://rayawa.top/fr/projects/ComplexSweeper.html">
-  <meta property="og:title" content="ComplexSweeper · Démineur complexe | Ray Chen">
-  <meta property="og:description" content="Portages natifs du démineur complexe de Qingyuexiao : modes circulaire et Minkowski, apparence couleur / monochrome et sources publiques HarmonyOS, Android et Apple dans un dépôt commun.">
-  <meta property="og:image" content="https://rayawa.top/ray.jpg">
-  <meta property="og:image:width" content="480">
-  <meta property="og:image:height" content="480">
+  <meta property="og:site_name" content="Portfolio de Ray Chen">
   <meta property="og:locale" content="fr_FR">
-  <meta property="og:site_name" content="Ray Chen's Website">
+  <meta property="og:locale:alternate" content="zh_CN">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:url" content="https://rayawa.top/fr/projects/ComplexSweeper.html">
+  <meta property="og:title" content="ComplexSweeper · Démineur à nombres complexes | Ray Chen">
+  <meta property="og:description" content="ComplexSweeper adapte le jeu de logique de Qingyuexiao à HarmonyOS, Android et Apple. Découvrez les deux modes de calcul, les thèmes et le code des applications.">
+  <meta property="og:image" content="https://rayawa.top/static/resources/social/fr/ComplexSweeper.jpg">
+  <meta property="og:image:secure_url" content="https://rayawa.top/static/resources/social/fr/ComplexSweeper.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="ComplexSweeper · Démineur à nombres complexes — Plateau de démineur">
+
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@Rayawa">
+  <meta name="twitter:creator" content="@Rayawa">
   <meta name="twitter:url" content="https://rayawa.top/fr/projects/ComplexSweeper.html">
-  <meta name="twitter:title" content="ComplexSweeper · Démineur complexe | Ray Chen">
-  <meta name="twitter:description" content="Portages natifs du démineur complexe de Qingyuexiao : modes circulaire et Minkowski, apparence couleur / monochrome et sources publiques HarmonyOS, Android et Apple dans un dépôt commun.">
-  <meta name="twitter:image" content="https://rayawa.top/ray.jpg">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;family=JetBrains+Mono:wght@300;400;500&amp;display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <meta name="twitter:title" content="ComplexSweeper · Démineur à nombres complexes | Ray Chen">
+  <meta name="twitter:description" content="ComplexSweeper adapte le jeu de logique de Qingyuexiao à HarmonyOS, Android et Apple. Découvrez les deux modes de calcul, les thèmes et le code des applications.">
+  <meta name="twitter:image" content="https://rayawa.top/static/resources/social/fr/ComplexSweeper.jpg">
+  <meta name="twitter:image:alt" content="ComplexSweeper · Démineur à nombres complexes — Plateau de démineur">
+
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"WebPage","@id":"https://rayawa.top/fr/projects/ComplexSweeper.html#webpage","url":"https://rayawa.top/fr/projects/ComplexSweeper.html","name":"ComplexSweeper · Démineur à nombres complexes | Ray Chen","description":"ComplexSweeper adapte le jeu de logique de Qingyuexiao à HarmonyOS, Android et Apple. Découvrez les deux modes de calcul, les thèmes et le code des applications.","inLanguage":"fr","isPartOf":{"@type":"WebSite","@id":"https://rayawa.top/#website","name":"Ray Chen's Website","url":"https://rayawa.top/"},"author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://rayawa.top/static/resources/social/fr/ComplexSweeper.jpg","width":1200,"height":630,"encodingFormat":"image/jpeg","caption":"ComplexSweeper · Démineur à nombres complexes — Plateau de démineur"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Accueil","item":"https://rayawa.top/fr/"},{"@type":"ListItem","position":2,"name":"ComplexSweeper · Démineur à nombres complexes","item":"https://rayawa.top/fr/projects/ComplexSweeper.html"}]}}
+  </script>
+  <!-- /site-meta -->
+
+  <link rel="preload" as="font" href="/static/vendor/inter/inter-latin-wght-normal.woff2" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/static/vendor/fontawesome/css/all.min.css">
   <link rel="stylesheet" href="/static/css/common.css">
   <link rel="stylesheet" href="/static/css/subpage.css">
   <link rel="stylesheet" href="/static/css/project-showcase.css">
   <link rel="stylesheet" href="/static/css/project-layout.css">
   <link rel="stylesheet" href="/static/css/app-projects.css">
-  <meta name="theme-color" content="#0b1325">
-  <link rel="icon" type="image/x-icon" href="/favicon.ico">
+  <link rel="stylesheet" href="/static/css/portfolio.css">
 </head>
-<body class="project-showcase complexsweeper-project">
+<body class="project-showcase complexsweeper-project portfolio page-sweeper">
   <div id="site-navbar"></div>
   <script src="/static/js/navbar.js"></script>
-  <div id="particles-js"></div>
-  <main class="page project-page">
-    <section class="project-intro ps-hero">
-      <div class="ps-hero-copy">
+  <div id="particles-js" aria-hidden="true"></div>
+  <main class="page project-page pe-page">
+    <nav class="story-trail" aria-label="Fil d’Ariane">
+      <a href="../index.html#projects"><span aria-hidden="true">←</span> Projets</a><span class="folio-number" aria-hidden="true">10 / 25</span>
+    </nav>
+
+    <header class="story-hero with-media" data-title="mid">
+      <div class="ps-hero-copy story-copy">
         <span class="project-category">Portage de jeu</span>
         <span class="ps-eyebrow">Complex Mines · Native Ports</span>
         <h1>ComplexSweeper · Démineur complexe</h1>
         <p>Portages natifs du démineur complexe de Qingyuexiao : modes circulaire et Minkowski, apparence couleur / monochrome et sources publiques HarmonyOS, Android et Apple dans un dépôt commun.</p>
         <div class="ps-actions"><a class="ps-button" href="https://github.com/Rayawa/ComplexSweeper" target="_blank" rel="noopener"><i class="fab fa-github"></i> Dépôt GitHub</a><a class="ps-button is-ghost" href="#platforms">Trois plateformes, les mêmes règles</a></div>
       </div>
-      <div class="ps-hero-visual project-cover">
-        <img src="/static/resources/main_page/complexsweeper.webp" alt="Illustration épurée d’un plateau à quatre couleurs de drapeaux et indices complexes" width="1024" height="576" fetchpriority="high">
+      <div class="ps-hero-visual project-cover story-visual">
+        <img src="/static/resources/main_page/complexsweeper.webp" alt="Illustration épurée d’un plateau à quatre couleurs de drapeaux et indices complexes" width="1024" height="576" fetchpriority="high" decoding="async">
       </div>
-    </section>
-    <section class="ps-section">
+    </header>
+    <section class="ps-section" id="modes" data-reading-anchor>
       <div class="ps-section-head"><h2>Deux modes, deux types d’indices</h2></div>
       <div class="ps-grid-3">
         <article class="ps-card"><h3>Circulaire · 24 valeurs</h3><p>Les quatre mines sont +1, −1, +i et −i. Une somme voisine a+bi affiche √(a²+b²) ; +1 et −i donnent √2. L’ouverture exige le bon nombre de drapeaux et le rapport réel/imaginaire exact ou son inverse.</p></article>
@@ -65,15 +125,25 @@
       </div>
       <p class="ps-note">Sur écran tactile, toucher change le drapeau et maintenir 400 ms retire celui de la case puis la révèle ; la propagation évite les autres drapeaux. Sur macOS, clic gauche pour révéler, clic droit pour marquer ou ouvrir un nombre. La première case et ses huit voisines sont sûres. Difficultés : 9×9 / 10, 16×16 / 40 et 30×16 / 99 mines.</p>
     </section>
-    <section class="ps-section" id="platforms"><div class="ps-section-head"><h2>Trois plateformes, les mêmes règles</h2></div><p class="ps-note">Les projets HarmonyOS, Android et Apple sont réunis dans un dépôt, avec ArkTS / ArkUI, Kotlin / Compose et Swift / SwiftUI. Des règles entières et empreintes à graine identique vérifient la cohérence ; interface, sons et retour haptique restent natifs à chaque plateforme.</p><div class="ps-actions"><a class="ps-button is-ghost" href="https://github.com/Rayawa/ComplexSweeper/tree/main/HarmonyOS" target="_blank" rel="noopener">HarmonyOS <i class="fas fa-arrow-up-right-from-square"></i></a><a class="ps-button is-ghost" href="https://github.com/Rayawa/ComplexSweeper/tree/main/Android" target="_blank" rel="noopener">Android <i class="fas fa-arrow-up-right-from-square"></i></a><a class="ps-button is-ghost" href="https://github.com/Rayawa/ComplexSweeper/tree/main/Apple%20Platform" target="_blank" rel="noopener">Apple <i class="fas fa-arrow-up-right-from-square"></i></a></div></section>
+    <section class="ps-section" id="platforms" data-reading-anchor><div class="ps-section-head"><h2>Trois plateformes, les mêmes règles</h2></div><p class="ps-note">Les projets HarmonyOS, Android et Apple sont réunis dans un dépôt, avec ArkTS / ArkUI, Kotlin / Compose et Swift / SwiftUI. Des règles entières et empreintes à graine identique vérifient la cohérence ; interface, sons et retour haptique restent natifs à chaque plateforme.</p><div class="ps-actions"><a class="ps-button is-ghost" href="https://github.com/Rayawa/ComplexSweeper/tree/main/HarmonyOS" target="_blank" rel="noopener">HarmonyOS <i class="fas fa-arrow-up-right-from-square"></i></a><a class="ps-button is-ghost" href="https://github.com/Rayawa/ComplexSweeper/tree/main/Android" target="_blank" rel="noopener">Android <i class="fas fa-arrow-up-right-from-square"></i></a><a class="ps-button is-ghost" href="https://github.com/Rayawa/ComplexSweeper/tree/main/Apple%20Platform" target="_blank" rel="noopener">Apple <i class="fas fa-arrow-up-right-from-square"></i></a></div></section>
     <section class="ps-section"><div class="ps-section-head"><h2>Version & périmètre du portage</h2></div><p class="ps-note">Au 18 octobre 2026, le portage est en version 1.2.0, synchronisé sur f6b80bb (version source 1.3.0). Les deux modes enregistrent séparément records et victoires/défaites. Le choix couleur / monochrome conserve la partie et la préférence. Plateaux personnalisés, proportions imposées des mines, interrupteur sonore et fenêtre de records restent à porter.</p><a class="app-repo-link" href="https://github.com/Rayawa/ComplexSweeper/releases/tag/v1.2.0" target="_blank" rel="noopener">v1.2.0 <i class="fas fa-arrow-up-right-from-square"></i></a></section>
     <section class="ps-section"><div class="ps-section-head"><h2>Qingyuexiao / Rayawa</h2></div><p class="ps-note">Qingyuexiao (Yueqing-Chen) a créé le jeu Zig / Win32, ses règles, son atlas et ses sons ; Rayawa maintient les trois portages natifs sous GPL-3.0. Les images originales du Démineur classique appartiennent à Microsoft ; les ajouts et sons conservent leurs licences amont, détaillées dans le dépôt.</p><a class="app-repo-link" href="https://github.com/Yueqing-Chen/complexweeper-A-minesweeper-game" target="_blank" rel="noopener">Complexweeper · Zig / Win32 <i class="fas fa-arrow-up-right-from-square"></i></a></section>
-    <div class="bottombar"><a href="../index.html#projects"><i class="fas fa-arrow-left"></i> Retour aux projets</a></div>
+    <nav class="bottombar project-navigation" aria-label="Parcourir les projets">
+      <a class="story-neighbor" rel="prev" href="SPM.html">
+        <span>← Projet précédent</span>
+        <strong>Sweet Potato Mod</strong>
+      </a>
+      <a href="../index.html#projects"><i class="fas fa-arrow-left"></i> Retour aux projets</a>
+      <a class="story-neighbor" rel="next" href="RockPaperScissors.html">
+        <span>Projet suivant →</span>
+        <strong>Détection Pierre-Papier-Ciseaux</strong>
+      </a>
+    </nav>
   </main>
   <div id="site-footer"></div>
   <script src="/static/js/footer.js"></script>
   <script src="/static/vendor/particles.js/particles.min.js"></script>
-  <script src="/static/js/common.js?v=20261030-particles-59e3aaa"></script>
+  <script src="/static/js/common.js?v=20261226"></script>
 </body>
 </html>
 

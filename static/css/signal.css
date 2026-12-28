@@ -1,3 +1,4 @@
+@layer components {
 /* ================================================================
    Signal — Weak Electrical Signal Measurement System
    基于光杠杆放大的微弱电信号测量系统
@@ -22,8 +23,8 @@
   --sig-green: #34d399;
   --sig-rose: #fb7185;
   --sig-text: rgba(230, 235, 250, 0.88);
-  --sig-text-dim: rgba(230, 235, 250, 0.52);
-  --sig-text-faint: rgba(230, 235, 250, 0.32);
+  --sig-text-dim: var(--home-ink-body);
+  --sig-text-faint: var(--home-muted);
   --sig-radius: 18px;
   --sig-radius-sm: 12px;
   --sig-transition: 0.35s cubic-bezier(0.22, 0.61, 0.36, 1);
@@ -302,15 +303,6 @@
   overflow: hidden;
 }
 
-.signal-abstract::after {
-  content: '';
-  position: absolute;
-  top: -60px; right: -60px;
-  width: 200px; height: 200px;
-  background: radial-gradient(circle, rgba(99,102,241,0.06) 0%, transparent 70%);
-  pointer-events: none;
-}
-
 .signal-abstract-text h2 {
   margin: 0 0 1rem;
   color: #fff;
@@ -575,6 +567,7 @@
 
 .signal-img-card img {
   width: 100%;
+  height: auto;
   display: block;
   object-fit: contain;
   background: rgba(2,6,23,0.6);
@@ -603,13 +596,16 @@
   -webkit-backdrop-filter: blur(14px);
   opacity: 0;
   visibility: hidden;
-  transition: opacity 0.3s ease, visibility 0.3s ease;
+  pointer-events: none;
+  transition: opacity 0.3s ease, visibility 0s linear 0.3s;
   cursor: zoom-out;
 }
 
 .signal-lightbox.is-open {
   opacity: 1;
   visibility: visible;
+  pointer-events: auto;
+  transition-delay: 0s;
 }
 
 .signal-lightbox-img {
@@ -867,4 +863,5 @@
   .signal-card { padding: 1.1rem; }
   .signal-nav-inner { gap: 0.2rem; }
   .signal-nav-pill { padding: 0.35rem 0.6rem; font-size: 0.7rem; }
+}
 }

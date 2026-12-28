@@ -3,97 +3,230 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>致谢 | Ray Chen</title>
-  <meta name="description" content="感谢每一位在Ray Chen成长路上给予帮助与启发的家人、老师、同学、项目合作伙伴和技术支持者。">
-  <meta name="keywords" content="致谢, 感谢, Ray Chen, 成长历程, 师恩, 友谊, 合作">
+  <title>致谢与网页设计参考 | Ray Chen</title>
+  <meta name="description" content="感谢在学习、生活和项目协作中帮助过 Ray Chen 的家人、老师、同学和伙伴。这里也列出了本站使用的技术、工具和网页设计参考。">
+  <meta name="keywords" content="Ray Chen, 致谢, 项目协作, 设计参考, 开源许可">
+  <!-- site-meta -->
   <meta name="author" content="Ray Chen">
-  <meta name="robots" content="index, follow">
-  <meta name="googlebot" content="index, follow">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="googlebot" content="index, follow, max-image-preview:large">
+  <meta name="application-name" content="Ray Chen 的个人网站">
+  <meta name="theme-color" content="#090a0b">
+  <meta name="color-scheme" content="dark">
+  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+  <script>addEventListener('pagereveal', function revealRoute(event) {
+    const transition = event.viewTransition;
+    if (!transition) return;
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    const page = url => new URL(url).pathname.replace(/^\/(en|fr)\//, '/').replace(/\/index\.html$/, '/');
+    const to = page(location.href);
+    function skip() {
+        // Skipping before the snapshot intentionally rejects ready, not finished.
+        transition.ready.catch(error => {
+            if (error.name !== 'AbortError') throw error;
+        });
+        transition.skipTransition();
+    }
+    // A deep article link can still be positioning its sticky chapter bar.
+    // Let the browser expose the actual target and its controls immediately.
+    if (motion.matches || (location.hash && to !== '/')) {
+        skip();
+        return;
+    }
+    const activation = window.navigation?.activation;
+    if (!activation?.from?.url) return;
+    const from = page(activation.from.url);
+    const root = document.documentElement;
+    if (from === to) root.dataset.route = 'translate';
+    else if (to === '/') root.dataset.route = 'return';
+    else if (from === '/') root.dataset.route = 'enter';
+    else root.dataset.route = activation.from.index > activation.entry.index ? 'previous' : 'next';
+    const update = () => { if (motion.matches) skip(); };
+    motion.addEventListener('change', update);
+    transition.finished.then(() => {
+        motion.removeEventListener('change', update);
+        delete root.dataset.route;
+    });
+});</script>
 
   <link rel="canonical" href="https://rayawa.top/thanks.html">
   <link rel="alternate" hreflang="zh-CN" href="https://rayawa.top/thanks.html">
   <link rel="alternate" hreflang="en" href="https://rayawa.top/en/thanks.html">
   <link rel="alternate" hreflang="fr" href="https://rayawa.top/fr/thanks.html">
   <link rel="alternate" hreflang="x-default" href="https://rayawa.top/thanks.html">
-  <link rel="apple-touch-icon" href="https://rayawa.top/ray.jpg">
+  <link rel="icon" type="image/png" sizes="96x96" href="/static/resources/icons/ray.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/static/resources/icons/apple-touch-icon.png">
 
   <meta property="og:type" content="website">
-  <meta property="og:url" content="https://rayawa.top/thanks.html">
-  <meta property="og:title" content="致谢 | Ray Chen - 感恩成长路上的每一位引路人">
-  <meta property="og:description" content="感谢家人、老师、同学、合作伙伴在成长路上的支持与启发。记录那些温暖人心的瞬间。">
-  <meta property="og:image" content="https://rayawa.top/ray.jpg">
-  <meta property="og:image:width" content="480">
-  <meta property="og:image:height" content="480">
+  <meta property="og:site_name" content="Ray Chen 的个人网站">
   <meta property="og:locale" content="zh_CN">
-  <meta property="og:site_name" content="Ray Chen's Website">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:locale:alternate" content="fr_FR">
+  <meta property="og:url" content="https://rayawa.top/thanks.html">
+  <meta property="og:title" content="致谢与网页设计参考 | Ray Chen">
+  <meta property="og:description" content="感谢在学习、生活和项目协作中帮助过 Ray Chen 的家人、老师、同学和伙伴。这里也列出了本站使用的技术、工具和网页设计参考。">
+  <meta property="og:image" content="https://rayawa.top/static/resources/social/zh/thanks.jpg">
+  <meta property="og:image:secure_url" content="https://rayawa.top/static/resources/social/zh/thanks.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="致谢与网页设计参考 — 暮光下的雪山与渔港">
 
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@Rayawa">
+  <meta name="twitter:creator" content="@Rayawa">
   <meta name="twitter:url" content="https://rayawa.top/thanks.html">
-  <meta name="twitter:title" content="致谢 | Ray Chen">
-  <meta name="twitter:description" content="感恩成长路上的每一位引路人。">
-  <meta name="twitter:image" content="https://rayawa.top/ray.jpg">
+  <meta name="twitter:title" content="致谢与网页设计参考 | Ray Chen">
+  <meta name="twitter:description" content="感谢在学习、生活和项目协作中帮助过 Ray Chen 的家人、老师、同学和伙伴。这里也列出了本站使用的技术、工具和网页设计参考。">
+  <meta name="twitter:image" content="https://rayawa.top/static/resources/social/zh/thanks.jpg">
+  <meta name="twitter:image:alt" content="致谢与网页设计参考 — 暮光下的雪山与渔港">
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"WebPage","@id":"https://rayawa.top/thanks.html#webpage","url":"https://rayawa.top/thanks.html","name":"致谢与网页设计参考 | Ray Chen","description":"感谢在学习、生活和项目协作中帮助过 Ray Chen 的家人、老师、同学和伙伴。这里也列出了本站使用的技术、工具和网页设计参考。","inLanguage":"zh-CN","isPartOf":{"@type":"WebSite","@id":"https://rayawa.top/#website","name":"Ray Chen's Website","url":"https://rayawa.top/"},"author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://rayawa.top/static/resources/social/zh/thanks.jpg","width":1200,"height":630,"encodingFormat":"image/jpeg","caption":"致谢与网页设计参考 — 暮光下的雪山与渔港"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://rayawa.top/"},{"@type":"ListItem","position":2,"name":"致谢与网页设计参考","item":"https://rayawa.top/thanks.html"}]}}
+  </script>
+  <!-- /site-meta -->
+
+  <link rel="preload" as="font" href="/static/vendor/inter/inter-latin-wght-normal.woff2" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/static/vendor/fontawesome/css/all.min.css">
   <link rel="stylesheet" href="/static/css/common.css">
   <link rel="stylesheet" href="/static/css/subpage.css">
-
-  <meta name="theme-color" content="#0b1325">
-  <link rel="icon" type="image/x-icon" href="/favicon.ico">
+  <link rel="stylesheet" href="/static/css/portfolio.css">
 </head>
-<body>
+<body class="portfolio page-thanks">
   <div id="site-navbar"></div>
   <script src="/static/js/navbar.js"></script>
-  <div id="particles-js"></div>
+  <div id="particles-js" aria-hidden="true"></div>
   <main class="page">
-    <section class="hero-card">
-      <h1 >致谢</h1>
-      <p >感谢每一位在我成长路上给予帮助与启发的人。</p>
-    </section>
+    <nav class="story-trail" aria-label="面包屑导航">
+      <a href="index.html"><span aria-hidden="true">←</span> 首页</a>
+    </nav>
+
+    <header class="story-hero with-media" data-title="short">
+      <div class="story-copy">
+      <h1>致谢</h1>
+      <p>感谢每一位在我成长路上给予帮助与启发的人。</p>
+    </div>
+      <figure class="story-visual"><img src="/static/resources/main_page/gallery/IMG_20260212_155345.jpg" alt="" decoding="async"></figure>
+    </header>
 
     <section class="thanks-section">
-      <div class="thanks-group subpage-reveal">
+      <div class="thanks-group subpage-reveal" id="family" data-reading-anchor>
         <h2 >家庭</h2>
         <div class="thanks-divider"></div>
         <div class="thanks-detail" ><div class="thanks-sub">父母</div><div class="thanks-sub">清荷、Shifu、neurodong、Dr.吕</div><div class="thanks-sub">Charles、子薇、枫、L.E. 与我的所有亲属</div></div>
       </div>
 
-      <div class="thanks-group subpage-reveal">
+      <div class="thanks-group subpage-reveal" id="special-thanks" data-reading-anchor>
         <h2 >特别致谢</h2>
         <div class="thanks-divider"></div>
         <div class="thanks-detail" ><div class="thanks-sub">Tracy (Serenity清霁)</div><div class="thanks-sub">颜</div></div>
       </div>
 
-      <div class="thanks-group subpage-reveal">
+      <div class="thanks-group subpage-reveal" id="teachers" data-reading-anchor>
         <h2 >老师</h2>
         <div class="thanks-divider"></div>
         <div class="thanks-detail" ><div class="thanks-sub"><span class="thanks-label">大学</span>数字产业学院姜老师、计算机导师李老师、英语牟老师、高等数学张老师、鸿蒙开发王老师</div><div class="thanks-sub"><span class="thanks-label">高中</span>班主任王老师、班主任孙老师、生物学贾老师与甄老师、化学肖老师、英语王老师、数学时老师与司老师、地理王老师</div><div class="thanks-sub"><span class="thanks-label">初中</span>班主任吕老师、班主任张老师</div><div class="thanks-sub"><span class="thanks-label">小学</span>班主任郭老师、科学课武老师、模拟飞行薛老师</div></div>
       </div>
 
-      <div class="thanks-group subpage-reveal">
+      <div class="thanks-group subpage-reveal" id="classmates" data-reading-anchor>
         <h2 >同学</h2>
         <div class="thanks-divider"></div>
         <div class="thanks-detail" ><div class="thanks-sub"><span class="thanks-label">义乌学社</span>hjz、jdh、ljy、lzq、whn、wth、wyx、yyzy、zrq、zxy（按姓名字母顺序排序）</div><div class="thanks-sub"><span class="thanks-label">我的好朋友</span>AndyGao、bzy、秀秀、mzj、yxh、ywx、lxr、wjy、ydx、lmd、lyc、zhy、lnx</div><div class="thanks-sub"><span class="thanks-label">大学</span>xxh、rjp、mzj</div><div class="thanks-sub"><span class="thanks-label">704</span>Dragon、kq</div></div>
       </div>
 
-      <div class="thanks-group subpage-reveal">
+      <div class="thanks-group subpage-reveal" id="collaborators" data-reading-anchor>
         <h2 >项目合作</h2>
         <div class="thanks-divider"></div>
         <div class="thanks-names" >shenjack、teddyxlandlee、tianxiu2b2t、筱冉、贡献开源项目的所有人</div>
       </div>
 
-      <div class="thanks-group subpage-reveal">
+      <div class="thanks-group subpage-reveal" id="technology" data-reading-anchor>
         <h2 >技术</h2>
         <div class="thanks-divider"></div>
         <div class="thanks-detail" ><div class="thanks-sub"><span class="thanks-label">AI</span>Google Gemini, OpenAI GPT, DeepSeek, xAI Grok, Kimi</div><div class="thanks-sub"><span class="thanks-label">设备</span>MacBook Air, iPhone 17, HUAWEI Watch Air, HUAWEI Mate 70 Pro+, iPad Pro, HUAWEI MateView GT, Ascend 310B, Hi3861, Arduino UNO, HUAWEI P30 Pro, Magic Keyboard, AirPods Pro 2, Bose QC Ultra, Shokz OpenRun Pro 2</div><div class="thanks-sub"><span class="thanks-label">软件</span>Adobe Lightroom Classic, Adobe Premiere Pro, Adobe Photoshop, ChatGPT, Gemini, Antigravity, DevEco-Studio, VSCode, CLion, Chrome, 网易云音乐, UU远程</div></div>
       </div>
 
-      <div class="thanks-group subpage-reveal">
+      <div class="thanks-group subpage-reveal" id="life" data-reading-anchor>
         <h2 >生活</h2>
         <div class="thanks-divider"></div>
         <div class="thanks-detail" >SONY α7CII、GAN Cube、SPECIALIZED Tarmac SL6<br>生活平安稳定和充满发展机遇的中国<br>所有为社会作出贡献的人们<br>北京119（救过我的命（不是<br>以及 发现这个彩蛋页面并读到这里的你</div>
+      </div>
+    </section>
+
+    <section class="thanks-section design-credits" id="design-credits" aria-labelledby="credits-heading" data-reading-anchor>
+      <div class="thanks-group">
+        <h2 id="credits-heading">网页设计参考</h2>
+        <div class="thanks-detail">
+          <p>网站沿用 Ray Chen 的首页首屏和摄影作品。以下公开示例的布局与交互已为本站三种语言和不同屏幕重新编排。</p>
+          <dl class="source-list">
+            <div>
+              <dt><a href="https://styleshout.com/">StyleShout</a></dt>
+              <dd><a href="https://styleshout.com/free-templates/luther/">Luther</a> · <a href="https://styleshout.com/free-templates/hudson/">Hudson</a> · <a href="https://styleshout.com/free-templates/monica/">Monica</a> · <a href="https://styleshout.com/free-templates/waldo/">Waldo</a></dd>
+              <dd>个人总览、作品列表、长文和相邻项目导航 · 按阅读位置切换导航</dd>
+            </div>
+            <div>
+              <dt><a href="https://html5up.net/">HTML5 UP</a> · AJ</dt>
+              <dd><a href="https://html5up.net/story">Story</a> · <a href="https://html5up.net/lens">Lens</a> · <a href="https://html5up.net/hyperspace">Hyperspace</a> · <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a></dd>
+              <dd>图文分栏、相册缩略图与大图切换 · 章节定位与导航指示</dd>
+            </div>
+            <div>
+              <dt><a href="https://templatemo.com/">TemplateMo</a></dt>
+              <dd><a href="https://templatemo.com/tm-620-compression">Compression</a> · <a href="https://templatemo.com/tm-625-folio-slideshow">Folio Slideshow</a></dd>
+              <dd>摄影章节入口、编号目录和联系区</dd>
+            </div>
+            <div>
+              <dt><a href="https://tympanus.net/codrops/">Codrops</a> · Manoela Ilic</dt>
+              <dd><a href="https://tympanus.net/codrops/2022/09/19/menu-to-grid-layout-animation/">Menu to Grid Layout Animation</a> · <a href="https://github.com/codrops/ContentLayoutTransition">Content Layout Transition</a> · <a href="https://github.com/codrops/MenuToGrid/blob/main/LICENSE">MIT</a></dd>
+              <dd><a href="https://github.com/codrops/RapidImageHoverMenuEffects">Rapid Image Hover Menu Effects</a> · <a href="https://github.com/codrops/OnScrollViewSwitch">On-Scroll Animation and View Switch</a> · <a href="/docs/licenses/Codrops-2020-MIT.txt">MIT</a></dd>
+              <dd>项目列表的图文预览与悬停反馈 · 图集和项目切换</dd>
+            </div>
+            <div>
+              <dt><a href="https://brittanychiang.com/">Brittany Chiang</a></dt>
+              <dd><a href="https://github.com/bchiang7/v4">Portfolio v4</a> · <a href="https://github.com/bchiang7/v4/blob/main/LICENSE">MIT</a></dd>
+              <dd>滚动方向与导航反馈</dd>
+            </div>
+            <div>
+              <dt><a href="https://hamishw.com/">Hamish Williams</a></dt>
+              <dd><a href="https://github.com/HamishMW/portfolio">Portfolio</a> · <a href="https://github.com/HamishMW/portfolio/blob/master/LICENSE">MIT</a></dd>
+              <dd>图文进入视口的节奏</dd>
+            </div>
+            <div>
+              <dt><a href="https://tscanlin.github.io/tocbot/">Tim Scanlin</a></dt>
+              <dd><a href="https://github.com/tscanlin/tocbot">Tocbot</a> · <a href="https://github.com/tscanlin/tocbot/blob/master/LICENSE">MIT</a></dd>
+              <dd>长文目录、当前章节定位与窄屏选章</dd>
+            </div>
+            <div>
+              <dt><a href="https://www.filamentgroup.com/lab/tablesaw.html">Filament Group</a></dt>
+              <dd><a href="https://github.com/filamentgroup/tablesaw">Tablesaw</a> · <a href="https://github.com/filamentgroup/tablesaw/blob/master/LICENSE">MIT</a></dd>
+              <dd>窄屏表格按行展示，保留各列标题和全部内容</dd>
+            </div>
+            <div>
+              <dt>Jacobo Martínez</dt>
+              <dd><a href="https://github.com/cobiwave/simplefolio">Simplefolio</a> · <a href="/docs/licenses/Simplefolio-MIT.txt">MIT</a></dd>
+              <dd>项目图文比例和技术栈排版</dd>
+            </div>
+            <div>
+              <dt>MDN Web Docs</dt>
+              <dd><a href="https://github.com/mdn/css-examples/tree/51c8a0a871c4f1bbfba92403b491f897d968d2d8/scroll-snap">CSS Scroll Snap</a> · <a href="/docs/licenses/MDN-CC0.txt">CC0</a></dd>
+              <dd>章节吸附和固定导航留白</dd>
+            </div>
+            <div>
+              <dt>Bramus Van Damme</dt>
+              <dd><a href="https://github.com/bramus/view-transitions-demos/tree/ece40d4f68968eca6f56e33f3120bb2d2a892cea/src/stack-navigator/mpa">View Transitions Demos</a> · <a href="/docs/licenses/Bramus-Apache-2.0.txt">Apache 2.0</a></dd>
+              <dd>按浏览方向过渡，切换语言时保留阅读位置</dd>
+            </div>
+            <div>
+              <dt>Russell Samora</dt>
+              <dd><a href="https://github.com/russellsamora/scrollama">Scrollama</a> · <a href="/docs/licenses/Scrollama-MIT.txt">MIT</a></dd>
+              <dd>按阅读位置更新固定图片预览</dd>
+            </div>
+            <div>
+              <dt>Avana Vana</dt>
+              <dd><a href="https://github.com/avanavana/selected-work">Selected Work</a> · <a href="/docs/licenses/Selected-Work-MIT.txt">MIT</a></dd>
+              <dd>返回项目目录时保留所选分类与布局</dd>
+            </div>
+          </dl>
+        </div>
       </div>
     </section>
 
@@ -106,6 +239,6 @@
   
   
   <script src="/static/js/footer.js"></script>
-<script src="/static/js/common.js?v=20261030-particles-59e3aaa"></script>
+<script src="/static/js/common.js?v=20261226"></script>
 </body>
 </html>
