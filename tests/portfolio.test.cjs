@@ -144,6 +144,26 @@ test('navigation, page landmarks and the directory are usable in static HTML', (
     }
 });
 
+test('every static and scripted icon is in the local subset', () => {
+    const sheet = read('static/css/icons.css').toString();
+    const check = (file, source) => {
+        for (const icon of new Set(source.match(/\bfa-[a-z0-9-]+\b/g))) {
+            assert.ok(sheet.includes('.' + icon + '::before'), file + ' → ' + icon);
+        }
+    };
+    for (const [file, html] of documents) {
+        if (file === viewer) continue;
+        assert.ok(html.includes('static/css/icons.css'), file);
+        check(file, html);
+    }
+    for (const name of fs.readdirSync(path.join(root, 'static/js')).filter(file => file.endsWith('.js'))) {
+        check(name, read('static/js/' + name).toString());
+    }
+    for (const [, url] of sheet.matchAll(/url\("([^"]+)"\)/g)) {
+        assert.ok(read('static/css/' + url).subarray(0, 4).equals(Buffer.from('wOF2')), url);
+    }
+});
+
 test('sitemap covers the real public pages and omits 404', () => {
     const xml = read('sitemap.xml').toString();
     assert.equal(xml, sitemap(files));
@@ -197,6 +217,31 @@ test('all local page, font, image and resource targets exist', () => {
     }
 });
 
+test('images reserve space and responsive candidates match their width descriptors', () => {
+    const used = new Set();
+    for (const [file, html] of documents) {
+        for (const [image] of html.matchAll(/<img\b[^>]*>/g)) {
+            assert.match(image, / width="[1-9]\d*"/, file);
+            assert.match(image, / height="[1-9]\d*"/, file);
+            if (image.includes('sizes="auto,')) assert.match(image, /loading="lazy"/, file);
+            for (const [, name, width] of image.matchAll(/\/static\/resources\/responsive\/([\w-]+\.webp) (\d+)w/g)) {
+                if (used.has(name)) continue;
+                used.add(name);
+                const data = read('static/resources/responsive/' + name);
+                const type = data.toString('ascii', 12, 16);
+                assert.ok(['VP8X', 'VP8L', 'VP8 '].includes(type), name);
+                const actual = type === 'VP8X' ? 1 + data.readUIntLE(24, 3)
+                    : type === 'VP8L' ? 1 + (data.readUInt16LE(21) & 0x3fff) : data.readUInt16LE(26) & 0x3fff;
+                assert.equal(actual, Number(width), name);
+            }
+        }
+    }
+    const css = read('static/css/portfolio.css').toString();
+    for (const [, name] of css.matchAll(/resources\/responsive\/([\w-]+\.webp)/g)) used.add(name);
+    const files = fs.readdirSync(path.join(root, 'static/resources/responsive')).filter(name => name.endsWith('.webp'));
+    assert.deepEqual([...used].sort(), files.sort());
+});
+
 // Inspect actual JPEG marker segments. Compressed pixel bytes may contain marker-like strings.
 function jpeg(file) {
     const buf = read(file);
@@ -227,7 +272,7 @@ test('social cards are really 1200 × 630 and exported photographs do not carry 
         if (/\.jpe?g$/i.test(file)) jpeg(`${gallery}/${file}`);
     }
     const media = 'static/resources';
-    const imageFiles = ['home', 'main_page', 'openharmony'].flatMap(folder =>
+    const imageFiles = ['home', 'main_page', 'openharmony', 'responsive'].flatMap(folder =>
         fs.readdirSync(path.join(root, media, folder), { recursive: true }).map(file => folder + '/' + file));
     for (const file of imageFiles) {
         if (!file.endsWith('.webp')) continue;

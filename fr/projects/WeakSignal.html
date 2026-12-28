@@ -57,7 +57,7 @@
   <!-- /site-meta -->
 
   <link rel="preload" as="font" href="/static/vendor/inter/inter-latin-wght-normal.woff2" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/static/vendor/fontawesome/css/all.min.css">
+  <link rel="stylesheet" href="/static/css/icons.css">
   <link rel="stylesheet" href="/static/css/common.css">
   <link rel="stylesheet" href="/static/css/subpage.css">
   <link rel="stylesheet" href="/static/css/signal.css">
@@ -138,7 +138,7 @@
         </a>
       </div>
     </div>
-      <figure class="story-visual"><img src="/static/resources/main_page/signal.webp" alt="" decoding="async"></figure>
+      <figure class="story-visual"><img src="/static/resources/main_page/signal.webp" alt="" decoding="async" width="1000" height="779"></figure>
     </header>
 
     <!-- ==================== QUICK NAV ==================== -->
@@ -205,8 +205,8 @@
       </div>
 
       <div class="signal-grid-2" style="margin-top:1rem;">
-        <figure class="signal-img-card"><img src="../../static/resources/signal/system-architecture.png" width="1692" height="1620" alt="Schéma d'architecture du système" loading="lazy"><figcaption>Figure 1. Architecture du système</figcaption></figure>
-        <figure class="signal-img-card"><img src="../../static/resources/signal/system-flow.png" width="1272" height="1378" alt="Schéma de flux du système" loading="lazy"><figcaption>Figure 2. Flux du système</figcaption></figure>
+        <figure class="signal-img-card"><img src="../../static/resources/signal/system-architecture.png" width="1692" height="1620" alt="Schéma d'architecture du système" loading="lazy" decoding="async"><figcaption>Figure 1. Architecture du système</figcaption></figure>
+        <figure class="signal-img-card"><img src="../../static/resources/signal/system-flow.png" width="1272" height="1378" alt="Schéma de flux du système" loading="lazy" decoding="async"><figcaption>Figure 2. Flux du système</figcaption></figure>
       </div>
       <div class="signal-features" style="margin-top:1rem;">
         <div class="signal-feature">
@@ -263,11 +263,11 @@
         <p>Le module de génération se compose d'une <strong>sortie audio de l'ordinateur</strong>, d'une <strong>unité de contrôle Arduino</strong> et d'une <strong>puce émettrice RF Si4713</strong>. L'ordinateur génère des signaux de modulation basse fréquence avec une amplitude et une fréquence contrôlables, transmis aux entrées LIN et RIN du Si4713 via une prise jack 3,5 mm. L'Arduino initialise et configure le Si4713 via I2C. Le Si4713 intègre la synthèse de fréquence, le contrôle de modulation et la sortie RF — modulant le signal audio sur une porteuse RF spécifiée et le transmettant via une antenne.</p>
         <div class="signal-grid-2" style="margin-top:1rem;">
           <figure class="signal-img-card">
-            <img src="../../static/resources/signal/generator-wiring-diagram.png" width="1429" height="1097" alt="Schéma de câblage du module de génération" loading="lazy">
+            <img src="../../static/resources/signal/generator-wiring-diagram.png" width="1429" height="1097" alt="Schéma de câblage du module de génération" loading="lazy" decoding="async">
             <figcaption>Schéma de Câblage du Module de Génération</figcaption>
           </figure>
           <figure class="signal-img-card">
-            <img src="../../static/resources/signal/generator-schematic.png" width="1260" height="727" alt="Schéma de circuit du module de génération" loading="lazy">
+            <img src="../../static/resources/signal/generator-schematic.png" width="1260" height="727" alt="Schéma de circuit du module de génération" loading="lazy" decoding="async">
             <figcaption>Schéma de Circuit du Module de Génération</figcaption>
           </figure>
         </div>
@@ -347,11 +347,11 @@
         <p>Le module de traitement comprend un <strong>capteur PSD</strong>, un <strong>circuit de conditionnement AD8628</strong>, un <strong>ADC ADS1115 16 bits</strong> et un <strong>Arduino</strong>. Le PSD utilise l'effet photoélectrique latéral pour produire des photocourants différentiels. L'AD8628 forme un amplificateur à transimpédance pour la conversion I-V (faible courant de polarisation, faible tension de décalage). L'ADS1115 communique via I2C avec l'Arduino.</p>
         <div class="signal-grid-2" style="margin-top:1rem;">
           <figure class="signal-img-card">
-            <img src="../../static/resources/signal/data-converter-wiring-diagram.png" width="1852" height="1773" alt="Schéma de câblage du module de conversion" loading="lazy">
+            <img src="../../static/resources/signal/data-converter-wiring-diagram.png" width="1852" height="1773" alt="Schéma de câblage du module de conversion" loading="lazy" decoding="async">
             <figcaption>Schéma de Câblage du Module de Conversion</figcaption>
           </figure>
           <figure class="signal-img-card">
-            <img src="../../static/resources/signal/data-converter-schematic.png" width="1609" height="1142" alt="Schéma de circuit du module de conversion" loading="lazy">
+            <img src="../../static/resources/signal/data-converter-schematic.png" width="1609" height="1142" alt="Schéma de circuit du module de conversion" loading="lazy" decoding="async">
             <figcaption>Schéma de Circuit du Module de Conversion</figcaption>
           </figure>
         </div>
@@ -385,11 +385,11 @@
         <p>Le module d'étalonnage se compose d'une <strong>section de sortie de courant</strong> (commande PWM + résistance de mesure) et d'une <strong>section de calcul du coefficient</strong> (réutilisant le matériel de traitement). L'étalonnage <strong>ne nécessite aucun changement matériel</strong> — il suffit de changer le programme Arduino pour basculer entre les modes d'étalonnage et de mesure, garantissant des chemins de signal identiques.</p>
         <div class="signal-grid-2" style="margin-top:1rem;">
           <figure class="signal-img-card">
-            <img src="../../static/resources/signal/calibration-wiring-diagram.png" width="1782" height="961" alt="Schéma de câblage du module d'étalonnage" loading="lazy">
+            <img src="../../static/resources/signal/calibration-wiring-diagram.png" width="1782" height="961" alt="Schéma de câblage du module d'étalonnage" loading="lazy" decoding="async">
             <figcaption>Schéma de Câblage du Module d'Étalonnage</figcaption>
           </figure>
           <figure class="signal-img-card">
-            <img src="../../static/resources/signal/calibration-schematic.png" width="1144" height="674" alt="Schéma de circuit du module d'étalonnage" loading="lazy">
+            <img src="../../static/resources/signal/calibration-schematic.png" width="1144" height="674" alt="Schéma de circuit du module d'étalonnage" loading="lazy" decoding="async">
             <figcaption>Schéma de Circuit du Module d'Étalonnage</figcaption>
           </figure>
         </div>

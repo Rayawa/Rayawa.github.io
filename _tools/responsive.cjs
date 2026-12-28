@@ -15,6 +15,14 @@ async function inspect() {
     await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     const problems = [];
     const width = document.documentElement.clientWidth;
+    for (const font of document.fonts) {
+        if (font.status === 'error') problems.push('font failed ' + font.family);
+    }
+    for (const icon of document.querySelectorAll('i:is(.fas,.fa,.far,.fab)')) {
+        if (icon.offsetWidth && getComputedStyle(icon, '::before').content === 'none') {
+            problems.push('missing icon ' + icon.className);
+        }
+    }
     const label = el => (el.id ? '#' + el.id : el.tagName + '.' + String(el.className).split(' ')[0]);
     const visible = el => el.offsetWidth && getComputedStyle(el).visibility !== 'hidden';
     if (document.documentElement.scrollWidth > width + 1) problems.push('document overflow');

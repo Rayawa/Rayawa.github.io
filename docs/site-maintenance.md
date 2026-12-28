@@ -67,6 +67,10 @@ node _tools/render-social.cjs projects/AstraPlusCar.html en/projects/AstraPlusCa
 
 中文标题与正文的 WOFF2 文件是站点用字子集。新增中文文本后，可将 [Noto Sans SC](https://github.com/google/fonts/tree/main/ofl/notosanssc) 与 [Noto Serif SC](https://github.com/google/fonts/tree/main/ofl/notoserifsc) 的可变 TTF 分别保存为同一个目录下的 `NotoSansSC.ttf`、`NotoSerifSC.ttf`。在装有 FontTools 4.60.2 和 Brotli 的 Python 环境中执行 `python3 _tools/subset-fonts.py 字体目录`。检查输出中是否报告缺字，并保留随字体提供的 OFL 文本。
 
+图标使用仓库中原有的 Font Awesome Free 6.4.0。新增图标时，在完成模板同步后运行 `python3 _tools/subset-icons.py`。脚本根据三语 HTML、页面脚本和样式里的字符编码生成 [icons.css](../static/css/icons.css) 和三份改名的 WOFF2，保留[原始字体、样式和许可](../static/vendor/fontawesome/LICENSE.txt)。使用 FontTools 4.60.2 与 Brotli 1.2.0 或更新的 1.2.x 版本。提交前检查生成的字形是否覆盖新增的类名。
+
+页面插图或应用图标改动后，使用 Node 与 `sharp@0.35.6` 执行 `node _tools/images.cjs`。脚本补充固有尺寸，为选定的大图生成 [WebP 副本](../static/resources/responsive/)，同时保留原有 `src`。若替换了宽高比不同的图片，还应修改已声明的尺寸。相册原图和电路图保持原有分辨率。测试会核对副本的实际宽度、引用及元数据。
+
 新增摄影作品先在副本上处理方向及色彩空间，再导出无拍摄信息的 WebP 和缩略图。相册主图与缩略图通过 `data-thumb` 配对。检查原件、网页副本和分享图时要分开核对。仓库内的旧照片仍使用历史文件名，此次没有改写 Git 历史。
 
 首页的 11 张项目和生活封面使用同名 WebP，文件合计从 6,994,258 字节降到 521,140 字节，减少约 92.5%。原始 PNG 继续留在 `static/resources/main_page/`，供分享图渲染和旧链接使用。这个比例只统计这 11 张封面。
