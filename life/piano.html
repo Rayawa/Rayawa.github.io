@@ -13,41 +13,6 @@
   <meta name="application-name" content="Ray Chen 的个人网站">
   <meta name="theme-color" content="#090a0b">
   <meta name="color-scheme" content="dark">
-  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
-  <script>addEventListener('pagereveal', function revealRoute(event) {
-    const transition = event.viewTransition;
-    if (!transition) return;
-    const motion = matchMedia('(prefers-reduced-motion: reduce)');
-    const page = url => new URL(url).pathname.replace(/^\/(en|fr)\//, '/').replace(/\/index\.html$/, '/');
-    const to = page(location.href);
-    function skip() {
-        // Skipping before the snapshot intentionally rejects ready, not finished.
-        transition.ready.catch(error => {
-            if (error.name !== 'AbortError') throw error;
-        });
-        transition.skipTransition();
-    }
-    // A deep article link can still be positioning its sticky chapter bar.
-    // Let the browser expose the actual target and its controls immediately.
-    if (motion.matches || (location.hash && to !== '/')) {
-        skip();
-        return;
-    }
-    const activation = window.navigation?.activation;
-    if (!activation?.from?.url) return;
-    const from = page(activation.from.url);
-    const root = document.documentElement;
-    if (from === to) root.dataset.route = 'translate';
-    else if (to === '/') root.dataset.route = 'return';
-    else if (from === '/') root.dataset.route = 'enter';
-    else root.dataset.route = activation.from.index > activation.entry.index ? 'previous' : 'next';
-    const update = () => { if (motion.matches) skip(); };
-    motion.addEventListener('change', update);
-    transition.finished.then(() => {
-        motion.removeEventListener('change', update);
-        delete root.dataset.route;
-    });
-});</script>
 
   <link rel="canonical" href="https://rayawa.top/life/piano.html">
   <link rel="alternate" hreflang="zh-CN" href="https://rayawa.top/life/piano.html">
@@ -80,6 +45,10 @@
   <meta name="twitter:description" content="这里记录我自学钢琴的进度。浏览 3 首正在练习和 9 首已经掌握的曲目，查看每首作品的曲名、作者、专辑与封面。">
   <meta name="twitter:image" content="https://rayawa.top/static/resources/social/zh/piano.jpg">
   <meta name="twitter:image:alt" content="钢琴 · 自学与练习曲目 — 钢琴谱首页">
+  <link rel="image_src" href="https://rayawa.top/static/resources/social/zh/piano.jpg">
+  <meta name="thumbnail" content="https://rayawa.top/static/resources/social/zh/piano.jpg">
+  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+  <script src="/static/js/route.js" async blocking="render"></script>
 
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"CollectionPage","@id":"https://rayawa.top/life/piano.html#webpage","url":"https://rayawa.top/life/piano.html","name":"钢琴 · 自学与练习曲目 | Ray Chen","description":"这里记录我自学钢琴的进度。浏览 3 首正在练习和 9 首已经掌握的曲目，查看每首作品的曲名、作者、专辑与封面。","inLanguage":"zh-CN","isPartOf":{"@type":"WebSite","@id":"https://rayawa.top/#website","name":"Ray Chen's Website","url":"https://rayawa.top/"},"author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://rayawa.top/static/resources/social/zh/piano.jpg","width":1200,"height":630,"encodingFormat":"image/jpeg","caption":"钢琴 · 自学与练习曲目 — 钢琴谱首页"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://rayawa.top/"},{"@type":"ListItem","position":2,"name":"钢琴 · 自学与练习曲目","item":"https://rayawa.top/life/piano.html"}]},"mainEntity":{"@type":"ItemList","name":"钢琴 · 自学与练习曲目","numberOfItems":12,"itemListElement":[{"@type":"ListItem","position":1,"name":"新月的摇篮曲（其一）：伴月同眠 / Lullaby of the New Moon (I): Somnias a Luna"},{"@type":"ListItem","position":2,"name":"献向镜水的月光 / Song to the Mirrored Moon"},{"@type":"ListItem","position":3,"name":"灯月如故 / Everlasting Dawn at Night"},{"@type":"ListItem","position":4,"name":"曲终奏雅 / Tout est bien qui finit bien"},{"@type":"ListItem","position":5,"name":"極楽浄土"},{"@type":"ListItem","position":6,"name":"华散之缘 / Hanachirusato"},{"@type":"ListItem","position":7,"name":"何妄何执 / Termination of Desires"},{"@type":"ListItem","position":8,"name":"Refrain"},{"@type":"ListItem","position":9,"name":"踏山河"},{"@type":"ListItem","position":10,"name":"第五人格"},{"@type":"ListItem","position":11,"name":"Revenge (Minecraft Creeper Song) [feat. CaptainSparklez]"},{"@type":"ListItem","position":12,"name":"東京上空"}]}}
@@ -87,17 +56,50 @@
   <!-- /site-meta -->
 
   <link rel="preload" as="font" href="/static/vendor/inter/inter-latin-wght-normal.woff2" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/static/vendor/fontawesome/css/all.min.css">
+  <link rel="stylesheet" href="/static/css/icons.css">
   <link rel="stylesheet" href="/static/css/common.css">
   <link rel="stylesheet" href="/static/css/subpage.css">
   <link rel="stylesheet" href="/static/css/piano.css">
   <link rel="stylesheet" href="/static/css/portfolio.css">
 </head>
 <body class="portfolio page-piano">
-  <div id="site-navbar"></div>
-  <script src="/static/js/navbar.js"></script>
+  <!-- site-navigation -->
+  <div id="site-navbar" tabindex="-1">
+    <a class="home-skip" href="#main-content">跳到主要内容</a>
+    <nav class="navbar is-visible home-nav" id="navbar" aria-label="主导航">
+      <div class="home-nav-inner">
+        <a class="home-wordmark" href="/index.html">Ray Chen<span aria-hidden="true">.</span></a>
+        <button class="home-menu-button" id="home-menu-button" type="button" aria-label="菜单" aria-expanded="false" aria-controls="home-nav-links">
+          <span class="home-menu-icon" aria-hidden="true"></span>
+        </button>
+        <ul class="home-nav-links" id="home-nav-links">
+          <li><a href="/index.html">首页</a></li>
+          <li><a href="/index.html#about">关于我</a></li>
+          <li><a href="/index.html#projects">项目</a></li>
+          <li><a href="/index.html#gallery" class="is-active" aria-current="location">摄影与生活</a></li>
+          <li><a href="/index.html#contact" class="home-nav-contact">联系我</a></li>
+          <li class="mobile-tools" hidden>
+            <div class="fab-tools">
+              <button type="button" class="fab-btn fab-refresh"><i class="fas fa-rotate-right" aria-hidden="true"></i><span class="fab-tooltip">刷新页面</span></button>
+              <button type="button" class="fab-btn fab-top is-hidden" id="homeBackTop" inert>
+                <i class="fas fa-arrow-up" aria-hidden="true"></i><span class="fab-tooltip">返回顶部</span>
+                <svg class="fab-progress" viewBox="0 0 36 36" aria-hidden="true"><circle class="fab-progress-bar" cx="18" cy="18" r="16" pathLength="100"/></svg>
+              </button>
+            </div>
+          </li>
+        </ul>
+        <div class="home-languages" role="group" aria-label="切换语言">
+          <a href="/life/piano.html" lang="zh-CN" hreflang="zh-CN" aria-label="中文" aria-current="page">中文</a>
+          <a href="/en/life/piano.html" lang="en" hreflang="en" aria-label="EN · English">EN</a>
+          <a href="/fr/life/piano.html" lang="fr" hreflang="fr" aria-label="FR · Français">FR</a>
+        </div>
+      </div>
+    </nav>
+    <div class="home-menu-scrim" id="home-menu-overlay" aria-hidden="true"></div>
+  </div>
+  <!-- /site-navigation -->
   <div id="particles-js" aria-hidden="true"></div>
-  <main class="page">
+  <main class="page" id="main-content" tabindex="-1">
     <nav class="story-trail" aria-label="面包屑导航">
       <a href="../index.html#life"><span aria-hidden="true">←</span> 生活与兴趣</a>
     </nav>
@@ -107,14 +109,14 @@
       <h1>钢琴</h1>
       <p>音乐是时间的艺术</p>
     </div>
-      <figure class="story-visual"><img src="/static/resources/main_page/piano.webp" alt="" decoding="async"></figure>
+      <figure class="story-visual"><img src="/static/resources/main_page/piano.webp" alt="" decoding="async" width="948" height="534"></figure>
     </header>
 
     <section class="piano-section" id="practicing" data-reading-anchor>
       <div class="piano-section-label"><span class="label-practicing">练习中</span></div>
       <div class="piano-list">
         <article class="piano-card practicing">
-          <div class="piano-cover"><img src="../static/resources/piano/bytm.jpg" alt=""></div>
+          <div class="piano-cover"><img src="../static/resources/piano/bytm.jpg" alt="" width="177" height="177" decoding="async" loading="lazy"></div>
           <div class="piano-info">
             <div class="piano-title">新月的摇篮曲（其一）：伴月同眠<br>Lullaby of the New Moon (I): Somnias a Luna</div>
             <div class="piano-author">HOYO-MiX</div>
@@ -123,7 +125,7 @@
           <span class="piano-status status-practicing">练习中</span>
         </article>
         <article class="piano-card practicing">
-          <div class="piano-cover"><img src="../static/resources/piano/xxhsdyg.jpg" alt=""></div>
+          <div class="piano-cover"><img src="../static/resources/piano/xxhsdyg.jpg" alt="" width="177" height="177" decoding="async" loading="lazy" srcset="/static/resources/responsive/xxhsdyg-177.webp 177w" sizes="auto, 220px"></div>
           <div class="piano-info">
             <div class="piano-title">献向镜水的月光<br>Song to the Mirrored Moon</div>
             <div class="piano-author">真栗 / HOYO-MiX</div>
@@ -132,7 +134,7 @@
           <span class="piano-status status-practicing">练习中</span>
         </article>
         <article class="piano-card practicing">
-          <div class="piano-cover"><img src="../static/resources/piano/dyrg.jpg" alt=""></div>
+          <div class="piano-cover"><img src="../static/resources/piano/dyrg.jpg" alt="" width="177" height="177" decoding="async" loading="lazy" srcset="/static/resources/responsive/dyrg-177.webp 177w" sizes="auto, 220px"></div>
           <div class="piano-info">
             <div class="piano-title">灯月如故<br>Everlasting Dawn at Night</div>
             <div class="piano-author">HOYO-MiX</div>
@@ -148,7 +150,7 @@
 
       <div class="piano-list">
         <article class="piano-card mastered">
-          <div class="piano-cover"><img src="../static/resources/piano/tout.jpg" alt=""></div>
+          <div class="piano-cover"><img src="../static/resources/piano/tout.jpg" alt="" width="177" height="177" decoding="async" loading="lazy"></div>
           <div class="piano-info">
             <div class="piano-title">曲终奏雅<br>Tout est bien qui finit bien</div>
             <div class="piano-author">HOYO-MiX</div>
@@ -157,7 +159,7 @@
           <span class="piano-status status-mastered">已习得</span>
         </article>
         <article class="piano-card mastered">
-          <div class="piano-cover"><img src="../static/resources/piano/jljt.jpg" alt=""></div>
+          <div class="piano-cover"><img src="../static/resources/piano/jljt.jpg" alt="" width="177" height="177" decoding="async" loading="lazy"></div>
           <div class="piano-info">
             <div class="piano-title">極楽浄土</div>
             <div class="piano-author">GARNiDELiA</div>
@@ -166,7 +168,7 @@
           <span class="piano-status status-mastered">已习得</span>
         </article>
         <article class="piano-card mastered">
-          <div class="piano-cover"><img src="../static/resources/piano/nymph.jpg" alt=""></div>
+          <div class="piano-cover"><img src="../static/resources/piano/nymph.jpg" alt="" width="1920" height="1080" decoding="async" loading="lazy" srcset="/static/resources/responsive/nymph-512.webp 512w" sizes="auto, 220px"></div>
           <div class="piano-info">
             <div class="piano-title">华散之缘<br>Hanachirusato</div>
             <div class="piano-author">陈致逸 / HOYO-MiX</div>
@@ -175,7 +177,7 @@
           <span class="piano-status status-mastered">已习得</span>
         </article>
         <article class="piano-card mastered">
-          <div class="piano-cover"><img src="../static/resources/piano/hwhz.jpg" alt=""></div>
+          <div class="piano-cover"><img src="../static/resources/piano/hwhz.jpg" alt="" width="177" height="177" decoding="async" loading="lazy" srcset="/static/resources/responsive/hwhz-177.webp 177w" sizes="auto, 220px"></div>
           <div class="piano-info">
             <div class="piano-title">何妄何执<br>Termination of Desires</div>
             <div class="piano-author">HOYO-MiX</div>
@@ -184,7 +186,7 @@
           <span class="piano-status status-mastered">已习得</span>
         </article>
         <article class="piano-card mastered">
-          <div class="piano-cover"><img src="../static/resources/piano/refain.jpg" alt=""></div>
+          <div class="piano-cover"><img src="../static/resources/piano/refain.jpg" alt="" width="177" height="177" decoding="async" loading="lazy"></div>
           <div class="piano-info">
             <div class="piano-title">Refrain</div>
             <div class="piano-author">Anan Ryoko</div>
@@ -193,7 +195,7 @@
           <span class="piano-status status-mastered">已习得</span>
         </article>
         <article class="piano-card mastered">
-          <div class="piano-cover"><img src="../static/resources/piano/tsh.jpg" alt=""></div>
+          <div class="piano-cover"><img src="../static/resources/piano/tsh.jpg" alt="" width="177" height="177" decoding="async" loading="lazy"></div>
           <div class="piano-info">
             <div class="piano-title">踏山河</div>
             <div class="piano-author">七叔-叶泽浩</div>
@@ -202,7 +204,7 @@
           <span class="piano-status status-mastered">已习得</span>
         </article>
         <article class="piano-card mastered">
-          <div class="piano-cover"><img src="../static/resources/piano/dwrg.jpg" alt=""></div>
+          <div class="piano-cover"><img src="../static/resources/piano/dwrg.jpg" alt="" width="252" height="252" decoding="async" loading="lazy"></div>
           <div class="piano-info">
             <div class="piano-title">第五人格</div>
             <div class="piano-author">阿灰</div>
@@ -211,7 +213,7 @@
           <span class="piano-status status-mastered">已习得</span>
         </article>
         <article class="piano-card mastered">
-          <div class="piano-cover"><img src="../static/resources/piano/revenge.jpeg" alt=""></div>
+          <div class="piano-cover"><img src="../static/resources/piano/revenge.jpeg" alt="" width="177" height="177" decoding="async" loading="lazy"></div>
           <div class="piano-info">
             <div class="piano-title">Revenge (Minecraft Creeper Song) [feat. CaptainSparklez]</div>
             <div class="piano-author">Tryhardninja</div>
@@ -219,7 +221,7 @@
           <span class="piano-status status-mastered">已习得</span>
         </article>
         <article class="piano-card mastered">
-          <div class="piano-cover"><img src="../static/resources/piano/djsk.jpg" alt=""></div>
+          <div class="piano-cover"><img src="../static/resources/piano/djsk.jpg" alt="" width="177" height="177" decoding="async" loading="lazy"></div>
           <div class="piano-info">
             <div class="piano-title">東京上空</div>
             <div class="piano-author">RADWIMPS</div>
@@ -234,8 +236,59 @@
       <a href="books.html">书单 →</a>
     </nav>
   </main>
-  <div id="site-footer"></div>
-<script src="/static/js/footer.js"></script>
+  <!-- site-directory -->
+  <footer class="footer" id="site-footer">
+    <div class="container">
+      <div class="footer-content">
+        <div>
+          <a href="/index.html" class="footer-logo">Ray Chen</a>
+          <p class="footer-description">Ray汐 · 清霁Ray · Rayawa</p>
+          <div class="footer-social">
+            <a href="https://github.com/Rayawa" target="_blank" rel="noopener" class="footer-social-link" aria-label="GitHub" title="GitHub"><i class="fab fa-github" aria-hidden="true"></i></a>
+            <a href="https://space.bilibili.com/3546835039815692" target="_blank" rel="noopener" class="footer-social-link" aria-label="Bilibili (Rayawa)" title="Bilibili (Rayawa)"><i class="fab fa-bilibili" aria-hidden="true"></i></a>
+            <a href="https://space.bilibili.com/524181098" target="_blank" rel="noopener" class="footer-social-link" aria-label="Bilibili (Ray汐)" title="Bilibili (Ray汐)"><i class="fab fa-bilibili" aria-hidden="true"></i></a>
+            <a href="https://www.xiaohongshu.com/user/profile/67468e02000000001d02f990" target="_blank" rel="noopener" class="footer-social-link" aria-label="Xiaohongshu" title="Xiaohongshu"><i class="fas fa-camera" aria-hidden="true"></i></a>
+          </div>
+        </div>
+        <div>
+          <h2 class="footer-heading">项目</h2>
+          <ul class="footer-links">
+            <li><a href="/projects/Dashboard.html">华为应用市场看板</a></li>
+            <li><a href="/projects/AstraPlusCar.html">AstraPlus智能小车</a></li>
+            <li><a href="/projects/WeakSignal.html">光杠杆微弱电信号测量</a></li>
+            <li><a href="/projects/ElvaCos.html">绮秀 ElvaCos</a></li>
+            <li><a href="/projects/QiZhi01.html">QiZhi01</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2 class="footer-heading">生活</h2>
+          <ul class="footer-links">
+            <li><a href="/index.html#gallery">摄影与生活</a></li>
+            <li><a href="/life/piano.html">钢琴</a></li>
+            <li><a href="/life/books.html">书单</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-actions">
+        <a href="/thanks.html">致谢</a>
+        <div class="home-footer-langs" role="group" aria-label="切换语言">
+          <a href="/life/piano.html" lang="zh-CN" hreflang="zh-CN" aria-label="中文" aria-current="page">中文</a>
+          <a href="/en/life/piano.html" lang="en" hreflang="en" aria-label="EN · English">EN</a>
+          <a href="/fr/life/piano.html" lang="fr" hreflang="fr" aria-label="FR · Français">FR</a>
+        </div>
+        <button class="footer-share" type="button" hidden data-share="分享本页" data-copy="复制链接" data-copied="链接已复制" data-manual="请选择并复制下方链接">
+          <i class="fas fa-link" aria-hidden="true"></i> <span>复制链接</span>
+        </button>
+        <a href="#site-navbar" class="footer-top">返回顶部 <span aria-hidden="true">↑</span></a>
+      </div>
+      <div class="share-result" role="status"></div>
+      <div class="copyright">
+        <p>© 2026 Ray Chen. All Rights Reserved.</p>
+        <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener" class="icp-link">京ICP备2025153453号</a>
+      </div>
+    </div>
+  </footer>
+  <!-- /site-directory -->
   <script src="/static/vendor/particles.js/particles.min.js"></script>
 <script src="/static/js/common.js?v=20261226"></script>
 </body>

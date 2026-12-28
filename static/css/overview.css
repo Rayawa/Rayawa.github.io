@@ -1,0 +1,382 @@
+/* The portrait, profile and figures share one spread. Min-height lets larger
+   type and narrow screens extend the document without a nested scroller. */
+#overview {
+    --overview-gap: clamp(.875rem, 5vh - 1.3rem, 2.5rem);
+    scroll-margin-top: calc(0px - var(--home-nav-height));
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding-block: var(--home-nav-height) 0;
+    display: grid;
+    background: rgb(9 10 11 / .77);
+}
+
+/* The English and French bios run to a few more lines. */
+#overview:where(:lang(en), :lang(fr)) {
+    --overview-gap: clamp(.6rem, 5vh - 1.6rem, 2.5rem);
+}
+
+.home-overview .home-block-stage {
+    min-width: 0;
+    display: grid;
+    grid-template-rows: 1fr auto;
+    align-items: center;
+    padding-top: var(--overview-gap);
+}
+
+#overview .home-scroll-cue {
+    position: static;
+    transform: none;
+    justify-self: center;
+    padding-block: calc(var(--overview-gap) * .5) max(.75rem, env(safe-area-inset-bottom));
+}
+.home-overview .scroll-cue-track { height: var(--overview-gap); }
+
+.home-overview-top {
+    display: grid;
+    grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(1.5rem, 4vw, 4.5rem);
+}
+.home-overview-top > * { min-width: 0; }
+.home-overview .home-kicker { display: flex; }
+.home-overview-title {
+    margin-block: .12em .15em;
+    font-size: clamp(2.4rem, min(5.15vw, 8.2vh), 4.875rem);
+    font-weight: 700;
+    line-height: 1.12;
+    letter-spacing: -.055em;
+}
+.home-overview:lang(zh) .home-overview-title {
+    font-family: var(--font-headline);
+    font-weight: 600;
+    line-height: 1.26;
+    letter-spacing: -.012em;
+}
+.home-overview-title span, .home-metric-num {
+    font: italic 400 1.16em/.9 var(--display-serif);
+    color: var(--home-sky);
+    letter-spacing: -.055em;
+}
+.home-overview-title span { display: inline-block; }
+.home-overview-tagline {
+    color: var(--home-accent);
+    font-size: clamp(.95rem, min(1.18vw, 1.95vh), 1.15rem);
+    line-height: 1.55;
+}
+/* Keep the two pairs of interests together on each line. */
+.home-overview-tagline:lang(en) { max-width: 24em; }
+.home-overview-tagline:lang(fr) { max-width: 26em; }
+.profile-intro {
+    margin-top: calc(var(--overview-gap) * .65);
+    font-size: clamp(.95rem, min(1.2vw, 1.96vh), 1.18rem);
+    line-height: 1.75;
+    text-wrap: pretty;
+}
+.home-overview:lang(zh) :is(.profile-intro, .profile-step-body) {
+    text-autospace: ideograph-alpha ideograph-numeric;
+}
+.home-overview:lang(zh) .profile-intro { max-width: 35em; }
+.home-overview:lang(zh) .profile-step-body { text-wrap: balance; }
+.profile-phrase { display: block; }
+.profile-read {
+    display: inline-block;
+    margin-top: calc(var(--overview-gap) * .35);
+    padding-block: .45rem;
+    font-size: .9rem;
+    font-weight: 500;
+    color: var(--home-accent);
+}
+.profile-read time { font: .85em var(--label-mono); }
+.profile-read span { display: inline-block; margin-left: .6rem; }
+@media (prefers-reduced-motion: no-preference) {
+    .profile-read span { transition: transform .24s var(--ease-out); }
+    .profile-read:is(:hover, :focus-visible) span { transform: translate(3px, 3px); }
+}
+.home-overview-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem clamp(.9rem, 2.2vw, 2rem);
+    margin-top: calc(var(--overview-gap) * .75);
+}
+
+/* The cave and the climbers stay behind the name and avatar as the copy grows. */
+.home-portrait {
+    width: 100%;
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    align-items: center;
+    align-content: end;
+    flex-wrap: wrap;
+    gap: clamp(.95rem, 2vw, 2.25rem);
+    min-height: clamp(13.5rem, min(33vw, 43vh), 30rem);
+    padding: clamp(1.2rem, min(2.4vw, 3.5vh), 2.5rem);
+}
+.home-portrait-landscape, .home-portrait::after {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -2;
+}
+.home-portrait-landscape {
+    object-fit: cover;
+    object-position: center 46%;
+    mask-image:
+        linear-gradient(transparent, #000 14% 84%, transparent),
+        linear-gradient(90deg, transparent, #000 12% 88%, transparent);
+    mask-composite: intersect;
+}
+.home-portrait::after {
+    content: "";
+    z-index: -1;
+    background:
+        linear-gradient(transparent 49%, rgb(9 10 11 / .96)),
+        radial-gradient(ellipse 70% 64% at 50% 48%, transparent 51%, var(--home-black) 99%);
+}
+.home-portrait-circle-wrap {
+    position: relative;
+    flex: none;
+    width: clamp(4.5rem, min(7.2vw, 11.5vh), 7rem);
+}
+.home-portrait-frame img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 50%;
+    border: 2px solid rgb(255 255 255 / .8);
+}
+.home-star-badge {
+    position: absolute;
+    right: -8px;
+    top: -6px;
+    display: grid;
+    justify-items: center;
+    color: var(--home-accent);
+}
+.home-star-link {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 50%;
+    background: var(--home-black);
+    transition: background-color .24s, color .24s;
+}
+.home-star-link:is(:hover, :focus-visible) {
+    color: var(--home-black);
+    background: var(--home-accent);
+}
+.home-star-tooltip {
+    position: absolute;
+    bottom: calc(100% + .4rem);
+    padding: .3rem .75rem;
+    border-radius: 2rem;
+    background: var(--home-black);
+    color: var(--home-white);
+    font-size: .8rem;
+    width: max-content;
+    max-width: 55vw;
+    overflow-wrap: anywhere;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity .2s;
+}
+.home-star-badge:is(:hover, :focus-within) .home-star-tooltip { opacity: 1; }
+.home-portrait-meta { flex: 1 1 9rem; min-width: 0; text-shadow: 0 1px .45rem #000; }
+.home-portrait-aliases { font-size: clamp(.9rem, 1.35vw, 1.2rem); font-weight: 600; }
+.home-portrait-quote {
+    font: italic clamp(.84rem, 1.2vw, 1.15rem)/1.45 var(--display-serif);
+    text-wrap: balance;
+}
+
+/* All four interests stay visible, followed by the site totals. */
+.profile-steps {
+    display: grid;
+    grid-template-columns: 1.06fr .94fr 1fr 1.13fr;
+    gap: clamp(.9rem, 1.45vw, 1.7rem);
+    margin-top: var(--overview-gap);
+    padding-top: calc(var(--overview-gap) * .8);
+    border-top: 1px solid var(--home-line);
+}
+.profile-step {
+    min-width: 0;
+    padding-left: clamp(.6rem, .9vw, 1rem);
+    border-left: 1px solid var(--home-line);
+    transition: border-color .25s ease;
+}
+.profile-step:is(:hover, :focus-within) { border-left-color: var(--home-accent); }
+.profile-step-head { display: flex; align-items: baseline; gap: .5rem; }
+.profile-step-num {
+    font: italic 1.3rem/1 var(--display-serif);
+    letter-spacing: -.04em;
+    color: var(--home-accent);
+}
+.profile-step-title { font-size: 1.04rem; font-weight: 600; line-height: 1.3; }
+.profile-en {
+    margin-left: auto;
+    font: 500 .68rem/1 var(--label-mono);
+    letter-spacing: .14em;
+    color: var(--home-muted);
+}
+.profile-step-body {
+    margin-top: .4rem;
+    color: var(--home-ink-body);
+    font-size: clamp(.875rem, min(1.02vw, 1.68vh), .99rem);
+    line-height: 1.62;
+    text-wrap: pretty;
+}
+.profile-step-body .home-identity-jump {
+    margin-left: .35rem;
+    font-size: .96em;
+    padding-block: .1rem;
+    gap: .55rem;
+}
+.home-metrics-strip {
+    display: grid;
+    grid-template-columns: 1fr 1.05fr .9fr;
+    gap: min(2.8vw, 3rem);
+    margin-top: var(--overview-gap);
+    border-block: 1px solid var(--home-line);
+}
+.home-metric {
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: clamp(.7rem, 1.7vw, 1.7rem);
+    padding-block: calc(var(--overview-gap) * .6);
+}
+.home-metric-num {
+    flex: none;
+    font-size: clamp(2.25rem, min(4.1vw, 6.5vh), 4.35rem);
+    line-height: 1;
+}
+.home-metric-plus { font-size: .6em; vertical-align: super; }
+.home-metric-label {
+    color: var(--home-ink-body);
+    font-size: clamp(.84rem, .96vw, .94rem);
+    line-height: 1.55;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+}
+
+@media (min-width: 741px) and (max-height: 820px) {
+    .home-overview-title { font-size: clamp(2.3rem, min(4.85vw, 7.6vh), 3.95rem); }
+    .home-overview-tagline { line-height: 1.45; }
+    .profile-intro { line-height: 1.6; }
+    .home-overview:lang(zh) .profile-intro { font-size: 1rem; line-height: 1.7; }
+    .home-overview:lang(zh) .profile-step-body { font-size: .9rem; line-height: 1.55; }
+    .profile-read { padding-block: .28rem; }
+    .home-overview-actions .home-editorial-pill { padding-block: .7rem; }
+    .profile-step-body { margin-top: .3rem; line-height: 1.5; }
+    .home-metric-num { font-size: clamp(2.15rem, 5.3vh, 2.8rem); }
+}
+
+@media (min-width: 960px) and (max-width: 1239px) {
+    .home-overview-top { grid-template-columns: minmax(0, 1.32fr) minmax(0, 1fr); gap: 3vw; }
+    .profile-step-body { font-size: .85rem; }
+    .home-metrics-strip { gap: 1.7vw; }
+    .home-metric { gap: .7rem; }
+}
+
+/* On a short screen, keep the link and both actions in reading order on
+   the same line. At larger text sizes they can wrap onto a second line. */
+@media (min-width: 960px) and (max-height: 700px),
+       (min-width: 960px) and (max-width: 1239px) and (max-height: 760px) {
+    #overview { --overview-gap: clamp(.55rem, 3vh - .6rem, .9rem); }
+    .home-overview-top {
+        grid-template-columns: minmax(min(62%, 35rem), 1.18fr) minmax(0, 1fr);
+        gap: 2.75vw;
+    }
+    .home-overview-intro {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        column-gap: .85rem;
+    }
+    .home-overview-intro > :is(p, h2) { flex-basis: 100%; }
+    @media (min-height: 640px) {
+        .home-overview-intro:lang(zh) { display: block; }
+    }
+    .home-overview-actions, .profile-read { margin-top: .55rem; }
+    .home-overview-actions { gap: .7rem; }
+    .home-overview-actions > a, .profile-read { font-size: .875rem; gap: .45rem; }
+    .profile-read span { margin-left: .2rem; }
+    .home-overview-actions .home-editorial-pill { padding: .65rem .85rem; }
+    .home-portrait { min-height: clamp(13.5rem, 39vh, 19rem); padding: 1rem; }
+    .profile-step-body { line-height: 1.45; }
+    #overview .home-scroll-cue { padding-block: .25rem; }
+}
+@media (min-width: 960px) and (max-height: 685px) {
+    .home-overview-title {
+        font-size: clamp(2.2rem, 13vh - 2.35rem, 3.2rem);
+        margin-block: .08em .1em;
+    }
+    .home-overview-tagline { font-size: .9rem; }
+    .profile-intro { font-size: .91rem; line-height: 1.44; }
+    .home-overview-actions, .profile-read { margin-top: .4rem; }
+    .home-overview-actions .home-editorial-pill { padding-block: .55rem; }
+    .profile-step-title { font-size: .97rem; }
+    .profile-step-num { font-size: 1.16rem; }
+    .profile-step-body { font-size: .83rem; line-height: 1.4; margin-top: .25rem; }
+    .home-metric { padding-block: .25rem; }
+    .home-metric-label { font-size: .82rem; line-height: 1.45; }
+    .home-metric-num { font-size: 2.1rem; }
+}
+@media (min-width: 960px) and (max-height: 620px) {
+    .home-overview .scroll-cue-track { display: none; }
+}
+@media (min-width: 741px) and (max-width: 959px) {
+    #overview { --overview-gap: clamp(1rem, 5vh - 2.2rem, 1.75rem); }
+    .home-portrait { min-height: clamp(15rem, 39vw, 24rem); }
+    .home-overview-tagline { font-size: clamp(.875rem, 1.86vw, .95rem); }
+}
+@media (max-width: 959px) {
+    .home-overview-top { gap: 1.35rem; }
+    .home-portrait { padding: 1.1rem; }
+    .profile-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.35rem; }
+    .home-metric { flex-direction: column; align-items: start; gap: .45rem; }
+}
+@media (max-width: 740px) {
+    #overview { --overview-gap: 1.65rem; }
+    .home-overview-top { grid-template-columns: minmax(0, 1fr); gap: 1.1rem; }
+    .home-overview-title { font-size: clamp(1.9rem, 9.7vw, 4rem); }
+    .profile-intro { font-size: 1rem; }
+    .home-overview-actions { gap: .5rem 1.2rem; }
+    .home-overview-actions .home-editorial-pill { padding-inline: 1.15rem; }
+    .home-portrait { min-height: max(15.5rem, 60vw); }
+    .home-star-badge { right: -10px; top: -11px; }
+    .home-star-link { width: 2.2rem; height: 2.2rem; }
+    .home-portrait-aliases { font-size: clamp(.78rem, 3.65vw, 1rem); }
+    .profile-step-body { font-size: .92rem; }
+}
+@media (max-width: 620px) {
+    .profile-steps, .home-metrics-strip { grid-template-columns: minmax(0, 1fr); }
+    .home-metrics-strip { gap: 0; padding-block: .75rem; }
+    .home-metric {
+        flex-direction: row;
+        align-items: center;
+        gap: .9rem;
+        padding-block: .6rem;
+    }
+    .home-metric-num { width: 4.3rem; font-size: 2.25rem; }
+    .home-metric-label { font-size: .88rem; text-wrap: pretty; }
+}
+@media (max-width: 470px), (min-width: 741px) and (max-width: 959px) {
+    .home-overview-tagline .tagline-divider { display: none; }
+    .home-overview-tagline span:last-child { display: block; }
+}
+@media (max-width: 430px) {
+    .home-overview-tagline { font-size: clamp(.875rem, 3.55vw, .95rem); }
+    .home-overview-actions { gap: .5rem .8rem; }
+    .home-overview-actions a { gap: .5rem; font-size: .875rem; }
+    .home-overview-actions .home-editorial-pill { padding: .78rem .9rem; }
+    .home-portrait-quote { font-size: .82rem; }
+}
+@media (max-width: 740px) and (max-height: 680px) {
+    #overview { --overview-gap: 1.05rem; }
+    .home-overview-tagline { text-wrap: pretty; }
+    .profile-intro { line-height: 1.62; }
+    .profile-read { padding-block: .3rem; }
+}

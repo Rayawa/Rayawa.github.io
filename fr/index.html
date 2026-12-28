@@ -13,41 +13,6 @@
   <meta name="application-name" content="Portfolio de Ray Chen">
   <meta name="theme-color" content="#090a0b">
   <meta name="color-scheme" content="dark">
-  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
-  <script>addEventListener('pagereveal', function revealRoute(event) {
-    const transition = event.viewTransition;
-    if (!transition) return;
-    const motion = matchMedia('(prefers-reduced-motion: reduce)');
-    const page = url => new URL(url).pathname.replace(/^\/(en|fr)\//, '/').replace(/\/index\.html$/, '/');
-    const to = page(location.href);
-    function skip() {
-        // Skipping before the snapshot intentionally rejects ready, not finished.
-        transition.ready.catch(error => {
-            if (error.name !== 'AbortError') throw error;
-        });
-        transition.skipTransition();
-    }
-    // A deep article link can still be positioning its sticky chapter bar.
-    // Let the browser expose the actual target and its controls immediately.
-    if (motion.matches || (location.hash && to !== '/')) {
-        skip();
-        return;
-    }
-    const activation = window.navigation?.activation;
-    if (!activation?.from?.url) return;
-    const from = page(activation.from.url);
-    const root = document.documentElement;
-    if (from === to) root.dataset.route = 'translate';
-    else if (to === '/') root.dataset.route = 'return';
-    else if (from === '/') root.dataset.route = 'enter';
-    else root.dataset.route = activation.from.index > activation.entry.index ? 'previous' : 'next';
-    const update = () => { if (motion.matches) skip(); };
-    motion.addEventListener('change', update);
-    transition.finished.then(() => {
-        motion.removeEventListener('change', update);
-        delete root.dataset.route;
-    });
-});</script>
 
   <link rel="canonical" href="https://rayawa.top/fr/">
   <link rel="describedby" href="/llms.txt">
@@ -81,87 +46,82 @@
   <meta name="twitter:description" content="Je suis Ray Chen, étudiant en informatique à l’Université de technologie de Chine du Nord. Je présente mes applications HarmonyOS, mes robots et mes photos aériennes.">
   <meta name="twitter:image" content="https://rayawa.top/static/resources/social/fr/index.jpg">
   <meta name="twitter:image:alt" content="Ray Chen · Everything is possible by code. — Vue aérienne de la marina et de la mer bleue">
+  <link rel="image_src" href="https://rayawa.top/static/resources/social/fr/index.jpg">
+  <meta name="thumbnail" content="https://rayawa.top/static/resources/social/fr/index.jpg">
+  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+  <script src="/static/js/route.js" async blocking="render"></script>
 
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"ProfilePage","@id":"https://rayawa.top/fr/#webpage","url":"https://rayawa.top/fr/","name":"Ray Chen · IA sur Ascend, HarmonyOS et photographie","description":"Je suis Ray Chen, étudiant en informatique à l’Université de technologie de Chine du Nord. Je présente mes applications HarmonyOS, mes robots et mes photos aériennes.","inLanguage":"fr","isPartOf":{"@type":"WebSite","@id":"https://rayawa.top/#website","name":"Ray Chen's Website","url":"https://rayawa.top/"},"author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://rayawa.top/static/resources/social/fr/index.jpg","width":1200,"height":630,"encodingFormat":"image/jpeg","caption":"Ray Chen · Everything is possible by code. — Vue aérienne de la marina et de la mer bleue"},"mainEntity":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/","alternateName":["Rayawa","Ray汐","清霁Ray"],"image":"https://rayawa.top/ray.jpg","sameAs":["https://github.com/Rayawa","https://space.bilibili.com/3546835039815692","https://www.xiaohongshu.com/user/profile/67468e02000000001d02f990"]}}
+  {"@context":"https://schema.org","@type":"ProfilePage","@id":"https://rayawa.top/fr/#webpage","url":"https://rayawa.top/fr/","name":"Ray Chen · IA sur Ascend, HarmonyOS et photographie","description":"Je suis Ray Chen, étudiant en informatique à l’Université de technologie de Chine du Nord. Je présente mes applications HarmonyOS, mes robots et mes photos aériennes.","inLanguage":"fr","isPartOf":{"@type":"WebSite","@id":"https://rayawa.top/#website","name":"Ray Chen's Website","url":"https://rayawa.top/"},"author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://rayawa.top/static/resources/social/fr/index.jpg","width":1200,"height":630,"encodingFormat":"image/jpeg","caption":"Ray Chen · Everything is possible by code. — Vue aérienne de la marina et de la mer bleue"},"mentions":{"@type":"ItemList","name":"Projets","numberOfItems":25,"itemListElement":[{"@type":"ListItem","position":1,"name":"Dashboard · Marché des applications","url":"https://rayawa.top/fr/projects/Dashboard.html"},{"@type":"ListItem","position":2,"name":"AstraPlusCar · Voiture intelligente","url":"https://rayawa.top/fr/projects/AstraPlusCar.html"},{"@type":"ListItem","position":3,"name":"Mesure de Signaux Faibles par Amplification à Levier Optique","url":"https://rayawa.top/fr/projects/WeakSignal.html"},{"@type":"ListItem","position":4,"name":"ElvaCos · Organisation cosplay","url":"https://rayawa.top/fr/projects/ElvaCos.html"},{"@type":"ListItem","position":5,"name":"Qizhi01 · Ascend AI Full-Stack","url":"https://rayawa.top/fr/projects/QiZhi01.html"},{"@type":"ListItem","position":6,"name":"SmartShed — Serre Intelligente","url":"https://rayawa.top/fr/projects/SmartShed.html"},{"@type":"ListItem","position":7,"name":"Shiji · Loci","url":"https://rayawa.top/fr/projects/Loci.html"},{"@type":"ListItem","position":8,"name":"Projets de biologie","url":"https://rayawa.top/fr/projects/Biology.html"},{"@type":"ListItem","position":9,"name":"Sweet Potato Mod","url":"https://rayawa.top/fr/projects/SPM.html"},{"@type":"ListItem","position":10,"name":"ComplexSweeper · Démineur complexe","url":"https://rayawa.top/fr/projects/ComplexSweeper.html"},{"@type":"ListItem","position":11,"name":"Difficult Rocket (Collaboration)","url":"https://dr.shenjack.top/"},{"@type":"ListItem","position":12,"name":"Détection Pierre-Papier-Ciseaux","url":"https://rayawa.top/fr/projects/RockPaperScissors.html"},{"@type":"ListItem","position":13,"name":"TextVideoGen","url":"https://rayawa.top/fr/projects/TextVideoGen.html"},{"@type":"ListItem","position":14,"name":"Plateforme de surveillance IA","url":"https://rayawa.top/fr/projects/YoloSecurityPlatform.html"},{"@type":"ListItem","position":15,"name":"Travaux universitaires","url":"https://rayawa.top/fr/projects/SchoolPapers.html"},{"@type":"ListItem","position":16,"name":"OpenHarmony Hi3861","url":"https://rayawa.top/fr/projects/Hi3861.html"},{"@type":"ListItem","position":17,"name":"Reconnaissance de chats et de chiens avec MindSpore","url":"https://rayawa.top/fr/projects/PetSnap.html"},{"@type":"ListItem","position":18,"name":"« Shou Yi Hong Qun Fang Kai Ye Yan »"},{"@type":"ListItem","position":19,"name":"Album de Fin d'Études"},{"@type":"ListItem","position":20,"name":"Anniversaire WHN"},{"@type":"ListItem","position":21,"name":"Système de gestion de location de voitures par liste chaînée","url":"https://rayawa.top/fr/projects/CarRent.html"},{"@type":"ListItem","position":22,"name":"Simulateur de système de communication numérique en C#","url":"https://rayawa.top/fr/projects/CommChain.html"},{"@type":"ListItem","position":23,"name":"Consultation des résultats d’admission","url":"https://rayawa.top/fr/projects/GaokaoQuery.html"},{"@type":"ListItem","position":24,"name":"Identity V, Start !","url":"https://rayawa.top/fr/projects/idv.html"},{"@type":"ListItem","position":25,"name":"Test de compatibilité XXH","url":"https://rayawa.top/fr/projects/xxh.html"}]},"mainEntity":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/","alternateName":["Rayawa","Ray汐","清霁Ray"],"image":"https://rayawa.top/ray.jpg","sameAs":["https://github.com/Rayawa","https://space.bilibili.com/3546835039815692","https://www.xiaohongshu.com/user/profile/67468e02000000001d02f990"]}}
   </script>
   <!-- /site-meta -->
 
   <link rel="preload" as="font" href="../static/vendor/inter/inter-latin-wght-normal.woff2" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../static/vendor/fontawesome/css/all.min.css">
+  <link rel="stylesheet" href="../static/css/icons.css">
   <link rel="stylesheet" href="../static/css/common.css">
   <link rel="stylesheet" href="../static/css/home.css">
+  <link rel="stylesheet" href="../static/css/overview.css">
   <link rel="stylesheet" href="../static/css/work.css">
-  <link rel="prefetch" href="projects/QiZhi01.html">
-  <link rel="prefetch" href="projects/Biology.html">
-  <link rel="prefetch" href="projects/Dashboard.html">
-  <link rel="prefetch" href="projects/SPM.html">
-  <noscript><style>.loading-screen { display: none !important; }</style></noscript>
 </head>
 
 <body class="is-homepage ray-home">
-  <!-- Opening Preloader -->
-  <div id="loadingScreen" class="loading-screen" role="status" aria-live="polite" aria-label="Chargement">
-    <div class="loading-content">
-      <div class="loading-brand">
-        <span class="loading-logo" id="loadingLogo"></span><span class="loading-cursor" aria-hidden="true"></span>
-      </div>
-      <div class="loading-bar-wrap" aria-hidden="true">
-        <div class="loading-bar" id="loadingBar"></div>
-      </div>
-      <div class="loading-counter">
-        <span class="loading-percent" id="loadingPercent">0</span><span class="loading-pct-sign">%</span>
-      </div>
-      <p class="loading-hint" lang="en">Loading...</p>
-    </div>
-  </div>
-
   <div id="particles-js" aria-hidden="true"></div>
-  <a class="home-skip" href="#main-content">Aller au contenu</a>
-
-  <nav class="navbar is-visible home-nav" id="navbar" aria-label="Navigation principale">
-    <div class="home-nav-inner">
-      <a class="home-wordmark" href="#home">RayChen<span aria-hidden="true">.</span></a>
-      <button class="home-menu-button" id="home-menu-button" type="button" aria-label="Menu" aria-expanded="false" aria-controls="home-nav-links">
-        <span class="home-menu-icon" aria-hidden="true"></span>
-      </button>
-      <ul class="home-nav-links" id="home-nav-links">
-        <li><a href="#about">À propos de moi</a></li>
-        <li><a href="#projects">Projets</a></li>
-        <li><a href="#gallery">Galerie et vie</a></li>
-        <li><a class="home-nav-contact" href="#contact" lang="en">Let’s Talk</a></li>
-      </ul>
-      <div class="home-languages" role="group" aria-label="Langue">
-        <a href="../index.html" hreflang="zh-CN">中文</a>
-        <a href="../en/index.html" lang="en" hreflang="en" aria-label="EN · English">EN</a>
-        <a href="index.html" lang="fr" hreflang="fr" aria-label="FR · Français" aria-current="page">FR</a>
+  <!-- site-navigation -->
+  <div id="site-navbar" tabindex="-1">
+    <a class="home-skip" href="#main-content">Aller au contenu</a>
+    <nav class="navbar is-visible home-nav" id="navbar" aria-label="Navigation principale">
+      <div class="home-nav-inner">
+        <a class="home-wordmark" href="#home">Ray Chen<span aria-hidden="true">.</span></a>
+        <button class="home-menu-button" id="home-menu-button" type="button" aria-label="Menu" aria-expanded="false" aria-controls="home-nav-links">
+          <span class="home-menu-icon" aria-hidden="true"></span>
+        </button>
+        <ul class="home-nav-links" id="home-nav-links">
+          <li><a href="#about">À propos de moi</a></li>
+          <li><a href="#projects">Projets</a></li>
+          <li><a href="#gallery">Galerie et vie</a></li>
+          <li><a href="#contact" class="home-nav-contact">Me contacter</a></li>
+          <li class="mobile-tools" hidden>
+            <div class="fab-tools">
+              <button type="button" class="fab-btn fab-top is-hidden" id="homeBackTop" inert>
+                <i class="fas fa-arrow-up" aria-hidden="true"></i><span class="fab-tooltip">Retour en haut</span>
+                <svg class="fab-progress" viewBox="0 0 36 36" aria-hidden="true"><circle class="fab-progress-bar" cx="18" cy="18" r="16" pathLength="100"/></svg>
+              </button>
+            </div>
+          </li>
+        </ul>
+        <div class="home-languages" role="group" aria-label="Langue">
+          <a href="/index.html" lang="zh-CN" hreflang="zh-CN" aria-label="中文">中文</a>
+          <a href="/en/index.html" lang="en" hreflang="en" aria-label="EN · English">EN</a>
+          <a href="/fr/index.html" lang="fr" hreflang="fr" aria-label="FR · Français" aria-current="page">FR</a>
+        </div>
       </div>
-    </div>
-  </nav>
-  <div class="home-menu-scrim" id="home-menu-overlay" aria-hidden="true"></div>
+    </nav>
+    <div class="home-menu-scrim" id="home-menu-overlay" aria-hidden="true"></div>
+  </div>
+  <!-- /site-navigation -->
 
   <main id="main-content" tabindex="-1">
     <!-- Page 1: Hero Welcome -->
-    <section class="home-page home-welcome" id="home" aria-labelledby="welcome-title" data-home-scroll data-snap-stage="hero" data-snap-next="#overview">
-      <div class="home-welcome-stage" data-home-stage>
+    <section class="home-page home-welcome" id="home" aria-labelledby="welcome-title">
+      <div class="home-welcome-stage">
         <div class="home-welcome-media">
           <img class="home-welcome-image" src="../static/resources/home/harbor-aerial.webp" alt="" width="1920" height="1081" fetchpriority="high" decoding="async">
         </div>
         <div class="home-welcome-inner">
           <div class="home-welcome-copy" lang="en">
+            <p class="visually-hidden" lang="fr">IA sur Ascend, HarmonyOS et photographie</p>
             <h1 id="welcome-title">
               <span class="home-motto-main">
-                <span class="motto-word" style="--motto-delay: 0.14s">Everything</span>
-                <span class="motto-word" style="--motto-delay: 0.42s">is possible</span>
+                <span class="motto-word">Everything</span>
+                <span class="motto-word">is possible</span>
               </span>
               <span class="home-motto-line">
-                <span class="motto-word motto-word-accent" style="--motto-delay: 0.72s">by code.</span>
+                <span class="motto-word motto-word-accent">by code.</span>
               </span>
             </h1>
           </div>
           <a class="home-scroll-cue" href="#overview" aria-label="Présentation">
             <span class="scroll-cue-track" aria-hidden="true">
-              <span class="scroll-cue-charge"></span>
               <span class="scroll-cue-beam"></span>
             </span>
             <span class="scroll-cue-chevrons" aria-hidden="true">
@@ -175,7 +135,7 @@
         </div>
       </div>
     </section>
-    <section class="home-page home-overview" id="overview" aria-labelledby="overview-title" data-snap-stage="block" data-snap-next="#pillars">
+    <section class="home-page home-overview" id="overview" aria-labelledby="overview-title">
       <div class="home-block-stage">
         <div class="home-shell">
           <div class="home-overview-top">
@@ -193,10 +153,10 @@
             </div>
 
             <figure class="home-portrait" data-reveal>
-              <img class="home-portrait-landscape is-current" src="../static/resources/home/field/cave-mouth.webp" srcset="../static/resources/home/field/cave-mouth-880.webp 880w, ../static/resources/home/field/cave-mouth.webp 1920w" sizes="(max-width: 900px) 90vw, 44vw" alt="" loading="lazy" decoding="async">
+              <img class="home-portrait-landscape is-current" src="../static/resources/home/field/cave-mouth.webp" srcset="../static/resources/home/field/cave-mouth-880.webp 880w, ../static/resources/home/field/cave-mouth.webp 1920w" sizes="(max-width: 900px) 90vw, 44vw" alt="" loading="lazy" decoding="async" width="1920" height="1440">
               <div class="home-portrait-circle-wrap">
                 <div class="home-portrait-frame">
-                  <img src="../ray.jpg" alt="Ray Chen" width="480" height="480" loading="lazy" decoding="async">
+                  <img src="../ray.jpg" alt="Ray Chen" width="480" height="480" loading="lazy" decoding="async" srcset="/static/resources/responsive/avatar-320.webp 320w" sizes="auto, 128px">
                 </div>
                 <div class="home-star-badge" id="heroStar">
                   <a href="thanks.html" class="home-star-link" aria-label="Remerciements" title="Remerciements">
@@ -264,7 +224,6 @@
         </div>
         <a class="home-scroll-cue" href="#pillars" aria-label="Chapitres">
           <span class="scroll-cue-track" aria-hidden="true">
-            <span class="scroll-cue-charge"></span>
             <span class="scroll-cue-beam"></span>
           </span>
           <span class="scroll-cue-chevrons" aria-hidden="true">
@@ -278,26 +237,26 @@
     </section>
 
     <!-- Photography Transition 1: Three-Pillar Gateway -->
-    <section class="home-photo-bridge home-pillars" id="pillars" data-photo-bridge data-snap-stage="bridge" data-snap-next="#about" aria-label="Chapitres">
+    <section class="home-photo-bridge home-pillars" id="pillars" aria-label="Chapitres">
       <div class="home-bridge-stage">
 
         <nav class="home-pillars-nav" aria-label="Explorer les chapitres">
           <a class="home-pillar-link" href="#about">
-            <img src="../static/resources/home/field/headland-880.webp" loading="lazy" alt="" decoding="async">
+            <img src="../static/resources/home/field/headland-880.webp" loading="lazy" alt="" decoding="async" width="880" height="587">
             <span class="pillar-num">01</span>
             <span class="pillar-name">À propos de moi</span>
             <span class="pillar-arrow" aria-hidden="true">↘</span>
           </a>
 
           <a class="home-pillar-link" href="#projects">
-            <img src="../static/resources/main_page/gallery/IMG_20250723_174511.jpg" loading="lazy" alt="" decoding="async">
+            <img src="../static/resources/main_page/gallery/IMG_20250723_174511.jpg" loading="lazy" alt="" decoding="async" width="1000" height="750" srcset="/static/resources/responsive/project-intro-1000.webp 1000w" sizes="auto, (max-width: 900px) 100vw, 48vw">
             <span class="pillar-num">02</span>
             <span class="pillar-name">Projets</span>
                       <span class="pillar-arrow" aria-hidden="true">↘</span>
           </a>
 
           <a class="home-pillar-link" href="#gallery">
-            <img src="../static/resources/home/field/anchorage-880.webp" loading="lazy" alt="" decoding="async">
+            <img src="../static/resources/home/field/anchorage-880.webp" loading="lazy" alt="" decoding="async" width="880" height="496">
             <span class="pillar-num">03</span>
             <span class="pillar-name">Galerie et vie</span>
                       <span class="pillar-arrow" aria-hidden="true">↘</span>
@@ -305,7 +264,6 @@
         </nav>
         <a class="home-scroll-cue" href="#about" aria-label="À propos">
           <span class="scroll-cue-track" aria-hidden="true">
-            <span class="scroll-cue-charge"></span>
             <span class="scroll-cue-beam"></span>
           </span>
           <span class="scroll-cue-chevrons" aria-hidden="true">
@@ -317,7 +275,7 @@
         </a>
       </div>
     </section>
-    <section class="home-page home-chapter home-chapter-about" id="about" aria-labelledby="about-title" data-snap-stage="about" data-snap-next="#bridge-projects">
+    <section class="home-page home-chapter home-chapter-about" id="about" aria-labelledby="about-title">
       <div class="about-scroll-pane" id="about-scroll-pane">
         <div class="home-shell home-split-layout">
         <header class="home-chapter-anchor">
@@ -425,6 +383,12 @@
           <div class="home-subblock-head" id="about-bio-toggle">
             <span class="home-subblock-label" lang="en">PROFILE &amp; ARCHIVE</span>
             <h3>Profil</h3>
+            <nav class="home-subnav home-bio-index" aria-label="Profil">
+              <a href="#bio-01">Mes débuts et le laboratoire du lycée</a>
+              <a href="#bio-03">L’université et HarmonyOS</a>
+              <a href="#bio-06">Des applications aux objets connectés</a>
+              <a href="#bio-11">Au-delà du code</a>
+            </nav>
           </div>
 
           <div id="about-bio-full">
@@ -458,7 +422,6 @@
       <div class="home-block-cue">
         <a class="home-scroll-cue" href="#bridge-projects" aria-label="Projets">
           <span class="scroll-cue-track" aria-hidden="true">
-            <span class="scroll-cue-charge"></span>
             <span class="scroll-cue-beam"></span>
           </span>
           <span class="scroll-cue-chevrons" aria-hidden="true">
@@ -472,12 +435,12 @@
     </section>
 
     <!-- Photography Transition 2: About -> Projects -->
-    <section class="home-photo-bridge" id="bridge-projects" data-photo-bridge data-snap-stage="bridge" data-snap-next="#projects" aria-label="Projets">
+    <section class="home-photo-bridge" id="bridge-projects" aria-label="Projets">
       <div class="home-bridge-stage">
         <div class="home-bridge-frame" aria-hidden="true">
           <picture>
             <source media="(max-width: 700px)" srcset="../static/resources/home/field/forest-road-880.webp">
-            <img src="../static/resources/home/field/forest-road.webp" alt="" loading="lazy" decoding="async">
+            <img src="../static/resources/home/field/forest-road.webp" alt="" loading="lazy" decoding="async" width="1920" height="1081">
           </picture>
         </div>
         <div class="home-bridge-copy">
@@ -487,7 +450,6 @@
         </div>
         <a class="home-scroll-cue" href="#projects" aria-label="Projets">
           <span class="scroll-cue-track" aria-hidden="true">
-            <span class="scroll-cue-charge"></span>
             <span class="scroll-cue-beam"></span>
           </span>
           <span class="scroll-cue-chevrons" aria-hidden="true">
@@ -502,7 +464,7 @@
     </section>
 
     <!-- Chapter 02: Projects -->
-    <section class="home-page home-chapter home-chapter-projects" id="projects" aria-labelledby="projects-title" data-snap-stage="projects" data-snap-next="#bridge-gallery">
+    <section class="home-page home-chapter home-chapter-projects" id="projects" aria-labelledby="projects-title">
       <div class="home-shell">
         <header class="home-projects-header">
           <div class="home-projects-header-main">
@@ -541,6 +503,7 @@
         <div class="projects-scroll-pane" id="projects-scroll-pane">
         <!-- Part 1: Main Projects -->
         <div class="home-projects-group" id="main-projects-group">
+          <h3 class="visually-hidden">Projets principaux</h3>
           <div class="project-exhibit">
             <div class="project-frames"></div>
             <div class="project-exhibit-details">
@@ -551,7 +514,7 @@
                 <span class="project-exhibit-cat"></span>
               </div>
               <div class="project-exhibit-head">
-                <h4 class="project-current-name">Dashboard · Marché des applications</h4>
+                <p class="project-current-name">Dashboard · Marché des applications</p>
                 <a class="project-exhibit-link home-editorial-link" href="projects/Dashboard.html">Voir le projet <span aria-hidden="true">↗</span></a>
               </div>
               <p class="project-exhibit-desc"></p>
@@ -565,14 +528,14 @@
             <!-- 1. Dashboard (Featured Flagship 1) -->
             <article class="home-project-card is-flagship" data-project-card data-featured="true" data-categories="harmony-ascend apps-games">
               <a class="home-project-media" href="projects/Dashboard.html" aria-label="Dashboard · Marché des applications" tabindex="-1" aria-hidden="true">
-                <img src="../static/resources/main_page/dashboard.webp" alt="Dashboard · Marché des applications" loading="lazy" decoding="async">
+                <img src="../static/resources/main_page/dashboard.webp" alt="Dashboard · Marché des applications" loading="lazy" decoding="async" width="1000" height="563">
               </a>
               <div class="home-project-body">
                 <div class="home-project-meta">
                   <span class="home-work-num" aria-hidden="true">01</span>
                   <span class="home-project-cat">HarmonyOS</span>
                 </div>
-                <h4><a href="projects/Dashboard.html">Dashboard · Marché des applications <span aria-hidden="true">↗</span></a></h4>
+                <h4><a href="projects/Dashboard.html">Dashboard · Marché des applications <span aria-hidden="true">↗</span></a></h4>
 
                 <a class="home-award-link" href="https://competition.openatom.tech/competitionInfo?id=b8259a23b45fe3f76caffd970a3a962b#heading-5-0" target="_blank" rel="noopener">Lauréat du concours OpenAtom <span aria-hidden="true">↗</span></a>
                 <details class="project-briefing">
@@ -585,15 +548,15 @@
             <!-- 2. AstraPlusCar (Featured Flagship 2) -->
             <article class="home-project-card is-flagship" data-project-card data-featured="true" data-categories="harmony-ascend ai-science engineering">
               <a class="home-project-media is-astracar" href="projects/AstraPlusCar.html" aria-label="AstraPlusCar · Voiture intelligente" tabindex="-1" aria-hidden="true">
-                <img class="home-project-photo" src="../static/resources/astrapluscar/vehicle.jpg" alt="" loading="lazy" decoding="async">
-                <img src="../static/resources/main_page/astracar.svg" alt="AstraPlusCar · Voiture intelligente" loading="lazy" decoding="async">
+                <img class="home-project-photo" src="../static/resources/astrapluscar/vehicle.jpg" alt="" loading="lazy" decoding="async" width="1024" height="768" srcset="/static/resources/responsive/vehicle-320.webp 320w, /static/resources/responsive/vehicle-1024.webp 1024w" sizes="auto, (max-width: 900px) 90vw, (max-width: 1456px) 40vw, 580px">
+                <img src="../static/resources/main_page/astracar.svg" alt="AstraPlusCar · Voiture intelligente" loading="lazy" decoding="async" width="1200" height="600">
               </a>
               <div class="home-project-body">
                 <div class="home-project-meta">
                   <span class="home-work-num" aria-hidden="true">02</span>
                   <span class="home-project-cat">HarmonyOS et Ascend</span>
                 </div>
-                <h4><a href="projects/AstraPlusCar.html">AstraPlusCar · Voiture intelligente <span aria-hidden="true">↗</span></a></h4>
+                <h4><a href="projects/AstraPlusCar.html">AstraPlusCar · Voiture intelligente <span aria-hidden="true">↗</span></a></h4>
 
                 <details class="project-briefing">
                   <summary aria-label="Présentation du projet · AstraPlusCar · Voiture intelligente · Ascend · HarmonyOS · ESP32 · Robotique"><span class="home-project-stack">Ascend · HarmonyOS · ESP32 · Robotique</span><span class="briefing-mark" aria-hidden="true"></span></summary>
@@ -605,7 +568,7 @@
             <!-- 3. WeakSignal (Featured 3) -->
             <article class="home-project-card" data-project-card data-featured="true" data-categories="engineering ai-science">
               <a class="home-project-media is-contain-light" href="projects/WeakSignal.html" aria-label="Mesure de Signaux Faibles par Amplification à Levier Optique" tabindex="-1" aria-hidden="true">
-                <img src="../static/resources/main_page/signal.webp" alt="Mesure de Signaux Faibles par Amplification à Levier Optique" loading="lazy" decoding="async">
+                <img src="../static/resources/main_page/signal.webp" alt="Mesure de Signaux Faibles par Amplification à Levier Optique" loading="lazy" decoding="async" width="1000" height="779">
               </a>
               <div class="home-project-body">
                 <div class="home-project-meta">
@@ -624,14 +587,14 @@
             <!-- 4. ElvaCos (Featured 4) -->
             <article class="home-project-card" data-project-card data-featured="true" data-categories="harmony-ascend apps-games">
               <a class="home-project-media" href="projects/ElvaCos.html" aria-label="ElvaCos · Organisation cosplay" tabindex="-1" aria-hidden="true">
-                <img src="../static/resources/main_page/elvacos.webp" alt="ElvaCos · Organisation cosplay" loading="lazy" decoding="async">
+                <img src="../static/resources/main_page/elvacos.webp" alt="ElvaCos · Organisation cosplay" loading="lazy" decoding="async" width="1024" height="576">
               </a>
               <div class="home-project-body">
                 <div class="home-project-meta">
                   <span class="home-work-num" aria-hidden="true">04</span>
                   <span class="home-project-cat">HarmonyOS</span>
                 </div>
-                <h4><a href="projects/ElvaCos.html">ElvaCos · Organisation cosplay <span aria-hidden="true">↗</span></a></h4>
+                <h4><a href="projects/ElvaCos.html">ElvaCos · Organisation cosplay <span aria-hidden="true">↗</span></a></h4>
 
                 <details class="project-briefing">
                   <summary aria-label="Présentation du projet · ElvaCos · Organisation cosplay · HarmonyOS · ArkTS · Hors ligne · RDB chiffrée"><span class="home-project-stack">HarmonyOS · ArkTS · Hors ligne · RDB chiffrée</span><span class="briefing-mark" aria-hidden="true"></span></summary>
@@ -643,14 +606,14 @@
             <!-- 5. QiZhi01 (Featured 5) -->
             <article class="home-project-card" data-project-card data-featured="true" data-categories="harmony-ascend ai-science">
               <a class="home-project-media" href="projects/QiZhi01.html" aria-label="Qizhi01 · Ascend AI Full-Stack" tabindex="-1" aria-hidden="true">
-                <img src="../static/resources/main_page/ascend310.webp" alt="Qizhi01 · Ascend AI Full-Stack" loading="lazy" decoding="async">
+                <img src="../static/resources/main_page/ascend310.webp" alt="Qizhi01 · Ascend AI Full-Stack" loading="lazy" decoding="async" width="1024" height="1024">
               </a>
               <div class="home-project-body">
                 <div class="home-project-meta">
                   <span class="home-work-num" aria-hidden="true">05</span>
                   <span class="home-project-cat">HarmonyOS et Ascend</span>
                 </div>
-                <h4><a href="projects/QiZhi01.html">Qizhi01 · Ascend AI Full-Stack <span aria-hidden="true">↗</span></a></h4>
+                <h4><a href="projects/QiZhi01.html">Qizhi01 · Ascend AI Full-Stack <span aria-hidden="true">↗</span></a></h4>
 
                 <details class="project-briefing">
                   <summary aria-label="Présentation du projet · Qizhi01 · Ascend AI Full-Stack · Ascend 310B · OpenHarmony · Inférence NPU · YOLOv5"><span class="home-project-stack">Ascend 310B · OpenHarmony · Inférence NPU · YOLOv5</span><span class="briefing-mark" aria-hidden="true"></span></summary>
@@ -663,14 +626,14 @@
             <article class="home-project-card" data-project-card data-featured="true" data-categories="harmony-ascend engineering">
               <a class="home-project-media is-shed" href="projects/SmartShed.html" aria-label="SmartShed — Serre Intelligente" tabindex="-1" aria-hidden="true">
                 <img src="../static/resources/openharmony/smartshed.webp" alt="Illustration de la serre SmartShed" width="800" height="800" loading="lazy" decoding="async">
-                <img src="../static/resources/main_page/openharmony.png" alt="SmartShed — Serre Intelligente" loading="lazy" decoding="async">
+                <img src="../static/resources/main_page/openharmony.png" alt="SmartShed — Serre Intelligente" loading="lazy" decoding="async" width="367" height="207">
               </a>
               <div class="home-project-body">
                 <div class="home-project-meta">
                   <span class="home-work-num" aria-hidden="true">06</span>
                   <span class="home-project-cat">HarmonyOS</span>
                 </div>
-                <h4><a href="projects/SmartShed.html">SmartShed — Serre Intelligente <span aria-hidden="true">↗</span></a></h4>
+                <h4><a href="projects/SmartShed.html">SmartShed — Serre Intelligente <span aria-hidden="true">↗</span></a></h4>
 
                 <details class="project-briefing">
                   <summary aria-label="Présentation du projet · SmartShed — Serre Intelligente · OpenHarmony · HarmonyOS · MQTT · IoT"><span class="home-project-stack">OpenHarmony · HarmonyOS · MQTT · IoT</span><span class="briefing-mark" aria-hidden="true"></span></summary>
@@ -682,14 +645,14 @@
             <!-- 7. Loci -->
             <article class="home-project-card" data-project-card data-categories="harmony-ascend apps-games">
               <a class="home-project-media" href="projects/Loci.html" aria-label="Shiji · Loci" tabindex="-1" aria-hidden="true">
-                <img src="../static/resources/main_page/loci.webp" alt="Shiji · Loci" loading="lazy" decoding="async">
+                <img src="../static/resources/main_page/loci.webp" alt="Shiji · Loci" loading="lazy" decoding="async" width="1024" height="576">
               </a>
               <div class="home-project-body">
                 <div class="home-project-meta">
                   <span class="home-work-num" aria-hidden="true">07</span>
                   <span class="home-project-cat">HarmonyOS</span>
                 </div>
-                <h4><a href="projects/Loci.html">Shiji · Loci <span aria-hidden="true">↗</span></a></h4>
+                <h4><a href="projects/Loci.html">Shiji · Loci <span aria-hidden="true">↗</span></a></h4>
 
                 <details class="project-briefing">
                   <summary aria-label="Présentation du projet · Shiji · Loci · HarmonyOS · ArkUI V2 · Journal du temps · Stockage local"><span class="home-project-stack">HarmonyOS · ArkUI V2 · Journal du temps · Stockage local</span><span class="briefing-mark" aria-hidden="true"></span></summary>
@@ -701,7 +664,7 @@
             <!-- 8. Biology -->
             <article class="home-project-card" data-project-card data-categories="ai-science">
               <a class="home-project-media is-contain-light" href="projects/Biology.html" aria-label="Projets de biologie" tabindex="-1" aria-hidden="true">
-                <img src="../static/resources/main_page/bio.webp" alt="Projets de biologie" loading="lazy" decoding="async">
+                <img src="../static/resources/main_page/bio.webp" alt="Projets de biologie" loading="lazy" decoding="async" width="1000" height="498">
               </a>
               <div class="home-project-body">
                 <div class="home-project-meta">
@@ -720,7 +683,7 @@
             <!-- 9. SPM -->
             <article class="home-project-card" data-project-card data-categories="apps-games">
               <a class="home-project-media" href="projects/SPM.html" aria-label="Sweet Potato Mod" tabindex="-1" aria-hidden="true">
-                <img src="../static/resources/main_page/spm.webp" alt="Sweet Potato Mod" loading="lazy" decoding="async">
+                <img src="../static/resources/main_page/spm.webp" alt="Sweet Potato Mod" loading="lazy" decoding="async" width="1000" height="560">
               </a>
               <div class="home-project-body">
                 <div class="home-project-meta">
@@ -739,14 +702,14 @@
             <!-- 10. ComplexSweeper -->
             <article class="home-project-card" data-project-card data-categories="harmony-ascend apps-games">
               <a class="home-project-media" href="projects/ComplexSweeper.html" aria-label="ComplexSweeper · Démineur complexe" tabindex="-1" aria-hidden="true">
-                <img src="../static/resources/main_page/complexsweeper.webp" alt="ComplexSweeper · Démineur complexe" loading="lazy" decoding="async">
+                <img src="../static/resources/main_page/complexsweeper.webp" alt="ComplexSweeper · Démineur complexe" loading="lazy" decoding="async" width="1024" height="576">
               </a>
               <div class="home-project-body">
                 <div class="home-project-meta">
                   <span class="home-work-num" aria-hidden="true">10</span>
                   <span class="home-project-cat">Portage de jeu</span>
                 </div>
-                <h4><a href="projects/ComplexSweeper.html">ComplexSweeper · Démineur complexe <span aria-hidden="true">↗</span></a></h4>
+                <h4><a href="projects/ComplexSweeper.html">ComplexSweeper · Démineur complexe <span aria-hidden="true">↗</span></a></h4>
 
                 <details class="project-briefing">
                   <summary aria-label="Présentation du projet · ComplexSweeper · Démineur complexe · ArkTS · Kotlin · SwiftUI · Nombres complexes"><span class="home-project-stack">ArkTS · Kotlin · SwiftUI · Nombres complexes</span><span class="briefing-mark" aria-hidden="true"></span></summary>
@@ -758,7 +721,7 @@
             <!-- 11. Difficult Rocket -->
             <article class="home-project-card" data-project-card data-categories="apps-games engineering">
               <a class="home-project-media" href="https://dr.shenjack.top/" target="_blank" rel="noopener" aria-label="Difficult Rocket (Collaboration)" tabindex="-1" aria-hidden="true">
-                <img src="../static/resources/main_page/dr.webp" alt="Difficult Rocket (Collaboration)" loading="lazy" decoding="async">
+                <img src="../static/resources/main_page/dr.webp" alt="Difficult Rocket (Collaboration)" loading="lazy" decoding="async" width="949" height="762">
               </a>
               <div class="home-project-body">
                 <div class="home-project-meta">
@@ -777,7 +740,7 @@
             <!-- 12. Rock Paper Scissors -->
             <article class="home-project-card" data-project-card data-categories="ai-science engineering">
               <a class="home-project-media" href="projects/RockPaperScissors.html" aria-label="Détection Pierre-Papier-Ciseaux" tabindex="-1" aria-hidden="true">
-                <img src="../static/resources/main_page/rps.webp" alt="Détection Pierre-Papier-Ciseaux" loading="lazy" decoding="async">
+                <img src="../static/resources/main_page/rps.webp" alt="Détection Pierre-Papier-Ciseaux" loading="lazy" decoding="async" width="1200" height="563">
               </a>
               <div class="home-project-body">
                 <div class="home-project-meta">
@@ -796,7 +759,7 @@
             <!-- 13. TextVideoGen -->
             <article class="home-project-card" data-project-card data-categories="ai-science">
               <a class="home-project-media is-textvideogen" href="projects/TextVideoGen.html" aria-label="TextVideoGen" tabindex="-1" aria-hidden="true">
-                <img src="../static/resources/main_page/textvideogen.webp" alt="TextVideoGen" loading="lazy" decoding="async">
+                <img src="../static/resources/main_page/textvideogen.webp" alt="TextVideoGen" loading="lazy" decoding="async" width="1080" height="1920">
               </a>
               <div class="home-project-body">
                 <div class="home-project-meta">
@@ -815,7 +778,7 @@
             <!-- 14. YoloSecurityPlatform -->
             <article class="home-project-card" data-project-card data-categories="harmony-ascend ai-science engineering">
               <a class="home-project-media is-security" href="projects/YoloSecurityPlatform.html" aria-label="Plateforme de surveillance IA" tabindex="-1" aria-hidden="true">
-                <img src="../static/resources/main_page/security.webp" alt="Plateforme de surveillance IA" loading="lazy" decoding="async">
+                <img src="../static/resources/main_page/security.webp" alt="Plateforme de surveillance IA" loading="lazy" decoding="async" width="1200" height="658">
               </a>
               <div class="home-project-body">
                 <div class="home-project-meta">
@@ -962,7 +925,6 @@
       <div class="home-block-cue">
         <a class="home-scroll-cue" href="#bridge-gallery" aria-label="Galerie">
           <span class="scroll-cue-track" aria-hidden="true">
-            <span class="scroll-cue-charge"></span>
             <span class="scroll-cue-beam"></span>
           </span>
           <span class="scroll-cue-chevrons" aria-hidden="true">
@@ -974,12 +936,12 @@
         </a>
       </div>
     </section>
-    <section class="home-photo-bridge is-cinematic" id="bridge-gallery" data-photo-bridge data-snap-stage="bridge" data-snap-next="#gallery" aria-label="Galerie">
+    <section class="home-photo-bridge is-cinematic" id="bridge-gallery" aria-label="Galerie">
       <div class="home-bridge-stage">
         <div class="home-bridge-frame" aria-hidden="true">
           <picture>
             <source media="(max-width: 700px)" srcset="../static/resources/home/field/snowline.webp">
-            <img src="../static/resources/main_page/gallery/dji_fly_20260211_211740_918_1770820121735_photo_optimized.jpg" alt="" loading="lazy" decoding="async">
+            <img src="../static/resources/main_page/gallery/dji_fly_20260211_211740_918_1770820121735_photo_optimized.jpg" alt="" loading="lazy" decoding="async" width="1000" height="563">
           </picture>
         </div>
         <div class="home-bridge-copy">
@@ -989,7 +951,6 @@
         </div>
         <a class="home-scroll-cue" href="#gallery" aria-label="Galerie">
           <span class="scroll-cue-track" aria-hidden="true">
-            <span class="scroll-cue-charge"></span>
             <span class="scroll-cue-beam"></span>
           </span>
           <span class="scroll-cue-chevrons" aria-hidden="true">
@@ -1004,17 +965,19 @@
     </section>
 
     <!-- Chapter 03: Photography & Life -->
-    <section class="home-page home-chapter home-chapter-gallery" id="gallery" aria-labelledby="gallery-title" data-snap-stage="gallery" data-snap-next="#contact">
+    <section class="home-page home-chapter home-chapter-gallery" id="gallery" aria-labelledby="gallery-title">
       <div class="gallery-scroll-pane" id="gallery-scroll-pane">
       <div class="home-shell">
         <header class="home-gallery-header">
-          <div class="home-gallery-header-main">
+          <div class="home-gallery-heading">
             <span class="home-chapter-num" aria-hidden="true">03</span>
             <p class="home-kicker" lang="en">PHOTOGRAPHY &amp; LIFE</p>
             <h2 class="home-chapter-title" id="gallery-title">Galerie</h2>
-            <p class="home-chapter-subtitle">Angles aériens, textures du sol, et instants saisis au-delà du monde du code.</p>
           </div>
-          <a class="home-editorial-link" href="https://www.xiaohongshu.com/user/profile/67468e02000000001d02f990" target="_blank" rel="noopener">Voir plus <span aria-hidden="true">↗</span></a>
+          <div class="home-gallery-header-side">
+            <p class="home-chapter-subtitle">Angles aériens, textures du sol, et instants saisis au-delà du monde du code.</p>
+            <a class="home-editorial-link" href="https://www.xiaohongshu.com/user/profile/67468e02000000001d02f990" target="_blank" rel="noopener">Voir plus <span aria-hidden="true">↗</span></a>
+          </div>
         </header>
 
         <!-- Cinema Photography Carousel -->
@@ -1028,17 +991,17 @@
           <div class="gallery-track">
             <div class="gallery-slide active">
               <a class="gallery-slide-link" href="https://www.xiaohongshu.com/user/profile/67468e02000000001d02f990" target="_blank" rel="noopener">
-                <img src="../static/resources/main_page/gallery/gallery_2026_01.jpg" alt="Photographie 1" loading="lazy" decoding="async" data-caption="Voiliers et palmiers au crépuscule" data-thumb="../static/resources/home/thumbs/01.webp">
+                <img src="../static/resources/main_page/gallery/gallery_2026_01.jpg" alt="Photographie 1" loading="lazy" decoding="async" data-caption="Voiliers et palmiers au crépuscule" data-thumb="../static/resources/home/thumbs/01.webp" width="1600" height="1067">
               </a>
             </div>
             <div class="gallery-slide">
               <a class="gallery-slide-link" href="https://www.xiaohongshu.com/user/profile/67468e02000000001d02f990" target="_blank" rel="noopener">
-                <img src="../static/resources/main_page/gallery/gallery_2026_03.jpg" alt="Photographie 3" loading="lazy" decoding="async" data-caption="Vagues au pied des falaises" data-thumb="../static/resources/home/thumbs/03.webp">
+                <img src="../static/resources/main_page/gallery/gallery_2026_03.jpg" alt="Photographie 3" loading="lazy" decoding="async" data-caption="Vagues au pied des falaises" data-thumb="../static/resources/home/thumbs/03.webp" width="1600" height="1200">
               </a>
             </div>
             <div class="gallery-slide">
               <a class="gallery-slide-link" href="https://www.xiaohongshu.com/user/profile/67468e02000000001d02f990" target="_blank" rel="noopener">
-                <img src="../static/resources/main_page/gallery/IMG_20260210_171544.jpg" alt="Photographie 8" loading="lazy" decoding="async" data-caption="Le port à l’heure bleue" data-thumb="../static/resources/home/thumbs/04.webp">
+                <img src="../static/resources/main_page/gallery/IMG_20260210_171544.jpg" alt="Photographie 8" loading="lazy" decoding="async" data-caption="Le port à l’heure bleue" data-thumb="../static/resources/home/thumbs/04.webp" width="1000" height="750">
               </a>
             </div>
             <div class="gallery-slide">
@@ -1053,53 +1016,53 @@
             </div>
             <div class="gallery-slide">
               <a class="gallery-slide-link" href="https://www.xiaohongshu.com/user/profile/67468e02000000001d02f990" target="_blank" rel="noopener">
-                <img src="../static/resources/main_page/gallery/DJI_0733.jpg" alt="Photographie 4" loading="lazy" decoding="async" data-caption="Méandres en automne" data-thumb="../static/resources/home/thumbs/07.webp">
+                <img src="../static/resources/main_page/gallery/DJI_0733.jpg" alt="Photographie 4" loading="lazy" decoding="async" data-caption="Méandres en automne" data-thumb="../static/resources/home/thumbs/07.webp" width="1500" height="844">
               </a>
             </div>
             <div class="gallery-slide">
               <a class="gallery-slide-link" href="https://www.xiaohongshu.com/user/profile/67468e02000000001d02f990" target="_blank" rel="noopener">
-                <img src="../static/resources/main_page/gallery/DJI_0942.jpg" alt="Photographie 5" loading="lazy" decoding="async" data-caption="Village côtier sous la neige" data-thumb="../static/resources/home/thumbs/08.webp">
+                <img src="../static/resources/main_page/gallery/DJI_0942.jpg" alt="Photographie 5" loading="lazy" decoding="async" data-caption="Village côtier sous la neige" data-thumb="../static/resources/home/thumbs/08.webp" width="1500" height="844">
               </a>
             </div>
             <div class="gallery-slide">
               <a class="gallery-slide-link" href="https://www.xiaohongshu.com/user/profile/67468e02000000001d02f990" target="_blank" rel="noopener">
-                <img src="../static/resources/main_page/gallery/IMG_20250701_181148.jpg" alt="Photographie 6" loading="lazy" decoding="async" data-caption="Trèfles en lumière" data-thumb="../static/resources/home/thumbs/09.webp">
+                <img src="../static/resources/main_page/gallery/IMG_20250701_181148.jpg" alt="Photographie 6" loading="lazy" decoding="async" data-caption="Trèfles en lumière" data-thumb="../static/resources/home/thumbs/09.webp" width="1000" height="750">
               </a>
             </div>
             <div class="gallery-slide">
               <a class="gallery-slide-link" href="https://www.xiaohongshu.com/user/profile/67468e02000000001d02f990" target="_blank" rel="noopener">
-                <img src="../static/resources/main_page/gallery/IMG_20260212_155345.jpg" alt="Photographie 9" loading="lazy" decoding="async" data-caption="Crépuscule rose sur le port" data-thumb="../static/resources/home/thumbs/11.webp">
+                <img src="../static/resources/main_page/gallery/IMG_20260212_155345.jpg" alt="Photographie 9" loading="lazy" decoding="async" data-caption="Crépuscule rose sur le port" data-thumb="../static/resources/home/thumbs/11.webp" width="1000" height="750">
               </a>
             </div>
             <div class="gallery-slide">
               <a class="gallery-slide-link" href="https://www.xiaohongshu.com/user/profile/67468e02000000001d02f990" target="_blank" rel="noopener">
-                <img src="../static/resources/main_page/gallery/dji_fly_20240529_190550_626_1716983652734_photo_optimized.jpg" alt="Photographie 10" loading="lazy" decoding="async" data-caption="Rond-point vu du ciel" data-thumb="../static/resources/home/thumbs/12.webp">
+                <img src="../static/resources/main_page/gallery/dji_fly_20240529_190550_626_1716983652734_photo_optimized.jpg" alt="Photographie 10" loading="lazy" decoding="async" data-caption="Rond-point vu du ciel" data-thumb="../static/resources/home/thumbs/12.webp" width="1000" height="563">
               </a>
             </div>
             <div class="gallery-slide">
               <a class="gallery-slide-link" href="https://www.xiaohongshu.com/user/profile/67468e02000000001d02f990" target="_blank" rel="noopener">
-                <img src="../static/resources/main_page/gallery/微信图片_20240529100845.jpg" alt="Photographie 12" loading="lazy" decoding="async" data-caption="Marche sur la crête des dunes" data-thumb="../static/resources/home/thumbs/14.webp">
+                <img src="../static/resources/main_page/gallery/微信图片_20240529100845.jpg" alt="Photographie 12" loading="lazy" decoding="async" data-caption="Marche sur la crête des dunes" data-thumb="../static/resources/home/thumbs/14.webp" width="1000" height="532">
               </a>
             </div>
 
             <div class="gallery-slide" data-collection="journeys">
               <a class="gallery-slide-link" href="https://www.xiaohongshu.com/user/profile/67468e02000000001d02f990" target="_blank" rel="noopener">
-                <img src="../static/resources/home/field/first-light.webp" alt="Premiers rayons sur les sommets et le village de pêcheurs" loading="lazy" decoding="async" data-thumb="../static/resources/home/thumbs/15.webp">
+                <img src="../static/resources/home/field/first-light.webp" alt="Premiers rayons sur les sommets et le village de pêcheurs" loading="lazy" decoding="async" data-thumb="../static/resources/home/thumbs/15.webp" width="1920" height="1081">
               </a>
             </div>
             <div class="gallery-slide" data-collection="journeys">
               <a class="gallery-slide-link" href="https://www.xiaohongshu.com/user/profile/67468e02000000001d02f990" target="_blank" rel="noopener">
-                <img src="../static/resources/home/field/night-bridge.webp" alt="Un pont illuminé à l’heure bleue" loading="lazy" decoding="async" data-thumb="../static/resources/home/thumbs/16.webp">
+                <img src="../static/resources/home/field/night-bridge.webp" alt="Un pont illuminé à l’heure bleue" loading="lazy" decoding="async" data-thumb="../static/resources/home/thumbs/16.webp" width="1441" height="1920">
               </a>
             </div>
             <div class="gallery-slide" data-collection="journeys">
               <a class="gallery-slide-link" href="https://www.xiaohongshu.com/user/profile/67468e02000000001d02f990" target="_blank" rel="noopener">
-                <img src="../static/resources/home/field/fishing-boat.webp" alt="Un bateau de pêche sous les oiseaux du port enneigé" loading="lazy" decoding="async" data-thumb="../static/resources/home/thumbs/21.webp">
+                <img src="../static/resources/home/field/fishing-boat.webp" alt="Un bateau de pêche sous les oiseaux du port enneigé" loading="lazy" decoding="async" data-thumb="../static/resources/home/thumbs/21.webp" width="1920" height="1280">
               </a>
             </div>
             <div class="gallery-slide" data-collection="journeys">
               <a class="gallery-slide-link" href="https://www.xiaohongshu.com/user/profile/67468e02000000001d02f990" target="_blank" rel="noopener">
-                <img src="../static/resources/home/field/rock-pools.webp" alt="La marée entre les rochers enneigés" loading="lazy" decoding="async" data-thumb="../static/resources/home/thumbs/23.webp">
+                <img src="../static/resources/home/field/rock-pools.webp" alt="La marée entre les rochers enneigés" loading="lazy" decoding="async" data-thumb="../static/resources/home/thumbs/23.webp" width="1440" height="1920">
               </a>
             </div>
           </div>
@@ -1135,7 +1098,7 @@
           <div class="home-life-pair">
             <a class="home-life-feature" href="life/piano.html" data-reveal>
               <div class="home-life-visual">
-                <img src="../static/resources/main_page/piano.webp" alt="Piano" loading="lazy" decoding="async">
+                <img src="../static/resources/main_page/piano.webp" alt="Piano" loading="lazy" decoding="async" width="948" height="534">
               </div>
               <div class="home-life-copy">
                 <div class="home-life-heading-row">
@@ -1147,7 +1110,7 @@
             </a>
             <a class="home-life-feature" href="life/books.html" data-reveal>
               <div class="home-life-visual">
-                <img src="../static/resources/main_page/books.webp" alt="Liste de livres" loading="lazy" decoding="async">
+                <img src="../static/resources/main_page/books.webp" alt="Liste de livres" loading="lazy" decoding="async" width="1000" height="750">
               </div>
               <div class="home-life-copy">
                 <div class="home-life-heading-row">
@@ -1183,7 +1146,6 @@
       <div class="home-block-cue">
         <a class="home-scroll-cue" href="#contact" aria-label="Contact">
           <span class="scroll-cue-track" aria-hidden="true">
-            <span class="scroll-cue-charge"></span>
             <span class="scroll-cue-beam"></span>
           </span>
           <span class="scroll-cue-chevrons" aria-hidden="true">
@@ -1197,7 +1159,7 @@
     </section>
 
     <!-- Contact Section: Let's Talk -->
-    <section class="home-page home-contact" id="contact" aria-labelledby="contact-title" data-snap-stage="release">
+    <section class="home-page home-contact" id="contact" aria-labelledby="contact-title">
       <div class="home-shell">
 
         <div class="home-contact-grid">
@@ -1208,13 +1170,25 @@
           <h2 class="home-contact-title" id="contact-title" lang="en">Let’s <em>Talk</em></h2>
           <p class="home-contact-subtitle">Si nous visons la même direction, construisons-le ensemble.</p>
         </header>
-            <div class="home-email-stack" data-reveal><span class="home-contact-label">Email</span>
+            <div class="home-email-stack" data-reveal>
+              <span class="home-contact-label">Email</span>
               <a class="home-contact-email" href="mailto:rayawa299@gmail.com">rayawa299@gmail.com</a>
             </div>
 
-            <p class="home-contact-meta" data-reveal><span><span class="home-contact-label">Site</span> <a href="https://rayawa.top/" target="_blank" rel="noopener">rayawa.top</a></span>
-              <span><span class="home-contact-label">QQ</span> <a href="tencent://message/?uin=2265695808" class="qq-link">2265695808</a></span>
-              <span><span class="home-contact-label">Localisation</span> Pékin, Chine</span></p>
+            <dl class="home-contact-meta" data-reveal>
+              <div>
+                <dt class="home-contact-label">Site</dt>
+                <dd><a href="https://rayawa.top/" target="_blank" rel="noopener">rayawa.top</a></dd>
+              </div>
+              <div>
+                <dt class="home-contact-label">QQ</dt>
+                <dd><a href="tencent://message/?uin=2265695808">2265695808</a></dd>
+              </div>
+              <div>
+                <dt class="home-contact-label">Localisation</dt>
+                <dd>Pékin, Chine</dd>
+              </div>
+            </dl>
 
             <div class="home-social-block" data-reveal>
               <h3 class="home-social-heading">Mes liens</h3>
@@ -1271,36 +1245,71 @@
               <textarea id="message" rows="4" aria-describedby="message-hint" placeholder="Votre message..." required></textarea>
               <p class="home-form-hint" id="message-hint">Si votre pseudo ne me dit rien, précisez — sinon le filtre anti-spam pourrait vous bloquer</p>
             </div>
-            <button type="submit">Envoyer <span aria-hidden="true">↗</span></button>
+            <div class="home-form-actions">
+              <button type="submit" disabled>Envoyer <span aria-hidden="true">↗</span></button>
+              <p class="home-form-status" role="status" aria-atomic="true">
+                <a class="home-editorial-link" href="mailto:rayawa299@gmail.com">Écrire un e-mail <span aria-hidden="true">↗</span></a>
+              </p>
+            </div>
           </form>
         </div>
       </div>
     </section>
   </main>
 
-  <footer class="home-footer">
-    <div id="site-footer"></div>
-    <div class="home-shell home-footer-inner">
-      <a href="#home" class="home-wordmark">RayChen<span aria-hidden="true">.</span></a>
-      <p>© 2026 Ray Chen. Tous droits réservés. <span aria-hidden="true">·</span> <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener">京ICP备2025153453号</a></p>
-      <div class="home-footer-right">
-        <nav aria-label="Pied de page">
-          <a href="thanks.html">Remerciements</a>
-          <a href="#home">Retour en haut</a>
-        </nav>
-        <div class="home-footer-langs" aria-label="Langue">
-          <a href="../index.html" hreflang="zh-CN">中文</a>
-          <a href="../en/index.html" lang="en" hreflang="en">EN</a>
-          <a href="index.html" lang="fr" hreflang="fr" aria-current="page">FR</a>
+  <!-- site-directory -->
+  <footer class="footer" id="site-footer">
+    <div class="container">
+      <div class="footer-content">
+        <div>
+          <a href="#home" class="footer-logo">Ray Chen</a>
+          <p class="footer-description">Ray汐 · 清霁Ray · Rayawa</p>
+          <div class="footer-social">
+            <a href="https://github.com/Rayawa" target="_blank" rel="noopener" class="footer-social-link" aria-label="GitHub" title="GitHub"><i class="fab fa-github" aria-hidden="true"></i></a>
+            <a href="https://space.bilibili.com/3546835039815692" target="_blank" rel="noopener" class="footer-social-link" aria-label="Bilibili (Rayawa)" title="Bilibili (Rayawa)"><i class="fab fa-bilibili" aria-hidden="true"></i></a>
+            <a href="https://space.bilibili.com/524181098" target="_blank" rel="noopener" class="footer-social-link" aria-label="Bilibili (Ray汐)" title="Bilibili (Ray汐)"><i class="fab fa-bilibili" aria-hidden="true"></i></a>
+            <a href="https://www.xiaohongshu.com/user/profile/67468e02000000001d02f990" target="_blank" rel="noopener" class="footer-social-link" aria-label="Xiaohongshu" title="Xiaohongshu"><i class="fas fa-camera" aria-hidden="true"></i></a>
+          </div>
         </div>
+        <div>
+          <h2 class="footer-heading">Projets</h2>
+          <ul class="footer-links">
+            <li><a href="/fr/projects/Dashboard.html">Dashboard · Marché des applications</a></li>
+            <li><a href="/fr/projects/AstraPlusCar.html">AstraPlus Voiture intelligente</a></li>
+            <li><a href="/fr/projects/WeakSignal.html">Mesure de signaux faibles</a></li>
+            <li><a href="/fr/projects/ElvaCos.html">ElvaCos · Organisation cosplay</a></li>
+            <li><a href="/fr/projects/QiZhi01.html">QiZhi01</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2 class="footer-heading">Vie</h2>
+          <ul class="footer-links">
+            <li><a href="#gallery">Photographie</a></li>
+            <li><a href="/fr/life/piano.html">Piano</a></li>
+            <li><a href="/fr/life/books.html">Livres</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-actions">
+        <a href="/fr/thanks.html">Crédits</a>
+        <div class="home-footer-langs" role="group" aria-label="Langue">
+          <a href="/index.html" lang="zh-CN" hreflang="zh-CN" aria-label="中文">中文</a>
+          <a href="/en/index.html" lang="en" hreflang="en" aria-label="EN · English">EN</a>
+          <a href="/fr/index.html" lang="fr" hreflang="fr" aria-label="FR · Français" aria-current="page">FR</a>
+        </div>
+        <button class="footer-share" type="button" hidden data-share="Partager la page" data-copy="Copier le lien" data-copied="Lien copié" data-manual="Sélectionnez et copiez ce lien">
+          <i class="fas fa-link" aria-hidden="true"></i> <span>Copier le lien</span>
+        </button>
+        <a href="#site-navbar" class="footer-top">Retour en haut <span aria-hidden="true">↑</span></a>
+      </div>
+      <div class="share-result" role="status"></div>
+      <div class="copyright">
+        <p>© 2026 Ray Chen. Tous droits réservés.</p>
+        <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener" class="icp-link">京ICP备2025153453号</a>
       </div>
     </div>
   </footer>
-
-  <button type="button" class="home-back-top" id="homeBackTop" aria-label="Retour en haut" title="Retour en haut">
-    <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5m-6 6 6-6 6 6"/></svg>
-    <span>Retour en haut</span>
-  </button>
+  <!-- /site-directory -->
 
   <!-- JavaScript -->
   <script data-goatcounter="https://rayawa.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
@@ -1308,7 +1317,7 @@
   <script src="../static/js/common.js?v=20261226"></script>
   <script src="../static/js/index.js?v=20261226"></script>
 
-  <script src="../static/js/footer.js"></script>
+  <script src="../static/js/work.js"></script>
   <script src="../static/js/home.js"></script>
 
 </body></html>

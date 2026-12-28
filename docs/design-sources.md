@@ -1,6 +1,31 @@
 # Ray Chen 个人网站设计与源码出处
 
-本次对照了 36 个下载包。以下 22 个示例影响了站点的布局或交互，14 个仅供对照。三语页面的可见署名位于[中文致谢](../thanks.html#design-credits)、[英文致谢](../en/thanks.html#design-credits)和[法文致谢](../fr/thanks.html#design-credits)。[下载包校验清单](design-archives.sha256)中的文件名为本次本地别名。仓库只保留本站实现、所需许可和校验值。
+## 本轮对照与实际操作
+
+- 从 [Hamish Williams 的首页](https://hamishw.com/) 进入 Projects，观察序号、导航高亮和项目图片何时切换，阅读 [project-summary.jsx](https://github.com/HamishMW/portfolio/blob/master/app/routes/home/project-summary.jsx) 和[项目样式](https://github.com/HamishMW/portfolio/blob/master/app/routes/home/project-summary.module.css)。本站将短屏预览限制在可读高度，标题、当前行和详情链接同步，焦点停在预览链接时保留其目的地。
+- 在 [GUI Challenges 轮播](https://gui-challenges.web.app/carousel/dist/)点选第二张缩略图，检查图片位置、选中态和键盘焦点，对照 [carousel.js](https://github.com/argyleink/gui-challenges/blob/main/carousel/carousel.js)。本站把上下方向键映射到缩略图实际所在行，适应手机横排与桌面双列。图注和序号跟随选图，纵向手势可以继续阅读。
+- 参考 [VitePress 的文档](https://vitepress.dev/guide/markdown)及其 [outline.ts](https://github.com/vuejs/vitepress/blob/main/src/client/theme-default/composables/outline.ts) 处理目录偏移的做法，对照 [Starlight 文档](https://starlight.astro.build/guides/authoring-content/)及其[移动目录组件](https://github.com/withastro/starlight/blob/main/packages/starlight/src/components/MobileTableOfContents.astro)。长篇自述在手机上提供四个直达链接。开发手册在 HTML 内列出六个章节，以样式预留目录高度，脚本可用时再测量实际遮挡范围。
+- 按照 [Chrome 跨文档转场说明](https://developer.chrome.com/docs/web-platform/view-transitions/cross-document)检查两端是否及时声明转场。延迟外部样式复现了进入详情页时浏览器跳过转场的现象。把偏好判断和声明提前到 HTML 头部，保留锚点直达及减弱动画时的原生导航。
+
+## 延续的版式与交互参考
+
+- 对照 [Anthony Fu 的项目页](https://antfu.me/projects)、[内容清单](https://github.com/antfu/antfu.me/blob/main/pages/projects.md)和[顶栏](https://github.com/antfu/antfu.me/blob/main/src/components/NavBar.vue)。本站继续用静态正文维护作品顺序，直接从卡片生成搜索引擎可读的项目列表，避免单独维护另一份目录。
+- 对照 [Brittany Chiang 的个人网站](https://brittanychiang.com/)和[项目区源码](https://github.com/bchiang7/v4/blob/master/src/components/sections/projects.js)。本站的网格和目录可切换，减弱动画时仍保留所有筛选、展开和键盘操作。
+- 对照 [Tania Rascia 的项目页](https://www.taniarascia.com/projects/)和[卡片源码](https://github.com/taniarascia/taniarascia.com/blob/eb61b7f11a2d32dac73db123fd072b9e6a3641e7/src/pages/projects.js)。横向比较时，统一的操作行位置有助于快速找到入口。本站在多列视图中用 [CSS 子网格](https://web.dev/articles/css-subgrid)对齐标题、可选奖项和展开控件，让不同长度的简介自然换行。
+- 对照 [Adam Argyle 的轮播示例](https://gui-challenges.web.app/carousel/dist/)、[样式](https://github.com/argyleink/gui-challenges/blob/main/carousel/carousel.css)和[脚本](https://github.com/argyleink/gui-challenges/blob/main/carousel/carousel.js)。本站只让当前缩略图进入 Tab 顺序，用方向键、Home 和 End 选择照片，纵向滑动仍滚动文档。没有将横向轮播的强制吸附用在整页。
+- [Lee Robinson 的个人简介](https://leerob.com/)提供了长短介绍并存的阅读例子。这里保留简短总览和完整自述的原有入口，给长文增加四个直达小节的链接，正文无需折叠。
+
+对照 [WAI 的展开式导航示例](https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/examples/disclosure-navigation/)与 [Adam Argyle 的导航示例](https://web.dev/articles/codelab-building-a-sidenav-component)、[按键处理](https://github.com/argyleink/gui-challenges/blob/main/sidenav/app/js/index.js)和[窄屏样式](https://github.com/argyleink/gui-challenges/blob/main/sidenav/app/css/sidenav.css)。本站使用普通导航链接与一个展开按钮，Escape 关闭后回到按钮，打开菜单不增加历史条目。
+
+留言反馈参考 [WAI 的表单通知示例](https://www.w3.org/WAI/tutorials/forms/notifications/)和 [ARIA22 状态区域](https://www.w3.org/WAI/WCAG22/Techniques/aria/ARIA22)。提交结果显示在表单旁，读屏软件能收到状态变化，读者可以继续编辑。
+
+双人问卷对照 [GOV.UK 单选示例](https://design-system.service.gov.uk/components/radios/)、[组件模板](https://github.com/alphagov/govuk-frontend/blob/main/packages/govuk-frontend/src/govuk/components/radios/template.njk)和 [WAI 的表单分组说明](https://www.w3.org/WAI/tutorials/forms/grouping/)。选择题和比例题使用字段组及题干，错误提示关联到输入框。进度区可直接跳到未作答的题目。
+
+本轮仅对照版面和实现思路，未引入上述项目的新代码、图片或运行依赖。旧版本的下载包及许可记录如下。
+
+## 既有设计来源
+
+此前对照了 36 个下载包。以下 22 个示例影响了站点的布局或交互，14 个仅供对照。三语页面的可见署名位于[中文致谢](../thanks.html#design-credits)、[英文致谢](../en/thanks.html#design-credits)和[法文致谢](../fr/thanks.html#design-credits)。[下载包校验清单](design-archives.sha256)中的文件名为本次本地别名。仓库只保留本站实现、所需许可和校验值。
 
 ## 取舍与适配
 
@@ -12,7 +37,7 @@
 |hudson · [StyleShout Hudson](https://styleshout.com/free-templates/hudson/)|`Hudson_1_0_0/index.html` 的 `.s-about__list`、`.entry__thumb`|总览先显示 Ray 的原文，四组兴趣共用一块版面，选择时同步换图。|
 |monica · [StyleShout Monica](https://styleshout.com/free-templates/monica/)|`Monica_1_0_0/single.html` 的文章头部、正文、`.post-nav`|项目页拆分题头与长文，前后项目继续使用三语的相对链接。|
 |waldo · [StyleShout Waldo](https://styleshout.com/free-templates/waldo/)|`Waldo_1_0_0/js/main.js` 的 `ssScrollSpy` 和移动端菜单|切换语言前，根据实际滚动位置和固定导航的高度寻找对应段落。三种语言内容长短不同，以共同锚点配对。|
-|tocbot · [Tim Scanlin 的 Tocbot 示例及源码](https://github.com/tscanlin/tocbot/tree/e50da5fe0c7bad4bf2224c8967f34b71508dd5a1)|`src/components/Template/Tocbot/index.js`、`src/js/update-toc-scroll.js` 与 `src/scss/_tocbot-responsive.scss`|在[章节脚本](../static/js/chapters.js)中将侧栏对应到站点横向目录。窄屏使用原生选单，保留滑动与跳转链接。异步加载的 Hi3861 手册按实际标题生成目录。|
+|tocbot · [Tim Scanlin 的 Tocbot 示例及源码](https://github.com/tscanlin/tocbot/tree/e50da5fe0c7bad4bf2224c8967f34b71508dd5a1)|`src/components/Template/Tocbot/index.js`、`src/js/update-toc-scroll.js` 与 `src/scss/_tocbot-responsive.scss`|在[章节脚本](../static/js/chapters.js)中将侧栏对应到站点横向目录。窄屏使用原生选单，保留滑动与跳转链接。Hi3861 手册按实际标题生成静态目录。|
 |tablesaw · [Filament Group 的 Tablesaw 示例](https://www.filamentgroup.com/lab/tablesaw.html) · [源码](https://github.com/filamentgroup/tablesaw/tree/01814b2e139224f7330fe098e87b664d472b77b2)|`demo/stack.html`、`src/tables.stack.js` 和 `src/tables.stack-mixin.scss`|在窄屏按条目展示硬件与平台对照表，列名取自原始表头，状态与名称同行。保留同一份表格及列标题，简短的数值表继续按列对照。|
 |story · [AJ / HTML5 UP Story](https://html5up.net/story)|`index.html` 的 `.banner`、`.spotlight`|个人介绍、项目题头共用图文分栏，手机先读文字。图表保留完整比例。|
 |lens · [AJ / HTML5 UP Lens](https://html5up.net/lens)|`#thumbnails`、`assets/js/main.js`|相册把缩略图与主图分开，保留原作品链接，支持触摸、键盘、放大和返回焦点。|
@@ -31,7 +56,7 @@
 |scrollama · [Russell Samora 的 Scrollama](https://github.com/russellsamora/scrollama/tree/afab8ab2509a7e0112bee4bd7c131eafc50ffc3a)|`docs/sticky-side/index.html`、`src/entry.js` 的观察区域与激活条目|在宽屏作品目录中以视口高度的 40% 为阅读位置。浏览器观察各项目进出这条窄带，展开简介后仍能和对应的照片对齐。保留每行自然高度与键盘焦点。|
 |avana · [Avana Vana 的 Selected Work](https://github.com/avanavana/selected-work/tree/6d8697a0c0989cde1131c6ad1277f957e610d2f1)|`src/components/Gallery.tsx` 的分类、浏览位置与回访状态|从项目详情的“项目”链接返回时，恢复原筛选和布局。仅在同标签页、来源匹配、30 分钟内有效，不保存项目图片或联系表单。|
 
-实现集中在 [common.css](../static/css/common.css)、[common.js](../static/js/common.js)、[home.css](../static/css/home.css)、[work.css](../static/css/work.css)、[index.js](../static/js/index.js)、[home.js](../static/js/home.js)、[portfolio.css](../static/css/portfolio.css) 与 [project-editorial.js](../static/js/project-editorial.js)。没有复用示例中的照片、个人履历、品牌或项目介绍。浏览器支持时使用[跨文档 View Transitions](https://developer.chrome.com/docs/web-platform/view-transitions/cross-document)，其他情况沿用普通链接。网站不接管滚轮和触控板的纵向滚动。
+实现集中在 [common.css](../static/css/common.css)、[common.js](../static/js/common.js)、[home.css](../static/css/home.css)、[work.css](../static/css/work.css)、[index.js](../static/js/index.js)、[home.js](../static/js/home.js)、[portfolio.css](../static/css/portfolio.css) 与 [project-editorial.js](../static/js/project-editorial.js)。没有复用示例中的照片、个人履历、品牌或项目介绍。浏览器支持时使用[跨文档 View Transitions](https://developer.chrome.com/docs/web-platform/view-transitions/cross-document)，其他情况沿用普通链接。首页在板块边界处理滚轮与触控板的翻板手势，联系、页脚和内页使用原生滚动。
 
 ## 仅作比较
 

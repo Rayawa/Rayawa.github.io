@@ -44,10 +44,9 @@
         if (!link || link.origin !== location.origin || link.pathname === location.pathname ||
             link.target || event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
         view.open = Array.from(document.querySelectorAll('details'), (item, i) => item.open ? i : -1).filter(i => i >= 0);
-        view.drawers = Array.from(document.querySelectorAll('.home-drawer-toggle[aria-expanded="true"]'), el => el.id);
         if (link.hreflang) {
-            const { profile, tab, layout, album, slide, automatic, open, drawers } = view;
-            const state = { profile, tab, layout, album, slide, automatic, open, drawers };
+            const { tab, layout, album, slide, automatic, open } = view;
+            const state = { tab, layout, album, slide, automatic, open };
             try {
                 sessionStorage.setItem(languageKey, JSON.stringify({ url: link.href, time: Date.now(), state }));
             } catch (_) { /* Optional. */ }
@@ -61,49 +60,86 @@
                 sessionStorage.setItem(workKey, JSON.stringify({ project, tab, layout, time: Date.now() }));
             } catch (_) { /* History traversal still works without session storage. */ }
         }
+        // On Back a browser can reapply the old fragment, even though the
+        // reader moved to a different section before changing languages.
+        const landmark = link.hreflang && byId(link.hash.slice(1) || 'home');
+        view.landmark = landmark?.id;
         view.cover = !row && link.matches('.home-project-media');
-        view.linkTop = (row || link).getBoundingClientRect().top;
+        view.linkTop = (row || landmark || link).getBoundingClientRect().top;
         try { history.replaceState({ ...history.state, portfolio: view }, ''); } catch (_) { /* Storage disabled. */ }
     });
+    function untilInput() {
+        const input = new AbortController();
+        for (const type of ['wheel', 'pointerdown', 'touchstart', 'keydown', 'hashchange', 'pagehide']) {
+            addEventListener(type, () => input.abort(), {passive: true, signal: input.signal});
+        }
+        return input;
+    }
     // Align before the incoming snapshot. Also check after native fragment
     // restoration, which can run one frame later in WebKit.
-    function restoreCard(event) {
+    function restorePosition(event) {
         const entry = history.state?.portfolio;
-        if (!entry?.project || !Number.isFinite(entry.linkTop)) return;
+        if ((!entry?.project && !entry?.landmark) || !Number.isFinite(entry.linkTop)) return;
         if (!event.persisted && window.navigation?.activation?.navigationType !== 'traverse' &&
             performance.getEntriesByType('navigation')[0]?.type !== 'back_forward') return;
-        const links = Array.from(document.querySelectorAll('#projects article a')).filter(a => a.pathname === entry.project);
-        const link = (entry.cover && links.find(a => a.matches('.home-project-media'))) || links.find(a => a.matches('h4 a'));
-        if (!link) return;
-        function alignCard() {
-            if (history.state?.portfolio?.project !== entry.project) return;
-            const rect = link.getBoundingClientRect();
+        let target = entry.landmark && byId(entry.landmark);
+        if (entry.project) {
+            const links = Array.from(document.querySelectorAll('#projects article a')).filter(a => a.pathname === entry.project);
+            target = (entry.cover && links.find(a => a.matches('.home-project-media'))) || links.find(a => a.matches('h4 a'));
+        }
+        if (!target) return;
+        function align() {
+            const current = history.state?.portfolio;
+            if (current?.project !== entry.project || current?.landmark !== entry.landmark) return;
+            const rect = target.getBoundingClientRect();
             if (!rect.height) return;
-            const top = entry.linkTop > innerHeight - 40 ? innerHeight / 3 : entry.linkTop;
+            // A one-line link can fit in the last 30 pixels. Recenter only
+            // if a resized viewport no longer has room for the saved link.
+            const fits = entry.linkTop + Math.min(rect.height, 40) <= innerHeight + 1 && entry.linkTop + rect.height > 0;
+            const top = fits || entry.landmark ? entry.linkTop : innerHeight / 3;
             const delta = rect.top - top;
             if (Math.abs(delta) > 2) scrollBy({top: delta, behavior: 'instant'});
         }
-        if (event.type === 'pagereveal') alignCard();
-        else requestAnimationFrame(() => requestAnimationFrame(alignCard));
+        if (event.type === 'pagereveal') return align();
+        const input = untilInput();
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+            if (input.signal.aborted) return;
+            input.abort();
+            align();
+        }));
     }
-    addEventListener('pagereveal', restoreCard);
-    addEventListener('pageshow', restoreCard);
+    addEventListener('pagereveal', restorePosition);
+    addEventListener('pageshow', restorePosition);
+
+    // Avoid laying out the entire archive in a temporary typeface. A direct
+    // fragment, history navigation or an input always gets real section heights.
+    function prepareFirstView() {
+        if (location.hash || saved || performance.getEntriesByType('navigation')[0]?.type !== 'navigate') return;
+        if (!CSS.supports('content-visibility', 'auto')) return;
+        const input = new AbortController();
+        function finish() {
+            input.abort();
+            document.body.classList.remove('fonts-loading');
+        }
+        document.body.classList.add('fonts-loading');
+        for (const type of ['scroll', 'pointerdown', 'keydown', 'focusin', 'hashchange', 'pagehide']) {
+            addEventListener(type, finish, {passive: true, signal: input.signal});
+        }
+        requestAnimationFrame(() => document.fonts.ready.then(finish));
+    }
 
     // On a language change the browser may place the fragment before the
     // translated layout and local fonts are ready. Do not move the page once
     // the reader has taken control, or on history traversal.
     function alignInitialSection() {
+        if (!location.hash) return;
         const target = byId(location.hash.slice(1));
         if (!target || performance.getEntriesByType('navigation')[0]?.type !== 'navigate') return;
-        const input = new AbortController();
-        const cancel = () => input.abort();
-        for (const type of ['wheel', 'pointerdown', 'touchstart', 'keydown', 'hashchange', 'pagehide']) {
-            addEventListener(type, cancel, {passive: true, signal: input.signal});
-        }
+        const input = untilInput();
         addEventListener('pageshow', () => {
             document.fonts.ready.then(() => requestAnimationFrame(() => {
                 if (input.signal.aborted) return;
-                cancel();
+                input.abort();
                 if (target.getClientRects().length) target.scrollIntoView({behavior: 'instant', block: 'start'});
             }));
         }, {once: true, signal: input.signal});
@@ -115,6 +151,7 @@
         // Each photograph is the opening of the chapter that follows it.
         const starts = sections.map(section => chapter
             ? byId(`bridge-${section.id}`) || (section.id === 'about' ? byId('pillars') : section) : section);
+        if (!links.length) return;
         const group = links[0].closest('nav');
         let current, pending = -1, frame, idle;
         function select(index) {
@@ -129,12 +166,8 @@
         function update() {
             frame = 0;
             if (pending >= 0) return;
-            const aboutEl = !chapter && byId('about');
-            const aboutPane = aboutEl?.classList.contains('home-scroll-motion') && byId('about-scroll-pane');
-            const line = aboutPane
-                ? aboutPane.getBoundingClientRect().top + aboutPane.clientHeight * 0.35
-                : innerHeight * (chapter ? .42 : .32);
-            let index = aboutPane ? 0 : -1;
+            const line = Math.max(byId('navbar').offsetHeight + 18, innerHeight * (chapter ? .42 : .32));
+            let index = -1;
             for (const [i, start] of starts.entries()) {
                 if (start && start.getBoundingClientRect().top <= line) index = i;
             }
@@ -160,829 +193,227 @@
             select(target);
             request();
         });
-        if (!chapter) {
-            byId('about-scroll-pane')?.addEventListener('scroll', request, { passive: true });
-        }
         addEventListener('scrollend', release);
         addEventListener('scroll', request, { passive: true });
         addEventListener('resize', request);
         addEventListener('pageshow', release);
         if (window.ResizeObserver) new ResizeObserver(request).observe(document.body);
-        update();
+        else request();
     }
 
-    // Unified block-locked choreography:
-    // - Locked blocks (#home, #overview, #pillars, #about, #bridge-projects, #projects, #bridge-gallery, #gallery)
-    //   are exact 100svh frames on desktop (zero outer scroll drift).
-    // - #about, #projects, and #gallery scroll smoothly inside their internal scroll panes.
-    // - #contact -> footer releases completely into normal browser scrolling.
-    // - Keyboard Space / PageDown / PageUp / Home / End stay aligned to block and pane boundaries.
-    function initBlockChoreography() {
-        const desktopQuery = matchMedia('(min-width: 960px) and (min-height: 680px) and (hover: hover)');
-        const lockedKinds = new Set(['hero', 'block', 'about', 'bridge', 'projects', 'gallery']);
-        const stages = [...document.querySelectorAll('[data-snap-stage]')].map((el, index) => ({
-            index,
-            el,
-            kind: el.dataset.snapStage || 'bridge',
-            nextEl: el.dataset.snapNext ? document.querySelector(el.dataset.snapNext) : null,
-            cueEl: el.querySelector(':scope > .home-block-stage > .home-scroll-cue, :scope > .home-bridge-stage > .home-scroll-cue, :scope > [data-home-stage] .home-scroll-cue, :scope > .home-block-cue > .home-scroll-cue')
-        }));
+    // A chapter occupies [top, bottom - viewport] in the document. Only the
+    // one-screen gap between that interval and the next chapter is a page turn.
+    // Read the actual edges after filters, disclosures, resize and history jumps.
+    function initSectionScroll() {
+        const sections = [...document.querySelectorAll('main > section')];
+        const stops = sections.slice(1, sections.indexOf(byId('contact')) + 1);
+        if (!stops.length) return;
+        const menu = byId('home-nav-links');
+        const viewer = document.querySelector('.gallery-lightbox');
+        const threshold = 48;
+        let ranges, turn, gesture, touch, timer;
 
-        const aboutPane = byId('about-scroll-pane');
-        const projectsPane = byId('projects-scroll-pane');
-        const galleryPane = byId('gallery-scroll-pane');
-        const backTopBtn = byId('homeBackTop');
-
-        const paneFor = kind => kind === 'about' ? aboutPane : kind === 'projects' ? projectsPane : kind === 'gallery' ? galleryPane : null;
-
-        if (window.IntersectionObserver) {
-            const cueObserver = new IntersectionObserver(entries => {
-                for (const { target, isIntersecting } of entries) {
-                    target.classList.toggle('cue-idle', !isIntersecting);
-                }
+        function nativeInput(e) {
+            return motion.matches || document.hidden || window.visualViewport?.scale > 1 ||
+                viewer?.open || menu?.classList.contains('is-open') || e.defaultPrevented ||
+                e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.('input, textarea, select, [contenteditable], dialog');
+        }
+        function measure() {
+            const y = scrollY;
+            const max = document.documentElement.scrollHeight - innerHeight;
+            let start = 0;
+            ranges = stops.map(section => {
+                const bottom = Math.round(y + section.getBoundingClientRect().top);
+                // On very tall displays contact and footer can share less than
+                // one screen. Clamp the landing, not the gallery's reading space.
+                const range = { start, end: Math.max(start, bottom - innerHeight), next: Math.min(max, bottom) };
+                start = range.next;
+                return range;
             });
-            document.querySelectorAll('.home-scroll-cue').forEach(cue => cueObserver.observe(cue));
         }
-
-        const clamp = (val, min = 0, max = 1) => Math.max(min, Math.min(max, val));
-        const desktopMotion = () => !motion.matches && desktopQuery.matches;
-
-        let currentIndex = 0;
-        let activeRaf = null;
-        let decayRaf = null;
-        let decayTimer = null;
-        let cooldownTimer = null;
-        let alignTimer = null;
-
-        let isSnapping = false;
-        let lockUntil = 0;
-        let lockDir = 0;
-
-        let downChargePx = 0;
-        let upChargePx = 0;
-
-        const CHARGE_THRESHOLD = 240;
-        const UP_THRESHOLD = 200;
-
-        function getBlockTop(stage) {
-            if (!stage?.el || stage.el.id === 'home') return 0;
-            return Math.max(0, Math.round(scrollY + stage.el.getBoundingClientRect().top));
-        }
-
-        function setStageCharge(stage, value) {
-            if (!stage) return;
-            const clamped = clamp(value);
-            stage.el.style.setProperty('--snap-charge', clamped.toFixed(3));
-            stage.cueEl?.classList.toggle('is-charging', clamped > 0.04 && clamped < 1);
-        }
-
-        function resetAccumulators() {
-            downChargePx = 0;
-            upChargePx = 0;
-            clearTimeout(decayTimer);
-            if (decayRaf !== null) {
-                cancelAnimationFrame(decayRaf);
-                decayRaf = null;
+        const observer = window.ResizeObserver && new ResizeObserver(measure);
+        for (const section of sections) observer?.observe(section);
+        observer?.observe(document.body);
+        function route(y, sign) {
+            if (!ranges || !observer) measure();
+            // Count a shared edge on the side toward which we are travelling.
+            const before = edge => sign > 0 ? y < edge - 1 : y <= edge + 1;
+            for (const { start, end, next } of ranges) {
+                if (before(end)) return { limit: sign > 0 ? end : start };
+                if (before(next)) return sign > 0 ? { from: end, to: next } : { from: next, to: end };
             }
-            for (const stage of stages) {
-                setStageCharge(stage, 0);
-            }
+            return { free: true, limit: ranges.at(-1).next };
         }
-
-        function startElasticDecay(stage) {
-            clearTimeout(decayTimer);
-            decayTimer = setTimeout(() => {
-                if (isSnapping) return;
-                const startDown = downChargePx;
-                if (startDown <= 0) {
-                    upChargePx = 0;
-                    return;
-                }
-                const startTime = performance.now();
-                const duration = 260;
-                function tick(now) {
-                    const p = clamp((now - startTime) / duration);
-                    const ease = 1 - Math.pow(1 - p, 3);
-                    downChargePx = startDown * (1 - ease);
-                    upChargePx = 0;
-                    if (stage) setStageCharge(stage, downChargePx / CHARGE_THRESHOLD);
-                    if (p < 1) {
-                        decayRaf = requestAnimationFrame(tick);
-                    } else {
-                        decayRaf = null;
-                        downChargePx = 0;
-                        if (stage) setStageCharge(stage, 0);
-                    }
-                }
-                if (decayRaf !== null) cancelAnimationFrame(decayRaf);
-                decayRaf = requestAnimationFrame(tick);
-            }, 210);
+        function cancel() {
+            if (turn) cancelAnimationFrame(turn.frame);
+            turn = gesture = touch = null;
+            clearTimeout(timer);
         }
-
-        function cancelActiveScroll() {
-            if (activeRaf !== null) {
-                cancelAnimationFrame(activeRaf);
-                activeRaf = null;
-            }
-            if (cooldownTimer !== null) {
-                clearTimeout(cooldownTimer);
-                cooldownTimer = null;
-            }
-            clearTimeout(alignTimer);
-            isSnapping = false;
-        }
-
-        function detectCurrentBlock() {
-            const release = stages.at(-1);
-            if (release && release.el.getBoundingClientRect().top <= 16) {
-                return release.index;
-            }
-            let best = 0;
-            let bestDist = Infinity;
-            for (const stage of stages) {
-                const dist = Math.abs(stage.el.getBoundingClientRect().top);
-                if (dist < bestDist) {
-                    bestDist = dist;
-                    best = stage.index;
-                }
-            }
-            return best;
-        }
-
-        function syncBackTop() {
-            if (!backTopBtn) return;
-            const visible = desktopMotion() ? currentIndex > 0 : scrollY > innerHeight * 0.45;
-            backTopBtn.classList.toggle('is-visible', visible);
-        }
-
-        function goToBlock(targetIndex, { direction = 1, duration = 640, cooldownMs = 280, onArrive } = {}) {
-            const clamped = Math.max(0, Math.min(stages.length - 1, targetIndex));
-            const target = stages[clamped];
-            if (!target) return;
-
-            cancelActiveScroll();
-            resetAccumulators();
-
-            const pane = paneFor(target.kind);
-            if (pane) {
-                pane.scrollTop = direction < 0 ? pane.scrollHeight : 0;
-                pane.dispatchEvent(new Event('scroll'));
-            }
-
-            const destY = getBlockTop(target);
-            const startY = scrollY;
-            const delta = destY - startY;
-
-            currentIndex = clamped;
-            syncBackTop();
-            lockDir = direction;
-            lockUntil = performance.now() + duration + cooldownMs;
-
-            if (Math.abs(delta) < 2 || motion.matches) {
-                scrollTo({ top: destY, behavior: 'instant' });
-                if (onArrive) onArrive();
+        function move(from, to) {
+            if (turn) cancelAnimationFrame(turn.frame);
+            const start = scrollY;
+            const distance = to - start;
+            if (Math.abs(distance) < 1) {
+                turn = null;
                 return;
             }
-
-            isSnapping = true;
-            const startTime = performance.now();
-            const easeInOutCubic = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-
+            const duration = Math.min(460, 170 + 300 * Math.abs(distance) / innerHeight);
+            const time = performance.now();
+            let last = start;
+            turn = { from, to };
             function step(now) {
-                const progress = clamp((now - startTime) / duration);
-                scrollTo({ top: Math.round(startY + delta * easeInOutCubic(progress)), behavior: 'instant' });
-                if (progress < 1) {
-                    activeRaf = requestAnimationFrame(step);
-                } else {
-                    activeRaf = null;
-                    cooldownTimer = setTimeout(() => {
-                        cooldownTimer = null;
-                        isSnapping = false;
-                        if (onArrive) onArrive();
-                    }, cooldownMs);
-                }
+                // The scrollbar, a focus change or a browser jump takes priority.
+                if (Math.abs(scrollY - last) > 2) return cancel();
+                const t = Math.max(0, Math.min(1, (now - time) / duration));
+                last = Math.round(start + distance * t * t * (3 - 2 * t));
+                // Release the key as soon as the target pixel is displayed.
+                if (Math.abs(to - last) <= 1) {
+                    last = to;
+                    turn = null;
+                    if (gesture?.continued && gesture.sign === Math.sign(distance)) gesture.restUntil = now + 140;
+                } else turn.frame = requestAnimationFrame(step);
+                scrollTo({ top: last, behavior: 'instant' });
             }
-            activeRaf = requestAnimationFrame(step);
+            turn.frame = requestAnimationFrame(step);
         }
 
-        function blocked() {
-            return !desktopMotion() || document.hidden || window.visualViewport?.scale > 1 ||
-                Boolean(document.querySelector('dialog[open], .home-nav-links.is-open'));
-        }
-
-        function syncMotionMode() {
-            const active = desktopMotion();
-            for (const stage of stages) {
-                const isLocked = lockedKinds.has(stage.kind);
-                stage.el.classList.toggle('home-scroll-motion', active && isLocked);
-                if (!active) {
-                    stage.el.style.removeProperty('--snap-charge');
-                    stage.cueEl?.classList.remove('is-charging');
-                }
+        // Keep fractional trackpad travel inside the chapter. Never carry an
+        // overshoot into the next one, even if the browser coalesces wheel events.
+        addEventListener('wheel', e => {
+            touch = null;
+            if (!e.cancelable || nativeInput(e) || e.shiftKey || Math.abs(e.deltaX) >= Math.abs(e.deltaY)) return;
+            const dy = e.deltaY * (e.deltaMode === 1 ? 24 : e.deltaMode === 2 ? innerHeight : 1);
+            const sign = Math.sign(dy);
+            const y = scrollY;
+            const path = turn ? { from: turn.to, to: turn.from } : route(y, sign);
+            // Contact and footer are native. Only catch a return across their top.
+            if (path.free && (sign > 0 || y + dy >= path.limit)) return;
+            e.preventDefault();
+            const amount = Math.abs(dy);
+            const advancing = turn && sign === Math.sign(turn.to - turn.from);
+            const settling = gesture?.sign === sign && gesture.restUntil > performance.now();
+            // A busy renderer can batch trailing samples for a whole transition.
+            // Keep the direction and decay history while that turn is in flight.
+            const tail = gesture?.spent && gesture.decaying && (amount < gesture.last || amount < threshold);
+            const expired = e.timeStamp - gesture?.time > (tail ? 600 : 200);
+            if (gesture?.sign !== sign || (expired && !advancing && !settling)) {
+                gesture = { sign, charge: 0, remainder: 0 };
             }
-            if (active) {
-                currentIndex = detectCurrentBlock();
-            } else {
-                cancelActiveScroll();
-                resetAccumulators();
-            }
-            syncBackTop();
-        }
-
-        backTopBtn?.addEventListener('click', () => {
-            if (desktopMotion()) {
-                goToBlock(0, { direction: -1, duration: 680 });
-            } else {
-                scrollTo({ top: 0, behavior: motion.matches ? 'instant' : 'smooth' });
-            }
-        });
-
-        // Clicking any in-page anchor link navigates cleanly to the exact block or internal offset
-        document.addEventListener('click', event => {
-            const link = event.target.closest('a[href^="#"]');
-            if (!link || event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-            if (!desktopMotion()) return;
-            const id = link.getAttribute('href').slice(1);
-            const target = id && byId(id);
-            if (!target) return;
-
-            // Targets inside internal scroll panes (#about-scroll-pane / #gallery-scroll-pane)
-            for (const [kind, pane] of [['about', aboutPane], ['gallery', galleryPane]]) {
-                if (pane && pane.contains(target)) {
-                    event.preventDefault();
-                    const hostStage = stages.find(s => s.kind === kind);
-                    const scrollToTarget = () => {
-                        const top = id === 'about-focus'
-                            ? 0
-                            : Math.max(0, Math.round(pane.scrollTop + target.getBoundingClientRect().top - pane.getBoundingClientRect().top - 16));
-                        pane.scrollTo({ top, behavior: 'smooth' });
-                    };
-                    if (currentIndex === hostStage.index) {
-                        scrollToTarget();
-                    } else {
-                        goToBlock(hostStage.index, { direction: hostStage.index >= currentIndex ? 1 : -1, onArrive: scrollToTarget });
-                    }
-                    return;
-                }
-            }
-
-            // Direct block jump (navbar, scroll cues, pillar links, CTA buttons)
-            const stage = stages.find(s => s.el === target);
-            if (stage) {
-                event.preventDefault();
-                const dir = stage.index >= currentIndex ? 1 : -1;
-                goToBlock(stage.index, { direction: dir });
+            const fading = amount < gesture.last;
+            if (fading) gesture.decaying = true;
+            gesture.last = amount;
+            gesture.time = e.timeStamp;
+            if (advancing || settling) {
+                gesture.continued = true;
+                gesture.spent = true;
+                gesture.charge = 0;
                 return;
             }
-
-            // Targets inside the released zone (#contact -> footer)
-            const release = stages.at(-1);
-            if (release && release.kind === 'release' && release.el.contains(target)) {
-                cancelActiveScroll();
-                resetAccumulators();
-                currentIndex = release.index;
-                syncBackTop();
+            // A light brush or the decaying tail of a flick must not turn a
+            // second page. Continuing deliberately or reversing can turn again.
+            if (path.to !== undefined || gesture.spent) {
+                // A merged pair of decreasing samples can look like a new
+                // acceleration. Require sustained input once the tail begins.
+                const damped = gesture.spent && gesture.decaying;
+                const step = damped ? Math.min(amount, threshold / 4) : amount;
+                gesture.charge = damped && fading ? 0 : gesture.charge + step;
+                if (gesture.charge < threshold) return;
+                gesture.charge = 0;
+                gesture.spent = path.to !== undefined;
+                if (gesture.spent) return move(path.from, path.to);
             }
-        });
-
-        // Scroll an internal pane if it has room; returns true if consumed internally
-        function tryInternalScroll(pane, dy) {
-            if (!pane) return false;
-            const maxScroll = pane.scrollHeight - pane.clientHeight;
-            if (maxScroll <= 2) return false;
-            if (dy > 0 && pane.scrollTop < maxScroll - 2) {
-                pane.scrollTop = Math.min(maxScroll, pane.scrollTop + dy);
-                return true;
-            }
-            if (dy < 0 && pane.scrollTop > 2) {
-                pane.scrollTop = Math.max(0, pane.scrollTop + dy);
-                return true;
-            }
-            return false;
-        }
-
-        // Keyboard pagination (Space / Shift+Space / PageDown / PageUp / Home / End) stays aligned to blocks & internal panes
-        addEventListener('keydown', event => {
-            if (blocked() || event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
-            const target = event.target;
-            if (target?.closest?.('input, textarea, select, [contenteditable=""], [contenteditable="true"]')) return;
-
-            const isSpace = event.key === ' ' || event.code === 'Space';
-            if (isSpace && target?.closest?.('button, a, summary, [role="button"]')) return;
-
-            if (event.key === 'Home') {
-                event.preventDefault();
-                goToBlock(0, { direction: -1 });
-                return;
-            }
-            if (event.key === 'End') {
-                event.preventDefault();
-                cancelActiveScroll();
-                resetAccumulators();
-                const release = stages.at(-1);
-                if (release) currentIndex = release.index;
-                syncBackTop();
-                scrollTo({ top: document.documentElement.scrollHeight, behavior: motion.matches ? 'instant' : 'smooth' });
-                return;
-            }
-
-            const forward = (isSpace && !event.shiftKey) || event.key === 'PageDown';
-            const backward = (isSpace && event.shiftKey) || event.key === 'PageUp';
-            if (!forward && !backward) return;
-
-            if (isSnapping) {
-                event.preventDefault();
-                return;
-            }
-
-            currentIndex = detectCurrentBlock();
-            const stage = stages[currentIndex];
-            if (!stage) return;
-
-            if (stage.kind === 'release') {
-                if (forward) return;
-                if (scrollY > getBlockTop(stage) + 3) return;
-                event.preventDefault();
-                goToBlock(currentIndex - 1, { direction: -1 });
-                return;
-            }
-
-            event.preventDefault();
-            const expectedTop = getBlockTop(stage);
-            if (Math.abs(scrollY - expectedTop) > 2) {
-                scrollTo({ top: expectedTop, behavior: 'instant' });
-            }
-
-            const pane = paneFor(stage.kind);
-            if (pane) {
-                const maxScroll = pane.scrollHeight - pane.clientHeight;
-                const stepPx = Math.max(180, Math.round(pane.clientHeight * 0.78));
-                if (forward && maxScroll > 2 && pane.scrollTop < maxScroll - 2) {
-                    pane.scrollTo({ top: Math.min(maxScroll, pane.scrollTop + stepPx), behavior: 'smooth' });
-                    return;
-                }
-                if (backward && pane.scrollTop > 2) {
-                    pane.scrollTo({ top: Math.max(0, pane.scrollTop - stepPx), behavior: 'smooth' });
-                    return;
-                }
-            }
-
-            if (forward && currentIndex < stages.length - 1) {
-                goToBlock(currentIndex + 1, { direction: 1 });
-            } else if (backward && currentIndex > 0) {
-                goToBlock(currentIndex - 1, { direction: -1 });
-            }
-        });
-
-        // Core Wheel Controller: 100% locked outer frames on Blocks 1-8, free scroll on #contact -> footer
-        addEventListener('wheel', event => {
-            if (blocked()) return;
-            if (Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
-
-            const dy = event.deltaMode === 1 ? event.deltaY * 32 : event.deltaMode === 2 ? event.deltaY * innerHeight : event.deltaY;
-            if (Math.abs(dy) < 0.5) return;
-            const dir = dy > 0 ? 1 : -1;
-            const now = performance.now();
-
-            if (isSnapping) {
-                event.preventDefault();
-                return;
-            }
-
-            currentIndex = detectCurrentBlock();
-            const stage = stages[currentIndex];
-            if (!stage) return;
-
-            // Final block (#contact -> footer): RELEASED normal scroll!
-            if (stage.kind === 'release') {
-                const contactTop = getBlockTop(stage);
-                if (dir > 0 || scrollY > contactTop + 3) {
-                    upChargePx = 0;
-                    return;
-                }
-                event.preventDefault();
-                if (now < lockUntil && dir === lockDir) return;
-                upChargePx += Math.min(Math.abs(dy), 85);
-                if (upChargePx >= UP_THRESHOLD) {
-                    goToBlock(currentIndex - 1, { direction: -1 });
-                } else {
-                    startElasticDecay(stage);
-                }
-                return;
-            }
-
-            // Locked blocks: Lock outer window.scrollY completely — ZERO outer micro-scroll!
-            event.preventDefault();
-
-            if (dir !== lockDir) {
-                lockUntil = 0;
-            }
-            if (now < lockUntil && dir === lockDir) {
-                return;
-            }
-
-            clearTimeout(decayTimer);
-            if (decayRaf !== null) {
-                cancelAnimationFrame(decayRaf);
-                decayRaf = null;
-            }
-
-            const expectedTop = getBlockTop(stage);
-            if (Math.abs(scrollY - expectedTop) > 2) {
-                scrollTo({ top: expectedTop, behavior: 'instant' });
-            }
-
-            // ── Internal-Scroll Locked Blocks (#about, #projects, #gallery) ──
-            const pane = paneFor(stage.kind);
-            if (pane) {
-                if (tryInternalScroll(pane, dy)) {
-                    downChargePx = 0;
-                    upChargePx = 0;
-                    setStageCharge(stage, 0);
-                    return;
-                }
-                if (dir > 0) {
-                    upChargePx = 0;
-                    downChargePx = Math.min(CHARGE_THRESHOLD, downChargePx + Math.min(dy, 85));
-                    setStageCharge(stage, downChargePx / CHARGE_THRESHOLD);
-                    if (downChargePx >= CHARGE_THRESHOLD) {
-                        goToBlock(currentIndex + 1, { direction: 1 });
-                    } else {
-                        startElasticDecay(stage);
-                    }
-                } else {
-                    downChargePx = 0;
-                    setStageCharge(stage, 0);
-                    upChargePx += Math.min(Math.abs(dy), 85);
-                    if (upChargePx >= UP_THRESHOLD) {
-                        goToBlock(currentIndex - 1, { direction: -1 });
-                    } else {
-                        startElasticDecay(stage);
-                    }
-                }
-                return;
-            }
-
-            // ── Single-Screen Pinned Blocks (#home, #overview, #pillars, #bridge-*) ──
-            if (dir > 0) {
-                upChargePx = 0;
-                if (currentIndex < stages.length - 1) {
-                    downChargePx = Math.min(CHARGE_THRESHOLD, downChargePx + Math.min(dy, 85));
-                    setStageCharge(stage, downChargePx / CHARGE_THRESHOLD);
-                    if (downChargePx >= CHARGE_THRESHOLD) {
-                        goToBlock(currentIndex + 1, { direction: 1 });
-                    } else {
-                        startElasticDecay(stage);
-                    }
-                }
-            } else {
-                downChargePx = 0;
-                setStageCharge(stage, 0);
-                if (currentIndex > 0) {
-                    upChargePx += Math.min(Math.abs(dy), 85);
-                    if (upChargePx >= UP_THRESHOLD) {
-                        goToBlock(currentIndex - 1, { direction: -1 });
-                    } else {
-                        startElasticDecay(stage);
-                    }
-                }
-            }
+            const proposed = y + dy + gesture.remainder;
+            const clamped = sign > 0 ? Math.min(path.limit, proposed) : Math.max(path.limit, proposed);
+            const target = Math.round(clamped);
+            gesture.remainder = clamped - target;
+            gesture.spent = target === path.limit;
+            scrollTo({ top: target, behavior: 'instant' });
         }, { passive: false });
 
-        addEventListener('scroll', () => {
-            if (!isSnapping && desktopMotion()) {
-                currentIndex = detectCurrentBlock();
-                clearTimeout(alignTimer);
-                const stage = stages[currentIndex];
-                const release = stages.at(-1);
-                if (stage && stage.kind !== 'release' && release && scrollY < getBlockTop(release) - 16) {
-                    const expectedTop = getBlockTop(stage);
-                    if (Math.abs(scrollY - expectedTop) > 4) {
-                        alignTimer = setTimeout(() => {
-                            if (isSnapping || blocked()) return;
-                            const nearest = detectCurrentBlock();
-                            const nearestStage = stages[nearest];
-                            if (nearestStage && nearestStage.kind !== 'release' && Math.abs(scrollY - getBlockTop(nearestStage)) > 4) {
-                                goToBlock(nearest, { direction: 1, duration: 280, cooldownMs: 120 });
-                            }
-                        }, 180);
-                    }
-                }
-            }
-            syncBackTop();
-        }, { passive: true });
-        addEventListener('resize', syncMotionMode);
-        addEventListener('pageshow', syncMotionMode);
-        desktopQuery.addEventListener('change', syncMotionMode);
-        motion.addEventListener('change', syncMotionMode);
-        syncMotionMode();
-    }
-
-    function initDescriptions() {
-        const toggle = byId('project-descriptions');
-        const label = toggle.textContent;
-        const descriptions = [...document.querySelectorAll('.project-briefing')];
-        function updateToggle() {
-            const visible = descriptions.filter(item => !item.closest('[hidden]'));
-            const expanded = visible.length > 0 && visible.every(item => item.open);
-            toggle.setAttribute('aria-pressed', String(expanded));
-            toggle.textContent = expanded ? toggle.dataset.collapse : label;
-        }
-        toggle.addEventListener('click', () => {
-            const expanded = toggle.getAttribute('aria-pressed') !== 'true';
-            descriptions.forEach(item => { item.open = expanded; });
-            updateToggle();
-        });
-        for (const item of descriptions) item.addEventListener('toggle', updateToggle);
-        return updateToggle;
-    }
-
-    function initDisclosures() {
-        for (const button of document.querySelectorAll('.home-drawer-toggle')) {
-            const panel = byId(button.getAttribute('aria-controls'));
-            const label = button.firstElementChild;
-            const openText = label.textContent;
-            const setOpen = open => {
-                panel.hidden = !open;
-                button.setAttribute('aria-expanded', String(open));
-                label.textContent = open ? button.dataset.close : openText;
-                button.lastElementChild.textContent = open ? '−' : '+';
-            };
-            button.addEventListener('click', () => setOpen(panel.hidden));
-            function revealTarget() {
-                const target = byId(location.hash.slice(1));
-                if (target && panel.contains(target)) {
-                    setOpen(true);
-                    target.scrollIntoView({ behavior: 'instant' });
-                }
-            }
-            setOpen(saved?.drawers?.includes(button.id) || false);
-            revealTarget();
-            addEventListener('hashchange', revealTarget);
-            panel.addEventListener('beforematch', () => setOpen(true));
-        }
-    }
-
-    // The index reuses the original cover links. On touch screens, short windows
-    // and in the grid, each image stays with its title and disclosure.
-    function initProjectLayout(main, projects) {
-        const section = byId('projects');
-        const scrollPane = byId('projects-scroll-pane');
-        const frames = main.querySelector('.project-frames');
-        const modes = [...section.querySelectorAll('[data-project-layout]')];
-        const wide = matchMedia('(min-width: 960px) and (min-height: 580px) and (hover: hover)');
-        const items = projects.map(card => {
-            const titleLink = card.querySelector('h4 a');
-            const award = card.querySelector('.home-award-link');
-            return {
-                card,
-                cover: card.querySelector('.home-project-media'),
-                title: titleLink.firstChild.textContent.trim(),
-                href: titleLink.getAttribute('href'),
-                cat: card.querySelector('.home-project-cat')?.textContent.trim() || '',
-                stack: card.querySelector('.home-project-stack')?.textContent.trim() || '',
-                desc: card.querySelector('.project-briefing p')?.textContent.trim() || '',
-                awardHref: award?.getAttribute('href') || '',
-                awardText: award?.firstChild?.textContent?.trim() || ''
-            };
-        });
-        const posEl = main.querySelector('.project-position');
-        const nameEl = main.querySelector('.project-current-name');
-        const catEl = main.querySelector('.project-exhibit-cat');
-        const descEl = main.querySelector('.project-exhibit-desc');
-        const stackEl = main.querySelector('.project-exhibit-stack');
-        const linkEl = main.querySelector('.project-exhibit-link');
-        const awardEl = main.querySelector('.project-exhibit-award');
-        let showing = [], active, frame, observer;
-        const number = n => String(n).padStart(2, '0');
-        function highlight(item) {
-            if (active === item) return;
-            active?.card.classList.remove('is-previewed');
-            active?.cover.classList.remove('is-previewed');
-            active = item;
-            if (!item) return;
-            item.card.classList.add('is-previewed');
-            item.cover.classList.add('is-previewed');
-            const ordinal = showing.indexOf(item) + 1;
-            if (posEl) posEl.textContent = number(ordinal);
-            if (nameEl) nameEl.textContent = item.title;
-            if (catEl) catEl.textContent = item.cat;
-            if (descEl) descEl.textContent = item.desc;
-            if (stackEl) stackEl.textContent = item.stack;
-            if (linkEl && item.href) linkEl.setAttribute('href', item.href);
-            if (awardEl) {
-                if (item.awardHref && item.awardText) {
-                    awardEl.hidden = false;
-                    awardEl.setAttribute('href', item.awardHref);
-                    awardEl.textContent = item.awardText + ' ';
-                    const arrow = document.createElement('span');
-                    arrow.setAttribute('aria-hidden', 'true');
-                    arrow.textContent = '↗';
-                    awardEl.append(arrow);
-                } else {
-                    awardEl.hidden = true;
-                }
-            }
-            main.style.setProperty('--work-progress', ordinal / showing.length);
-        }
-        function track() {
-            frame = 0;
-            if (!showing.length) return;
-            const locked = section.classList.contains('home-scroll-motion') && scrollPane;
-            const focused = showing.find(({card}) => card.querySelector(':focus-visible'));
-            if (locked) {
-                if (scrollPane.scrollTop <= 6) {
-                    highlight(focused || showing[0]);
-                    return;
-                }
-                const paneRect = scrollPane.getBoundingClientRect();
-                const line = paneRect.top + Math.min(24, paneRect.height * 0.05);
-                highlight(focused || showing.find(({card}) => card.getBoundingClientRect().bottom > line) || showing.at(-1));
+        addEventListener('keydown', e => {
+            gesture = touch = null;
+            const space = e.key === ' ';
+            if (nativeInput(e) || (e.shiftKey && !space)) return cancel();
+            if (space && e.target.closest?.('button, a, summary, [role="button"]')) return cancel();
+            if (!space && e.key !== 'PageDown' && e.key !== 'PageUp') return cancel();
+            const sign = e.shiftKey || e.key === 'PageUp' ? -1 : 1;
+            if (turn) {
+                e.preventDefault();
+                if (sign !== Math.sign(turn.to - turn.from)) move(turn.to, turn.from);
                 return;
             }
-            const rect = main.getBoundingClientRect();
-            if (rect.top >= innerHeight || rect.bottom <= 0) return;
-            const line = innerHeight * .4;
-            highlight(focused || showing.find(({card}) => card.getBoundingClientRect().bottom > line) || showing.at(-1));
-        }
-        function queue() {
-            if (showing.length && !frame) frame = requestAnimationFrame(track);
-        }
-        // Scrollama's sticky-side pattern, adapted to rows of different heights.
-        function watchRows() {
-            observer?.disconnect();
-            if (!showing.length) return;
-            if (window.IntersectionObserver && !section.classList.contains('home-scroll-motion')) {
-                const top = Math.round(innerHeight * .4);
-                const bottom = innerHeight - top - 2;
-                observer = new IntersectionObserver(queue, {rootMargin: `-${top}px 0px -${bottom}px`});
-                showing.forEach(item => observer.observe(item.card));
-            }
-            queue();
-        }
-        function refresh() {
-            const paired = wide.matches && view.layout === 'index' && !main.hidden;
-            const changed = main.classList.contains('has-exhibit') !== paired;
-            main.classList.toggle('has-exhibit', paired);
-            highlight(null);
-            if (changed) {
-                for (const {cover, card} of items) {
-                    if (paired) frames.append(cover);
-                    else card.prepend(cover);
+            const path = route(scrollY, sign);
+            if (path.free) return;
+            e.preventDefault();
+            if (path.to !== undefined) move(path.from, path.to);
+            else move(scrollY, scrollY + sign * Math.min(innerHeight * .78, Math.abs(path.limit - scrollY)));
+        });
+
+        // Touch keeps native panning and momentum. After the finger lifts,
+        // close only a short remaining gap in the direction of the last drag.
+        const passive = { passive: true };
+        addEventListener('touchstart', e => {
+            cancel();
+            if (nativeInput(e) || e.touches.length !== 1 || e.target.closest?.('.gallery-track')) return;
+            touch = { y: e.touches[0].clientY, start: scrollY };
+        }, passive);
+        addEventListener('touchmove', e => {
+            if (!touch || e.touches.length !== 1) return;
+            const y = e.touches[0].clientY;
+            if (Math.abs(touch.y - y) < 2) return;
+            const sign = Math.sign(touch.y - y);
+            if (touch.sign && sign !== touch.sign) touch.start = scrollY;
+            touch.sign = sign;
+            touch.y = y;
+        }, passive);
+        function settle() {
+            if (!touch?.ended) return;
+            clearTimeout(timer);
+            timer = setTimeout(() => {
+                if (!touch) return;
+                const { start, sign } = touch;
+                touch = null;
+                const distance = (scrollY - start) * sign;
+                if (distance < 72 || window.visualViewport?.scale > 1) return;
+                const path = route(scrollY, sign);
+                const gap = (path.to ?? path.limit) - scrollY;
+                if (!path.free && gap * sign > 1 && gap * sign <= Math.min(48, innerHeight * .06, distance / 3)) {
+                    scrollBy({ top: gap, behavior: 'smooth' });
                 }
-            }
-            showing = paired ? items.filter(({card}) => !card.hidden) : [];
-            main.querySelector('.project-total').textContent = number(showing.length);
-            highlight(showing[0]);
-            watchRows();
+            }, 180);
         }
-        function select(layout) {
-            view.layout = layout;
-            section.dataset.layout = layout;
-            for (const button of modes) {
-                button.setAttribute('aria-pressed', String(button.dataset.projectLayout === layout));
-            }
-            refresh();
+        addEventListener('touchend', () => {
+            if (touch?.sign) touch.ended = true;
+            settle();
+        }, passive);
+        addEventListener('scroll', settle, passive);
+        // A resized full-height photograph changes every subsequent offset.
+        // Preserve an aligned edge only, never pull a reader out of mid-page.
+        addEventListener('resize', () => {
+            const old = ranges;
+            const y = scrollY;
+            const busy = turn || touch?.sign || viewer?.open || menu?.classList.contains('is-open') ||
+                window.visualViewport?.scale > 1 || document.activeElement?.matches('input, select, textarea, [contenteditable]');
+            cancel();
+            measure();
+            if (busy || !old) return;
+            const index = old.findIndex(({ start, end }) => Math.abs(y - start) <= 1 || Math.abs(y - end) <= 1);
+            if (index < 0) return;
+            const edge = Math.abs(y - old[index].start) <= 1 ? 'start' : 'end';
+            scrollTo({ top: ranges[index][edge], behavior: 'instant' });
+        });
+        for (const type of ['pointerdown', 'touchcancel', 'hashchange', 'popstate', 'pagehide']) {
+            addEventListener(type, cancel, passive);
         }
-        for (const button of modes) {
-            button.addEventListener('click', () => select(button.dataset.projectLayout));
-        }
-        for (const item of items) {
-            const preview = () => {
-                if (showing.includes(item)) highlight(item);
-            };
-            item.card.addEventListener('pointermove', preview, {passive: true});
-            item.card.addEventListener('focusin', preview);
-        }
-        scrollPane?.addEventListener('scroll', queue, {passive: true});
-        wide.addEventListener('change', refresh);
-        if (!window.IntersectionObserver) addEventListener('scroll', queue, {passive: true});
-        addEventListener('resize', watchRows);
-        addEventListener('pageshow', queue);
-        select(saved?.layout === 'grid' ? 'grid' : 'index');
-        return refresh;
+        motion.addEventListener('change', cancel);
     }
 
-    function initProjectTabs() {
-        const main = byId('main-projects-group');
-        const archive = byId('archive-projects-group');
-        const list = byId('main-projects-list');
-        const status = byId('home-project-count');
-        const tabs = [...document.querySelectorAll('[data-project-tab]')];
-        const projects = [...list.querySelectorAll('[data-project-card]')];
-        const archiveCount = archive.querySelectorAll('article').length;
-        const more = byId('projects-show-all');
-        const updateDescriptions = initDescriptions();
-        const refreshLayout = initProjectLayout(main, projects);
-        // Measure actual translated button widths. A native selector makes even
-        // the last category visible without horizontal scrolling or clipped text.
-        const rail = tabs[0].parentElement;
-        const picker = document.createElement('label');
-        const selectedName = document.createElement('span');
-        const select = document.createElement('select');
-        picker.className = 'project-picker';
-        selectedName.setAttribute('aria-hidden', 'true');
-        select.setAttribute('aria-label', rail.getAttribute('aria-label'));
-        for (const tab of tabs) select.add(new Option(tab.textContent, tab.dataset.projectTab));
-        picker.append(selectedName, select);
-        rail.after(picker);
-        function measure() {
-            const compact = rail.scrollWidth > rail.clientWidth + 1;
-            rail.classList.toggle('is-compact', compact);
-            picker.hidden = !compact;
-        }
-        if (window.ResizeObserver) new ResizeObserver(measure).observe(rail);
-        else addEventListener('resize', measure);
-        document.fonts.ready.then(measure);
-        const labels = {
-            zh: {
-                featured: '当前展示 6 项代表作品，可切换全部 14 项主要项目与 11 项课程创作',
-                main: n => `当前展示全部 ${n} 个主要项目`,
-                filtered: n => `当前筛选显示 ${n} 个主要项目`,
-                archive: `当前展示 ${archiveCount} 项课程项目与个人创作`,
-                all: `当前展示全部 ${projects.length + archiveCount} 个项目（${projects.length} 主要项目 · ${archiveCount} 课程与创作）`,
-                more: '查看全部 25 个项目',
-                less: '收起至精选代表 (6)'
-            },
-            en: {
-                featured: '6 featured works · 14 main projects · 11 other projects',
-                main: n => `Showing all ${n} main projects`,
-                filtered: n => `${n} projects in this category`,
-                archive: `Showing ${archiveCount} other projects`,
-                all: `Showing all ${projects.length + archiveCount} projects (${projects.length} main · ${archiveCount} other)`,
-                more: 'View all 25 projects',
-                less: 'Back to featured (6)'
-            },
-            fr: {
-                featured: '6 projets sélectionnés · 14 principaux · 11 autres',
-                main: n => `Les ${n} projets principaux`,
-                filtered: n => `${n} projets dans cette catégorie`,
-                archive: `${archiveCount} autres projets`,
-                all: `Les ${projects.length + archiveCount} projets (${projects.length} principaux · ${archiveCount} autres)`,
-                more: 'Voir les 25 projets',
-                less: 'Retour à la sélection (6)'
-            }
-        }[language];
-
-        let lastTab;
-        function apply(tab) {
-            if (tab === lastTab) return;
-            const animate = lastTab && !motion.matches && typeof list.animate === 'function';
-            lastTab = tab;
-            view.tab = tab;
-            const all = tab === 'all';
-            main.hidden = tab === 'archive';
-            archive.hidden = !all && !main.hidden;
-            archive.classList.toggle('is-solo', main.hidden);
-            tabs.forEach(button => {
-                const selected = button.dataset.projectTab === tab;
-                button.classList.toggle('is-active', selected);
-                button.setAttribute('aria-pressed', String(selected));
-            });
-            let visible = 0;
-            for (const card of projects) {
-                const matches = all || tab === 'all-main' || (tab === 'featured'
-                    ? card.dataset.featured === 'true'
-                    : card.dataset.categories.split(' ').includes(tab));
-                card.hidden = !matches;
-                if (matches) visible++;
-            }
-            const messages = {
-                featured: labels.featured,
-                archive: labels.archive,
-                'all-main': labels.main(visible),
-                all: labels.all
-            };
-            status.textContent = messages[tab] || labels.filtered(visible);
-            const scrollPane = byId('projects-scroll-pane');
-            if (scrollPane && byId('projects').classList.contains('home-scroll-motion')) scrollPane.scrollTop = 0;
-            refreshLayout();
-            select.value = tab;
-            selectedName.textContent = select.selectedOptions[0]?.text || '';
-            if (animate) {
-                const group = main.hidden ? archive : list;
-                group.getAnimations().forEach(effect => effect.cancel());
-                group.animate([{opacity: .55, transform: 'translateY(6px)'}, {opacity: 1, transform: 'none'}],
-                    { duration: 210, easing: 'cubic-bezier(.22,1,.36,1)' });
-            }
-            updateDescriptions();
-            more.setAttribute('aria-expanded', String(all));
-            more.firstChild.textContent = (all ? labels.less : labels.more) + ' ';
-            more.lastElementChild.textContent = all ? '↑' : '→';
-        }
-
-        select.addEventListener('change', () => apply(select.value));
-        tabs.forEach(button => button.addEventListener('click', () => apply(button.dataset.projectTab)));
-        more.addEventListener('click', () => {
-            const collapse = more.getAttribute('aria-expanded') === 'true';
-            apply(collapse ? 'featured' : 'all');
-            (picker.hidden ? tabs.find(button => button.dataset.projectTab === lastTab) : select).focus({preventScroll: true});
-            if (!byId('projects').classList.contains('home-scroll-motion')) {
-                byId('projects').scrollIntoView({ behavior: motion.matches ? 'instant' : 'smooth' });
-            }
+    function initScrollCues() {
+        if (!window.IntersectionObserver) return;
+        const observer = new IntersectionObserver(entries => {
+            for (const {target, isIntersecting} of entries) target.classList.toggle('cue-idle', !isIntersecting);
         });
-        apply(tabs.some(button => button.dataset.projectTab === saved?.tab) ? saved.tab : 'all');
-        measure();
+        document.querySelectorAll('.home-scroll-cue').forEach(cue => observer.observe(cue));
     }
 
     // Both collections and the larger viewer share one accessible stage.
@@ -1016,11 +447,13 @@
             function paint() {
                 if (ticket !== pendingPhoto || next === displayed) return;
                 const previous = displayed;
+                const moveFocus = previous?.contains(document.activeElement);
                 displayed = next;
                 next.hidden = false;
                 next.inert = false;
                 next.classList.add('active');
                 if (!previous) return;
+                if (moveFocus) next.querySelector('a')?.focus({ preventScroll: true });
                 previous.inert = true;
                 previous.classList.remove('active');
                 const finish = () => { if (displayed !== previous) previous.hidden = true; };
@@ -1057,6 +490,7 @@
             carousel.querySelector('.home-gallery-meta').setAttribute('aria-live', manual ? 'polite' : 'off');
             displayPhoto(slides[current], image);
             buttons.forEach((button, i) => {
+                button.tabIndex = i === current ? 0 : -1;
                 button.classList.toggle('active', i === current);
                 button.setAttribute('aria-pressed', String(i === current));
             });
@@ -1105,13 +539,39 @@
 
         carousel.querySelector('.prev').addEventListener('click', () => show(current - 1, true));
         carousel.querySelector('.next').addEventListener('click', () => show(current + 1, true));
+        // The first thumbnail spans two cells. Use the rendered rows so the
+        // same controls work across the contact sheet and the mobile strip.
+        function adjacentRow(index, direction) {
+            const {left, width, top} = buttons[index].getBoundingClientRect();
+            const x = left + width / 2;
+            let best = index, gap = Infinity;
+            for (let i = index + direction; buttons[i]; i += direction) {
+                const box = buttons[i].getBoundingClientRect();
+                if (box.top === top) continue;
+                const distance = Math.abs(box.left + box.width / 2 - x);
+                if (distance >= gap) break;
+                best = i;
+                gap = distance;
+            }
+            return best;
+        }
         carousel.addEventListener('keydown', event => {
             if (event.altKey || event.ctrlKey || event.metaKey) return;
-            const delta = event.key === 'ArrowLeft' ? -1 : event.key === 'ArrowRight' ? 1 : 0;
-            if (!delta) return;
+            const onThumbnail = dots.contains(event.target);
+            let next;
+            if (event.key === 'ArrowLeft') next = current - 1;
+            else if (event.key === 'ArrowRight') next = current + 1;
+            else if (onThumbnail && event.key === 'ArrowUp') next = adjacentRow(current, -1);
+            else if (onThumbnail && event.key === 'ArrowDown') next = adjacentRow(current, 1);
+            else if (onThumbnail && event.key === 'Home') next = 0;
+            else if (onThumbnail && event.key === 'End') next = slides.length - 1;
+            else return;
             event.preventDefault();
-            show(current + delta, true);
-            if (dots.contains(event.target)) buttons[current].focus({ preventScroll: true });
+            show(next, true);
+            if (onThumbnail) {
+                buttons[current].focus({ preventScroll: true });
+                buttons[current].scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
+            }
         });
 
         // Reparent the original carousel. Reserve its place so opening the viewer never shifts the page.
@@ -1199,12 +659,14 @@
         document.querySelectorAll('details').forEach((item, i) => { item.open = saved.open.includes(i); });
     }
     for (const init of [
-        initBlockChoreography,
-        initDisclosures,
-        initProjectTabs,
+        prepareFirstView,
+        initSectionScroll,
+        initScrollCues,
+        () => initProjectBrowser({ byId, language, motion, view }),
         initGallery,
         () => initSectionLinks('.home-nav-links a', true),
-        () => initSectionLinks('.home-subnav a'),
+        () => initSectionLinks('.home-chapter-anchor .home-subnav a'),
+        () => initSectionLinks('.home-bio-index a'),
         alignInitialSection
     ]) {
         try { init(); } catch (err) { console.error(err); }

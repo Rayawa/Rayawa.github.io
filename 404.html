@@ -13,41 +13,6 @@
   <meta name="application-name" content="Ray Chen 的个人网站">
   <meta name="theme-color" content="#090a0b">
   <meta name="color-scheme" content="dark">
-  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
-  <script>addEventListener('pagereveal', function revealRoute(event) {
-    const transition = event.viewTransition;
-    if (!transition) return;
-    const motion = matchMedia('(prefers-reduced-motion: reduce)');
-    const page = url => new URL(url).pathname.replace(/^\/(en|fr)\//, '/').replace(/\/index\.html$/, '/');
-    const to = page(location.href);
-    function skip() {
-        // Skipping before the snapshot intentionally rejects ready, not finished.
-        transition.ready.catch(error => {
-            if (error.name !== 'AbortError') throw error;
-        });
-        transition.skipTransition();
-    }
-    // A deep article link can still be positioning its sticky chapter bar.
-    // Let the browser expose the actual target and its controls immediately.
-    if (motion.matches || (location.hash && to !== '/')) {
-        skip();
-        return;
-    }
-    const activation = window.navigation?.activation;
-    if (!activation?.from?.url) return;
-    const from = page(activation.from.url);
-    const root = document.documentElement;
-    if (from === to) root.dataset.route = 'translate';
-    else if (to === '/') root.dataset.route = 'return';
-    else if (from === '/') root.dataset.route = 'enter';
-    else root.dataset.route = activation.from.index > activation.entry.index ? 'previous' : 'next';
-    const update = () => { if (motion.matches) skip(); };
-    motion.addEventListener('change', update);
-    transition.finished.then(() => {
-        motion.removeEventListener('change', update);
-        delete root.dataset.route;
-    });
-});</script>
 
   <link rel="canonical" href="https://rayawa.top/404.html">
   <link rel="icon" type="image/png" sizes="96x96" href="/static/resources/icons/ray.png">
@@ -74,6 +39,10 @@
   <meta name="twitter:description" content="这个地址没有对应的页面。读一则关于 404 的中英法三语小悖论，或回到 Ray Chen 的首页继续浏览。">
   <meta name="twitter:image" content="https://rayawa.top/static/resources/social/zh/404.jpg">
   <meta name="twitter:image:alt" content="404 · 页面未找到 — 码头与碧蓝海面的航拍">
+  <link rel="image_src" href="https://rayawa.top/static/resources/social/zh/404.jpg">
+  <meta name="thumbnail" content="https://rayawa.top/static/resources/social/zh/404.jpg">
+  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+  <script src="/static/js/route.js" async blocking="render"></script>
 
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"WebPage","@id":"https://rayawa.top/404.html#webpage","url":"https://rayawa.top/404.html","name":"404 · 页面未找到 | Ray Chen","description":"这个地址没有对应的页面。读一则关于 404 的中英法三语小悖论，或回到 Ray Chen 的首页继续浏览。","inLanguage":"zh-CN","isPartOf":{"@type":"WebSite","@id":"https://rayawa.top/#website","name":"Ray Chen's Website","url":"https://rayawa.top/"},"author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://rayawa.top/static/resources/social/zh/404.jpg","width":1200,"height":630,"encodingFormat":"image/jpeg","caption":"404 · 页面未找到 — 码头与碧蓝海面的航拍"}}
@@ -81,7 +50,7 @@
   <!-- /site-meta -->
 
   <link rel="preload" as="font" href="/static/vendor/inter/inter-latin-wght-normal.woff2" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/static/vendor/fontawesome/css/all.min.css">
+  <link rel="stylesheet" href="/static/css/icons.css">
   <link rel="stylesheet" href="/static/css/common.css">
   <link rel="stylesheet" href="/static/css/404.css">
   <link rel="stylesheet" href="/static/css/portfolio.css">
@@ -94,17 +63,17 @@
         <section class="card" aria-labelledby="title404">
             <h1 id="title404">404</h1>
             <div class="lang-block" lang="zh-CN">
-                <img src="/static/resources/cn.svg" alt="" class="lang-flag">
+                <img src="/static/resources/cn.svg" alt="" class="lang-flag" width="640" height="480" decoding="async">
                 <strong>悖论</strong>
                 <p>当你进入 https://rayawa.top/404.html，请你思考一个问题：是你的浏览器真的在访问404页面，还是因为它找不到404.html才给你显示404页面呢？</p>
             </div>
             <div class="lang-block" lang="en">
-                <img src="/static/resources/uk.svg" alt="" class="lang-flag">
+                <img src="/static/resources/uk.svg" alt="" class="lang-flag" width="640" height="480" decoding="async">
                 <strong>Paradox</strong>
                 <p>When you enter https://rayawa.top/404.html, think about this: is your browser truly visiting a 404 page, or is it showing you a 404 page because it cannot find 404.html?</p>
             </div>
             <div class="lang-block" lang="fr">
-                <img src="/static/resources/fr.svg" alt="" class="lang-flag">
+                <img src="/static/resources/fr.svg" alt="" class="lang-flag" width="640" height="480" decoding="async">
                 <strong>Paradoxe</strong>
                 <p>Lorsque vous entrez https://rayawa.top/404.html, réfléchissez à ceci : votre navigateur visite-t-il vraiment une page 404, ou l'affiche-t-il parce qu'il ne trouve pas 404.html ?</p>
             </div>

@@ -13,41 +13,6 @@
   <meta name="application-name" content="Portfolio de Ray Chen">
   <meta name="theme-color" content="#090a0b">
   <meta name="color-scheme" content="dark">
-  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
-  <script>addEventListener('pagereveal', function revealRoute(event) {
-    const transition = event.viewTransition;
-    if (!transition) return;
-    const motion = matchMedia('(prefers-reduced-motion: reduce)');
-    const page = url => new URL(url).pathname.replace(/^\/(en|fr)\//, '/').replace(/\/index\.html$/, '/');
-    const to = page(location.href);
-    function skip() {
-        // Skipping before the snapshot intentionally rejects ready, not finished.
-        transition.ready.catch(error => {
-            if (error.name !== 'AbortError') throw error;
-        });
-        transition.skipTransition();
-    }
-    // A deep article link can still be positioning its sticky chapter bar.
-    // Let the browser expose the actual target and its controls immediately.
-    if (motion.matches || (location.hash && to !== '/')) {
-        skip();
-        return;
-    }
-    const activation = window.navigation?.activation;
-    if (!activation?.from?.url) return;
-    const from = page(activation.from.url);
-    const root = document.documentElement;
-    if (from === to) root.dataset.route = 'translate';
-    else if (to === '/') root.dataset.route = 'return';
-    else if (from === '/') root.dataset.route = 'enter';
-    else root.dataset.route = activation.from.index > activation.entry.index ? 'previous' : 'next';
-    const update = () => { if (motion.matches) skip(); };
-    motion.addEventListener('change', update);
-    transition.finished.then(() => {
-        motion.removeEventListener('change', update);
-        delete root.dataset.route;
-    });
-});</script>
 
   <link rel="canonical" href="https://rayawa.top/fr/projects/YoloSecurityPlatform.html">
   <link rel="alternate" hreflang="zh-CN" href="https://rayawa.top/projects/YoloSecurityPlatform.html">
@@ -80,6 +45,10 @@
   <meta name="twitter:description" content="Ce projet de suivi de campus associe analyse d’images par YOLOv5, gestion des alertes avec Spring Boot et mises à jour sur le Web et HarmonyOS.">
   <meta name="twitter:image" content="https://rayawa.top/static/resources/social/fr/YoloSecurityPlatform.jpg">
   <meta name="twitter:image:alt" content="Surveillance du campus avec YOLOv5 — Interface du tableau de bord de surveillance">
+  <link rel="image_src" href="https://rayawa.top/static/resources/social/fr/YoloSecurityPlatform.jpg">
+  <meta name="thumbnail" content="https://rayawa.top/static/resources/social/fr/YoloSecurityPlatform.jpg">
+  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+  <script src="/static/js/route.js" async blocking="render"></script>
 
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"WebPage","@id":"https://rayawa.top/fr/projects/YoloSecurityPlatform.html#webpage","url":"https://rayawa.top/fr/projects/YoloSecurityPlatform.html","name":"Surveillance du campus avec YOLOv5 | Ray Chen","description":"Ce projet de suivi de campus associe analyse d’images par YOLOv5, gestion des alertes avec Spring Boot et mises à jour sur le Web et HarmonyOS.","inLanguage":"fr","isPartOf":{"@type":"WebSite","@id":"https://rayawa.top/#website","name":"Ray Chen's Website","url":"https://rayawa.top/"},"author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://rayawa.top/static/resources/social/fr/YoloSecurityPlatform.jpg","width":1200,"height":630,"encodingFormat":"image/jpeg","caption":"Surveillance du campus avec YOLOv5 — Interface du tableau de bord de surveillance"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Accueil","item":"https://rayawa.top/fr/"},{"@type":"ListItem","position":2,"name":"Surveillance du campus avec YOLOv5","item":"https://rayawa.top/fr/projects/YoloSecurityPlatform.html"}]}}
@@ -87,7 +56,7 @@
   <!-- /site-meta -->
 
   <link rel="preload" as="font" href="/static/vendor/inter/inter-latin-wght-normal.woff2" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/static/vendor/fontawesome/css/all.min.css">
+  <link rel="stylesheet" href="/static/css/icons.css">
   <link rel="stylesheet" href="/static/css/common.css">
   <link rel="stylesheet" href="/static/css/subpage.css">
   <link rel="stylesheet" href="/static/css/project-showcase.css">
@@ -95,15 +64,50 @@
   <link rel="stylesheet" href="/static/css/portfolio.css">
 </head>
 <body class="project-showcase security-project portfolio page-security">
-  <div id="site-navbar"></div><script src="/static/js/navbar.js"></script><div id="particles-js" aria-hidden="true"></div>
-  <main class="page project-page pe-page">
+  <!-- site-navigation -->
+  <div id="site-navbar" tabindex="-1">
+    <a class="home-skip" href="#main-content">Aller au contenu</a>
+    <nav class="navbar is-visible home-nav" id="navbar" aria-label="Navigation principale">
+      <div class="home-nav-inner">
+        <a class="home-wordmark" href="/fr/index.html">Ray Chen<span aria-hidden="true">.</span></a>
+        <button class="home-menu-button" id="home-menu-button" type="button" aria-label="Menu" aria-expanded="false" aria-controls="home-nav-links">
+          <span class="home-menu-icon" aria-hidden="true"></span>
+        </button>
+        <ul class="home-nav-links" id="home-nav-links">
+          <li><a href="/fr/index.html">Accueil</a></li>
+          <li><a href="/fr/index.html#about">À propos de moi</a></li>
+          <li><a href="/fr/index.html#projects" class="is-active" aria-current="location">Projets</a></li>
+          <li><a href="/fr/index.html#gallery">Galerie et vie</a></li>
+          <li><a href="/fr/index.html#contact" class="home-nav-contact">Me contacter</a></li>
+          <li class="mobile-tools" hidden>
+            <div class="fab-tools">
+              <button type="button" class="fab-btn fab-refresh"><i class="fas fa-rotate-right" aria-hidden="true"></i><span class="fab-tooltip">Actualiser la page</span></button>
+              <button type="button" class="fab-btn fab-top is-hidden" id="homeBackTop" inert>
+                <i class="fas fa-arrow-up" aria-hidden="true"></i><span class="fab-tooltip">Retour en haut</span>
+                <svg class="fab-progress" viewBox="0 0 36 36" aria-hidden="true"><circle class="fab-progress-bar" cx="18" cy="18" r="16" pathLength="100"/></svg>
+              </button>
+            </div>
+          </li>
+        </ul>
+        <div class="home-languages" role="group" aria-label="Langue">
+          <a href="/projects/YoloSecurityPlatform.html" lang="zh-CN" hreflang="zh-CN" aria-label="中文">中文</a>
+          <a href="/en/projects/YoloSecurityPlatform.html" lang="en" hreflang="en" aria-label="EN · English">EN</a>
+          <a href="/fr/projects/YoloSecurityPlatform.html" lang="fr" hreflang="fr" aria-label="FR · Français" aria-current="page">FR</a>
+        </div>
+      </div>
+    </nav>
+    <div class="home-menu-scrim" id="home-menu-overlay" aria-hidden="true"></div>
+  </div>
+  <!-- /site-navigation -->
+  <div id="particles-js" aria-hidden="true"></div>
+  <main class="page project-page pe-page" id="main-content" tabindex="-1">
     <nav class="story-trail" aria-label="Fil d’Ariane">
       <a href="../index.html#projects"><span aria-hidden="true">←</span> Projets</a><span class="folio-number" aria-hidden="true">14 / 25</span>
     </nav>
 
     <header class="story-hero with-media" data-title="mid">
       <div class="ps-hero-copy story-copy"><span class="ps-eyebrow"><i class="fas fa-shield-halved"></i> Vision IA · Full Stack · Temps réel</span><h1>Plateforme de surveillance IA</h1><p>Un projet de cours de surveillance. FastAPI et YOLOv5 analysent images et vidéos ; Spring Boot transforme les résultats en alertes, les enregistre dans MySQL et diffuse les mises à jour par WebSocket aux clients Web et HarmonyOS.</p><div class="ps-actions"><a class="ps-button is-ghost" href="#architecture"><i class="fas fa-diagram-project"></i> Voir le parcours</a></div></div>
-      <div class="ps-hero-visual story-visual"><img src="../../static/resources/main_page/security.webp" alt="Tableau de bord de surveillance" fetchpriority="high" decoding="async"></div>
+      <div class="ps-hero-visual story-visual"><img src="../../static/resources/main_page/security.webp" alt="Tableau de bord de surveillance" fetchpriority="high" decoding="async" width="1200" height="658"></div>
     </header>
     <section class="ps-metrics"><div class="ps-metric"><strong>5</strong><span>Vues principales</span></div><div class="ps-metric"><strong>6 types</strong><span>Règles d'alerte métier</span></div><div class="ps-metric"><strong>≈ 2 s</strong><span>Cycle de surveillance</span></div><div class="ps-metric"><strong>3 clients</strong><span>Web · OpenAPI · HarmonyOS</span></div></section>
 
@@ -114,11 +118,11 @@
         <p>L’interface d’administration comprend un tableau de surveillance et une page de connexion, servis par Spring Boot.</p>
       </div>
       <div class="ps-wide-shot">
-        <img src="../../static/resources/security/dashboard.png" alt="Tableau de bord : équipements en ligne, alertes en attente et flux d’alertes en direct" loading="lazy">
+        <img src="../../static/resources/security/dashboard.png" alt="Tableau de bord : équipements en ligne, alertes en attente et flux d’alertes en direct" loading="lazy" width="1600" height="1590" decoding="async" srcset="/static/resources/responsive/security-dashboard-720.webp 720w, /static/resources/responsive/security-dashboard-1600.webp 1600w" sizes="auto, (max-width: 800px) 90vw, (max-width: 1456px) 85vw, 1240px">
         <div class="ps-caption">Le tableau de bord résume les équipements en ligne, les alertes en attente, le total d’alertes et les événements IA, avec en dessous un flux d’alertes rafraîchi par WebSocket indiquant pour chacune la classe détectée et la confiance.</div>
       </div>
       <div class="ps-wide-shot" style="margin-top:0.9rem;">
-        <img src="../../static/resources/security/login.png" alt="Page de connexion de la plateforme" loading="lazy">
+        <img src="../../static/resources/security/login.png" alt="Page de connexion de la plateforme" loading="lazy" width="1017" height="1200" decoding="async" srcset="/static/resources/responsive/security-login-720.webp 720w, /static/resources/responsive/security-login-1017.webp 1017w" sizes="auto, (max-width: 800px) 90vw, (max-width: 1456px) 85vw, 1240px">
         <div class="ps-caption">La page de connexion. Une fois authentifié, l’accès ouvre la vue de sûreté du site présentée ci-dessus.</div>
       </div>
     </section>
@@ -129,7 +133,7 @@
 
     <section class="ps-section" id="architecture" data-reading-anchor><div class="ps-section-head"><h2>Le parcours d'une alerte</h2><p>Les soumissions manuelles et le dossier ai-watch empruntent la même chaîne métier.</p></div><div class="ps-flow"><article class="ps-flow-step"><small>01 · Entrée</small><h3>Média terrain</h3><p>URL, fichier ou image/vidéo surveillée.</p></article><article class="ps-flow-step"><small>02 · Vision</small><h3>FastAPI + YOLO</h3><p>Inférence, annotation et agrégation.</p></article><article class="ps-flow-step"><small>03 · Règles</small><h3>Spring Boot</h3><p>Mapping, validation et transactions.</p></article><article class="ps-flow-step"><small>04 · Données</small><h3>MySQL 8</h3><p>Appareils, alertes, états et preuves.</p></article><article class="ps-flow-step"><small>05 · Diffusion</small><h3>WebSocket</h3><p>Événements envoyés aux consoles connectées.</p></article></div></section>
 
-    <section class="ps-section" id="features" data-reading-anchor><div class="ps-section-head"><h2>Détections vérifiables</h2><p>L'opérateur peut revoir les cadres à l'origine de l'alerte.</p></div><figure class="ps-wide-shot"><img src="../../static/resources/security/annotated-detection.jpg" alt="Détection YOLO de personnes dans une salle" loading="lazy"><figcaption class="ps-caption">Planche de trames vidéo annotées, conservée comme preuve avec l'alerte.</figcaption></figure></section>
+    <section class="ps-section" id="features" data-reading-anchor><div class="ps-section-head"><h2>Détections vérifiables</h2><p>L'opérateur peut revoir les cadres à l'origine de l'alerte.</p></div><figure class="ps-wide-shot"><img src="../../static/resources/security/annotated-detection.jpg" alt="Détection YOLO de personnes dans une salle" loading="lazy" width="9600" height="1080" decoding="async" srcset="/static/resources/responsive/annotated-detection-1920.webp 1920w, /static/resources/responsive/annotated-detection-3840.webp 3840w" sizes="auto, (max-width: 800px) 90vw, (max-width: 1456px) 85vw, 1240px"><figcaption class="ps-caption">Planche de trames vidéo annotées, conservée comme preuve avec l'alerte.</figcaption></figure></section>
     <section class="ps-section" id="harmonyos" data-reading-anchor><div class="ps-section-head"><h2>Client HarmonyOS</h2><p>Le client associe ArkWeb, interaction sensible au terminal et partage natif.</p></div><div class="ps-grid-3"><article class="ps-card"><span class="ps-card-icon"><i class="fas fa-mobile-screen"></i></span><h3>ArkTS + ArkWeb</h3><p>Connexion par adresse locale, navigation, progression de chargement et session de démonstration.</p></article><article class="ps-card"><span class="ps-card-icon"><i class="fas fa-hand"></i></span><h3>Prise en main</h3><p>Le bouton flottant s'adapte à une tenue main gauche ou main droite.</p></article><article class="ps-card"><span class="ps-card-icon"><i class="fas fa-share-nodes"></i></span><h3>HarmonyShare</h3><p>Le partage tactile et les gestes aériens transmettent une session contrôlée aux appareils proches.</p></article></div></section>
     <section class="ps-section"><div class="ps-section-head"><h2>Technologies</h2><p>Un ensemble coordonné pour le navigateur, le métier, la vision, les données et le terminal.</p></div><div class="ps-stack"><span class="ps-tag">Java 17</span><span class="ps-tag">Spring Boot 3.3</span><span class="ps-tag">MyBatis-Plus</span><span class="ps-tag">MySQL 8</span><span class="ps-tag">Vue 3</span><span class="ps-tag">WebSocket</span><span class="ps-tag">Python</span><span class="ps-tag">FastAPI</span><span class="ps-tag">YOLOv5</span><span class="ps-tag">OpenCV</span><span class="ps-tag">ArkTS</span><span class="ps-tag">ArkWeb</span></div></section>
     <nav class="bottombar project-navigation" aria-label="Parcourir les projets">
@@ -144,6 +148,59 @@
       </a>
     </nav>
   </main>
-  <div id="site-footer"></div><script src="/static/js/footer.js"></script><script src="/static/vendor/particles.js/particles.min.js"></script><script src="/static/js/common.js?v=20261226"></script>
+  <!-- site-directory -->
+  <footer class="footer" id="site-footer">
+    <div class="container">
+      <div class="footer-content">
+        <div>
+          <a href="/fr/index.html" class="footer-logo">Ray Chen</a>
+          <p class="footer-description">Ray汐 · 清霁Ray · Rayawa</p>
+          <div class="footer-social">
+            <a href="https://github.com/Rayawa" target="_blank" rel="noopener" class="footer-social-link" aria-label="GitHub" title="GitHub"><i class="fab fa-github" aria-hidden="true"></i></a>
+            <a href="https://space.bilibili.com/3546835039815692" target="_blank" rel="noopener" class="footer-social-link" aria-label="Bilibili (Rayawa)" title="Bilibili (Rayawa)"><i class="fab fa-bilibili" aria-hidden="true"></i></a>
+            <a href="https://space.bilibili.com/524181098" target="_blank" rel="noopener" class="footer-social-link" aria-label="Bilibili (Ray汐)" title="Bilibili (Ray汐)"><i class="fab fa-bilibili" aria-hidden="true"></i></a>
+            <a href="https://www.xiaohongshu.com/user/profile/67468e02000000001d02f990" target="_blank" rel="noopener" class="footer-social-link" aria-label="Xiaohongshu" title="Xiaohongshu"><i class="fas fa-camera" aria-hidden="true"></i></a>
+          </div>
+        </div>
+        <div>
+          <h2 class="footer-heading">Projets</h2>
+          <ul class="footer-links">
+            <li><a href="/fr/projects/Dashboard.html">Dashboard · Marché des applications</a></li>
+            <li><a href="/fr/projects/AstraPlusCar.html">AstraPlus Voiture intelligente</a></li>
+            <li><a href="/fr/projects/WeakSignal.html">Mesure de signaux faibles</a></li>
+            <li><a href="/fr/projects/ElvaCos.html">ElvaCos · Organisation cosplay</a></li>
+            <li><a href="/fr/projects/QiZhi01.html">QiZhi01</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2 class="footer-heading">Vie</h2>
+          <ul class="footer-links">
+            <li><a href="/fr/index.html#gallery">Photographie</a></li>
+            <li><a href="/fr/life/piano.html">Piano</a></li>
+            <li><a href="/fr/life/books.html">Livres</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-actions">
+        <a href="/fr/thanks.html">Crédits</a>
+        <div class="home-footer-langs" role="group" aria-label="Langue">
+          <a href="/projects/YoloSecurityPlatform.html" lang="zh-CN" hreflang="zh-CN" aria-label="中文">中文</a>
+          <a href="/en/projects/YoloSecurityPlatform.html" lang="en" hreflang="en" aria-label="EN · English">EN</a>
+          <a href="/fr/projects/YoloSecurityPlatform.html" lang="fr" hreflang="fr" aria-label="FR · Français" aria-current="page">FR</a>
+        </div>
+        <button class="footer-share" type="button" hidden data-share="Partager la page" data-copy="Copier le lien" data-copied="Lien copié" data-manual="Sélectionnez et copiez ce lien">
+          <i class="fas fa-link" aria-hidden="true"></i> <span>Copier le lien</span>
+        </button>
+        <a href="#site-navbar" class="footer-top">Retour en haut <span aria-hidden="true">↑</span></a>
+      </div>
+      <div class="share-result" role="status"></div>
+      <div class="copyright">
+        <p>© 2026 Ray Chen. Tous droits réservés.</p>
+        <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener" class="icp-link">京ICP备2025153453号</a>
+      </div>
+    </div>
+  </footer>
+  <!-- /site-directory -->
+  <script src="/static/vendor/particles.js/particles.min.js"></script><script src="/static/js/common.js?v=20261226"></script>
 </body>
 </html>

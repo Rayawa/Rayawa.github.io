@@ -1,4 +1,3 @@
-// The same chapter bar serves static articles and the locally rendered handbook.
 // The reading line and narrow-screen chapter picker adapt Waldo and Tocbot (see docs/design-sources.md).
 (() => {
     'use strict';
@@ -108,5 +107,4 @@
 
     const nav = document.querySelector('.pe-toc');
     if (nav) mount(nav);
-    else document.addEventListener('handbook-ready', event => mount(event.target), {once: true});
 })();

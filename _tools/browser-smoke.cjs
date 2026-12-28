@@ -1,42 +1,32 @@
 // Optional offline browser regression. No server, third-party requests or form submissions.
 const assert = require('node:assert/strict');
-const path = require('node:path');
-const { root } = require('./metadata.cjs');
-const playwright = require('playwright-core');
-const site = 'http://localhost:8359/';
+const { site, localContext, runChecks } = require('./browser-site.cjs');
 
 async function check(browser, reduced) {
-    const context = await browser.newContext({
+    const context = await localContext(browser, {
         viewport: { width: 1340, height: 820 },
-        reducedMotion: reduced ? 'reduce' : 'no-preference',
-        serviceWorkers: 'block'
+        reducedMotion: reduced ? 'reduce' : 'no-preference'
     });
     const errors = [];
-    await context.route('**/*', route => {
-        const url = new URL(route.request().url());
-        if (url.origin !== new URL(site).origin) return route.fulfill({ status: 204 });
-        const file = path.resolve(root, '.' + decodeURIComponent(url.pathname), url.pathname.endsWith('/') ? 'index.html' : '');
-        if (!file.startsWith(root + path.sep)) return route.abort();
-        return route.fulfill({ path: file }).catch(() => route.abort());
-    });
     const page = await context.newPage();
     page.setDefaultTimeout(10000);
     page.on('pageerror', err => errors.push(err.message));
+    page.on('console', message => { if (message.type() === 'error') errors.push(message.location().url + ' ' + message.text()); });
     page.on('response', response => { if (response.status() >= 400) errors.push(response.url()); });
 
     async function jump(id) {
         await page.click(`.home-nav-links a[href="#${id}"]`);
         await page.waitForFunction(id => {
             const y = document.getElementById(id).getBoundingClientRect().top;
-            return y >= 0 && y < 90 && document.querySelector('.home-nav-links [aria-current]')?.hash === '#' + id;
+            return Math.abs(y) <= 1 && document.querySelector('.home-nav-links [aria-current]')?.hash === '#' + id;
         }, id);
     }
 
     try {
         await page.goto(site);
         await page.waitForSelector('#home.is-stage-entered');
-        await page.waitForFunction(() => !document.querySelector('#loadingScreen') ||
-            getComputedStyle(document.querySelector('#loadingScreen')).visibility === 'hidden');
+        assert.equal(await page.locator('#loadingScreen').count(), 0);
+        if (!reduced) await page.waitForSelector('#particles-js canvas');
         assert.equal(await page.locator('#particles-js canvas').count(), reduced ? 0 : 1);
         // Change the OS preference live without reloading. A hidden canvas alone
         // does not establish that the drawing loop has stopped.
@@ -55,26 +45,39 @@ async function check(browser, reduced) {
         assert.ok(await page.isVisible('.profile-intro'));
         await page.mouse.move(480, 450);
         await page.mouse.wheel(0, 140);
-        await page.waitForTimeout(800);
-        // Below the hero breakthrough threshold, the elastic detent springs back to top.
-        // Under reduced motion, scroll stays where the wheel moved it.
-        const heroSettleY = await page.evaluate(() => scrollY);
-        if (reduced) assert.ok(Math.abs(heroSettleY - 140) < 15);
-        else assert.ok(heroSettleY < 10, `expected hero spring-back, got ${heroSettleY}`);
-
-        // Pushing past the hero resistance threshold flips straight to #overview.
-        const overviewY = await page.locator('#overview').evaluate(el => {
-            return Math.max(0, Math.round(el.getBoundingClientRect().top + scrollY));
-        });
-        await page.mouse.wheel(0, 360);
-        await page.waitForTimeout(1100);
-        const afterHeroFlip = await page.evaluate(() => scrollY);
-        if (reduced) assert.ok(Math.abs(afterHeroFlip - 500) < 20);
-        else assert.ok(Math.abs(afterHeroFlip - overviewY) < 12, `expected flip to #overview (${overviewY}), got ${afterHeroFlip}`);
+        if (reduced) {
+            // Reduced motion retains native scrolling, including near a boundary.
+            await page.waitForFunction(() => Math.abs(scrollY - 140) < 15);
+            await page.mouse.wheel(0, 360);
+            await page.waitForFunction(() => Math.abs(scrollY - 500) < 20);
+            const gap = await page.locator('#overview').evaluate(el => Math.round(el.getBoundingClientRect().top));
+            await page.mouse.wheel(0, gap - 26);
+            await page.waitForTimeout(850);
+            const rest = await page.locator('#overview').evaluate(el => el.getBoundingClientRect().top);
+            assert.ok(Math.abs(rest - 26) < 5, 'reduced motion has no auto-alignment');
+            await page.mouse.wheel(0, -48);
+            await page.waitForFunction(y => Math.abs(scrollY - y) < 6, 820 - rest - 48);
+        } else {
+            // A regular wheel notch turns exactly one full opening screen.
+            await page.waitForFunction(() => Math.abs(document.getElementById('overview').getBoundingClientRect().top) < 2);
+            await page.mouse.wheel(0, -140);
+            await page.waitForFunction(() => scrollY === 0);
+        }
         assert.equal(await page.locator('#about-bio-full p:visible').count(), 13);
 
         await jump('gallery');
         await page.click('[data-collection="journeys"][type=button]');
+        assert.equal(await page.locator('.gallery-dot[tabindex="0"]').count(), 1);
+        await page.focus('.gallery-dot[tabindex="0"]');
+        await page.keyboard.press('ArrowDown');
+        assert.equal(await page.innerText('#home-photo-count'), '02 / 04');
+        assert.equal(await page.locator('.gallery-dot[aria-pressed="true"][tabindex="0"]:focus').count(), 1);
+        await page.keyboard.press('ArrowUp');
+        assert.equal(await page.innerText('#home-photo-count'), '01 / 04');
+        await page.keyboard.press('End');
+        assert.equal(await page.innerText('#home-photo-count'), '04 / 04');
+        await page.keyboard.press('Home');
+        assert.equal(await page.innerText('#home-photo-count'), '01 / 04');
         await page.click('.gallery-nav.prev');
         await page.waitForSelector('.gallery-slide.active img[data-thumb$="23.webp"]');
         await page.click('.gallery-expand');
@@ -92,6 +95,16 @@ async function check(browser, reduced) {
         assert.equal(await page.locator('#projects article:visible').count(), 25);
         assert.equal(await page.locator('[data-project-card] .home-project-media').count(), 14);
         await page.click('[data-project-tab=archive]');
+        // A cold stylesheet used to cancel the inbound transition before
+        // pagereveal, so even the destination's ready handler could not run.
+        let cold = !reduced;
+        await page.route('**/common.css*', async route => {
+            if (cold) {
+                cold = false;
+                await new Promise(resolve => setTimeout(resolve, 150));
+            }
+            await route.fallback();
+        });
         const item = page.locator('.home-archive-item a[href$="CarRent.html"]');
         await item.scrollIntoViewIfNeeded();
         await item.click();
@@ -166,6 +179,8 @@ async function check(browser, reduced) {
         await page.keyboard.press('ArrowLeft');
         assert.equal(await code.evaluate(el => el.scrollLeft), 0);
         await page.goto(site + 'projects/idv.html');
+        assert.equal(await page.inputValue('#startDate'), '2025-11-27');
+        assert.equal(await page.inputValue('#endDate'), '2026-02-05');
         assert.equal(await page.inputValue('#adjustInput'), '50');
         await page.fill('#adjustInput', '24');
         await page.click('#applyAdjustBtn');
@@ -179,21 +194,9 @@ async function check(browser, reduced) {
     }
 }
 
-async function run() {
-    for (const engine of (process.argv.length > 2 ? process.argv.slice(2) : ['chromium','webkit','firefox'])) {
-        assert.ok(['chromium','webkit','firefox'].includes(engine));
-        const browser = await playwright[engine].launch({
-            executablePath: engine === 'chromium' ? process.env.CHROME_PATH : undefined
-        });
-        try {
-            for (const reduced of [false, true]) {
-                await check(browser, reduced);
-                console.log(engine, browser.version(), reduced ? 'reduced' : 'normal', 'passed');
-            }
-        } finally {
-            await browser.close();
-        }
+runChecks(async (browser, engine) => {
+    for (const reduced of [false, true]) {
+        await check(browser, reduced);
+        console.log(engine, browser.version(), reduced ? 'reduced' : 'normal', 'passed');
     }
-}
-
-run().catch(error => { console.error(error); process.exitCode = 1; });
+}).catch(error => { console.error(error); process.exitCode = 1; });

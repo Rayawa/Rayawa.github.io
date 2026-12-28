@@ -13,41 +13,6 @@
   <meta name="application-name" content="Ray Chen 的个人网站">
   <meta name="theme-color" content="#090a0b">
   <meta name="color-scheme" content="dark">
-  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
-  <script>addEventListener('pagereveal', function revealRoute(event) {
-    const transition = event.viewTransition;
-    if (!transition) return;
-    const motion = matchMedia('(prefers-reduced-motion: reduce)');
-    const page = url => new URL(url).pathname.replace(/^\/(en|fr)\//, '/').replace(/\/index\.html$/, '/');
-    const to = page(location.href);
-    function skip() {
-        // Skipping before the snapshot intentionally rejects ready, not finished.
-        transition.ready.catch(error => {
-            if (error.name !== 'AbortError') throw error;
-        });
-        transition.skipTransition();
-    }
-    // A deep article link can still be positioning its sticky chapter bar.
-    // Let the browser expose the actual target and its controls immediately.
-    if (motion.matches || (location.hash && to !== '/')) {
-        skip();
-        return;
-    }
-    const activation = window.navigation?.activation;
-    if (!activation?.from?.url) return;
-    const from = page(activation.from.url);
-    const root = document.documentElement;
-    if (from === to) root.dataset.route = 'translate';
-    else if (to === '/') root.dataset.route = 'return';
-    else if (from === '/') root.dataset.route = 'enter';
-    else root.dataset.route = activation.from.index > activation.entry.index ? 'previous' : 'next';
-    const update = () => { if (motion.matches) skip(); };
-    motion.addEventListener('change', update);
-    transition.finished.then(() => {
-        motion.removeEventListener('change', update);
-        delete root.dataset.route;
-    });
-});</script>
 
   <link rel="canonical" href="https://rayawa.top/life/books.html">
   <link rel="alternate" hreflang="zh-CN" href="https://rayawa.top/life/books.html">
@@ -80,6 +45,10 @@
   <meta name="twitter:description" content="我的书架上有 48 本书，分小说文学、效率、自然科学、理科、编程、社会科学与人物传记七类。按主题浏览书名，寻找下一本想读的书。">
   <meta name="twitter:image" content="https://rayawa.top/static/resources/social/zh/books.jpg">
   <meta name="twitter:image:alt" content="个人书单 · 七类阅读记录 — 书架上的一排书脊">
+  <link rel="image_src" href="https://rayawa.top/static/resources/social/zh/books.jpg">
+  <meta name="thumbnail" content="https://rayawa.top/static/resources/social/zh/books.jpg">
+  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+  <script src="/static/js/route.js" async blocking="render"></script>
 
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"CollectionPage","@id":"https://rayawa.top/life/books.html#webpage","url":"https://rayawa.top/life/books.html","name":"个人书单 · 七类阅读记录 | Ray Chen","description":"我的书架上有 48 本书，分小说文学、效率、自然科学、理科、编程、社会科学与人物传记七类。按主题浏览书名，寻找下一本想读的书。","inLanguage":"zh-CN","isPartOf":{"@type":"WebSite","@id":"https://rayawa.top/#website","name":"Ray Chen's Website","url":"https://rayawa.top/"},"author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://rayawa.top/static/resources/social/zh/books.jpg","width":1200,"height":630,"encodingFormat":"image/jpeg","caption":"个人书单 · 七类阅读记录 — 书架上的一排书脊"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://rayawa.top/"},{"@type":"ListItem","position":2,"name":"个人书单 · 七类阅读记录","item":"https://rayawa.top/life/books.html"}]},"mainEntity":{"@type":"ItemList","name":"个人书单 · 七类阅读记录","numberOfItems":48,"itemListElement":[{"@type":"ListItem","position":1,"name":"Flipped"},{"@type":"ListItem","position":2,"name":"边城"},{"@type":"ListItem","position":3,"name":"平凡的世界"},{"@type":"ListItem","position":4,"name":"铃芽之旅"},{"@type":"ListItem","position":5,"name":"天气之子"},{"@type":"ListItem","position":6,"name":"你的名字"},{"@type":"ListItem","position":7,"name":"巴黎圣母院"},{"@type":"ListItem","position":8,"name":"呼兰河传"},{"@type":"ListItem","position":9,"name":"悲惨世界"},{"@type":"ListItem","position":10,"name":"Harry Potter"},{"@type":"ListItem","position":11,"name":"哈佛凌晨四点半"},{"@type":"ListItem","position":12,"name":"费曼学习法"},{"@type":"ListItem","position":13,"name":"从一到无穷大"},{"@type":"ListItem","position":14,"name":"熵增定律"},{"@type":"ListItem","position":15,"name":"熵减法则"},{"@type":"ListItem","position":16,"name":"薛定谔的猫：改变物理学的50个实验"},{"@type":"ListItem","position":17,"name":"植物的战斗"},{"@type":"ListItem","position":18,"name":"战斗细胞"},{"@type":"ListItem","position":19,"name":"微积分的力量"},{"@type":"ListItem","position":20,"name":"细胞生物学精要"},{"@type":"ListItem","position":21,"name":"几何学的力量"},{"@type":"ListItem","position":22,"name":"拓扑与物理"},{"@type":"ListItem","position":23,"name":"DNA"},{"@type":"ListItem","position":24,"name":"基因开关"},{"@type":"ListItem","position":25,"name":"E在左，mc平方在右"},{"@type":"ListItem","position":26,"name":"有机化学"},{"@type":"ListItem","position":27,"name":"药理学"},{"@type":"ListItem","position":28,"name":"病理学"},{"@type":"ListItem","position":29,"name":"医学免疫学"},{"@type":"ListItem","position":30,"name":"生物化学与分子生物学实验教程"},{"@type":"ListItem","position":31,"name":"普通生物学"},{"@type":"ListItem","position":32,"name":"植物生理学"},{"@type":"ListItem","position":33,"name":"基础化学实验"},{"@type":"ListItem","position":34,"name":"几何原本"},{"@type":"ListItem","position":35,"name":"遗传学实验指导"},{"@type":"ListItem","position":36,"name":"无机化学"},{"@type":"ListItem","position":37,"name":"细胞生物学实验"},{"@type":"ListItem","position":38,"name":"HarmonyOS移动应用开发技术"},{"@type":"ListItem","position":39,"name":"移动应用开发技术——基于OpenHarmony平台"},{"@type":"ListItem","position":40,"name":"计算机导论"},{"@type":"ListItem","position":41,"name":"C程序设计"},{"@type":"ListItem","position":42,"name":"Java语言程序设计"},{"@type":"ListItem","position":43,"name":"HTML+JavaScript+CSS网页设计"},{"@type":"ListItem","position":44,"name":"苏菲的世界"},{"@type":"ListItem","position":45,"name":"墨菲定律"},{"@type":"ListItem","position":46,"name":"圆圈正义"},{"@type":"ListItem","position":47,"name":"硅谷钢铁侠：埃隆·马斯克"},{"@type":"ListItem","position":48,"name":"普京传"}]}}
@@ -87,7 +56,7 @@
   <!-- /site-meta -->
 
   <link rel="preload" as="font" href="/static/vendor/inter/inter-latin-wght-normal.woff2" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/static/vendor/fontawesome/css/all.min.css">
+  <link rel="stylesheet" href="/static/css/icons.css">
   <link rel="stylesheet" href="/static/css/common.css">
   <link rel="stylesheet" href="/static/css/subpage.css">
   <link rel="stylesheet" href="/static/css/books.css">
@@ -95,10 +64,43 @@
 </head>
 
 <body class="portfolio page-books">
-    <div id="site-navbar"></div>
-    <script src="/static/js/navbar.js"></script>
+    <!-- site-navigation -->
+  <div id="site-navbar" tabindex="-1">
+    <a class="home-skip" href="#main-content">跳到主要内容</a>
+    <nav class="navbar is-visible home-nav" id="navbar" aria-label="主导航">
+      <div class="home-nav-inner">
+        <a class="home-wordmark" href="/index.html">Ray Chen<span aria-hidden="true">.</span></a>
+        <button class="home-menu-button" id="home-menu-button" type="button" aria-label="菜单" aria-expanded="false" aria-controls="home-nav-links">
+          <span class="home-menu-icon" aria-hidden="true"></span>
+        </button>
+        <ul class="home-nav-links" id="home-nav-links">
+          <li><a href="/index.html">首页</a></li>
+          <li><a href="/index.html#about">关于我</a></li>
+          <li><a href="/index.html#projects">项目</a></li>
+          <li><a href="/index.html#gallery" class="is-active" aria-current="location">摄影与生活</a></li>
+          <li><a href="/index.html#contact" class="home-nav-contact">联系我</a></li>
+          <li class="mobile-tools" hidden>
+            <div class="fab-tools">
+              <button type="button" class="fab-btn fab-refresh"><i class="fas fa-rotate-right" aria-hidden="true"></i><span class="fab-tooltip">刷新页面</span></button>
+              <button type="button" class="fab-btn fab-top is-hidden" id="homeBackTop" inert>
+                <i class="fas fa-arrow-up" aria-hidden="true"></i><span class="fab-tooltip">返回顶部</span>
+                <svg class="fab-progress" viewBox="0 0 36 36" aria-hidden="true"><circle class="fab-progress-bar" cx="18" cy="18" r="16" pathLength="100"/></svg>
+              </button>
+            </div>
+          </li>
+        </ul>
+        <div class="home-languages" role="group" aria-label="切换语言">
+          <a href="/life/books.html" lang="zh-CN" hreflang="zh-CN" aria-label="中文" aria-current="page">中文</a>
+          <a href="/en/life/books.html" lang="en" hreflang="en" aria-label="EN · English">EN</a>
+          <a href="/fr/life/books.html" lang="fr" hreflang="fr" aria-label="FR · Français">FR</a>
+        </div>
+      </div>
+    </nav>
+    <div class="home-menu-scrim" id="home-menu-overlay" aria-hidden="true"></div>
+  </div>
+  <!-- /site-navigation -->
     <div id="particles-js" aria-hidden="true"></div>
-    <main class="page">
+    <main class="page" id="main-content" tabindex="-1">
         <nav class="story-trail" aria-label="面包屑导航">
       <a href="../index.html#life"><span aria-hidden="true">←</span> 生活与兴趣</a>
     </nav>
@@ -108,7 +110,7 @@
             <h1>书单</h1>
             <p>阅读是心灵的旅行</p>
         </div>
-      <figure class="story-visual"><img src="/static/resources/main_page/books.webp" alt="" decoding="async"></figure>
+      <figure class="story-visual"><img src="/static/resources/main_page/books.webp" alt="" decoding="async" width="1000" height="750"></figure>
     </header>
 
         <div class="books-board subpage-reveal">
@@ -230,8 +232,59 @@
       <a href="piano.html">钢琴 →</a>
     </nav>
   </main>
-    <div id="site-footer"></div>
-<script src="/static/js/footer.js"></script>
+    <!-- site-directory -->
+  <footer class="footer" id="site-footer">
+    <div class="container">
+      <div class="footer-content">
+        <div>
+          <a href="/index.html" class="footer-logo">Ray Chen</a>
+          <p class="footer-description">Ray汐 · 清霁Ray · Rayawa</p>
+          <div class="footer-social">
+            <a href="https://github.com/Rayawa" target="_blank" rel="noopener" class="footer-social-link" aria-label="GitHub" title="GitHub"><i class="fab fa-github" aria-hidden="true"></i></a>
+            <a href="https://space.bilibili.com/3546835039815692" target="_blank" rel="noopener" class="footer-social-link" aria-label="Bilibili (Rayawa)" title="Bilibili (Rayawa)"><i class="fab fa-bilibili" aria-hidden="true"></i></a>
+            <a href="https://space.bilibili.com/524181098" target="_blank" rel="noopener" class="footer-social-link" aria-label="Bilibili (Ray汐)" title="Bilibili (Ray汐)"><i class="fab fa-bilibili" aria-hidden="true"></i></a>
+            <a href="https://www.xiaohongshu.com/user/profile/67468e02000000001d02f990" target="_blank" rel="noopener" class="footer-social-link" aria-label="Xiaohongshu" title="Xiaohongshu"><i class="fas fa-camera" aria-hidden="true"></i></a>
+          </div>
+        </div>
+        <div>
+          <h2 class="footer-heading">项目</h2>
+          <ul class="footer-links">
+            <li><a href="/projects/Dashboard.html">华为应用市场看板</a></li>
+            <li><a href="/projects/AstraPlusCar.html">AstraPlus智能小车</a></li>
+            <li><a href="/projects/WeakSignal.html">光杠杆微弱电信号测量</a></li>
+            <li><a href="/projects/ElvaCos.html">绮秀 ElvaCos</a></li>
+            <li><a href="/projects/QiZhi01.html">QiZhi01</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2 class="footer-heading">生活</h2>
+          <ul class="footer-links">
+            <li><a href="/index.html#gallery">摄影与生活</a></li>
+            <li><a href="/life/piano.html">钢琴</a></li>
+            <li><a href="/life/books.html">书单</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-actions">
+        <a href="/thanks.html">致谢</a>
+        <div class="home-footer-langs" role="group" aria-label="切换语言">
+          <a href="/life/books.html" lang="zh-CN" hreflang="zh-CN" aria-label="中文" aria-current="page">中文</a>
+          <a href="/en/life/books.html" lang="en" hreflang="en" aria-label="EN · English">EN</a>
+          <a href="/fr/life/books.html" lang="fr" hreflang="fr" aria-label="FR · Français">FR</a>
+        </div>
+        <button class="footer-share" type="button" hidden data-share="分享本页" data-copy="复制链接" data-copied="链接已复制" data-manual="请选择并复制下方链接">
+          <i class="fas fa-link" aria-hidden="true"></i> <span>复制链接</span>
+        </button>
+        <a href="#site-navbar" class="footer-top">返回顶部 <span aria-hidden="true">↑</span></a>
+      </div>
+      <div class="share-result" role="status"></div>
+      <div class="copyright">
+        <p>© 2026 Ray Chen. All Rights Reserved.</p>
+        <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener" class="icp-link">京ICP备2025153453号</a>
+      </div>
+    </div>
+  </footer>
+  <!-- /site-directory -->
     <script src="/static/vendor/particles.js/particles.min.js"></script>
 <script src="/static/js/common.js?v=20261226"></script>
 </body>
