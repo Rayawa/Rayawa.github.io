@@ -10,6 +10,8 @@
 
 对照 [WAI 的展开式导航示例](https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/examples/disclosure-navigation/)与 [Adam Argyle 的导航示例](https://web.dev/articles/codelab-building-a-sidenav-component)、[按键处理](https://github.com/argyleink/gui-challenges/blob/main/sidenav/app/js/index.js)和[窄屏样式](https://github.com/argyleink/gui-challenges/blob/main/sidenav/app/css/sidenav.css)。本站使用普通导航链接与一个展开按钮，Escape 关闭后回到按钮，打开菜单不增加历史条目。
 
+留言反馈参考 [WAI 的表单通知示例](https://www.w3.org/WAI/tutorials/forms/notifications/)和 [ARIA22 状态区域](https://www.w3.org/WAI/WCAG22/Techniques/aria/ARIA22)。提交结果显示在表单旁，读屏软件能收到状态变化，读者可以继续编辑。
+
 本轮仅对照版面和实现思路，未引入上述项目的新代码、图片或运行依赖。旧版本的下载包及许可记录如下。
 
 ## 既有设计来源

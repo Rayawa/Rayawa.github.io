@@ -949,7 +949,16 @@ html:has(.gallery-lightbox[open]) { overflow: hidden; }
 .home-contact-email { font-size: clamp(1.35rem,2.45vw,2.55rem); letter-spacing: -.05em; font-weight: 550; overflow-wrap: anywhere; }
 .home-contact-email:hover, .home-contact-meta a:hover { color: var(--home-accent); }
 .home-contact-label { display: block; margin-bottom: .3rem; color: var(--home-muted); }
-.home-contact-meta { display: flex; flex-wrap: wrap; gap: .85rem; margin-top: 1rem; color: var(--home-ink-body); font-size: .93rem; }
+.home-contact-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .9rem clamp(1rem, 2.15vw, 2rem);
+    margin-top: 1.4rem;
+    color: var(--home-ink-body);
+    font-size: .93rem;
+}
+.home-contact-meta dd { margin: 0; font-variant-numeric: tabular-nums; }
+.home-contact-meta a { display: inline-block; min-height: 1.8rem; }
 .home-social-block { margin-top: 3.5rem; }
 .home-social-list { margin-top: 1rem; list-style: none; border-bottom: 1px solid var(--home-line); }
 .home-social-list a {
@@ -983,7 +992,38 @@ html:has(.gallery-lightbox[open]) { overflow: hidden; }
 .home-form-group :is(input,textarea)::placeholder { color: var(--home-muted); }
 .home-form-group :is(input,textarea):focus-visible { outline: none; border-color: var(--home-white); box-shadow: 0 1px var(--home-white); }
 .home-form-hint { margin-top: .55rem; color: var(--home-muted); font-size: .82rem; }
-.home-message-form button:disabled { opacity: .65; cursor: progress; }
+.home-message-form:not(.is-ready) :is(.home-form-group, button) { display: none; }
+.home-form-actions { display: flex; align-items: start; flex-wrap: wrap; gap: .7rem 1.1rem; }
+.home-form-actions button { flex: none; }
+.home-form-status {
+    align-self: center;
+    flex: 1 1 10rem;
+    min-width: 0;
+    color: var(--home-ink-body);
+    font-size: .92rem;
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+}
+.home-form-status[data-state=sent] { color: var(--home-accent); }
+.home-form-status[data-state=error] { color: #ffc2ad; }
+.home-form-group :is(input, textarea):user-invalid { border-color: #ffc2ad; }
+.home-form-actions button[aria-disabled=true] {
+    background: var(--home-ink-body);
+    cursor: progress;
+}
+@media (prefers-reduced-motion: no-preference) {
+    .home-form-actions button[aria-disabled=true] span {
+        display: block;
+        width: 14px;
+        height: 14px;
+        font-size: 0;
+        border: 2px solid currentColor;
+        border-right-color: transparent;
+        border-radius: 50%;
+        animation: message-sending .75s linear infinite;
+    }
+    @keyframes message-sending { to { transform: rotate(1turn); } }
+}
 @media (max-width: 1100px) {
     .home-overview-top { gap: 3.5vw; }
     .home-portrait { padding: 1.5rem; }

@@ -7,33 +7,72 @@ function initContactForm() {
 
     const SECRET_CODE = "#sweet";
 
-    const CONTACT_I18N = {
-        zh: { sending: '发送中...', sent: '发送成功！感谢您的留言。', sendFailed: '发送失败,请稍后再试。' },
-        en: { sending: 'Sending...', sent: 'Message sent! Thank you for your message.', sendFailed: 'Failed to send. Please try again later.' },
-        fr: { sending: 'Envoi en cours...', sent: 'Message envoyé ! Merci pour votre message.', sendFailed: "Échec de l'envoi. Veuillez réessayer plus tard." },
-    };
+    const locale = document.documentElement.lang.split('-')[0];
+    const labels = {
+        zh: {
+            sending: '正在发送…',
+            sent: '发送成功！感谢您的留言。',
+            edits: '发送期间的修改已保留。',
+            empty: '请输入消息内容。',
+            failed: '发送失败，内容已保留。请稍后重试。',
+            unknown: '尚未收到发送确认，内容已保留。请检查网络或改用邮件联系。'
+        },
+        en: {
+            sending: 'Sending…',
+            sent: 'Message sent! Thank you for your message.',
+            edits: 'Your latest edits are still here.',
+            empty: 'Please enter a message.',
+            failed: 'Could not send your message. Your text is still here. Please try again later.',
+            unknown: 'Delivery unconfirmed. Your text is still here. Check your connection or contact me by email.'
+        },
+        fr: {
+            sending: 'Envoi en cours…',
+            sent: 'Message envoyé ! Merci pour votre message.',
+            edits: 'Vos dernières modifications sont conservées.',
+            empty: 'Saisissez un message.',
+            failed: 'Échec de l’envoi. Votre texte est conservé. Veuillez réessayer plus tard.',
+            unknown: 'Envoi non confirmé. Votre texte est conservé. Vérifiez votre connexion ou écrivez-moi par e-mail.'
+        }
+    }[locale];
 
-    function getContactLocale() {
-        var htmlLang = document.documentElement.lang || 'zh-CN';
-        return htmlLang.startsWith('en') ? 'en' : htmlLang.startsWith('fr') ? 'fr' : 'zh';
+    const submit = form.querySelector('button[type="submit"]');
+    const icon = submit.querySelector('[aria-hidden]');
+    const initialIcon = icon.textContent;
+    const status = form.querySelector('[role="status"]');
+    const fields = ['name', 'email', 'message'].map(id => document.getElementById(id));
+    const message = fields[2];
+    let pending = false;
+
+    function privateReceipt(displayName) {
+        return locale === 'en' ? `💗 Secret code verified! ${displayName}, your message has been delivered ✨`
+            : locale === 'fr' ? `💗 Code secret vérifié ! ${displayName}, votre message a été livré ✨`
+            : `💗 暗号认证成功！${displayName}，你的私信已投递至亲密邮箱✨`;
     }
 
-    function getI18nText(key) {
-        return CONTACT_I18N[getContactLocale()][key];
+    function report(state, text) {
+        // The feedback may wrap below the fold on a short phone.
+        icon.textContent = {pending: '…', sent: '✓', error: '!'}[state] || initialIcon;
+        status.dataset.state = state;
+        status.textContent = text;
     }
 
-    form.addEventListener('submit', async (e) => {
-        e.preventDefault();
+    form.addEventListener('input', () => {
+        message.setCustomValidity('');
+        if (!pending && status.textContent) report('', '');
+    });
 
-        const submitBtn = form.querySelector('button[type="submit"]');
-        const originalText = submitBtn ? submitBtn.innerHTML : getI18nText('sending');
+    form.addEventListener('submit', async event => {
+        event.preventDefault();
+        if (pending) return;
+        if (!message.value.trim()) {
+            message.setCustomValidity(labels.empty);
+            message.reportValidity();
+            return;
+        }
 
-        const nameValue = document.getElementById('name')?.value || '';
-        const emailValue = document.getElementById('email')?.value || '';
-        const messageValue = document.getElementById('message')?.value || '';
-
+        const snapshot = fields.map(field => field.value);
+        const [nameValue, emailValue, messageValue] = snapshot;
         const isIntimate = messageValue.toLowerCase().includes(SECRET_CODE.toLowerCase());
-        const locale = getContactLocale();
         const anonymousName = locale === 'en' ? 'Anonymous' : locale === 'fr' ? 'Anonyme' : '匿名用户';
         const displayName = nameValue.trim() || anonymousName;
 
@@ -42,11 +81,6 @@ function initContactForm() {
             ? `[rayawa.top] 💗 ${displayName} - Secret Message ✨`
             : `[rayawa.top] Message from ${displayName}`;
 
-        if (submitBtn) {
-            submitBtn.disabled = true;
-            submitBtn.innerHTML = '<span class="loading"></span> ' + getI18nText('sending');
-        }
-
         const payload = {
             name: displayName,
             email: emailValue,
@@ -54,36 +88,41 @@ function initContactForm() {
             _subject: subject
         };
 
+        pending = true;
+        submit.setAttribute('aria-disabled', 'true');
+        report('pending', labels.sending);
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 20000);
         try {
             const response = await fetch(targetUrl, {
                 method: 'POST',
-                headers: {
-                    'Accept': 'application/json',
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify(payload)
+                headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload),
+                signal: controller.signal
             });
-
-            if (response.ok) {
-                if (isIntimate) {
-                    const intimateMsg = locale === 'en' ? `💗 Secret code verified! ${displayName}, your message has been delivered ✨` : locale === 'fr' ? `💗 Code secret vérifié ! ${displayName}, votre message a été livré ✨` : `💗 暗号认证成功！${displayName}，你的私信已投递至亲密邮箱✨`;
-                    alert(intimateMsg);
-                } else {
-                    alert(getI18nText('sent'));
-                }
-                form.reset();
-            } else {
-                throw new Error('Response error');
+            if (!response.ok) {
+                report('error', labels.failed);
+                return;
             }
-        } catch (err) {
-            alert(getI18nText('sendFailed'));
+            // Keep the form editable during a slow request. Clear only what was sent.
+            const edited = fields.some((field, index) => field.value !== snapshot[index]);
+            if (!edited) form.reset();
+            const success = isIntimate ? privateReceipt(displayName) : labels.sent;
+            report('sent', edited ? success + ' ' + labels.edits : success);
+        } catch {
+            // A lost response may still mean delivery. Never retry automatically.
+            report('error', labels.unknown);
         } finally {
-            if (submitBtn) {
-                submitBtn.disabled = false;
-                submitBtn.innerHTML = originalText;
-            }
+            clearTimeout(timeout);
+            pending = false;
+            submit.removeAttribute('aria-disabled');
         }
     });
+
+    // Keep the email link available if this script never starts.
+    submit.disabled = false;
+    status.replaceChildren();
+    form.classList.add('is-ready');
 }
 
 function initParticlePointerFollow() {
