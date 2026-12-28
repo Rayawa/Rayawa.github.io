@@ -13,41 +13,6 @@
   <meta name="application-name" content="Portfolio de Ray Chen">
   <meta name="theme-color" content="#090a0b">
   <meta name="color-scheme" content="dark">
-  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
-  <script>addEventListener('pagereveal', function revealRoute(event) {
-    const transition = event.viewTransition;
-    if (!transition) return;
-    const motion = matchMedia('(prefers-reduced-motion: reduce)');
-    const page = url => new URL(url).pathname.replace(/^\/(en|fr)\//, '/').replace(/\/index\.html$/, '/');
-    const to = page(location.href);
-    function skip() {
-        // Skipping before the snapshot intentionally rejects ready, not finished.
-        transition.ready.catch(error => {
-            if (error.name !== 'AbortError') throw error;
-        });
-        transition.skipTransition();
-    }
-    // A deep article link can still be positioning its sticky chapter bar.
-    // Let the browser expose the actual target and its controls immediately.
-    if (motion.matches || (location.hash && to !== '/')) {
-        skip();
-        return;
-    }
-    const activation = window.navigation?.activation;
-    if (!activation?.from?.url) return;
-    const from = page(activation.from.url);
-    const root = document.documentElement;
-    if (from === to) root.dataset.route = 'translate';
-    else if (to === '/') root.dataset.route = 'return';
-    else if (from === '/') root.dataset.route = 'enter';
-    else root.dataset.route = activation.from.index > activation.entry.index ? 'previous' : 'next';
-    const update = () => { if (motion.matches) skip(); };
-    motion.addEventListener('change', update);
-    transition.finished.then(() => {
-        motion.removeEventListener('change', update);
-        delete root.dataset.route;
-    });
-});</script>
 
   <link rel="canonical" href="https://rayawa.top/fr/">
   <link rel="describedby" href="/llms.txt">
@@ -81,9 +46,12 @@
   <meta name="twitter:description" content="Je suis Ray Chen, étudiant en informatique à l’Université de technologie de Chine du Nord. Je présente mes applications HarmonyOS, mes robots et mes photos aériennes.">
   <meta name="twitter:image" content="https://rayawa.top/static/resources/social/fr/index.jpg">
   <meta name="twitter:image:alt" content="Ray Chen · Everything is possible by code. — Vue aérienne de la marina et de la mer bleue">
+  <link rel="image_src" href="https://rayawa.top/static/resources/social/fr/index.jpg">
+  <meta name="thumbnail" content="https://rayawa.top/static/resources/social/fr/index.jpg">
+  <script src="/static/js/route.js" async blocking="render"></script>
 
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"ProfilePage","@id":"https://rayawa.top/fr/#webpage","url":"https://rayawa.top/fr/","name":"Ray Chen · IA sur Ascend, HarmonyOS et photographie","description":"Je suis Ray Chen, étudiant en informatique à l’Université de technologie de Chine du Nord. Je présente mes applications HarmonyOS, mes robots et mes photos aériennes.","inLanguage":"fr","isPartOf":{"@type":"WebSite","@id":"https://rayawa.top/#website","name":"Ray Chen's Website","url":"https://rayawa.top/"},"author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://rayawa.top/static/resources/social/fr/index.jpg","width":1200,"height":630,"encodingFormat":"image/jpeg","caption":"Ray Chen · Everything is possible by code. — Vue aérienne de la marina et de la mer bleue"},"mainEntity":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/","alternateName":["Rayawa","Ray汐","清霁Ray"],"image":"https://rayawa.top/ray.jpg","sameAs":["https://github.com/Rayawa","https://space.bilibili.com/3546835039815692","https://www.xiaohongshu.com/user/profile/67468e02000000001d02f990"]}}
+  {"@context":"https://schema.org","@type":"ProfilePage","@id":"https://rayawa.top/fr/#webpage","url":"https://rayawa.top/fr/","name":"Ray Chen · IA sur Ascend, HarmonyOS et photographie","description":"Je suis Ray Chen, étudiant en informatique à l’Université de technologie de Chine du Nord. Je présente mes applications HarmonyOS, mes robots et mes photos aériennes.","inLanguage":"fr","isPartOf":{"@type":"WebSite","@id":"https://rayawa.top/#website","name":"Ray Chen's Website","url":"https://rayawa.top/"},"author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://rayawa.top/static/resources/social/fr/index.jpg","width":1200,"height":630,"encodingFormat":"image/jpeg","caption":"Ray Chen · Everything is possible by code. — Vue aérienne de la marina et de la mer bleue"},"mentions":{"@type":"ItemList","name":"Projets","numberOfItems":25,"itemListElement":[{"@type":"ListItem","position":1,"name":"Dashboard · Marché des applications","url":"https://rayawa.top/fr/projects/Dashboard.html"},{"@type":"ListItem","position":2,"name":"AstraPlusCar · Voiture intelligente","url":"https://rayawa.top/fr/projects/AstraPlusCar.html"},{"@type":"ListItem","position":3,"name":"Mesure de Signaux Faibles par Amplification à Levier Optique","url":"https://rayawa.top/fr/projects/WeakSignal.html"},{"@type":"ListItem","position":4,"name":"ElvaCos · Organisation cosplay","url":"https://rayawa.top/fr/projects/ElvaCos.html"},{"@type":"ListItem","position":5,"name":"Qizhi01 · Ascend AI Full-Stack","url":"https://rayawa.top/fr/projects/QiZhi01.html"},{"@type":"ListItem","position":6,"name":"SmartShed — Serre Intelligente","url":"https://rayawa.top/fr/projects/SmartShed.html"},{"@type":"ListItem","position":7,"name":"Shiji · Loci","url":"https://rayawa.top/fr/projects/Loci.html"},{"@type":"ListItem","position":8,"name":"Projets de biologie","url":"https://rayawa.top/fr/projects/Biology.html"},{"@type":"ListItem","position":9,"name":"Sweet Potato Mod","url":"https://rayawa.top/fr/projects/SPM.html"},{"@type":"ListItem","position":10,"name":"ComplexSweeper · Démineur complexe","url":"https://rayawa.top/fr/projects/ComplexSweeper.html"},{"@type":"ListItem","position":11,"name":"Difficult Rocket (Collaboration)","url":"https://dr.shenjack.top/"},{"@type":"ListItem","position":12,"name":"Détection Pierre-Papier-Ciseaux","url":"https://rayawa.top/fr/projects/RockPaperScissors.html"},{"@type":"ListItem","position":13,"name":"TextVideoGen","url":"https://rayawa.top/fr/projects/TextVideoGen.html"},{"@type":"ListItem","position":14,"name":"Plateforme de surveillance IA","url":"https://rayawa.top/fr/projects/YoloSecurityPlatform.html"},{"@type":"ListItem","position":15,"name":"Travaux universitaires","url":"https://rayawa.top/fr/projects/SchoolPapers.html"},{"@type":"ListItem","position":16,"name":"OpenHarmony Hi3861","url":"https://rayawa.top/fr/projects/Hi3861.html"},{"@type":"ListItem","position":17,"name":"Reconnaissance de chats et de chiens avec MindSpore","url":"https://rayawa.top/fr/projects/PetSnap.html"},{"@type":"ListItem","position":18,"name":"« Shou Yi Hong Qun Fang Kai Ye Yan »"},{"@type":"ListItem","position":19,"name":"Album de Fin d'Études"},{"@type":"ListItem","position":20,"name":"Anniversaire WHN"},{"@type":"ListItem","position":21,"name":"Système de gestion de location de voitures par liste chaînée","url":"https://rayawa.top/fr/projects/CarRent.html"},{"@type":"ListItem","position":22,"name":"Simulateur de système de communication numérique en C#","url":"https://rayawa.top/fr/projects/CommChain.html"},{"@type":"ListItem","position":23,"name":"Consultation des résultats d’admission","url":"https://rayawa.top/fr/projects/GaokaoQuery.html"},{"@type":"ListItem","position":24,"name":"Identity V, Start !","url":"https://rayawa.top/fr/projects/idv.html"},{"@type":"ListItem","position":25,"name":"Test de compatibilité XXH","url":"https://rayawa.top/fr/projects/xxh.html"}]},"mainEntity":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/","alternateName":["Rayawa","Ray汐","清霁Ray"],"image":"https://rayawa.top/ray.jpg","sameAs":["https://github.com/Rayawa","https://space.bilibili.com/3546835039815692","https://www.xiaohongshu.com/user/profile/67468e02000000001d02f990"]}}
   </script>
   <!-- /site-meta -->
 
@@ -92,76 +60,58 @@
   <link rel="stylesheet" href="../static/css/common.css">
   <link rel="stylesheet" href="../static/css/home.css">
   <link rel="stylesheet" href="../static/css/work.css">
-  <link rel="prefetch" href="projects/QiZhi01.html">
-  <link rel="prefetch" href="projects/Biology.html">
-  <link rel="prefetch" href="projects/Dashboard.html">
-  <link rel="prefetch" href="projects/SPM.html">
-  <noscript><style>.loading-screen { display: none !important; }</style></noscript>
 </head>
 
 <body class="is-homepage ray-home">
-  <!-- Opening Preloader -->
-  <div id="loadingScreen" class="loading-screen" role="status" aria-live="polite" aria-label="Chargement">
-    <div class="loading-content">
-      <div class="loading-brand">
-        <span class="loading-logo" id="loadingLogo"></span><span class="loading-cursor" aria-hidden="true"></span>
-      </div>
-      <div class="loading-bar-wrap" aria-hidden="true">
-        <div class="loading-bar" id="loadingBar"></div>
-      </div>
-      <div class="loading-counter">
-        <span class="loading-percent" id="loadingPercent">0</span><span class="loading-pct-sign">%</span>
-      </div>
-      <p class="loading-hint" lang="en">Loading...</p>
-    </div>
-  </div>
-
   <div id="particles-js" aria-hidden="true"></div>
-  <a class="home-skip" href="#main-content">Aller au contenu</a>
-
-  <nav class="navbar is-visible home-nav" id="navbar" aria-label="Navigation principale">
-    <div class="home-nav-inner">
-      <a class="home-wordmark" href="#home">RayChen<span aria-hidden="true">.</span></a>
-      <button class="home-menu-button" id="home-menu-button" type="button" aria-label="Menu" aria-expanded="false" aria-controls="home-nav-links">
-        <span class="home-menu-icon" aria-hidden="true"></span>
-      </button>
-      <ul class="home-nav-links" id="home-nav-links">
-        <li><a href="#about">À propos de moi</a></li>
-        <li><a href="#projects">Projets</a></li>
-        <li><a href="#gallery">Galerie et vie</a></li>
-        <li><a class="home-nav-contact" href="#contact" lang="en">Let’s Talk</a></li>
-      </ul>
-      <div class="home-languages" role="group" aria-label="Langue">
-        <a href="../index.html" hreflang="zh-CN">中文</a>
-        <a href="../en/index.html" lang="en" hreflang="en" aria-label="EN · English">EN</a>
-        <a href="index.html" lang="fr" hreflang="fr" aria-label="FR · Français" aria-current="page">FR</a>
+  <!-- site-navigation -->
+  <div id="site-navbar">
+    <a class="home-skip" href="#main-content">Aller au contenu</a>
+    <nav class="navbar is-visible home-nav" id="navbar" aria-label="Navigation principale">
+      <div class="home-nav-inner">
+        <a class="home-wordmark" href="#home">Ray Chen<span aria-hidden="true">.</span></a>
+        <button class="home-menu-button" id="home-menu-button" type="button" aria-label="Menu" aria-expanded="false" aria-controls="home-nav-links">
+          <span class="home-menu-icon" aria-hidden="true"></span>
+        </button>
+        <ul class="home-nav-links" id="home-nav-links">
+          <li><a href="#about">À propos de moi</a></li>
+          <li><a href="#projects">Projets</a></li>
+          <li><a href="#gallery">Galerie et vie</a></li>
+          <li><a href="#contact" class="home-nav-contact" lang="en">Let’s Talk</a></li>
+        </ul>
+        <div class="home-languages" role="group" aria-label="Langue">
+          <a href="/index.html" lang="zh-CN" hreflang="zh-CN" aria-label="中文">中文</a>
+          <a href="/en/index.html" lang="en" hreflang="en" aria-label="EN · English">EN</a>
+          <a href="/fr/index.html" lang="fr" hreflang="fr" aria-label="FR · Français" aria-current="page">FR</a>
+        </div>
       </div>
-    </div>
-  </nav>
-  <div class="home-menu-scrim" id="home-menu-overlay" aria-hidden="true"></div>
+    </nav>
+    <div class="home-menu-scrim" id="home-menu-overlay" aria-hidden="true"></div>
+  </div>
+  <!-- /site-navigation -->
 
   <main id="main-content" tabindex="-1">
     <!-- Page 1: Hero Welcome -->
-    <section class="home-page home-welcome" id="home" aria-labelledby="welcome-title" data-home-scroll data-snap-stage="hero" data-snap-next="#overview">
-      <div class="home-welcome-stage" data-home-stage>
+    <section class="home-page home-welcome" id="home" aria-labelledby="welcome-title">
+      <div class="home-welcome-stage">
         <div class="home-welcome-media">
           <img class="home-welcome-image" src="../static/resources/home/harbor-aerial.webp" alt="" width="1920" height="1081" fetchpriority="high" decoding="async">
         </div>
         <div class="home-welcome-inner">
           <div class="home-welcome-copy" lang="en">
+            <p class="home-kicker welcome-byline" lang="fr">IA sur Ascend, HarmonyOS et photographie</p>
             <h1 id="welcome-title">
               <span class="home-motto-main">
-                <span class="motto-word" style="--motto-delay: 0.14s">Everything</span>
-                <span class="motto-word" style="--motto-delay: 0.42s">is possible</span>
+                <span class="motto-word">Everything</span>
+                <span class="motto-word">is possible</span>
               </span>
               <span class="home-motto-line">
-                <span class="motto-word motto-word-accent" style="--motto-delay: 0.72s">by code.</span>
+                <span class="motto-word motto-word-accent">by code.</span>
               </span>
             </h1>
           </div>
           <a class="home-scroll-cue" href="#overview" aria-label="Présentation">
             <span class="scroll-cue-track" aria-hidden="true">
-              <span class="scroll-cue-charge"></span>
               <span class="scroll-cue-beam"></span>
             </span>
             <span class="scroll-cue-chevrons" aria-hidden="true">
@@ -175,7 +125,7 @@
         </div>
       </div>
     </section>
-    <section class="home-page home-overview" id="overview" aria-labelledby="overview-title" data-snap-stage="block" data-snap-next="#pillars">
+    <section class="home-page home-overview" id="overview" aria-labelledby="overview-title">
       <div class="home-block-stage">
         <div class="home-shell">
           <div class="home-overview-top">
@@ -264,7 +214,6 @@
         </div>
         <a class="home-scroll-cue" href="#pillars" aria-label="Chapitres">
           <span class="scroll-cue-track" aria-hidden="true">
-            <span class="scroll-cue-charge"></span>
             <span class="scroll-cue-beam"></span>
           </span>
           <span class="scroll-cue-chevrons" aria-hidden="true">
@@ -278,7 +227,7 @@
     </section>
 
     <!-- Photography Transition 1: Three-Pillar Gateway -->
-    <section class="home-photo-bridge home-pillars" id="pillars" data-photo-bridge data-snap-stage="bridge" data-snap-next="#about" aria-label="Chapitres">
+    <section class="home-photo-bridge home-pillars" id="pillars" aria-label="Chapitres">
       <div class="home-bridge-stage">
 
         <nav class="home-pillars-nav" aria-label="Explorer les chapitres">
@@ -305,7 +254,6 @@
         </nav>
         <a class="home-scroll-cue" href="#about" aria-label="À propos">
           <span class="scroll-cue-track" aria-hidden="true">
-            <span class="scroll-cue-charge"></span>
             <span class="scroll-cue-beam"></span>
           </span>
           <span class="scroll-cue-chevrons" aria-hidden="true">
@@ -317,7 +265,7 @@
         </a>
       </div>
     </section>
-    <section class="home-page home-chapter home-chapter-about" id="about" aria-labelledby="about-title" data-snap-stage="about" data-snap-next="#bridge-projects">
+    <section class="home-page home-chapter home-chapter-about" id="about" aria-labelledby="about-title">
       <div class="about-scroll-pane" id="about-scroll-pane">
         <div class="home-shell home-split-layout">
         <header class="home-chapter-anchor">
@@ -425,6 +373,12 @@
           <div class="home-subblock-head" id="about-bio-toggle">
             <span class="home-subblock-label" lang="en">PROFILE &amp; ARCHIVE</span>
             <h3>Profil</h3>
+            <nav class="home-subnav home-bio-index" aria-label="Profil">
+              <a href="#bio-01">Mes débuts et le laboratoire du lycée</a>
+              <a href="#bio-03">L’université et HarmonyOS</a>
+              <a href="#bio-06">Des applications aux objets connectés</a>
+              <a href="#bio-11">Au-delà du code</a>
+            </nav>
           </div>
 
           <div id="about-bio-full">
@@ -458,7 +412,6 @@
       <div class="home-block-cue">
         <a class="home-scroll-cue" href="#bridge-projects" aria-label="Projets">
           <span class="scroll-cue-track" aria-hidden="true">
-            <span class="scroll-cue-charge"></span>
             <span class="scroll-cue-beam"></span>
           </span>
           <span class="scroll-cue-chevrons" aria-hidden="true">
@@ -472,7 +425,7 @@
     </section>
 
     <!-- Photography Transition 2: About -> Projects -->
-    <section class="home-photo-bridge" id="bridge-projects" data-photo-bridge data-snap-stage="bridge" data-snap-next="#projects" aria-label="Projets">
+    <section class="home-photo-bridge" id="bridge-projects" aria-label="Projets">
       <div class="home-bridge-stage">
         <div class="home-bridge-frame" aria-hidden="true">
           <picture>
@@ -487,7 +440,6 @@
         </div>
         <a class="home-scroll-cue" href="#projects" aria-label="Projets">
           <span class="scroll-cue-track" aria-hidden="true">
-            <span class="scroll-cue-charge"></span>
             <span class="scroll-cue-beam"></span>
           </span>
           <span class="scroll-cue-chevrons" aria-hidden="true">
@@ -502,7 +454,7 @@
     </section>
 
     <!-- Chapter 02: Projects -->
-    <section class="home-page home-chapter home-chapter-projects" id="projects" aria-labelledby="projects-title" data-snap-stage="projects" data-snap-next="#bridge-gallery">
+    <section class="home-page home-chapter home-chapter-projects" id="projects" aria-labelledby="projects-title">
       <div class="home-shell">
         <header class="home-projects-header">
           <div class="home-projects-header-main">
@@ -962,7 +914,6 @@
       <div class="home-block-cue">
         <a class="home-scroll-cue" href="#bridge-gallery" aria-label="Galerie">
           <span class="scroll-cue-track" aria-hidden="true">
-            <span class="scroll-cue-charge"></span>
             <span class="scroll-cue-beam"></span>
           </span>
           <span class="scroll-cue-chevrons" aria-hidden="true">
@@ -974,7 +925,7 @@
         </a>
       </div>
     </section>
-    <section class="home-photo-bridge is-cinematic" id="bridge-gallery" data-photo-bridge data-snap-stage="bridge" data-snap-next="#gallery" aria-label="Galerie">
+    <section class="home-photo-bridge is-cinematic" id="bridge-gallery" aria-label="Galerie">
       <div class="home-bridge-stage">
         <div class="home-bridge-frame" aria-hidden="true">
           <picture>
@@ -989,7 +940,6 @@
         </div>
         <a class="home-scroll-cue" href="#gallery" aria-label="Galerie">
           <span class="scroll-cue-track" aria-hidden="true">
-            <span class="scroll-cue-charge"></span>
             <span class="scroll-cue-beam"></span>
           </span>
           <span class="scroll-cue-chevrons" aria-hidden="true">
@@ -1004,7 +954,7 @@
     </section>
 
     <!-- Chapter 03: Photography & Life -->
-    <section class="home-page home-chapter home-chapter-gallery" id="gallery" aria-labelledby="gallery-title" data-snap-stage="gallery" data-snap-next="#contact">
+    <section class="home-page home-chapter home-chapter-gallery" id="gallery" aria-labelledby="gallery-title">
       <div class="gallery-scroll-pane" id="gallery-scroll-pane">
       <div class="home-shell">
         <header class="home-gallery-header">
@@ -1183,7 +1133,6 @@
       <div class="home-block-cue">
         <a class="home-scroll-cue" href="#contact" aria-label="Contact">
           <span class="scroll-cue-track" aria-hidden="true">
-            <span class="scroll-cue-charge"></span>
             <span class="scroll-cue-beam"></span>
           </span>
           <span class="scroll-cue-chevrons" aria-hidden="true">
@@ -1197,7 +1146,7 @@
     </section>
 
     <!-- Contact Section: Let's Talk -->
-    <section class="home-page home-contact" id="contact" aria-labelledby="contact-title" data-snap-stage="release">
+    <section class="home-page home-contact" id="contact" aria-labelledby="contact-title">
       <div class="home-shell">
 
         <div class="home-contact-grid">
@@ -1278,26 +1227,57 @@
     </section>
   </main>
 
-  <footer class="home-footer">
-    <div id="site-footer"></div>
-    <div class="home-shell home-footer-inner">
-      <a href="#home" class="home-wordmark">RayChen<span aria-hidden="true">.</span></a>
-      <p>© 2026 Ray Chen. Tous droits réservés. <span aria-hidden="true">·</span> <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener">京ICP备2025153453号</a></p>
-      <div class="home-footer-right">
-        <nav aria-label="Pied de page">
-          <a href="thanks.html">Remerciements</a>
-          <a href="#home">Retour en haut</a>
-        </nav>
-        <div class="home-footer-langs" aria-label="Langue">
-          <a href="../index.html" hreflang="zh-CN">中文</a>
-          <a href="../en/index.html" lang="en" hreflang="en">EN</a>
-          <a href="index.html" lang="fr" hreflang="fr" aria-current="page">FR</a>
+  <!-- site-directory -->
+  <footer class="footer" id="site-footer">
+    <div class="container">
+      <div class="footer-content">
+        <div>
+          <a href="#home" class="footer-logo">Ray Chen</a>
+          <p class="footer-description">Ray汐 · 清霁Ray · Rayawa</p>
+          <div class="footer-social">
+            <a href="https://github.com/Rayawa" target="_blank" rel="noopener" class="footer-social-link" aria-label="GitHub" title="GitHub"><i class="fab fa-github" aria-hidden="true"></i></a>
+            <a href="https://space.bilibili.com/3546835039815692" target="_blank" rel="noopener" class="footer-social-link" aria-label="Bilibili (Rayawa)" title="Bilibili (Rayawa)"><i class="fab fa-bilibili" aria-hidden="true"></i></a>
+            <a href="https://space.bilibili.com/524181098" target="_blank" rel="noopener" class="footer-social-link" aria-label="Bilibili (Ray汐)" title="Bilibili (Ray汐)"><i class="fab fa-bilibili" aria-hidden="true"></i></a>
+            <a href="https://www.xiaohongshu.com/user/profile/67468e02000000001d02f990" target="_blank" rel="noopener" class="footer-social-link" aria-label="Xiaohongshu" title="Xiaohongshu"><i class="fas fa-camera" aria-hidden="true"></i></a>
+          </div>
         </div>
+        <div>
+          <h2 class="footer-heading">Projets</h2>
+          <ul class="footer-links">
+            <li><a href="/fr/projects/Dashboard.html">Dashboard · Marché des applications</a></li>
+            <li><a href="/fr/projects/AstraPlusCar.html">AstraPlus Voiture intelligente</a></li>
+            <li><a href="/fr/projects/WeakSignal.html">Mesure de signaux faibles</a></li>
+            <li><a href="/fr/projects/ElvaCos.html">ElvaCos · Organisation cosplay</a></li>
+            <li><a href="/fr/projects/QiZhi01.html">QiZhi01</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2 class="footer-heading">Vie</h2>
+          <ul class="footer-links">
+            <li><a href="#gallery">Photographie</a></li>
+            <li><a href="/fr/life/piano.html">Piano</a></li>
+            <li><a href="/fr/life/books.html">Livres</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-actions">
+        <a href="/fr/thanks.html">Crédits</a>
+        <div class="home-footer-langs" role="group" aria-label="Langue">
+          <a href="/index.html" lang="zh-CN" hreflang="zh-CN" aria-label="中文">中文</a>
+          <a href="/en/index.html" lang="en" hreflang="en" aria-label="EN · English">EN</a>
+          <a href="/fr/index.html" lang="fr" hreflang="fr" aria-label="FR · Français" aria-current="page">FR</a>
+        </div>
+        <a href="#site-navbar" class="footer-top">Retour en haut <span aria-hidden="true">↑</span></a>
+      </div>
+      <div class="copyright">
+        <p>© 2026 Ray Chen. Tous droits réservés.</p>
+        <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener" class="icp-link">京ICP备2025153453号</a>
       </div>
     </div>
   </footer>
+  <!-- /site-directory -->
 
-  <button type="button" class="home-back-top" id="homeBackTop" aria-label="Retour en haut" title="Retour en haut">
+  <button type="button" class="home-back-top" inert id="homeBackTop" aria-label="Retour en haut" title="Retour en haut">
     <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5m-6 6 6-6 6 6"/></svg>
     <span>Retour en haut</span>
   </button>
@@ -1308,7 +1288,6 @@
   <script src="../static/js/common.js?v=20261226"></script>
   <script src="../static/js/index.js?v=20261226"></script>
 
-  <script src="../static/js/footer.js"></script>
   <script src="../static/js/home.js"></script>
 
 </body></html>

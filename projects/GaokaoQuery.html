@@ -13,41 +13,6 @@
   <meta name="application-name" content="Ray Chen 的个人网站">
   <meta name="theme-color" content="#090a0b">
   <meta name="color-scheme" content="dark">
-  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
-  <script>addEventListener('pagereveal', function revealRoute(event) {
-    const transition = event.viewTransition;
-    if (!transition) return;
-    const motion = matchMedia('(prefers-reduced-motion: reduce)');
-    const page = url => new URL(url).pathname.replace(/^\/(en|fr)\//, '/').replace(/\/index\.html$/, '/');
-    const to = page(location.href);
-    function skip() {
-        // Skipping before the snapshot intentionally rejects ready, not finished.
-        transition.ready.catch(error => {
-            if (error.name !== 'AbortError') throw error;
-        });
-        transition.skipTransition();
-    }
-    // A deep article link can still be positioning its sticky chapter bar.
-    // Let the browser expose the actual target and its controls immediately.
-    if (motion.matches || (location.hash && to !== '/')) {
-        skip();
-        return;
-    }
-    const activation = window.navigation?.activation;
-    if (!activation?.from?.url) return;
-    const from = page(activation.from.url);
-    const root = document.documentElement;
-    if (from === to) root.dataset.route = 'translate';
-    else if (to === '/') root.dataset.route = 'return';
-    else if (from === '/') root.dataset.route = 'enter';
-    else root.dataset.route = activation.from.index > activation.entry.index ? 'previous' : 'next';
-    const update = () => { if (motion.matches) skip(); };
-    motion.addEventListener('change', update);
-    transition.finished.then(() => {
-        motion.removeEventListener('change', update);
-        delete root.dataset.route;
-    });
-});</script>
 
   <link rel="canonical" href="https://rayawa.top/projects/GaokaoQuery.html">
   <link rel="alternate" hreflang="zh-CN" href="https://rayawa.top/projects/GaokaoQuery.html">
@@ -80,6 +45,9 @@
   <meta name="twitter:description" content="高考录取查询工具的项目记录。早期脚本使用 Python、Playwright 和 Excel 整理录取院校、专业、批次及查询状态。">
   <meta name="twitter:image" content="https://rayawa.top/static/resources/social/zh/GaokaoQuery.jpg">
   <meta name="twitter:image:alt" content="高考录取结果查询工具 — 云层下的城市天际线">
+  <link rel="image_src" href="https://rayawa.top/static/resources/social/zh/GaokaoQuery.jpg">
+  <meta name="thumbnail" content="https://rayawa.top/static/resources/social/zh/GaokaoQuery.jpg">
+  <script src="/static/js/route.js" async blocking="render"></script>
 
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"WebPage","@id":"https://rayawa.top/projects/GaokaoQuery.html#webpage","url":"https://rayawa.top/projects/GaokaoQuery.html","name":"高考录取结果查询工具 | Ray Chen","description":"高考录取查询工具的项目记录。早期脚本使用 Python、Playwright 和 Excel 整理录取院校、专业、批次及查询状态。","inLanguage":"zh-CN","isPartOf":{"@type":"WebSite","@id":"https://rayawa.top/#website","name":"Ray Chen's Website","url":"https://rayawa.top/"},"author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://rayawa.top/static/resources/social/zh/GaokaoQuery.jpg","width":1200,"height":630,"encodingFormat":"image/jpeg","caption":"高考录取结果查询工具 — 云层下的城市天际线"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://rayawa.top/"},{"@type":"ListItem","position":2,"name":"高考录取结果查询工具","item":"https://rayawa.top/projects/GaokaoQuery.html"}]}}
@@ -95,11 +63,35 @@
   <link rel="stylesheet" href="/static/css/portfolio.css">
 </head>
 <body class="project-editorial portfolio page-gaokaoquery">
-  <div id="site-navbar"></div>
-  <script src="/static/js/navbar.js"></script>
+  <!-- site-navigation -->
+  <div id="site-navbar">
+    <a class="home-skip" href="#main-content">跳到主要内容</a>
+    <nav class="navbar is-visible home-nav" id="navbar" aria-label="主导航">
+      <div class="home-nav-inner">
+        <a class="home-wordmark" href="/index.html">Ray Chen<span aria-hidden="true">.</span></a>
+        <button class="home-menu-button" id="home-menu-button" type="button" aria-label="菜单" aria-expanded="false" aria-controls="home-nav-links">
+          <span class="home-menu-icon" aria-hidden="true"></span>
+        </button>
+        <ul class="home-nav-links" id="home-nav-links">
+          <li><a href="/index.html">首页</a></li>
+          <li><a href="/index.html#about">关于我</a></li>
+          <li><a href="/index.html#projects" class="is-active" aria-current="location">项目</a></li>
+          <li><a href="/index.html#gallery">摄影与生活</a></li>
+          <li><a href="/index.html#contact" class="home-nav-contact">联系我</a></li>
+        </ul>
+        <div class="home-languages" role="group" aria-label="切换语言">
+          <a href="/projects/GaokaoQuery.html" lang="zh-CN" hreflang="zh-CN" aria-label="中文" aria-current="page">中文</a>
+          <a href="/en/projects/GaokaoQuery.html" lang="en" hreflang="en" aria-label="EN · English">EN</a>
+          <a href="/fr/projects/GaokaoQuery.html" lang="fr" hreflang="fr" aria-label="FR · Français">FR</a>
+        </div>
+      </div>
+    </nav>
+    <div class="home-menu-scrim" id="home-menu-overlay" aria-hidden="true"></div>
+  </div>
+  <!-- /site-navigation -->
   <div id="particles-js" aria-hidden="true"></div>
 
-  <main class="page project-page pe-page">
+  <main class="page project-page pe-page" id="main-content" tabindex="-1">
     <nav class="pe-breadcrumb story-trail" aria-label="面包屑导航">
       <a href="../index.html#projects">项目</a>
       <span>/</span>
@@ -240,8 +232,55 @@ $ python main.py
     </nav>
   </main>
 
-  <div id="site-footer"></div>
-  <script src="/static/js/footer.js"></script>
+  <!-- site-directory -->
+  <footer class="footer" id="site-footer">
+    <div class="container">
+      <div class="footer-content">
+        <div>
+          <a href="/index.html" class="footer-logo">Ray Chen</a>
+          <p class="footer-description">Ray汐 · 清霁Ray · Rayawa</p>
+          <div class="footer-social">
+            <a href="https://github.com/Rayawa" target="_blank" rel="noopener" class="footer-social-link" aria-label="GitHub" title="GitHub"><i class="fab fa-github" aria-hidden="true"></i></a>
+            <a href="https://space.bilibili.com/3546835039815692" target="_blank" rel="noopener" class="footer-social-link" aria-label="Bilibili (Rayawa)" title="Bilibili (Rayawa)"><i class="fab fa-bilibili" aria-hidden="true"></i></a>
+            <a href="https://space.bilibili.com/524181098" target="_blank" rel="noopener" class="footer-social-link" aria-label="Bilibili (Ray汐)" title="Bilibili (Ray汐)"><i class="fab fa-bilibili" aria-hidden="true"></i></a>
+            <a href="https://www.xiaohongshu.com/user/profile/67468e02000000001d02f990" target="_blank" rel="noopener" class="footer-social-link" aria-label="Xiaohongshu" title="Xiaohongshu"><i class="fas fa-camera" aria-hidden="true"></i></a>
+          </div>
+        </div>
+        <div>
+          <h2 class="footer-heading">项目</h2>
+          <ul class="footer-links">
+            <li><a href="/projects/Dashboard.html">华为应用市场看板</a></li>
+            <li><a href="/projects/AstraPlusCar.html">AstraPlus智能小车</a></li>
+            <li><a href="/projects/WeakSignal.html">光杠杆微弱电信号测量</a></li>
+            <li><a href="/projects/ElvaCos.html">绮秀 ElvaCos</a></li>
+            <li><a href="/projects/QiZhi01.html">QiZhi01</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2 class="footer-heading">生活</h2>
+          <ul class="footer-links">
+            <li><a href="/index.html#gallery">摄影与生活</a></li>
+            <li><a href="/life/piano.html">钢琴</a></li>
+            <li><a href="/life/books.html">书单</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-actions">
+        <a href="/thanks.html">致谢</a>
+        <div class="home-footer-langs" role="group" aria-label="切换语言">
+          <a href="/projects/GaokaoQuery.html" lang="zh-CN" hreflang="zh-CN" aria-label="中文" aria-current="page">中文</a>
+          <a href="/en/projects/GaokaoQuery.html" lang="en" hreflang="en" aria-label="EN · English">EN</a>
+          <a href="/fr/projects/GaokaoQuery.html" lang="fr" hreflang="fr" aria-label="FR · Français">FR</a>
+        </div>
+        <a href="#site-navbar" class="footer-top">返回顶部 <span aria-hidden="true">↑</span></a>
+      </div>
+      <div class="copyright">
+        <p>© 2026 Ray Chen. All Rights Reserved.</p>
+        <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener" class="icp-link">京ICP备2025153453号</a>
+      </div>
+    </div>
+  </footer>
+  <!-- /site-directory -->
   <script src="/static/vendor/particles.js/particles.min.js"></script>
   <script src="/static/js/common.js?v=20261226"></script>
 </body>

@@ -1,0 +1,126 @@
+// Check the inputs that previously competed with the full-screen controller.
+const assert = require('node:assert/strict');
+const playwright = require('playwright-core');
+const { site, localContext } = require('./browser-site.cjs');
+
+async function keyboard(browser) {
+    const context = await localContext(browser, { viewport: { width: 1280, height: 720 } });
+    const page = await context.newPage();
+    const errors = [];
+    page.on('pageerror', e => errors.push(e.message));
+    await page.goto(site);
+    await page.evaluate(() => document.fonts.ready);
+    const y = () => page.evaluate(() => scrollY);
+    async function press(key, direction) {
+        const before = await y();
+        await page.keyboard.press(key);
+        await page.waitForTimeout(650);
+        const movement = ((await y()) - before) * direction;
+        assert.ok(movement > 0, `${key} should move the document (${movement})`);
+        return movement;
+    }
+    assert.ok(await press('ArrowDown', 1) < 200);
+    await press('ArrowUp', -1);
+    await press('Space', 1);
+    await press('PageDown', 1);
+    await press('Shift+Space', -1);
+    await press('PageUp', -1);
+    await press('End', 1);
+    assert.ok(await page.evaluate(() => Math.abs(document.documentElement.scrollHeight - innerHeight - scrollY) < 3));
+    await press('Home', -1);
+    assert.equal(await y(), 0);
+
+    // Small touchpad-like deltas and a change of mind are never turned into page flips.
+    await page.mouse.move(400, 315);
+    for (const dy of [12, 9, 8, 5, 3, -6, -4]) await page.mouse.wheel(0, dy);
+    await page.waitForTimeout(600);
+    assert.ok(Math.abs(await y() - 27) <= 6, 'fine wheel deltas');
+
+    await page.goto(site + '#aboutTextBlock');
+    await page.waitForSelector('#aboutTextBlock');
+    await page.waitForTimeout(400);
+    const travel = await press('Space', 1);
+    assert.ok(travel < 780 && travel > 200, 'one native page through the essay');
+    await page.goto(site + '#projects');
+    await page.waitForSelector('.project-toolbar');
+    await page.waitForTimeout(400);
+    const summary = page.locator('[data-project-card] summary').first();
+    await summary.focus();
+    await page.keyboard.press('Space');
+    assert.ok(await summary.evaluate(el => el.parentElement.open), 'Space toggles the selected disclosure');
+    await page.keyboard.press('Space');
+    await page.locator('#project-descriptions').click();
+    assert.equal(await page.locator('#projects details[open]').count(), 25);
+    await page.locator('#project-descriptions').click();
+    assert.equal(await page.locator('#projects details[open]').count(), 0);
+    await page.locator('[data-project-layout=grid]').click();
+    assert.equal(await page.locator('[data-project-card] .home-project-media').count(), 14);
+    await page.locator('[data-project-layout=index]').click();
+    await page.locator('[data-project-card] h4 a').nth(1).focus();
+    await page.waitForTimeout(250);
+    if (await page.locator('.has-exhibit').count()) {
+        assert.ok((await page.getAttribute('.project-exhibit-link', 'href')).endsWith('AstraPlusCar.html'));
+    }
+    await page.locator('#message').focus();
+    await page.keyboard.type('one two');
+    await page.keyboard.press('ArrowLeft');
+    await page.keyboard.press('Space');
+    assert.equal(await page.inputValue('#message'), 'one tw o');
+    assert.deepEqual(errors, []);
+    await context.close();
+}
+
+async function touch(browser) {
+    const context = await localContext(browser, {
+        viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true
+    });
+    const page = await context.newPage();
+    const session = await context.newCDPSession(page);
+    function send(type, x, y) {
+        const touchPoints = type === 'touchEnd' ? [] : [{x, y, id: 0}];
+        return session.send('Input.dispatchTouchEvent', {type, touchPoints});
+    }
+    async function drag(x, y, dx, dy) {
+        await send('touchStart', x, y);
+        for (let step = 1; step <= 10; step++) {
+            await send('touchMove', x + dx * step / 10, y + dy * step / 10);
+            await page.waitForTimeout(23);
+        }
+        await page.waitForTimeout(240);
+        await send('touchEnd');
+        await page.waitForTimeout(450);
+    }
+    await page.goto(site);
+    await page.evaluate(() => document.fonts.ready);
+    await drag(160, 630, 0, -300);
+    const offset = await page.evaluate(() => scrollY);
+    assert.ok(offset > 200 && offset < 350, 'touch scroll is proportional');
+    await drag(160, 300, 0, 155);
+    assert.ok(await page.evaluate(() => scrollY) < offset - 75);
+    await page.tap('.home-menu-button');
+    await page.tap('.home-nav-links [href="#gallery"]');
+    await page.waitForFunction(() => Math.abs(document.querySelector('#gallery').getBoundingClientRect().top) < 2);
+    await page.tap('[data-collection=journeys][type=button]');
+    const track = await page.locator('.gallery-track').boundingBox();
+    await drag(315, track.y + 85, -230, 3);
+    assert.equal(await page.innerText('#home-photo-count'), '02 / 04');
+    await page.tap('.gallery-expand');
+    await page.waitForSelector('dialog[open]');
+    await page.tap('.gallery-expand');
+    await page.waitForSelector('#gallery .home-shell > #galleryCarousel');
+    assert.equal(await page.evaluate(() => document.activeElement.className), 'gallery-expand');
+    await context.close();
+}
+
+(async () => {
+    for (const engine of (process.argv.length > 2 ? process.argv.slice(2) : ['chromium', 'webkit', 'firefox'])) {
+        const browser = await playwright[engine].launch();
+        try {
+            await keyboard(browser);
+            if (engine === 'chromium') await touch(browser);
+            console.log(engine, 'input checks passed');
+        } finally {
+            await browser.close();
+        }
+    }
+})().catch(error => { console.error(error); process.exitCode = 1; });

@@ -46,8 +46,8 @@
         view.open = Array.from(document.querySelectorAll('details'), (item, i) => item.open ? i : -1).filter(i => i >= 0);
         view.drawers = Array.from(document.querySelectorAll('.home-drawer-toggle[aria-expanded="true"]'), el => el.id);
         if (link.hreflang) {
-            const { profile, tab, layout, album, slide, automatic, open, drawers } = view;
-            const state = { profile, tab, layout, album, slide, automatic, open, drawers };
+            const { tab, layout, album, slide, automatic, open, drawers } = view;
+            const state = { tab, layout, album, slide, automatic, open, drawers };
             try {
                 sessionStorage.setItem(languageKey, JSON.stringify({ url: link.href, time: Date.now(), state }));
             } catch (_) { /* Optional. */ }
@@ -93,6 +93,7 @@
     // translated layout and local fonts are ready. Do not move the page once
     // the reader has taken control, or on history traversal.
     function alignInitialSection() {
+        if (!location.hash) return;
         const target = byId(location.hash.slice(1));
         if (!target || performance.getEntriesByType('navigation')[0]?.type !== 'navigate') return;
         const input = new AbortController();
@@ -115,6 +116,7 @@
         // Each photograph is the opening of the chapter that follows it.
         const starts = sections.map(section => chapter
             ? byId(`bridge-${section.id}`) || (section.id === 'about' ? byId('pillars') : section) : section);
+        if (!links.length) return;
         const group = links[0].closest('nav');
         let current, pending = -1, frame, idle;
         function select(index) {
@@ -129,12 +131,8 @@
         function update() {
             frame = 0;
             if (pending >= 0) return;
-            const aboutEl = !chapter && byId('about');
-            const aboutPane = aboutEl?.classList.contains('home-scroll-motion') && byId('about-scroll-pane');
-            const line = aboutPane
-                ? aboutPane.getBoundingClientRect().top + aboutPane.clientHeight * 0.35
-                : innerHeight * (chapter ? .42 : .32);
-            let index = aboutPane ? 0 : -1;
+            const line = Math.max(byId('navbar').offsetHeight + 18, innerHeight * (chapter ? .42 : .32));
+            let index = -1;
             for (const [i, start] of starts.entries()) {
                 if (start && start.getBoundingClientRect().top <= line) index = i;
             }
@@ -160,9 +158,6 @@
             select(target);
             request();
         });
-        if (!chapter) {
-            byId('about-scroll-pane')?.addEventListener('scroll', request, { passive: true });
-        }
         addEventListener('scrollend', release);
         addEventListener('scroll', request, { passive: true });
         addEventListener('resize', request);
@@ -171,511 +166,117 @@
         update();
     }
 
-    // Unified block-locked choreography:
-    // - Locked blocks (#home, #overview, #pillars, #about, #bridge-projects, #projects, #bridge-gallery, #gallery)
-    //   are exact 100svh frames on desktop (zero outer scroll drift).
-    // - #about, #projects, and #gallery scroll smoothly inside their internal scroll panes.
-    // - #contact -> footer releases completely into normal browser scrolling.
-    // - Keyboard Space / PageDown / PageUp / Home / End stay aligned to block and pane boundaries.
-    function initBlockChoreography() {
-        const desktopQuery = matchMedia('(min-width: 960px) and (min-height: 680px) and (hover: hover)');
-        const lockedKinds = new Set(['hero', 'block', 'about', 'bridge', 'projects', 'gallery']);
-        const stages = [...document.querySelectorAll('[data-snap-stage]')].map((el, index) => ({
-            index,
-            el,
-            kind: el.dataset.snapStage || 'bridge',
-            nextEl: el.dataset.snapNext ? document.querySelector(el.dataset.snapNext) : null,
-            cueEl: el.querySelector(':scope > .home-block-stage > .home-scroll-cue, :scope > .home-bridge-stage > .home-scroll-cue, :scope > [data-home-stage] .home-scroll-cue, :scope > .home-block-cue > .home-scroll-cue')
-        }));
-
-        const aboutPane = byId('about-scroll-pane');
-        const projectsPane = byId('projects-scroll-pane');
-        const galleryPane = byId('gallery-scroll-pane');
-        const backTopBtn = byId('homeBackTop');
-
-        const paneFor = kind => kind === 'about' ? aboutPane : kind === 'projects' ? projectsPane : kind === 'gallery' ? galleryPane : null;
-
-        if (window.IntersectionObserver) {
-            const cueObserver = new IntersectionObserver(entries => {
-                for (const { target, isIntersecting } of entries) {
-                    target.classList.toggle('cue-idle', !isIntersecting);
-                }
-            });
-            document.querySelectorAll('.home-scroll-cue').forEach(cue => cueObserver.observe(cue));
+    // Keep the document as the only vertical scroller. This enhancement never
+    // handles a key or consumes an input event. It only closes a small remaining
+    // gap in the direction of travel after a wheel or touch gesture has finished.
+    function initSectionSettling() {
+        const stops = [...document.querySelectorAll('main > section')];
+        const root = document.documentElement;
+        const nav = byId('navbar');
+        let lastScroll = scrollY, start, direction, timer, touching = false;
+        function cancel() {
+            clearTimeout(timer);
+            direction = 0;
         }
-
-        const clamp = (val, min = 0, max = 1) => Math.max(min, Math.min(max, val));
-        const desktopMotion = () => !motion.matches && desktopQuery.matches;
-
-        let currentIndex = 0;
-        let activeRaf = null;
-        let decayRaf = null;
-        let decayTimer = null;
-        let cooldownTimer = null;
-        let alignTimer = null;
-
-        let isSnapping = false;
-        let lockUntil = 0;
-        let lockDir = 0;
-
-        let downChargePx = 0;
-        let upChargePx = 0;
-
-        const CHARGE_THRESHOLD = 240;
-        const UP_THRESHOLD = 200;
-
-        function getBlockTop(stage) {
-            if (!stage?.el || stage.el.id === 'home') return 0;
-            return Math.max(0, Math.round(scrollY + stage.el.getBoundingClientRect().top));
-        }
-
-        function setStageCharge(stage, value) {
-            if (!stage) return;
-            const clamped = clamp(value);
-            stage.el.style.setProperty('--snap-charge', clamped.toFixed(3));
-            stage.cueEl?.classList.toggle('is-charging', clamped > 0.04 && clamped < 1);
-        }
-
-        function resetAccumulators() {
-            downChargePx = 0;
-            upChargePx = 0;
-            clearTimeout(decayTimer);
-            if (decayRaf !== null) {
-                cancelAnimationFrame(decayRaf);
-                decayRaf = null;
-            }
-            for (const stage of stages) {
-                setStageCharge(stage, 0);
-            }
-        }
-
-        function startElasticDecay(stage) {
-            clearTimeout(decayTimer);
-            decayTimer = setTimeout(() => {
-                if (isSnapping) return;
-                const startDown = downChargePx;
-                if (startDown <= 0) {
-                    upChargePx = 0;
-                    return;
-                }
-                const startTime = performance.now();
-                const duration = 260;
-                function tick(now) {
-                    const p = clamp((now - startTime) / duration);
-                    const ease = 1 - Math.pow(1 - p, 3);
-                    downChargePx = startDown * (1 - ease);
-                    upChargePx = 0;
-                    if (stage) setStageCharge(stage, downChargePx / CHARGE_THRESHOLD);
-                    if (p < 1) {
-                        decayRaf = requestAnimationFrame(tick);
-                    } else {
-                        decayRaf = null;
-                        downChargePx = 0;
-                        if (stage) setStageCharge(stage, 0);
-                    }
-                }
-                if (decayRaf !== null) cancelAnimationFrame(decayRaf);
-                decayRaf = requestAnimationFrame(tick);
-            }, 210);
-        }
-
-        function cancelActiveScroll() {
-            if (activeRaf !== null) {
-                cancelAnimationFrame(activeRaf);
-                activeRaf = null;
-            }
-            if (cooldownTimer !== null) {
-                clearTimeout(cooldownTimer);
-                cooldownTimer = null;
-            }
-            clearTimeout(alignTimer);
-            isSnapping = false;
-        }
-
-        function detectCurrentBlock() {
-            const release = stages.at(-1);
-            if (release && release.el.getBoundingClientRect().top <= 16) {
-                return release.index;
-            }
-            let best = 0;
-            let bestDist = Infinity;
-            for (const stage of stages) {
-                const dist = Math.abs(stage.el.getBoundingClientRect().top);
-                if (dist < bestDist) {
-                    bestDist = dist;
-                    best = stage.index;
-                }
-            }
-            return best;
-        }
-
-        function syncBackTop() {
-            if (!backTopBtn) return;
-            const visible = desktopMotion() ? currentIndex > 0 : scrollY > innerHeight * 0.45;
-            backTopBtn.classList.toggle('is-visible', visible);
-        }
-
-        function goToBlock(targetIndex, { direction = 1, duration = 640, cooldownMs = 280, onArrive } = {}) {
-            const clamped = Math.max(0, Math.min(stages.length - 1, targetIndex));
-            const target = stages[clamped];
-            if (!target) return;
-
-            cancelActiveScroll();
-            resetAccumulators();
-
-            const pane = paneFor(target.kind);
-            if (pane) {
-                pane.scrollTop = direction < 0 ? pane.scrollHeight : 0;
-                pane.dispatchEvent(new Event('scroll'));
-            }
-
-            const destY = getBlockTop(target);
-            const startY = scrollY;
-            const delta = destY - startY;
-
-            currentIndex = clamped;
-            syncBackTop();
-            lockDir = direction;
-            lockUntil = performance.now() + duration + cooldownMs;
-
-            if (Math.abs(delta) < 2 || motion.matches) {
-                scrollTo({ top: destY, behavior: 'instant' });
-                if (onArrive) onArrive();
+        function begin(sign) {
+            if (!sign || motion.matches || document.querySelector('dialog[open], .home-nav-links.is-open')) {
+                cancel();
                 return;
             }
-
-            isSnapping = true;
-            const startTime = performance.now();
-            const easeInOutCubic = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-
-            function step(now) {
-                const progress = clamp((now - startTime) / duration);
-                scrollTo({ top: Math.round(startY + delta * easeInOutCubic(progress)), behavior: 'instant' });
-                if (progress < 1) {
-                    activeRaf = requestAnimationFrame(step);
-                } else {
-                    activeRaf = null;
-                    cooldownTimer = setTimeout(() => {
-                        cooldownTimer = null;
-                        isSnapping = false;
-                        if (onArrive) onArrive();
-                    }, cooldownMs);
-                }
-            }
-            activeRaf = requestAnimationFrame(step);
+            // Passive wheel events may arrive after the compositor has already scrolled.
+            if (sign !== direction) start = lastScroll;
+            direction = sign;
+            schedule();
         }
-
-        function blocked() {
-            return !desktopMotion() || document.hidden || window.visualViewport?.scale > 1 ||
-                Boolean(document.querySelector('dialog[open], .home-nav-links.is-open'));
+        function schedule() {
+            if (!direction || touching) return;
+            clearTimeout(timer);
+            timer = setTimeout(settle, 180);
         }
-
-        function syncMotionMode() {
-            const active = desktopMotion();
-            for (const stage of stages) {
-                const isLocked = lockedKinds.has(stage.kind);
-                stage.el.classList.toggle('home-scroll-motion', active && isLocked);
-                if (!active) {
-                    stage.el.style.removeProperty('--snap-charge');
-                    stage.cueEl?.classList.remove('is-charging');
+        function settle() {
+            const sign = direction;
+            if (!sign || touching) return;
+            cancel();
+            const distance = (scrollY - start) * sign;
+            if (motion.matches || distance < 72 || (window.visualViewport && visualViewport.scale !== 1)) return;
+            const limit = Math.min(48, innerHeight * .06, distance / 3);
+            const padding = parseFloat(getComputedStyle(root).scrollPaddingTop) || nav.offsetHeight;
+            for (const stop of stops) {
+                const margin = parseFloat(getComputedStyle(stop).scrollMarginTop) || 0;
+                const delta = stop.getBoundingClientRect().top - padding - margin;
+                if (delta * sign > 1 && delta * sign <= limit) {
+                    scrollBy({top: delta, behavior: 'smooth'});
+                    break;
                 }
             }
-            if (active) {
-                currentIndex = detectCurrentBlock();
-            } else {
-                cancelActiveScroll();
-                resetAccumulators();
-            }
-            syncBackTop();
         }
-
-        backTopBtn?.addEventListener('click', () => {
-            if (desktopMotion()) {
-                goToBlock(0, { direction: -1, duration: 680 });
-            } else {
-                scrollTo({ top: 0, behavior: motion.matches ? 'instant' : 'smooth' });
+        const passive = {passive: true};
+        addEventListener('wheel', e => {
+            if (e.ctrlKey || e.metaKey || e.shiftKey || Math.abs(e.deltaX) >= Math.abs(e.deltaY) ||
+                e.target.closest?.('input, textarea, select, [contenteditable], dialog, .home-nav-links')) return cancel();
+            begin(Math.sign(e.deltaY));
+        }, passive);
+        let lastY;
+        addEventListener('touchstart', e => {
+            cancel();
+            touching = e.touches.length === 1 && !e.target.closest?.('input, textarea, select, [contenteditable], dialog, .gallery-track, .home-nav-links');
+            lastY = e.touches[0]?.clientY;
+        }, passive);
+        addEventListener('touchmove', e => {
+            if (!touching || e.touches.length !== 1) return cancel();
+            const y = e.touches[0].clientY;
+            if (Math.abs(lastY - y) >= 2) {
+                begin(Math.sign(lastY - y));
+                lastY = y;
             }
-        });
-
-        // Clicking any in-page anchor link navigates cleanly to the exact block or internal offset
-        document.addEventListener('click', event => {
-            const link = event.target.closest('a[href^="#"]');
-            if (!link || event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-            if (!desktopMotion()) return;
-            const id = link.getAttribute('href').slice(1);
-            const target = id && byId(id);
-            if (!target) return;
-
-            // Targets inside internal scroll panes (#about-scroll-pane / #gallery-scroll-pane)
-            for (const [kind, pane] of [['about', aboutPane], ['gallery', galleryPane]]) {
-                if (pane && pane.contains(target)) {
-                    event.preventDefault();
-                    const hostStage = stages.find(s => s.kind === kind);
-                    const scrollToTarget = () => {
-                        const top = id === 'about-focus'
-                            ? 0
-                            : Math.max(0, Math.round(pane.scrollTop + target.getBoundingClientRect().top - pane.getBoundingClientRect().top - 16));
-                        pane.scrollTo({ top, behavior: 'smooth' });
-                    };
-                    if (currentIndex === hostStage.index) {
-                        scrollToTarget();
-                    } else {
-                        goToBlock(hostStage.index, { direction: hostStage.index >= currentIndex ? 1 : -1, onArrive: scrollToTarget });
-                    }
-                    return;
-                }
-            }
-
-            // Direct block jump (navbar, scroll cues, pillar links, CTA buttons)
-            const stage = stages.find(s => s.el === target);
-            if (stage) {
-                event.preventDefault();
-                const dir = stage.index >= currentIndex ? 1 : -1;
-                goToBlock(stage.index, { direction: dir });
-                return;
-            }
-
-            // Targets inside the released zone (#contact -> footer)
-            const release = stages.at(-1);
-            if (release && release.kind === 'release' && release.el.contains(target)) {
-                cancelActiveScroll();
-                resetAccumulators();
-                currentIndex = release.index;
-                syncBackTop();
-            }
-        });
-
-        // Scroll an internal pane if it has room; returns true if consumed internally
-        function tryInternalScroll(pane, dy) {
-            if (!pane) return false;
-            const maxScroll = pane.scrollHeight - pane.clientHeight;
-            if (maxScroll <= 2) return false;
-            if (dy > 0 && pane.scrollTop < maxScroll - 2) {
-                pane.scrollTop = Math.min(maxScroll, pane.scrollTop + dy);
-                return true;
-            }
-            if (dy < 0 && pane.scrollTop > 2) {
-                pane.scrollTop = Math.max(0, pane.scrollTop + dy);
-                return true;
-            }
-            return false;
-        }
-
-        // Keyboard pagination (Space / Shift+Space / PageDown / PageUp / Home / End) stays aligned to blocks & internal panes
-        addEventListener('keydown', event => {
-            if (blocked() || event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
-            const target = event.target;
-            if (target?.closest?.('input, textarea, select, [contenteditable=""], [contenteditable="true"]')) return;
-
-            const isSpace = event.key === ' ' || event.code === 'Space';
-            if (isSpace && target?.closest?.('button, a, summary, [role="button"]')) return;
-
-            if (event.key === 'Home') {
-                event.preventDefault();
-                goToBlock(0, { direction: -1 });
-                return;
-            }
-            if (event.key === 'End') {
-                event.preventDefault();
-                cancelActiveScroll();
-                resetAccumulators();
-                const release = stages.at(-1);
-                if (release) currentIndex = release.index;
-                syncBackTop();
-                scrollTo({ top: document.documentElement.scrollHeight, behavior: motion.matches ? 'instant' : 'smooth' });
-                return;
-            }
-
-            const forward = (isSpace && !event.shiftKey) || event.key === 'PageDown';
-            const backward = (isSpace && event.shiftKey) || event.key === 'PageUp';
-            if (!forward && !backward) return;
-
-            if (isSnapping) {
-                event.preventDefault();
-                return;
-            }
-
-            currentIndex = detectCurrentBlock();
-            const stage = stages[currentIndex];
-            if (!stage) return;
-
-            if (stage.kind === 'release') {
-                if (forward) return;
-                if (scrollY > getBlockTop(stage) + 3) return;
-                event.preventDefault();
-                goToBlock(currentIndex - 1, { direction: -1 });
-                return;
-            }
-
-            event.preventDefault();
-            const expectedTop = getBlockTop(stage);
-            if (Math.abs(scrollY - expectedTop) > 2) {
-                scrollTo({ top: expectedTop, behavior: 'instant' });
-            }
-
-            const pane = paneFor(stage.kind);
-            if (pane) {
-                const maxScroll = pane.scrollHeight - pane.clientHeight;
-                const stepPx = Math.max(180, Math.round(pane.clientHeight * 0.78));
-                if (forward && maxScroll > 2 && pane.scrollTop < maxScroll - 2) {
-                    pane.scrollTo({ top: Math.min(maxScroll, pane.scrollTop + stepPx), behavior: 'smooth' });
-                    return;
-                }
-                if (backward && pane.scrollTop > 2) {
-                    pane.scrollTo({ top: Math.max(0, pane.scrollTop - stepPx), behavior: 'smooth' });
-                    return;
-                }
-            }
-
-            if (forward && currentIndex < stages.length - 1) {
-                goToBlock(currentIndex + 1, { direction: 1 });
-            } else if (backward && currentIndex > 0) {
-                goToBlock(currentIndex - 1, { direction: -1 });
-            }
-        });
-
-        // Core Wheel Controller: 100% locked outer frames on Blocks 1-8, free scroll on #contact -> footer
-        addEventListener('wheel', event => {
-            if (blocked()) return;
-            if (Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
-
-            const dy = event.deltaMode === 1 ? event.deltaY * 32 : event.deltaMode === 2 ? event.deltaY * innerHeight : event.deltaY;
-            if (Math.abs(dy) < 0.5) return;
-            const dir = dy > 0 ? 1 : -1;
-            const now = performance.now();
-
-            if (isSnapping) {
-                event.preventDefault();
-                return;
-            }
-
-            currentIndex = detectCurrentBlock();
-            const stage = stages[currentIndex];
-            if (!stage) return;
-
-            // Final block (#contact -> footer): RELEASED normal scroll!
-            if (stage.kind === 'release') {
-                const contactTop = getBlockTop(stage);
-                if (dir > 0 || scrollY > contactTop + 3) {
-                    upChargePx = 0;
-                    return;
-                }
-                event.preventDefault();
-                if (now < lockUntil && dir === lockDir) return;
-                upChargePx += Math.min(Math.abs(dy), 85);
-                if (upChargePx >= UP_THRESHOLD) {
-                    goToBlock(currentIndex - 1, { direction: -1 });
-                } else {
-                    startElasticDecay(stage);
-                }
-                return;
-            }
-
-            // Locked blocks: Lock outer window.scrollY completely — ZERO outer micro-scroll!
-            event.preventDefault();
-
-            if (dir !== lockDir) {
-                lockUntil = 0;
-            }
-            if (now < lockUntil && dir === lockDir) {
-                return;
-            }
-
-            clearTimeout(decayTimer);
-            if (decayRaf !== null) {
-                cancelAnimationFrame(decayRaf);
-                decayRaf = null;
-            }
-
-            const expectedTop = getBlockTop(stage);
-            if (Math.abs(scrollY - expectedTop) > 2) {
-                scrollTo({ top: expectedTop, behavior: 'instant' });
-            }
-
-            // ── Internal-Scroll Locked Blocks (#about, #projects, #gallery) ──
-            const pane = paneFor(stage.kind);
-            if (pane) {
-                if (tryInternalScroll(pane, dy)) {
-                    downChargePx = 0;
-                    upChargePx = 0;
-                    setStageCharge(stage, 0);
-                    return;
-                }
-                if (dir > 0) {
-                    upChargePx = 0;
-                    downChargePx = Math.min(CHARGE_THRESHOLD, downChargePx + Math.min(dy, 85));
-                    setStageCharge(stage, downChargePx / CHARGE_THRESHOLD);
-                    if (downChargePx >= CHARGE_THRESHOLD) {
-                        goToBlock(currentIndex + 1, { direction: 1 });
-                    } else {
-                        startElasticDecay(stage);
-                    }
-                } else {
-                    downChargePx = 0;
-                    setStageCharge(stage, 0);
-                    upChargePx += Math.min(Math.abs(dy), 85);
-                    if (upChargePx >= UP_THRESHOLD) {
-                        goToBlock(currentIndex - 1, { direction: -1 });
-                    } else {
-                        startElasticDecay(stage);
-                    }
-                }
-                return;
-            }
-
-            // ── Single-Screen Pinned Blocks (#home, #overview, #pillars, #bridge-*) ──
-            if (dir > 0) {
-                upChargePx = 0;
-                if (currentIndex < stages.length - 1) {
-                    downChargePx = Math.min(CHARGE_THRESHOLD, downChargePx + Math.min(dy, 85));
-                    setStageCharge(stage, downChargePx / CHARGE_THRESHOLD);
-                    if (downChargePx >= CHARGE_THRESHOLD) {
-                        goToBlock(currentIndex + 1, { direction: 1 });
-                    } else {
-                        startElasticDecay(stage);
-                    }
-                }
-            } else {
-                downChargePx = 0;
-                setStageCharge(stage, 0);
-                if (currentIndex > 0) {
-                    upChargePx += Math.min(Math.abs(dy), 85);
-                    if (upChargePx >= UP_THRESHOLD) {
-                        goToBlock(currentIndex - 1, { direction: -1 });
-                    } else {
-                        startElasticDecay(stage);
-                    }
-                }
-            }
-        }, { passive: false });
-
+        }, passive);
+        addEventListener('touchend', () => { touching = false; schedule(); }, passive);
         addEventListener('scroll', () => {
-            if (!isSnapping && desktopMotion()) {
-                currentIndex = detectCurrentBlock();
-                clearTimeout(alignTimer);
-                const stage = stages[currentIndex];
-                const release = stages.at(-1);
-                if (stage && stage.kind !== 'release' && release && scrollY < getBlockTop(release) - 16) {
-                    const expectedTop = getBlockTop(stage);
-                    if (Math.abs(scrollY - expectedTop) > 4) {
-                        alignTimer = setTimeout(() => {
-                            if (isSnapping || blocked()) return;
-                            const nearest = detectCurrentBlock();
-                            const nearestStage = stages[nearest];
-                            if (nearestStage && nearestStage.kind !== 'release' && Math.abs(scrollY - getBlockTop(nearestStage)) > 4) {
-                                goToBlock(nearest, { direction: 1, duration: 280, cooldownMs: 120 });
-                            }
-                        }, 180);
-                    }
-                }
+            lastScroll = scrollY;
+            schedule();
+        }, passive);
+        for (const event of ['keydown', 'pointerdown', 'touchcancel', 'hashchange', 'pagehide', 'resize']) {
+            addEventListener(event, cancel, passive);
+        }
+        motion.addEventListener('change', cancel);
+    }
+
+    function initChapterControls() {
+        const top = byId('homeBackTop');
+        const mobile = matchMedia('(max-width: 800px)');
+        const menuItem = document.createElement('li');
+        menuItem.className = 'mobile-tools';
+        function place() {
+            if (mobile.matches) {
+                menuItem.append(top);
+                byId('home-nav-links').append(menuItem);
+            } else {
+                document.body.append(top);
+                menuItem.remove();
             }
-            syncBackTop();
-        }, { passive: true });
-        addEventListener('resize', syncMotionMode);
-        addEventListener('pageshow', syncMotionMode);
-        desktopQuery.addEventListener('change', syncMotionMode);
-        motion.addEventListener('change', syncMotionMode);
-        syncMotionMode();
+        }
+        mobile.addEventListener('change', place);
+        place();
+        let shown;
+        function sync() {
+            const visible = scrollY > innerHeight * .75;
+            if (visible === shown) return;
+            shown = visible;
+            top.classList.toggle('is-visible', visible);
+            top.inert = !visible;
+        }
+        top.addEventListener('click', () => {
+            byId('main-content').focus({preventScroll: true});
+            scrollTo({top: 0, behavior: motion.matches ? 'instant' : 'smooth'});
+        });
+        addEventListener('pageshow', sync);
+        addEventListener('scroll', sync, {passive: true});
+        sync();
+        if (!window.IntersectionObserver) return;
+        const observer = new IntersectionObserver(entries => {
+            for (const {target, isIntersecting} of entries) target.classList.toggle('cue-idle', !isIntersecting);
+        });
+        document.querySelectorAll('.home-scroll-cue').forEach(cue => observer.observe(cue));
     }
 
     function initDescriptions() {
@@ -690,7 +291,9 @@
         }
         toggle.addEventListener('click', () => {
             const expanded = toggle.getAttribute('aria-pressed') !== 'true';
-            descriptions.forEach(item => { item.open = expanded; });
+            for (const item of descriptions) {
+                if (!item.closest('[hidden]')) item.open = expanded;
+            }
             updateToggle();
         });
         for (const item of descriptions) item.addEventListener('toggle', updateToggle);
@@ -727,10 +330,9 @@
     // and in the grid, each image stays with its title and disclosure.
     function initProjectLayout(main, projects) {
         const section = byId('projects');
-        const scrollPane = byId('projects-scroll-pane');
         const frames = main.querySelector('.project-frames');
         const modes = [...section.querySelectorAll('[data-project-layout]')];
-        const wide = matchMedia('(min-width: 960px) and (min-height: 580px) and (hover: hover)');
+        const wide = matchMedia('(min-width: 960px) and (min-height: 680px) and (hover: hover) and (pointer: fine)');
         const items = projects.map(card => {
             const titleLink = card.querySelector('h4 a');
             const award = card.querySelector('.home-award-link');
@@ -739,6 +341,7 @@
                 cover: card.querySelector('.home-project-media'),
                 title: titleLink.firstChild.textContent.trim(),
                 href: titleLink.getAttribute('href'),
+                target: titleLink.target,
                 cat: card.querySelector('.home-project-cat')?.textContent.trim() || '',
                 stack: card.querySelector('.home-project-stack')?.textContent.trim() || '',
                 desc: card.querySelector('.project-briefing p')?.textContent.trim() || '',
@@ -753,7 +356,7 @@
         const stackEl = main.querySelector('.project-exhibit-stack');
         const linkEl = main.querySelector('.project-exhibit-link');
         const awardEl = main.querySelector('.project-exhibit-award');
-        let showing = [], active, frame, observer;
+        let showing = [], active, frame, observer, lastLayout;
         const number = n => String(n).padStart(2, '0');
         function highlight(item) {
             if (active === item) return;
@@ -769,7 +372,12 @@
             if (catEl) catEl.textContent = item.cat;
             if (descEl) descEl.textContent = item.desc;
             if (stackEl) stackEl.textContent = item.stack;
-            if (linkEl && item.href) linkEl.setAttribute('href', item.href);
+            if (linkEl && item.href) {
+                linkEl.setAttribute('href', item.href);
+                linkEl.target = item.target;
+                linkEl.rel = item.target ? 'noopener' : '';
+                linkEl.setAttribute('aria-label', linkEl.textContent.trim() + ' · ' + item.title);
+            }
             if (awardEl) {
                 if (item.awardHref && item.awardText) {
                     awardEl.hidden = false;
@@ -788,18 +396,11 @@
         function track() {
             frame = 0;
             if (!showing.length) return;
-            const locked = section.classList.contains('home-scroll-motion') && scrollPane;
-            const focused = showing.find(({card}) => card.querySelector(':focus-visible'));
-            if (locked) {
-                if (scrollPane.scrollTop <= 6) {
-                    highlight(focused || showing[0]);
-                    return;
-                }
-                const paneRect = scrollPane.getBoundingClientRect();
-                const line = paneRect.top + Math.min(24, paneRect.height * 0.05);
-                highlight(focused || showing.find(({card}) => card.getBoundingClientRect().bottom > line) || showing.at(-1));
-                return;
-            }
+            const focused = showing.find(({card}) => {
+                if (!card.contains(document.activeElement)) return false;
+                const bounds = card.getBoundingClientRect();
+                return bounds.bottom > byId('navbar').offsetHeight && bounds.top < innerHeight;
+            });
             const rect = main.getBoundingClientRect();
             if (rect.top >= innerHeight || rect.bottom <= 0) return;
             const line = innerHeight * .4;
@@ -812,7 +413,7 @@
         function watchRows() {
             observer?.disconnect();
             if (!showing.length) return;
-            if (window.IntersectionObserver && !section.classList.contains('home-scroll-motion')) {
+            if (window.IntersectionObserver) {
                 const top = Math.round(innerHeight * .4);
                 const bottom = innerHeight - top - 2;
                 observer = new IntersectionObserver(queue, {rootMargin: `-${top}px 0px -${bottom}px`});
@@ -837,12 +438,22 @@
             watchRows();
         }
         function select(layout) {
+            if (layout === lastLayout) return;
+            const toolbar = section.querySelector('.project-toolbar');
+            const edge = toolbar.getBoundingClientRect().bottom;
+            const reference = lastLayout && [...section.querySelectorAll('article:not([hidden])')].find(card => {
+                const rect = card.getBoundingClientRect();
+                return rect.height && rect.bottom > edge;
+            });
+            const restore = Boolean(reference && section.getBoundingClientRect().top < 0 && reference.getBoundingClientRect().top < edge + 24);
+            lastLayout = layout;
             view.layout = layout;
             section.dataset.layout = layout;
             for (const button of modes) {
                 button.setAttribute('aria-pressed', String(button.dataset.projectLayout === layout));
             }
             refresh();
+            if (restore) scrollBy({top: reference.getBoundingClientRect().top - edge - 12, behavior: 'instant'});
         }
         for (const button of modes) {
             button.addEventListener('click', () => select(button.dataset.projectLayout));
@@ -854,7 +465,6 @@
             item.card.addEventListener('pointermove', preview, {passive: true});
             item.card.addEventListener('focusin', preview);
         }
-        scrollPane?.addEventListener('scroll', queue, {passive: true});
         wide.addEventListener('change', refresh);
         if (!window.IntersectionObserver) addEventListener('scroll', queue, {passive: true});
         addEventListener('resize', watchRows);
@@ -872,6 +482,8 @@
         const projects = [...list.querySelectorAll('[data-project-card]')];
         const archiveCount = archive.querySelectorAll('article').length;
         const more = byId('projects-show-all');
+        const featuredCount = projects.filter(card => card.dataset.featured === 'true').length;
+        const total = projects.length + archiveCount;
         const updateDescriptions = initDescriptions();
         const refreshLayout = initProjectLayout(main, projects);
         // Measure actual translated button widths. A native selector makes even
@@ -896,37 +508,39 @@
         document.fonts.ready.then(measure);
         const labels = {
             zh: {
-                featured: '当前展示 6 项代表作品，可切换全部 14 项主要项目与 11 项课程创作',
+                featured: `当前展示 ${featuredCount} 项代表作品，可切换全部 ${projects.length} 项主要项目与 ${archiveCount} 项课程创作`,
                 main: n => `当前展示全部 ${n} 个主要项目`,
                 filtered: n => `当前筛选显示 ${n} 个主要项目`,
                 archive: `当前展示 ${archiveCount} 项课程项目与个人创作`,
-                all: `当前展示全部 ${projects.length + archiveCount} 个项目（${projects.length} 主要项目 · ${archiveCount} 课程与创作）`,
-                more: '查看全部 25 个项目',
-                less: '收起至精选代表 (6)'
+                all: `当前展示全部 ${total} 个项目（${projects.length} 主要项目 · ${archiveCount} 课程与创作）`,
+                more: `查看全部 ${total} 个项目`,
+                less: `收起至精选代表 (${featuredCount})`
             },
             en: {
-                featured: '6 featured works · 14 main projects · 11 other projects',
+                featured: `${featuredCount} featured works · ${projects.length} main projects · ${archiveCount} other projects`,
                 main: n => `Showing all ${n} main projects`,
                 filtered: n => `${n} projects in this category`,
                 archive: `Showing ${archiveCount} other projects`,
-                all: `Showing all ${projects.length + archiveCount} projects (${projects.length} main · ${archiveCount} other)`,
-                more: 'View all 25 projects',
-                less: 'Back to featured (6)'
+                all: `Showing all ${total} projects (${projects.length} main · ${archiveCount} other)`,
+                more: `View all ${total} projects`,
+                less: `Back to featured (${featuredCount})`
             },
             fr: {
-                featured: '6 projets sélectionnés · 14 principaux · 11 autres',
+                featured: `${featuredCount} projets sélectionnés · ${projects.length} principaux · ${archiveCount} autres`,
                 main: n => `Les ${n} projets principaux`,
                 filtered: n => `${n} projets dans cette catégorie`,
                 archive: `${archiveCount} autres projets`,
-                all: `Les ${projects.length + archiveCount} projets (${projects.length} principaux · ${archiveCount} autres)`,
-                more: 'Voir les 25 projets',
-                less: 'Retour à la sélection (6)'
+                all: `Les ${total} projets (${projects.length} principaux · ${archiveCount} autres)`,
+                more: `Voir les ${total} projets`,
+                less: `Retour à la sélection (${featuredCount})`
             }
         }[language];
 
         let lastTab;
         function apply(tab) {
             if (tab === lastTab) return;
+            const toolbar = rail.closest('.project-toolbar');
+            const reset = lastTab && toolbar.getBoundingClientRect().top < byId('navbar').offsetHeight + 2;
             const animate = lastTab && !motion.matches && typeof list.animate === 'function';
             lastTab = tab;
             view.tab = tab;
@@ -954,8 +568,6 @@
                 all: labels.all
             };
             status.textContent = messages[tab] || labels.filtered(visible);
-            const scrollPane = byId('projects-scroll-pane');
-            if (scrollPane && byId('projects').classList.contains('home-scroll-motion')) scrollPane.scrollTop = 0;
             refreshLayout();
             select.value = tab;
             selectedName.textContent = select.selectedOptions[0]?.text || '';
@@ -965,6 +577,7 @@
                 group.animate([{opacity: .55, transform: 'translateY(6px)'}, {opacity: 1, transform: 'none'}],
                     { duration: 210, easing: 'cubic-bezier(.22,1,.36,1)' });
             }
+            if (reset) status.parentElement.scrollIntoView({behavior: 'instant', block: 'start'});
             updateDescriptions();
             more.setAttribute('aria-expanded', String(all));
             more.firstChild.textContent = (all ? labels.less : labels.more) + ' ';
@@ -977,9 +590,7 @@
             const collapse = more.getAttribute('aria-expanded') === 'true';
             apply(collapse ? 'featured' : 'all');
             (picker.hidden ? tabs.find(button => button.dataset.projectTab === lastTab) : select).focus({preventScroll: true});
-            if (!byId('projects').classList.contains('home-scroll-motion')) {
-                byId('projects').scrollIntoView({ behavior: motion.matches ? 'instant' : 'smooth' });
-            }
+            byId('projects').scrollIntoView({ behavior: motion.matches ? 'instant' : 'smooth' });
         });
         apply(tabs.some(button => button.dataset.projectTab === saved?.tab) ? saved.tab : 'all');
         measure();
@@ -1057,6 +668,7 @@
             carousel.querySelector('.home-gallery-meta').setAttribute('aria-live', manual ? 'polite' : 'off');
             displayPhoto(slides[current], image);
             buttons.forEach((button, i) => {
+                button.tabIndex = i === current ? 0 : -1;
                 button.classList.toggle('active', i === current);
                 button.setAttribute('aria-pressed', String(i === current));
             });
@@ -1107,11 +719,16 @@
         carousel.querySelector('.next').addEventListener('click', () => show(current + 1, true));
         carousel.addEventListener('keydown', event => {
             if (event.altKey || event.ctrlKey || event.metaKey) return;
-            const delta = event.key === 'ArrowLeft' ? -1 : event.key === 'ArrowRight' ? 1 : 0;
-            if (!delta) return;
+            const onThumbnail = dots.contains(event.target);
+            let next;
+            if (event.key === 'ArrowLeft') next = current - 1;
+            else if (event.key === 'ArrowRight') next = current + 1;
+            else if (onThumbnail && event.key === 'Home') next = 0;
+            else if (onThumbnail && event.key === 'End') next = slides.length - 1;
+            else return;
             event.preventDefault();
-            show(current + delta, true);
-            if (dots.contains(event.target)) buttons[current].focus({ preventScroll: true });
+            show(next, true);
+            if (onThumbnail) buttons[current].focus({ preventScroll: true });
         });
 
         // Reparent the original carousel. Reserve its place so opening the viewer never shifts the page.
@@ -1199,12 +816,14 @@
         document.querySelectorAll('details').forEach((item, i) => { item.open = saved.open.includes(i); });
     }
     for (const init of [
-        initBlockChoreography,
+        initSectionSettling,
+        initChapterControls,
         initDisclosures,
         initProjectTabs,
         initGallery,
         () => initSectionLinks('.home-nav-links a', true),
-        () => initSectionLinks('.home-subnav a'),
+        () => initSectionLinks('.home-chapter-anchor .home-subnav a'),
+        () => initSectionLinks('.home-bio-index a'),
         alignInitialSection
     ]) {
         try { init(); } catch (err) { console.error(err); }

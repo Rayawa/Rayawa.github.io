@@ -5,11 +5,11 @@
  */
 .portfolio {
     --pe-accent: var(--home-accent);
-    --pe-brand: #b5d6dc;
+    --pe-brand: var(--home-accent);
     --pe-brand-deep: #628791;
-    --pe-sky: #b6ddfa;
+    --pe-sky: var(--home-accent);
     --pe-mint: #97d9c5;
-    --pe-accent-soft: rgb(181 214 220 / .075);
+    --pe-accent-soft: rgb(157 223 214 / .075);
     --pe-accent-border: var(--home-line-strong);
     --pe-surface: var(--home-surface);
     --pe-surface-focal: #15191c;
@@ -36,7 +36,7 @@
 }
 .portfolio .page {
     width: 100%;
-    max-width: 1456px;
+    max-width: var(--home-max-width);
     min-width: 0;
     margin: 0 auto;
     padding: calc(var(--home-nav-height) + 2.2rem) var(--home-edge) var(--article-space);
@@ -102,8 +102,8 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     align-items: center;
-    gap: clamp(2.5rem, 6.25vw, 7rem);
-    padding-block: clamp(3rem, 5.5vw, 5.75rem);
+    gap: clamp(2.5rem, 5.5vw, 6rem);
+    padding-block: clamp(2.5rem, min(5.5vw, 8svh), 5.5rem);
 }
 .story-hero.with-media { grid-template-columns: minmax(0, 1.14fr) minmax(0, 1fr); }
 .story-copy {
@@ -160,7 +160,7 @@
     overflow-wrap: anywhere;
 }
 .story-copy h1:first-child { margin-top: 0; }
-.story-copy h1 :is(.highlight,span), .story-copy h1 em { color: #b6ddfa; }
+.story-copy h1 :is(.highlight,span), .story-copy h1 em { color: var(--home-accent); }
 .story-hero[data-title="mid"] h1 { font-size: clamp(2.75rem, 4.7vw, 5rem); line-height: 1.18; }
 .story-hero[data-title="long"] h1 { font-size: clamp(2.45rem, 3.85vw, 4.15rem); line-height: 1.2; }
 .story-copy > p {
@@ -209,7 +209,7 @@
     overflow: hidden;
     box-shadow: none;
 }
-.story-visual > img {
+.story-visual > img, .project-demo {
     display: block;
     margin: 0;
     width: 100%;
@@ -220,6 +220,13 @@
     box-shadow: none;
     object-fit: contain;
     opacity: 1;
+}
+.project-demo { background: var(--home-surface); }
+.project-demo-original {
+    display: inline-block;
+    font: .8rem/1.5 var(--label-mono);
+    padding-block: .6rem;
+    color: var(--home-accent);
 }
 .story-visual > figcaption {
     margin: 0;
@@ -572,7 +579,7 @@
     margin: 0;
     background: none;
     border: none;
-    color: #b6ddfa;
+    color: var(--home-accent);
     font: italic 1.85rem/1.1 var(--display-serif);
     -webkit-text-fill-color: currentColor;
     box-shadow: none;
@@ -657,7 +664,7 @@
 .page .pe-faq-item summary { padding: 1.35rem 0; font-size: 1.12rem; }
 .page .pe-faq-body { padding: 0 0 1.5rem; }
 .page :is(.pe-tag,.pe-status-pill,.astra-badge,.as-tag,.ss-tag,.rps-tag,.signal-files-badge,.thesis-badge,.kw):not(.pe-overview-bar *) {
-    background: rgb(181 214 220 / .065);
+    background: rgb(157 223 214 / .065);
     color: var(--home-accent);
     border: 1px solid var(--home-line);
     box-shadow: none;
@@ -716,7 +723,7 @@
 }
 .page .pe-rail-item:is(.is-active,:hover) {
     border-color: var(--home-accent);
-    background: rgb(181 214 220 / .065);
+    background: rgb(157 223 214 / .065);
     transform: none;
 }
 .page .pe-rail-item h3 { font-size: 1.14rem; color: var(--home-white); margin-bottom: .45rem; }
@@ -823,7 +830,7 @@
     word-break: normal;
 }
 .page :is(.pe-table,.astra-table,.markdown-body table) th { background: var(--home-surface); color: var(--home-accent); }
-.page :is(.pe-table,.astra-table,.markdown-body table) tbody tr:hover { background: rgb(181 214 220 / .05); }
+.page :is(.pe-table,.astra-table,.markdown-body table) tbody tr:hover { background: rgb(157 223 214 / .05); }
 .page :is(.pe-table,.astra-table,.markdown-body table) td strong { color: var(--home-white); }
 .table-field-label { display: none; }
 .page .astra-table thead th { white-space: normal; }
@@ -962,6 +969,8 @@
     letter-spacing: .08em;
     text-transform: uppercase;
 }
+.story-neighbor { color: var(--home-white); transition: color .2s ease; }
+.story-neighbor:is(:hover,:focus-visible) { color: var(--home-accent); }
 .story-neighbor strong {
     font-weight: 550;
     font-size: clamp(1.1rem, 1.6vw, 1.55rem);
@@ -1011,7 +1020,7 @@
 .page-idv .project-tool-content, .gene-page .project-tool-intro {
     margin: var(--home-nav-height) auto 0;
     width: 100%;
-    max-width: 1456px;
+    max-width: var(--home-max-width);
     padding: var(--article-space) var(--home-edge);
     z-index: 1;
 }
@@ -1056,7 +1065,7 @@
     letter-spacing: -.035em;
     font-size: 1.6rem;
 }
-.page-idv .progress-gradient { background: linear-gradient(90deg, #6391a5, #b6ddfa); }
+.page-idv .progress-gradient { background: linear-gradient(90deg, #6391a5, var(--home-accent)); }
 .page-idv .rank-star { color: #f1ca74; }
 .page-idv .star-empty { color: #667078; }
 .page-idv .rank-circle { background: #223039; }
@@ -1205,7 +1214,7 @@
 .page-idv .rank-circle .mt-1 { letter-spacing: -.08em; }
 .page-idv :is(.number-animation,#progressPercentage) { font-variant-numeric: tabular-nums; }
 .page-idv .glass input { font-size: 1rem; }
-.page-idv .glass .text-idv-highlight { color: #b6ddfa; }
+.page-idv .glass .text-idv-highlight { color: var(--home-accent); }
 .page-idv .glass button:not(.rounded-full) { min-height: 44px; }
 .page-idv .glass .border { border-style: solid; }
 .page-idv .glass :is(input,select):focus { outline: 2px solid var(--home-accent); outline-offset: 3px; }
@@ -1216,7 +1225,7 @@
 .page-xxh .xxh-option input:checked + .xxh-option-label {
     color: var(--home-accent);
     border-color: var(--home-accent);
-    background: rgb(181 214 220 / .12);
+    background: rgb(157 223 214 / .12);
 }
 .page-xxh .xxh-option input:focus-visible + .xxh-option-label { outline: 2px solid var(--home-accent); outline-offset: 3px; }
 .page-xxh :is(.xxh-progress-bar,.xxh-dim-fill) { background: var(--home-accent); }
@@ -1288,10 +1297,10 @@
 
 /* Reserve a real gutter for the floating controls on tablets and narrow desktops. */
 @media (min-width: 801px) {
-    .portfolio :is(.page, .fab-tools, .footer) { --home-edge: clamp(56px, 5vw, 72px); }
+    .portfolio { --home-edge: clamp(56px, 5vw, 72px); }
     .portfolio .fab-tools {
         --control-size: clamp(38px, 3.5vw, 46px);
-        right: calc((var(--home-edge) - var(--control-size)) / 2);
+        right: max(calc((var(--home-edge) - var(--control-size)) / 2), (100vw - var(--home-max-width)) / 2 + .65rem);
     }
     .portfolio .fab-tools .fab-btn { width: var(--control-size); height: var(--control-size); }
 }

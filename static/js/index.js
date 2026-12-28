@@ -1,14 +1,3 @@
-// A browser may block storage while still allowing the public site to load.
-function seenOpening() {
-    try {
-        const seen = sessionStorage.getItem('rayawa_loaded') || sessionStorage.getItem('rayawa_navigating');
-        sessionStorage.removeItem('rayawa_navigating');
-        return seen || location.hash;
-    } catch (_) {
-        return location.hash;
-    }
-}
-
 function initContactForm() {
     const form = document.getElementById('contactForm');
     if (!form) return;
@@ -97,94 +86,6 @@ function initContactForm() {
     });
 }
 
-function initLoadingScreen() {
-    const screen = document.getElementById('loadingScreen');
-    const bar = document.getElementById('loadingBar');
-    const percent = document.getElementById('loadingPercent');
-    const logoEl = document.getElementById('loadingLogo');
-
-    if (seenOpening()) {
-        if (screen) screen.remove();
-        document.body.classList.remove('is-loading');
-        window.requestAnimationFrame(() => {
-            window.dispatchEvent(new CustomEvent('loadingScreenDone'));
-        });
-        return;
-    }
-
-    if (!screen || !bar || !percent) {
-        window.dispatchEvent(new CustomEvent('loadingScreenDone'));
-        return;
-    }
-
-    // 减弱动态效果：跳过打字机与模拟进度，直接撤掉开场遮罩。
-    // 仍需派发 loadingScreenDone，否则导航栏与首屏动画不会启动。
-    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        screen.remove();
-        document.body.classList.remove('is-loading');
-        window.requestAnimationFrame(() => {
-            window.dispatchEvent(new CustomEvent('loadingScreenDone'));
-        });
-        return;
-    }
-
-    document.body.classList.add('is-loading');
-
-    const logoText = 'rayawa.top';
-    let charIndex = 0;
-    function typeLogo() {
-        if (charIndex <= logoText.length) {
-            if (logoEl) logoEl.textContent = logoText.slice(0, charIndex);
-            charIndex++;
-            window.setTimeout(typeLogo, 80 + Math.random() * 60);
-        }
-    }
-    typeLogo();
-
-    let progress = 0;
-    let done = false;
-
-    function setProgress(value) {
-        if (done) return;
-        progress = Math.min(value, 100);
-        bar.style.width = `${progress}%`;
-        percent.textContent = Math.floor(progress);
-    }
-
-    function finish() {
-        if (done) return;
-        setProgress(100);
-        done = true;
-        try { sessionStorage.setItem('rayawa_loaded', '1'); } catch (_) { /* Optional. */ }
-        window.setTimeout(() => {
-            screen.classList.add('is-done');
-            document.body.classList.remove('is-loading');
-            window.requestAnimationFrame(() => {
-                window.dispatchEvent(new CustomEvent('loadingScreenDone'));
-            });
-        }, 350);
-    }
-
-    const simulatedSteps = [
-        { target: 15, delay: 100 },
-        { target: 30, delay: 300 },
-        { target: 50, delay: 500 },
-        { target: 68, delay: 800 },
-        { target: 82, delay: 1200 },
-        { target: 92, delay: 1600 },
-    ];
-
-    simulatedSteps.forEach((step) => {
-        window.setTimeout(() => setProgress(step.target), step.delay);
-    });
-
-    window.addEventListener('load', () => {
-        window.setTimeout(finish, 600);
-    });
-
-    window.setTimeout(finish, 4000);
-}
-
 function initParticlePointerFollow() {
     // 纯装饰的视差跟随。减弱动态效果下不启动，否则 animate() 会无条件
     // 递归 rAF，永久运行并每帧写 transform。
@@ -242,34 +143,10 @@ function initParticlePointerFollow() {
 }
 
 function initHeroParallax() {
-    const hero = document.getElementById('home');
-    if (!hero) return;
-    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    let revealed = false;
-
-    function showTitle() {
-        if (revealed) return;
-        revealed = true;
-        hero.classList.add('is-stage-entered');
-    }
-
-    if (motion.matches) {
-        showTitle();
-        return;
-    }
-
-    if (document.body.classList.contains('is-loading')) {
-        window.addEventListener('loadingScreenDone', () => setTimeout(showTitle, 180), { once: true });
-        window.setTimeout(showTitle, 4600);
-    } else {
-        requestAnimationFrame(() => setTimeout(showTitle, 140));
-    }
-    motion.addEventListener('change', () => {
-        if (motion.matches) showTitle();
-    });
+    // The photograph and heading are visible on first paint, even without JS.
+    if (!location.hash) document.getElementById('home')?.classList.add('is-stage-entered');
 }
 
-initLoadingScreen();
 initHeroParallax();
 initContactForm();
 initParticleMotion(initParticlePointerFollow);

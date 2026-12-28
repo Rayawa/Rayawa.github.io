@@ -43,6 +43,9 @@ test('every HTML document has one consistent localized head and a distinct socia
             assert.equal(one(prefix + ':image'), domain + info.share);
             assert.equal(one(prefix + ':image:alt'), one('og:image:alt'));
         }
+        assert.equal(one('thumbnail'), one('og:image'));
+        assert.ok(head.includes('<link rel="image_src" href="' + one('og:image') + '">'));
+        assert.ok(info.title.length <= 70 && info.description.length <= 200, file);
         assert.equal(one('og:image:type'), 'image/jpeg');
         assert.equal(one('og:image:secure_url'), one('og:image'));
         assert.equal(one('og:image:width'), '1200');
@@ -101,6 +104,14 @@ test('the complete profile and project controls are present in each language', (
         const html = documents.get(file);
         assert.ok(html.includes('href="#aboutTextBlock" class="profile-read"'));
         assert.ok(!html.includes('aria-controls="about-bio-full"'));
+        const data = JSON.parse(html.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)[1]);
+        assert.equal(data.mentions.numberOfItems, 25);
+        const entries = data.mentions.itemListElement;
+        assert.equal(entries.length, 25);
+        assert.ok(entries.every((entry, i) => entry.position === i + 1 && entry.name));
+        assert.equal(entries.filter(entry => entry.url).length, 22);
+        assert.equal(entries[0].url, canon(file).replace(/\/$/, '/projects/Dashboard.html'));
+        assert.equal(entries[10].url, 'https://dr.shenjack.top/');
         const profile = html.split('<div id="about-bio-full">')[1].split('id="bio-closing"')[0];
         assert.doesNotMatch(profile, /<details|\shidden[ >]/);
         assert.equal(profile.match(/<p id="bio-\d+" data-reading-anchor>/g)?.length, 13);
@@ -112,6 +123,22 @@ test('the complete profile and project controls are present in each language', (
     }
 });
 
+test('navigation, page landmarks and the directory are usable in static HTML', () => {
+    for (const [file, html] of documents) {
+        const { name, isolated } = pageInfo(file, html);
+        if (isolated) continue;
+        assert.equal(html.match(/id="navbar"/g)?.length, 1, file);
+        assert.equal(html.match(/id="home-nav-links"/g)?.length, 1, file);
+        assert.equal(html.match(/id="site-footer"/g)?.length || 0, name === 'gene' ? 0 : 1, file);
+        const target = html.match(/class="home-skip" href="#([^"]+)"/)?.[1];
+        assert.ok(target && html.includes('id="' + target + '" tabindex="-1"'), file);
+        assert.doesNotMatch(html, /(?:navbar|footer)\.js|id="loadingScreen"/);
+        const languages = html.split('class="home-languages"')[1].split('</div>')[0];
+        assert.equal(languages.match(/hreflang=/g)?.length, 3, file);
+        assert.equal(languages.match(/aria-current="page"/g)?.length, 1, file);
+    }
+});
+
 test('sitemap covers the real public pages and omits 404', () => {
     const xml = read('sitemap.xml').toString();
     assert.equal(xml, sitemap(files));
@@ -119,7 +146,8 @@ test('sitemap covers the real public pages and omits 404', () => {
     assert.ok(read('robots.txt').toString().includes(`Sitemap: ${domain}sitemap.xml`));
     const actual = fs.readdirSync(root, { recursive: true })
         .filter(file => !file.split(path.sep).some(part => /^[._]/.test(part) || part === 'node_modules'))
-        .filter(file => file.endsWith('.html'));
+        .filter(file => file.endsWith('.html'))
+        .map(file => file.split(path.sep).join('/'));
     assert.deepEqual(actual.sort(), [...files].sort());
 });
 

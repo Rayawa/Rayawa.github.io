@@ -1,42 +1,31 @@
 // Optional offline browser regression. No server, third-party requests or form submissions.
 const assert = require('node:assert/strict');
-const path = require('node:path');
-const { root } = require('./metadata.cjs');
+const { site, localContext } = require('./browser-site.cjs');
 const playwright = require('playwright-core');
-const site = 'http://localhost:8359/';
-
 async function check(browser, reduced) {
-    const context = await browser.newContext({
+    const context = await localContext(browser, {
         viewport: { width: 1340, height: 820 },
-        reducedMotion: reduced ? 'reduce' : 'no-preference',
-        serviceWorkers: 'block'
+        reducedMotion: reduced ? 'reduce' : 'no-preference'
     });
     const errors = [];
-    await context.route('**/*', route => {
-        const url = new URL(route.request().url());
-        if (url.origin !== new URL(site).origin) return route.fulfill({ status: 204 });
-        const file = path.resolve(root, '.' + decodeURIComponent(url.pathname), url.pathname.endsWith('/') ? 'index.html' : '');
-        if (!file.startsWith(root + path.sep)) return route.abort();
-        return route.fulfill({ path: file }).catch(() => route.abort());
-    });
     const page = await context.newPage();
     page.setDefaultTimeout(10000);
     page.on('pageerror', err => errors.push(err.message));
+    page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
     page.on('response', response => { if (response.status() >= 400) errors.push(response.url()); });
 
     async function jump(id) {
         await page.click(`.home-nav-links a[href="#${id}"]`);
         await page.waitForFunction(id => {
             const y = document.getElementById(id).getBoundingClientRect().top;
-            return y >= 0 && y < 90 && document.querySelector('.home-nav-links [aria-current]')?.hash === '#' + id;
+            return Math.abs(y) <= 1 && document.querySelector('.home-nav-links [aria-current]')?.hash === '#' + id;
         }, id);
     }
 
     try {
         await page.goto(site);
         await page.waitForSelector('#home.is-stage-entered');
-        await page.waitForFunction(() => !document.querySelector('#loadingScreen') ||
-            getComputedStyle(document.querySelector('#loadingScreen')).visibility === 'hidden');
+        assert.equal(await page.locator('#loadingScreen').count(), 0);
         assert.equal(await page.locator('#particles-js canvas').count(), reduced ? 0 : 1);
         // Change the OS preference live without reloading. A hidden canvas alone
         // does not establish that the drawing loop has stopped.
@@ -56,25 +45,31 @@ async function check(browser, reduced) {
         await page.mouse.move(480, 450);
         await page.mouse.wheel(0, 140);
         await page.waitForTimeout(800);
-        // Below the hero breakthrough threshold, the elastic detent springs back to top.
-        // Under reduced motion, scroll stays where the wheel moved it.
-        const heroSettleY = await page.evaluate(() => scrollY);
-        if (reduced) assert.ok(Math.abs(heroSettleY - 140) < 15);
-        else assert.ok(heroSettleY < 10, `expected hero spring-back, got ${heroSettleY}`);
-
-        // Pushing past the hero resistance threshold flips straight to #overview.
-        const overviewY = await page.locator('#overview').evaluate(el => {
-            return Math.max(0, Math.round(el.getBoundingClientRect().top + scrollY));
-        });
+        // A small gesture must not be swallowed or spring back. Larger wheel
+        // deltas also pass through, without being converted into page turns.
+        const y = () => page.evaluate(() => scrollY);
+        assert.ok(Math.abs(await y() - 140) < 15, 'first wheel step');
         await page.mouse.wheel(0, 360);
-        await page.waitForTimeout(1100);
-        const afterHeroFlip = await page.evaluate(() => scrollY);
-        if (reduced) assert.ok(Math.abs(afterHeroFlip - 500) < 20);
-        else assert.ok(Math.abs(afterHeroFlip - overviewY) < 12, `expected flip to #overview (${overviewY}), got ${afterHeroFlip}`);
+        await page.waitForTimeout(750);
+        assert.ok(Math.abs(await y() - 500) < 20, 'wheel travel');
+        const gap = await page.locator('#overview').evaluate(el => Math.round(el.getBoundingClientRect().top));
+        await page.mouse.wheel(0, gap - 26);
+        await page.waitForTimeout(850);
+        const rest = await page.locator('#overview').evaluate(el => el.getBoundingClientRect().top);
+        assert.ok(Math.abs(rest - (reduced ? 26 : 0)) < 5, 'section alignment: ' + rest);
+        await page.mouse.wheel(0, -48);
+        await page.waitForTimeout(620);
+        assert.ok(Math.abs(await y() - (820 - rest - 48)) < 6, 'reverse wheel');
         assert.equal(await page.locator('#about-bio-full p:visible').count(), 13);
 
         await jump('gallery');
         await page.click('[data-collection="journeys"][type=button]');
+        assert.equal(await page.locator('.gallery-dot[tabindex="0"]').count(), 1);
+        await page.focus('.gallery-dot[tabindex="0"]');
+        await page.keyboard.press('End');
+        assert.equal(await page.innerText('#home-photo-count'), '04 / 04');
+        await page.keyboard.press('Home');
+        assert.equal(await page.innerText('#home-photo-count'), '01 / 04');
         await page.click('.gallery-nav.prev');
         await page.waitForSelector('.gallery-slide.active img[data-thumb$="23.webp"]');
         await page.click('.gallery-expand');
@@ -166,6 +161,8 @@ async function check(browser, reduced) {
         await page.keyboard.press('ArrowLeft');
         assert.equal(await code.evaluate(el => el.scrollLeft), 0);
         await page.goto(site + 'projects/idv.html');
+        assert.equal(await page.inputValue('#startDate'), '2025-11-27');
+        assert.equal(await page.inputValue('#endDate'), '2026-02-05');
         assert.equal(await page.inputValue('#adjustInput'), '50');
         await page.fill('#adjustInput', '24');
         await page.click('#applyAdjustBtn');

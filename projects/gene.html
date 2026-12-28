@@ -13,41 +13,6 @@
   <meta name="application-name" content="Ray Chen 的个人网站">
   <meta name="theme-color" content="#090a0b">
   <meta name="color-scheme" content="dark">
-  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
-  <script>addEventListener('pagereveal', function revealRoute(event) {
-    const transition = event.viewTransition;
-    if (!transition) return;
-    const motion = matchMedia('(prefers-reduced-motion: reduce)');
-    const page = url => new URL(url).pathname.replace(/^\/(en|fr)\//, '/').replace(/\/index\.html$/, '/');
-    const to = page(location.href);
-    function skip() {
-        // Skipping before the snapshot intentionally rejects ready, not finished.
-        transition.ready.catch(error => {
-            if (error.name !== 'AbortError') throw error;
-        });
-        transition.skipTransition();
-    }
-    // A deep article link can still be positioning its sticky chapter bar.
-    // Let the browser expose the actual target and its controls immediately.
-    if (motion.matches || (location.hash && to !== '/')) {
-        skip();
-        return;
-    }
-    const activation = window.navigation?.activation;
-    if (!activation?.from?.url) return;
-    const from = page(activation.from.url);
-    const root = document.documentElement;
-    if (from === to) root.dataset.route = 'translate';
-    else if (to === '/') root.dataset.route = 'return';
-    else if (from === '/') root.dataset.route = 'enter';
-    else root.dataset.route = activation.from.index > activation.entry.index ? 'previous' : 'next';
-    const update = () => { if (motion.matches) skip(); };
-    motion.addEventListener('change', update);
-    transition.finished.then(() => {
-        motion.removeEventListener('change', update);
-        delete root.dataset.route;
-    });
-});</script>
 
   <link rel="canonical" href="https://rayawa.top/projects/gene.html">
   <link rel="alternate" hreflang="zh-CN" href="https://rayawa.top/projects/gene.html">
@@ -80,6 +45,9 @@
   <meta name="twitter:description" content="Ray Chen 的生物学课程交互作品。通过网页中的图示与问答回顾农杆菌转化法这一课堂主题。">
   <meta name="twitter:image" content="https://rayawa.top/static/resources/social/zh/gene.jpg">
   <meta name="twitter:image:alt" content="基因工程：农杆菌转化法交互实验室 — 阳光照在绿叶上">
+  <link rel="image_src" href="https://rayawa.top/static/resources/social/zh/gene.jpg">
+  <meta name="thumbnail" content="https://rayawa.top/static/resources/social/zh/gene.jpg">
+  <script src="/static/js/route.js" async blocking="render"></script>
 
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"WebPage","@id":"https://rayawa.top/projects/gene.html#webpage","url":"https://rayawa.top/projects/gene.html","name":"基因工程：农杆菌转化法交互实验室 | Ray Chen","description":"Ray Chen 的生物学课程交互作品。通过网页中的图示与问答回顾农杆菌转化法这一课堂主题。","inLanguage":"zh-CN","isPartOf":{"@type":"WebSite","@id":"https://rayawa.top/#website","name":"Ray Chen's Website","url":"https://rayawa.top/"},"author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://rayawa.top/static/resources/social/zh/gene.jpg","width":1200,"height":630,"encodingFormat":"image/jpeg","caption":"基因工程：农杆菌转化法交互实验室 — 阳光照在绿叶上"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://rayawa.top/"},{"@type":"ListItem","position":2,"name":"基因工程：农杆菌转化法交互实验室","item":"https://rayawa.top/projects/gene.html"}]}}
@@ -96,8 +64,32 @@
 </head>
 
 <body class="project-tool gene-page bg-slate-100 font-sans text-slate-800 select-none min-h-screen flex flex-col portfolio page-gene">
-    <div id="site-navbar"></div>
-    <script src="/static/js/navbar.js"></script>
+    <!-- site-navigation -->
+  <div id="site-navbar">
+    <a class="home-skip" href="#main-content">跳到主要内容</a>
+    <nav class="navbar is-visible home-nav" id="navbar" aria-label="主导航">
+      <div class="home-nav-inner">
+        <a class="home-wordmark" href="/index.html">Ray Chen<span aria-hidden="true">.</span></a>
+        <button class="home-menu-button" id="home-menu-button" type="button" aria-label="菜单" aria-expanded="false" aria-controls="home-nav-links">
+          <span class="home-menu-icon" aria-hidden="true"></span>
+        </button>
+        <ul class="home-nav-links" id="home-nav-links">
+          <li><a href="/index.html">首页</a></li>
+          <li><a href="/index.html#about">关于我</a></li>
+          <li><a href="/index.html#projects" class="is-active" aria-current="location">项目</a></li>
+          <li><a href="/index.html#gallery">摄影与生活</a></li>
+          <li><a href="/index.html#contact" class="home-nav-contact">联系我</a></li>
+        </ul>
+        <div class="home-languages" role="group" aria-label="切换语言">
+          <a href="/projects/gene.html" lang="zh-CN" hreflang="zh-CN" aria-label="中文" aria-current="page">中文</a>
+          <a href="/en/projects/gene.html" lang="en" hreflang="en" aria-label="EN · English">EN</a>
+          <a href="/fr/projects/gene.html" lang="fr" hreflang="fr" aria-label="FR · Français">FR</a>
+        </div>
+      </div>
+    </nav>
+    <div class="home-menu-scrim" id="home-menu-overlay" aria-hidden="true"></div>
+  </div>
+  <!-- /site-navigation -->
     <header class="project-tool-intro gene-intro">
         <h1>农杆菌转化法交互实验室</h1>
         <p>跟着提示拖拽操作，走完“用农杆菌把 Bt 抗虫基因导入棉花”的完整流程：取目的基因 → 构建表达载体 → 导入受体细胞 → 检测与鉴定。放错位置会立刻得到提示。</p>
@@ -144,7 +136,7 @@
                 </div>
             </div>
 
-            <main class="flex-1 p-6 relative bg-white flex flex-col min-h-[500px]">
+            <main class="flex-1 p-6 relative bg-white flex flex-col min-h-[500px]" id="main-content" tabindex="-1">
                 <!-- Stage 1: Gene Extraction -->
                 <div id="stage-1" class="stage-content h-full flex flex-col items-center justify-center relative">
                     <div class="w-full max-w-4xl flex justify-around items-end gap-12 mt-20">

@@ -2,15 +2,23 @@
 
 站点可直接由静态服务器提供。以下工具只在维护和检查时使用，浏览网页不需要 Node、Python 或在线字库。设计选型、下载包与许可见[设计来源](design-sources.md)。
 
+## 共用导航与页脚
+
+编辑 [_tools/layout.cjs](../_tools/layout.cjs) 后运行 `node _tools/metadata.cjs`。命令会同时更新各页的 `site-navigation`、`site-directory` 和 `site-meta` 注释区间。保留这些边界，不要手改区间里的生成结果。主内容区须有唯一的 ID 和 `tabindex="-1"`，以便跳过导航。独立查看器和 404 保留原有入口。全屏互动课保留自己的底部操作栏。
+
+桌面端的侧栏和图片跟随文档滚动。可悬停的精确指针在宽度至少 960 px、高度至少 680 px 时采用并排项目预览。触屏或短屏仍在每条标题旁显示封面。900 px 及以下的自述改为单列，800 px 及以下使用折叠菜单，700 px 及以下的项目网格改为单列。分类控件以各语言的实际文字宽度决定是否使用系统选单。
+
 ## 维护每页的分享信息
 
 1. 在各语言 HTML 的 `<head>` 中修改 `<title>`、`description` 和 `keywords`，保留 `site-meta` 注释边界。维护项目页时，中文、英文和法文使用相同的文件名和相对目录。
 2. 在 [artwork.cjs](../_tools/artwork.cjs) 设置封面文件和各语言的画面说明。封面从 `static/resources/` 取用。较长的中文标题可在 [render-social.cjs](../_tools/render-social.cjs) 的 `breaks` 中按词组指定换行。渲染器会检查分行内容与页面标题是否一致。
 3. 运行 `node _tools/metadata.cjs`，同步静态 HTML 中的规范网址、语言互链、图标、抓取策略、Open Graph、Twitter Card、JSON-LD 和站点地图。摘要修改后无需重新绘图。新增页面时还要核对 [metadata.cjs](../_tools/metadata.cjs) 中的页面分类。
-4. 标题或图片有变时，运行下方渲染命令。指定 HTML 路径可以只更新部分卡片。省略路径时会更新全部。卡片在 `static/resources/social/{zh,en,fr}/` 中，部署时与页面一同提供。论文页取分组标题及篇数，手册页取原始 README 的章节名，改动这些内容也需重新制图。书单、钢琴和论文的 JSON-LD 列表由正文生成。
+4. 标题或图片有变时，运行下方渲染命令。指定 HTML 路径可以只更新部分卡片。省略路径时会更新全部。卡片在 `static/resources/social/{zh,en,fr}/` 中，部署时与页面一同提供。论文页取分组标题及篇数，手册页取原始 README 的章节名，改动这些内容也需重新制图。首页项目、书单、钢琴和论文的 JSON-LD 列表由正文生成。没有详情链接的作品只记录标题和位置。
 5. 运行 `node --test tests/*.cjs` 和 `git diff --check`。前者包含依赖早期 Git 版本的粒子回归检查。只有静态目录时可独立运行 `node --test tests/portfolio.test.cjs`。
 
 主域名沿用 `https://rayawa.top`。三语首页的规范地址分别为 `/`、`/en/`、`/fr/`。每组语言页面包含自身、另两个语言和默认中文的链接。404 采用 `noindex`，不列入站点地图。独立的 704SDI 查看器只有中文版本。两者都没有生成不存在的翻译链接。保留既有的 `@Rayawa` 分享账号。未推测文章发布日期或更新时间。
+
+各页将同一张 1200 × 630 的 JPEG 作为 Open Graph、X 卡片、缩略图和结构化数据的主图。摘要和绝对网址都出现在首份 HTML 中，抓取时无需执行脚本。微信、QQ、微博、Facebook、LinkedIn、Telegram、Discord 和 X 仍可能因客户端、裁切、访问策略或缓存显示不同效果。未接入需要服务端签名的分享接口。上线后可用 [LinkedIn Post Inspector](https://www.linkedin.com/post-inspector/) 和 [Facebook Sharing Debugger](https://developers.facebook.com/tools/debug/) 检查公开链接。
 
 相关规范见 [Open Graph](https://ogp.me/)、[多语言版本](https://developers.google.com/search/docs/specialty/international/localized-versions)、[结构化数据](https://developers.google.com/search/docs/appearance/structured-data/intro-structured-data) 和 [站点地图](https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap)。
 
@@ -25,18 +33,26 @@ export NODE_PATH="$TOOLS_DIR/node_modules"
 export PLAYWRIGHT_BROWSERS_PATH="$TOOLS_DIR/browsers"
 "$TOOLS_DIR/node_modules/.bin/playwright-core" install chromium webkit firefox
 node _tools/browser-smoke.cjs
+node _tools/input-smoke.cjs
+node _tools/responsive.cjs chromium
+node _tools/responsive.cjs webkit
+node _tools/responsive.cjs firefox
 node _tools/render-social.cjs projects/AstraPlusCar.html en/projects/AstraPlusCar.html fr/projects/AstraPlusCar.html
 ```
 
 也可以把 `CHROME_PATH` 设为本机 Chrome 可执行文件路径，运行 `node _tools/browser-smoke.cjs chromium`。脚本分别用正常和减弱动画偏好打开网页，覆盖滚轮停下后的位置、章节跳转、相册切换与放大、浏览器返回归位、切换语言、手机导航、代码横向滚动、表格和积分操作。测试会在页面打开时切换动画偏好，检查粒子是否真正暂停和恢复，不发送联系表单。
 
+设置 `SITE_DIR` 后，浏览器检查改用指定目录，例如本地 `jekyll build --safe --strict_front_matter` 输出的 `_site`。互动检查覆盖空格、方向键、翻页键、细小滚轮增量和 Chromium 模拟触摸。响应式检查可在引擎名后添加一个或多个相对路径，默认对除独立查看器外的 82 页逐一检查 21 个视口。
+
+[手势识别演示](../projects/RockPaperScissors.html)保留 [原始 GIF](../static/resources/rps/rps.gif)。浏览器优先播放 894 × 480、112 帧、8.96 秒的静音 H.264 版本，并提供 VP9 回退。使用带字节范围响应的本地 HTTP 服务器复核播放。减弱动画时须手动播放，用户暂停后滚出再滚入应保留暂停状态。
+
 ## 维护三语导航和项目表格
 
 - 普通内页在对应段落上加 `data-reading-anchor`。三种语言使用相同的 `id` 和阅读顺序。切换语言时，[公共脚本](../static/js/common.js)按当前阅读位置选取目标，读者滚过原链接所指的章节后仍能跳到相应段落。
 - 长文的 `.pe-toc-inner` 中按顺序放置对应的章节链接，引入 [chapters.js](../static/js/chapters.js)。目录宽度不足时自动增加原生选单。Hi3861 手册的目录在 Markdown 加载后生成，修改二级标题时同步更新 [hi3861-readme.js](../static/js/hi3861-readme.js) 中的标题、锚点和译名。
-- 首页在当前标签页切换语言时，通过 `sessionStorage` 一次性传递个人介绍选项、项目筛选、展开项、相册和播放状态。目标网址须完全匹配，超过 30 秒失效。表单内容不参与传递。禁用存储时仍可通过锚点跳转。
+- 首页在当前标签页切换语言时，通过 `sessionStorage` 一次性传递项目筛选、展开项、相册和播放状态。目标网址须完全匹配，超过 30 秒失效。表单内容不参与传递。禁用存储时仍可通过锚点跳转。
 - 从详情页点击“项目”回首页时，仅在同一标签页、来源项目匹配且不超过 30 分钟时恢复筛选和布局。浏览器返回另用当前历史条目恢复离开时的位置。目录和网格的样式在 [work.css](../static/css/work.css)，图文联动及滚动对齐在 [home.js](../static/js/home.js)。
-- 首页只在手势结束、滚动不少于 64 像素且仍朝向章节入口时对齐。补齐距离取 56 像素、窗口高度的 7% 和本次位移的三分之一中的最小值作为上限。键盘、缩放、表单、弹窗和减弱动画模式不启动吸附。带章节锚点的内页直接定位，常规页面的转场判断由 [metadata.cjs](../_tools/metadata.cjs) 写入页面头部。
+- 首页保留浏览器原生滚动。滚轮或触摸滚动停止 180 毫秒后，若同方向移动至少 72 像素且接近章节入口，最多补齐 48 像素、视口高度的 6% 和本次位移的三分之一中的最小值。键盘、缩放、表单、弹窗和减弱动画模式不触发对齐。带锚点的跳转和历史返回优先恢复阅读位置，常规转场由 [route.js](../static/js/route.js) 和 [common.css](../static/css/common.css) 管理。
 - 需要在窄屏逐条阅读的表格使用 `<table data-stack>`。请用单行表头，保持每行列数相同，避免合并单元格。脚本从原表头提取字段名，窄屏显示名称、状态及其余字段，宽屏沿用原表格。短数值表无需加此属性。
 
 ## 中文字体与照片
@@ -47,7 +63,7 @@ node _tools/render-social.cjs projects/AstraPlusCar.html en/projects/AstraPlusCa
 
 首页的 11 张项目和生活封面使用同名 WebP，文件合计从 6,994,258 字节降到 521,140 字节，减少约 92.5%。原始 PNG 继续留在 `static/resources/main_page/`，供分享图渲染和旧链接使用。这个比例只统计这 11 张封面。
 
-## 本轮本地验证
+## 改版前的本地验证记录
 
 |范围|结果|
 |---|---|

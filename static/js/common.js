@@ -353,7 +353,7 @@ function initMobileMenu() {
     }
     button.addEventListener('click', () => setOpen(button.getAttribute('aria-expanded') !== 'true'));
     links.addEventListener('click', event => {
-        if (event.target.closest('a, .fab-btn')) setOpen(false);
+        if (event.target.closest('a, .fab-btn, .home-back-top')) setOpen(false);
     });
     overlay.addEventListener('click', () => setOpen(false));
     document.addEventListener('keydown', event => {
@@ -541,14 +541,6 @@ function initPageLeaveTransitions() {
             if (link.hash) document.documentElement.classList.add('smooth-links');
             return;
         }
-        if (!/(?:\.html|\/)$/.test(link.pathname)) return;
-        try {
-            sessionStorage.setItem('rayawa_navigating', '1');
-        } catch (_) { /* Optional hint to skip the intro. */ }
-    });
-    window.addEventListener('pageshow', event => {
-        if (!event.persisted) return;
-        try { sessionStorage.removeItem('rayawa_navigating'); } catch (_) { /* Storage disabled. */ }
     });
     motion.addEventListener('change', () => {
         if (motion.matches) {
