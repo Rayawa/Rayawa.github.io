@@ -1,7 +1,7 @@
 // Optional offline browser regression. No server, third-party requests or form submissions.
 const assert = require('node:assert/strict');
-const { site, localContext } = require('./browser-site.cjs');
-const playwright = require('playwright-core');
+const { site, localContext, runChecks } = require('./browser-site.cjs');
+
 async function check(browser, reduced) {
     const context = await localContext(browser, {
         viewport: { width: 1340, height: 820 },
@@ -26,6 +26,7 @@ async function check(browser, reduced) {
         await page.goto(site);
         await page.waitForSelector('#home.is-stage-entered');
         assert.equal(await page.locator('#loadingScreen').count(), 0);
+        if (!reduced) await page.waitForSelector('#particles-js canvas');
         assert.equal(await page.locator('#particles-js canvas').count(), reduced ? 0 : 1);
         // Change the OS preference live without reloading. A hidden canvas alone
         // does not establish that the drawing loop has stopped.
@@ -176,21 +177,9 @@ async function check(browser, reduced) {
     }
 }
 
-async function run() {
-    for (const engine of (process.argv.length > 2 ? process.argv.slice(2) : ['chromium','webkit','firefox'])) {
-        assert.ok(['chromium','webkit','firefox'].includes(engine));
-        const browser = await playwright[engine].launch({
-            executablePath: engine === 'chromium' ? process.env.CHROME_PATH : undefined
-        });
-        try {
-            for (const reduced of [false, true]) {
-                await check(browser, reduced);
-                console.log(engine, browser.version(), reduced ? 'reduced' : 'normal', 'passed');
-            }
-        } finally {
-            await browser.close();
-        }
+runChecks(async (browser, engine) => {
+    for (const reduced of [false, true]) {
+        await check(browser, reduced);
+        console.log(engine, browser.version(), reduced ? 'reduced' : 'normal', 'passed');
     }
-}
-
-run().catch(error => { console.error(error); process.exitCode = 1; });
+}).catch(error => { console.error(error); process.exitCode = 1; });

@@ -89,6 +89,23 @@
     addEventListener('pagereveal', restoreCard);
     addEventListener('pageshow', restoreCard);
 
+    // Avoid laying out the entire archive in a temporary typeface. A direct
+    // fragment, history navigation or an input always gets real section heights.
+    function prepareFirstView() {
+        if (location.hash || saved || performance.getEntriesByType('navigation')[0]?.type !== 'navigate') return;
+        if (!CSS.supports('content-visibility', 'auto')) return;
+        const input = new AbortController();
+        function finish() {
+            input.abort();
+            document.body.classList.remove('fonts-loading');
+        }
+        document.body.classList.add('fonts-loading');
+        for (const type of ['scroll', 'pointerdown', 'keydown', 'focusin', 'hashchange', 'pagehide']) {
+            addEventListener(type, finish, {passive: true, signal: input.signal});
+        }
+        requestAnimationFrame(() => document.fonts.ready.then(finish));
+    }
+
     // On a language change the browser may place the fragment before the
     // translated layout and local fonts are ready. Do not move the page once
     // the reader has taken control, or on history traversal.
@@ -163,7 +180,7 @@
         addEventListener('resize', request);
         addEventListener('pageshow', release);
         if (window.ResizeObserver) new ResizeObserver(request).observe(document.body);
-        update();
+        else request();
     }
 
     // Keep the document as the only vertical scroller. This enhancement never
@@ -173,7 +190,7 @@
         const stops = [...document.querySelectorAll('main > section')];
         const root = document.documentElement;
         const nav = byId('navbar');
-        let lastScroll = scrollY, start, direction, timer, touching = false;
+        let lastScroll, start, direction, timer, touching = false;
         function cancel() {
             clearTimeout(timer);
             direction = 0;
@@ -184,7 +201,7 @@
                 return;
             }
             // Passive wheel events may arrive after the compositor has already scrolled.
-            if (sign !== direction) start = lastScroll;
+            if (sign !== direction) start = lastScroll ?? scrollY;
             direction = sign;
             schedule();
         }
@@ -410,7 +427,7 @@
         function select(layout) {
             if (layout === lastLayout) return;
             const toolbar = section.querySelector('.project-toolbar');
-            const edge = toolbar.getBoundingClientRect().bottom;
+            const edge = lastLayout ? toolbar.getBoundingClientRect().bottom : 0;
             const reference = lastLayout && [...section.querySelectorAll('article:not([hidden])')].find(card => {
                 const rect = card.getBoundingClientRect();
                 return rect.height && rect.bottom > edge;
@@ -475,7 +492,8 @@
         }
         if (window.ResizeObserver) new ResizeObserver(measure).observe(rail);
         else addEventListener('resize', measure);
-        document.fonts.ready.then(measure);
+        // Web fonts can change the width of labels without changing the rail.
+        document.fonts.addEventListener('loadingdone', measure);
         const labels = {
             zh: {
                 featured: `当前展示 ${featuredCount} 项代表作品，可切换全部 ${projects.length} 项主要项目与 ${archiveCount} 项课程创作`,
@@ -563,7 +581,7 @@
             byId('projects').scrollIntoView({ behavior: motion.matches ? 'instant' : 'smooth' });
         });
         apply(tabs.some(button => button.dataset.projectTab === saved?.tab) ? saved.tab : 'all');
-        measure();
+        if (!window.ResizeObserver) requestAnimationFrame(measure);
     }
 
     // Both collections and the larger viewer share one accessible stage.
@@ -786,6 +804,7 @@
         document.querySelectorAll('details').forEach((item, i) => { item.open = saved.open.includes(i); });
     }
     for (const init of [
+        prepareFirstView,
         initSectionSettling,
         initScrollCues,
         initDisclosures,

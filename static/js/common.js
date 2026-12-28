@@ -293,7 +293,8 @@ function initParticleMotion(startFollow) {
     }
     motion.addEventListener('change', update);
     document.addEventListener('visibilitychange', update);
-    update();
+    // Let the browser lay out the page before the canvas reads its size.
+    requestAnimationFrame(() => setTimeout(update, 0));
 }
 
 function initNavbarScroll() {
@@ -308,13 +309,14 @@ function initNavbarScroll() {
     const home = document.body.classList.contains('is-homepage');
     const short = matchMedia('(max-height: 520px)');
     const canHide = !document.querySelector('.pe-toc, .md-page');
-    let last = scrollY;
+    let last;
     let frame = 0;
     let end = 0;
 
     function paint() {
         frame = 0;
         const y = Math.max(0, Math.min(scrollY, end));
+        last ??= y;
         const progress = end ? y / end : 0;
         nav.classList.toggle('scrolled', y > 50);
         line.style.transform = `scaleX(${progress})`;
@@ -345,11 +347,13 @@ function initNavbarScroll() {
         schedule();
     }
     if (window.ResizeObserver) new ResizeObserver(measure).observe(document.body);
+    else requestAnimationFrame(measure);
     addEventListener('resize', measure);
-    addEventListener('pageshow', measure);
+    addEventListener('pageshow', event => {
+        if (event.persisted) measure();
+    });
     addEventListener('scroll', schedule, { passive: true });
     nav.addEventListener('focusin', () => nav.classList.remove('is-reading'));
-    measure();
 }
 
 function initMobileMenu() {

@@ -1,7 +1,6 @@
 // Keep the operating system share sheet and clipboard out of automated checks.
 const assert = require('node:assert/strict');
-const playwright = require('playwright-core');
-const { localContext, site } = require('./browser-site.cjs');
+const { site, localContext, runChecks } = require('./browser-site.cjs');
 
 async function check(browser) {
     const context = await localContext(browser, {
@@ -114,14 +113,7 @@ async function check(browser) {
     }
 }
 
-(async () => {
-    for (const engine of process.argv.length > 2 ? process.argv.slice(2) : ['chromium', 'webkit', 'firefox']) {
-        const browser = await playwright[engine].launch();
-        try {
-            await check(browser);
-            console.log(engine, 'navigation passed');
-        } finally {
-            await browser.close();
-        }
-    }
-})().catch(error => { console.error(error); process.exitCode = 1; });
+runChecks(async (browser, engine) => {
+    await check(browser);
+    console.log(engine, 'navigation passed');
+}).catch(error => { console.error(error); process.exitCode = 1; });

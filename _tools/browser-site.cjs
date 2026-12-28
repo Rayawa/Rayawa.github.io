@@ -20,4 +20,21 @@ async function localContext(browser, options) {
     return context;
 }
 
-module.exports = { site, localContext };
+const supported = ['chromium', 'webkit', 'firefox'];
+
+async function runChecks(check) {
+    const playwright = require('playwright-core');
+    for (const engine of (process.argv.length > 2 ? process.argv.slice(2) : supported)) {
+        if (!supported.includes(engine)) throw new Error('Unknown engine ' + engine);
+        const browser = await playwright[engine].launch({
+            executablePath: engine === 'chromium' ? process.env.CHROME_PATH : undefined
+        });
+        try {
+            await check(browser, engine);
+        } finally {
+            await browser.close();
+        }
+    }
+}
+
+module.exports = { site, localContext, runChecks };

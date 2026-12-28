@@ -1,7 +1,6 @@
 // Check the inputs that previously competed with the full-screen controller.
 const assert = require('node:assert/strict');
-const playwright = require('playwright-core');
-const { site, localContext } = require('./browser-site.cjs');
+const { site, localContext, runChecks } = require('./browser-site.cjs');
 
 async function keyboard(browser) {
     const context = await localContext(browser, { viewport: { width: 1280, height: 720 } });
@@ -112,15 +111,8 @@ async function touch(browser) {
     await context.close();
 }
 
-(async () => {
-    for (const engine of (process.argv.length > 2 ? process.argv.slice(2) : ['chromium', 'webkit', 'firefox'])) {
-        const browser = await playwright[engine].launch();
-        try {
-            await keyboard(browser);
-            if (engine === 'chromium') await touch(browser);
-            console.log(engine, 'input checks passed');
-        } finally {
-            await browser.close();
-        }
-    }
-})().catch(error => { console.error(error); process.exitCode = 1; });
+runChecks(async (browser, engine) => {
+    await keyboard(browser);
+    if (engine === 'chromium') await touch(browser);
+    console.log(engine, 'input checks passed');
+}).catch(error => { console.error(error); process.exitCode = 1; });

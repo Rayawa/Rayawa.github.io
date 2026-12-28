@@ -41,6 +41,7 @@ export PLAYWRIGHT_BROWSERS_PATH="$TOOLS_DIR/browsers"
 node _tools/browser-smoke.cjs
 node _tools/input-smoke.cjs
 node _tools/navigation-smoke.cjs
+node _tools/font-smoke.cjs
 node _tools/planner-smoke.cjs
 node _tools/responsive.cjs chromium
 node _tools/responsive.cjs webkit
@@ -65,7 +66,9 @@ node _tools/render-social.cjs projects/AstraPlusCar.html en/projects/AstraPlusCa
 
 ## 中文字体与照片
 
-中文标题与正文的 WOFF2 文件是站点用字子集。新增中文文本后，可将 [Noto Sans SC](https://github.com/google/fonts/tree/main/ofl/notosanssc) 与 [Noto Serif SC](https://github.com/google/fonts/tree/main/ofl/notoserifsc) 的可变 TTF 分别保存为同一个目录下的 `NotoSansSC.ttf`、`NotoSerifSC.ttf`。在装有 FontTools 4.60.2 和 Brotli 的 Python 环境中执行 `python3 _tools/subset-fonts.py 字体目录`。检查输出中是否报告缺字，并保留随字体提供的 OFL 文本。
+中文使用本地 WOFF2 子集。中文首页只需加载自己的正文和标题文件，合计 272,576 字节。普通英法页面使用 14,352 字节的中文标签字体，保留中文原稿的 Hi3861 手册使用完整正文子集。首页首次从顶部进入时，浏览器可在字体就绪前跳过远处章节的排版。带锚点的链接、返回操作和读者主动操作均使用实际章节高度。
+
+改动中文、样式中的字体选择器或动态界面文字后，运行 `python3 _tools/subset-fonts.py --check`。只检查覆盖范围时无需下载源字体。缺字时将 [Noto Sans SC](https://github.com/google/fonts/tree/main/ofl/notosanssc) 与 [Noto Serif SC](https://github.com/google/fonts/tree/main/ofl/notoserifsc) 的可变 TTF 分别保存为同一目录下的 `NotoSansSC.ttf`、`NotoSerifSC.ttf`，运行 `python3 _tools/subset-fonts.py 字体目录`。保留两个 OFL 许可文件。更改标题选择器时，同步更新脚本中的标题范围。
 
 图标使用仓库中原有的 Font Awesome Free 6.4.0。新增图标时，在完成模板同步后运行 `python3 _tools/subset-icons.py`。脚本根据三语 HTML、页面脚本和样式里的字符编码生成 [icons.css](../static/css/icons.css) 和三份改名的 WOFF2，保留[原始字体、样式和许可](../static/vendor/fontawesome/LICENSE.txt)。使用 FontTools 4.60.2 与 Brotli 1.2.0 或更新的 1.2.x 版本。提交前检查生成的字形是否覆盖新增的类名。
 
