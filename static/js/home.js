@@ -241,37 +241,7 @@
         motion.addEventListener('change', cancel);
     }
 
-    function initChapterControls() {
-        const top = byId('homeBackTop');
-        const mobile = matchMedia('(max-width: 800px)');
-        const menuItem = document.createElement('li');
-        menuItem.className = 'mobile-tools';
-        function place() {
-            if (mobile.matches) {
-                menuItem.append(top);
-                byId('home-nav-links').append(menuItem);
-            } else {
-                document.body.append(top);
-                menuItem.remove();
-            }
-        }
-        mobile.addEventListener('change', place);
-        place();
-        let shown;
-        function sync() {
-            const visible = scrollY > innerHeight * .75;
-            if (visible === shown) return;
-            shown = visible;
-            top.classList.toggle('is-visible', visible);
-            top.inert = !visible;
-        }
-        top.addEventListener('click', () => {
-            byId('main-content').focus({preventScroll: true});
-            scrollTo({top: 0, behavior: motion.matches ? 'instant' : 'smooth'});
-        });
-        addEventListener('pageshow', sync);
-        addEventListener('scroll', sync, {passive: true});
-        sync();
+    function initScrollCues() {
         if (!window.IntersectionObserver) return;
         const observer = new IntersectionObserver(entries => {
             for (const {target, isIntersecting} of entries) target.classList.toggle('cue-idle', !isIntersecting);
@@ -817,7 +787,7 @@
     }
     for (const init of [
         initSectionSettling,
-        initChapterControls,
+        initScrollCues,
         initDisclosures,
         initProjectTabs,
         initGallery,

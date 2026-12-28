@@ -150,4 +150,3 @@ function initHeroParallax() {
 initHeroParallax();
 initContactForm();
 initParticleMotion(initParticlePointerFollow);
-initPageLeaveTransitions();

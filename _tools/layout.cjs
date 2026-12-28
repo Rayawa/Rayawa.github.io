@@ -5,19 +5,22 @@ const { planner } = require('./planner.cjs');
 const strings = {
     'zh-CN': {
         skip: '跳到主要内容', navigation: '主导航', menu: '菜单', languages: '切换语言',
-        about: '关于我', contact: '联系我', life: '生活', top: '返回顶部',
+        about: '关于我', contact: '联系我', life: '生活', top: '返回顶部', refresh: '刷新页面',
+        share: '分享本页', copy: '复制链接', copied: '链接已复制', manual: '请选择并复制下方链接',
         projects: ['华为应用市场看板', 'AstraPlus智能小车', '光杠杆微弱电信号测量', '绮秀 ElvaCos', 'QiZhi01'],
         interests: ['摄影与生活', '钢琴', '书单'], copyright: 'All Rights Reserved.'
     },
     en: {
         skip: 'Skip to content', navigation: 'Main navigation', menu: 'Menu', languages: 'Language',
-        about: 'About Me', contact: 'Contact Me', life: 'Life', top: 'Back to top',
+        about: 'About Me', contact: 'Contact Me', life: 'Life', top: 'Back to top', refresh: 'Refresh page',
+        share: 'Share this page', copy: 'Copy link', copied: 'Link copied', manual: 'Select and copy this link',
         projects: ['Dashboard · App Market', 'AstraPlus Smart Vehicle', 'Weak Signal Measurement', 'ElvaCos · Cosplay Planner', 'QiZhi01'],
         interests: ['Photography', 'Piano', 'Books'], copyright: 'All Rights Reserved.'
     },
     fr: {
         skip: 'Aller au contenu', navigation: 'Navigation principale', menu: 'Menu', languages: 'Langue',
-        about: 'À propos de moi', contact: 'Me contacter', life: 'Vie', top: 'Retour en haut',
+        about: 'À propos de moi', contact: 'Me contacter', life: 'Vie', top: 'Retour en haut', refresh: 'Actualiser la page',
+        share: 'Partager la page', copy: 'Copier le lien', copied: 'Lien copié', manual: 'Sélectionnez et copiez ce lien',
         projects: ['Dashboard · Marché des applications', 'AstraPlus Voiture intelligente', 'Mesure de signaux faibles', 'ElvaCos · Organisation cosplay', 'QiZhi01'],
         interests: ['Photographie', 'Piano', 'Livres'], copyright: 'Tous droits réservés.'
     }
@@ -40,6 +43,21 @@ function translations({group, lang}, languages) {
     }).join('\n          ');
 }
 
+function readingTools(name, t) {
+    if (name === 'gene') return '';
+    const refresh = name === 'index' ? '' : `
+              <button type="button" class="fab-btn fab-refresh"><i class="fas fa-rotate-right" aria-hidden="true"></i><span class="fab-tooltip">${t.refresh}</span></button>`;
+    return `
+          <li class="mobile-tools" hidden>
+            <div class="fab-tools">${refresh}
+              <button type="button" class="fab-btn fab-top is-hidden" id="homeBackTop" inert>
+                <i class="fas fa-arrow-up" aria-hidden="true"></i><span class="fab-tooltip">${t.top}</span>
+                <svg class="fab-progress" viewBox="0 0 36 36" aria-hidden="true"><circle class="fab-progress-bar" cx="18" cy="18" r="16" pathLength="100"/></svg>
+              </button>
+            </div>
+          </li>`;
+}
+
 function navigation({group, lang, name}, main, links) {
     const t = strings[lang.tag];
     const home = name === 'index' ? '' : `/${lang.prefix}index.html`;
@@ -47,16 +65,16 @@ function navigation({group, lang, name}, main, links) {
         ['#about', t.about],
         ['#projects', lang.projects],
         ['#gallery', lang.life],
-        ['#contact', home ? t.contact : 'Let’s Talk']
+        ['#contact', t.contact]
     ];
     if (home) items.unshift(['', lang.home]);
     const current = group.startsWith('projects/') ? '#projects' : group.startsWith('life/') ? '#gallery' : null;
     const list = items.map(([hash, title]) => {
         const active = current === hash ? ' class="is-active" aria-current="location"' : '';
-        const contact = hash === '#contact' ? ' class="home-nav-contact"' + (home ? '' : ' lang="en"') : '';
+        const contact = hash === '#contact' ? ' class="home-nav-contact"' : '';
         return `<li><a href="${home}${hash}"${active}${contact}>${escape(title)}</a></li>`;
     }).join('\n          ');
-    return `<div id="site-navbar">
+    return `<div id="site-navbar" tabindex="-1">
     <a class="home-skip" href="#${main}">${t.skip}</a>
     <nav class="navbar is-visible home-nav" id="navbar" aria-label="${t.navigation}">
       <div class="home-nav-inner">
@@ -65,7 +83,7 @@ function navigation({group, lang, name}, main, links) {
           <span class="home-menu-icon" aria-hidden="true"></span>
         </button>
         <ul class="home-nav-links" id="home-nav-links">
-          ${list}
+          ${list}${readingTools(name, t)}
         </ul>
         <div class="home-languages" role="group" aria-label="${t.languages}">
           ${links}
@@ -109,8 +127,12 @@ function footer({name, lang}, links) {
         <div class="home-footer-langs" role="group" aria-label="${t.languages}">
           ${links}
         </div>
+        <button class="footer-share" type="button" hidden data-share="${t.share}" data-copy="${t.copy}" data-copied="${t.copied}" data-manual="${t.manual}">
+          <i class="fas fa-link" aria-hidden="true"></i> <span>${t.copy}</span>
+        </button>
         <a href="#site-navbar" class="footer-top">${t.top} <span aria-hidden="true">↑</span></a>
       </div>
+      <div class="share-result" role="status"></div>
       <div class="copyright">
         <p>© 2026 Ray Chen. ${t.copyright}</p>
         <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener" class="icp-link">京ICP备2025153453号</a>

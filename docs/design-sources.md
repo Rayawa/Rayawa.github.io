@@ -7,6 +7,8 @@
 - 对照 [Adam Argyle 的轮播示例](https://gui-challenges.web.app/carousel/dist/)、[样式](https://github.com/argyleink/gui-challenges/blob/main/carousel/carousel.css)和[脚本](https://github.com/argyleink/gui-challenges/blob/main/carousel/carousel.js)。本站只让当前缩略图进入 Tab 顺序，用左右键、Home 和 End 选择照片，纵向滑动仍滚动文档。没有将横向轮播的强制吸附用在整页。
 - [Lee Robinson 的个人简介](https://leerob.com/)提供了长短介绍并存的阅读例子。这里保留简短总览和完整自述的原有入口，给长文增加四个直达小节的链接，正文无需折叠。
 
+对照 [WAI 的展开式导航示例](https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/examples/disclosure-navigation/)与 [Adam Argyle 的导航示例](https://web.dev/articles/codelab-building-a-sidenav-component)、[按键处理](https://github.com/argyleink/gui-challenges/blob/main/sidenav/app/js/index.js)和[窄屏样式](https://github.com/argyleink/gui-challenges/blob/main/sidenav/app/css/sidenav.css)。本站使用普通导航链接与一个展开按钮，Escape 关闭后回到按钮，打开菜单不增加历史条目。
+
 本轮仅对照版面和实现思路，未引入上述项目的新代码、图片或运行依赖。旧版本的下载包及许可记录如下。
 
 ## 既有设计来源

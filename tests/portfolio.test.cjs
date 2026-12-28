@@ -130,6 +130,11 @@ test('navigation, page landmarks and the directory are usable in static HTML', (
         assert.equal(html.match(/id="navbar"/g)?.length, 1, file);
         assert.equal(html.match(/id="home-nav-links"/g)?.length, 1, file);
         assert.equal(html.match(/id="site-footer"/g)?.length || 0, name === 'gene' ? 0 : 1, file);
+        assert.equal(html.match(/class="fab-tools"/g)?.length || 0, name === 'gene' ? 0 : 1, file);
+        const hasFooter = name !== 'gene';
+        assert.equal(html.includes('class="footer-share" type="button" hidden'), hasFooter, file);
+        assert.equal(html.includes('id="homeBackTop" inert'), hasFooter, file);
+        assert.equal(html.includes('class="fab-btn fab-refresh"'), hasFooter && name !== 'index', file);
         const target = html.match(/class="home-skip" href="#([^"]+)"/)?.[1];
         assert.ok(target && html.includes('id="' + target + '" tabindex="-1"'), file);
         assert.doesNotMatch(html, /(?:navbar|footer)\.js|id="loadingScreen"/);

@@ -393,9 +393,9 @@
     app.innerHTML =
       '<section class="project-intro xxh-landing">' +
         '<span class="project-category">' + (i18n.category || '') + '</span>' +
-        '<h1 class="lang-fade-target" data-i18n="heroTitle">' + (i18n.heroTitle || '') + '</h1>' +
-        '<p class="lang-fade-target" data-i18n="heroDesc">' + (i18n.heroDesc || '') + '</p>' +
-        '<p class="xxh-privacy lang-fade-target" data-i18n="privacyNote">' + (i18n.privacyNote || '') + '</p>' +
+        '<h1 data-i18n="heroTitle">' + (i18n.heroTitle || '') + '</h1>' +
+        '<p data-i18n="heroDesc">' + (i18n.heroDesc || '') + '</p>' +
+        '<p class="xxh-privacy" data-i18n="privacyNote">' + (i18n.privacyNote || '') + '</p>' +
         '<button class="btn xxh-start-btn" id="xxh-start"><i class="fas fa-heart"></i> <span data-i18n="startBtn">' + (i18n.startBtn || '') + '</span></button>' +
       '</section>' +
       '<div class="bottombar"><a href="../index.html#projects"><i class="fas fa-arrow-left"></i> ' + (i18n.backToProjects || '') + '</a></div>';
@@ -1062,7 +1062,7 @@
         var i18n = (XXH_TEXT[lang]) || {};
         var msg = i18n.confirmRefresh || 'Current answers will be lost. Are you sure you want to refresh?';
         if (!window.confirm(msg)) {
-          e.detail && e.detail.cancel && e.detail.cancel();
+          e.preventDefault();
         }
       }
     });

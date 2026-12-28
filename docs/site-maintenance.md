@@ -24,6 +24,8 @@
 
 各页将同一张 1200 × 630 的 JPEG 作为 Open Graph、X 卡片、缩略图和结构化数据的主图。摘要和绝对网址都出现在首份 HTML 中，抓取时无需执行脚本。微信、QQ、微博、Facebook、LinkedIn、Telegram、Discord 和 X 仍可能因客户端、裁切、访问策略或缓存显示不同效果。未接入需要服务端签名的分享接口。上线后可用 [LinkedIn Post Inspector](https://www.linkedin.com/post-inspector/) 和 [Facebook Sharing Debugger](https://developers.facebook.com/tools/debug/) 检查公开链接。
 
+页脚按钮只使用本页的 canonical 地址，不带查询参数或片段。支持 [Web Share](https://developer.mozilla.org/en-US/docs/Web/API/Navigator/share) 的设备可从系统面板选择应用，主动取消后不触碰剪贴板。其他浏览器使用 [Clipboard.writeText](https://developer.mozilla.org/en-US/docs/Web/API/Clipboard/writeText)，无权限时显示可选中的链接。导航回归检查使用模拟接口，不会发送分享或改动本机剪贴板。
+
 相关规范见 [Open Graph](https://ogp.me/)、[多语言版本](https://developers.google.com/search/docs/specialty/international/localized-versions)、[结构化数据](https://developers.google.com/search/docs/appearance/structured-data/intro-structured-data) 和 [站点地图](https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap)。
 
 ## 可选的离线浏览器检查与制图
@@ -38,6 +40,7 @@ export PLAYWRIGHT_BROWSERS_PATH="$TOOLS_DIR/browsers"
 "$TOOLS_DIR/node_modules/.bin/playwright-core" install chromium webkit firefox
 node _tools/browser-smoke.cjs
 node _tools/input-smoke.cjs
+node _tools/navigation-smoke.cjs
 node _tools/planner-smoke.cjs
 node _tools/responsive.cjs chromium
 node _tools/responsive.cjs webkit

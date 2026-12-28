@@ -66,7 +66,7 @@
 </head>
 <body class="project-editorial portfolio page-qizhi">
   <!-- site-navigation -->
-  <div id="site-navbar">
+  <div id="site-navbar" tabindex="-1">
     <a class="home-skip" href="#main-content">跳到主要内容</a>
     <nav class="navbar is-visible home-nav" id="navbar" aria-label="主导航">
       <div class="home-nav-inner">
@@ -80,6 +80,15 @@
           <li><a href="/index.html#projects" class="is-active" aria-current="location">项目</a></li>
           <li><a href="/index.html#gallery">摄影与生活</a></li>
           <li><a href="/index.html#contact" class="home-nav-contact">联系我</a></li>
+          <li class="mobile-tools" hidden>
+            <div class="fab-tools">
+              <button type="button" class="fab-btn fab-refresh"><i class="fas fa-rotate-right" aria-hidden="true"></i><span class="fab-tooltip">刷新页面</span></button>
+              <button type="button" class="fab-btn fab-top is-hidden" id="homeBackTop" inert>
+                <i class="fas fa-arrow-up" aria-hidden="true"></i><span class="fab-tooltip">返回顶部</span>
+                <svg class="fab-progress" viewBox="0 0 36 36" aria-hidden="true"><circle class="fab-progress-bar" cx="18" cy="18" r="16" pathLength="100"/></svg>
+              </button>
+            </div>
+          </li>
         </ul>
         <div class="home-languages" role="group" aria-label="切换语言">
           <a href="/projects/QiZhi01.html" lang="zh-CN" hreflang="zh-CN" aria-label="中文" aria-current="page">中文</a>
@@ -367,8 +376,12 @@
           <a href="/en/projects/QiZhi01.html" lang="en" hreflang="en" aria-label="EN · English">EN</a>
           <a href="/fr/projects/QiZhi01.html" lang="fr" hreflang="fr" aria-label="FR · Français">FR</a>
         </div>
+        <button class="footer-share" type="button" hidden data-share="分享本页" data-copy="复制链接" data-copied="链接已复制" data-manual="请选择并复制下方链接">
+          <i class="fas fa-link" aria-hidden="true"></i> <span>复制链接</span>
+        </button>
         <a href="#site-navbar" class="footer-top">返回顶部 <span aria-hidden="true">↑</span></a>
       </div>
+      <div class="share-result" role="status"></div>
       <div class="copyright">
         <p>© 2026 Ray Chen. All Rights Reserved.</p>
         <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener" class="icp-link">京ICP备2025153453号</a>
