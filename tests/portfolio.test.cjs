@@ -119,7 +119,23 @@ test('the destination opts into motion before any external stylesheet can delay 
 test('the complete profile and project controls are present in each language', () => {
     for (const file of ['index.html', 'en/index.html', 'fr/index.html']) {
         const html = documents.get(file);
-        assert.ok(html.includes('href="#aboutTextBlock" class="profile-read"'));
+        const overview = html.split('id="overview"')[1].split('</section>')[0];
+        assert.doesNotMatch(overview, /profile-intro|home-overview-tagline/);
+        const actions = overview.split('class="home-overview-actions"')[1].split('</nav>')[0];
+        assert.deepEqual([...actions.matchAll(/href="([^"]+)"/g)].map(m => m[1]), ['#aboutTextBlock', '#projects', '#contact']);
+        assert.equal(overview.match(/data-profile-step=/g)?.length, 4);
+        assert.equal(overview.match(/class="home-metric"/g)?.length, 3);
+        assert.match(overview, /<a href="thanks.html" class="home-star-link"[^>]*>[^]*?<\/svg>\s*[^\s<]+\s*<\/a>/);
+        assert.equal(html.match(/\sdata-focus-item>/g)?.length, 4);
+        assert.equal(html.match(/class="home-timeline-date"/g)?.length, 4);
+        assert.match(html, /<div class="home-experience" id="about-details-full">/);
+        assert.doesNotMatch(html, /<details|<summary[ >]|project-descriptions|projects-show-all|briefing-mark/);
+        assert.match(overview, /home-overview-actions[^]*home-metrics-strip[^]*<figure[^]*profile-steps/);
+        assert.deepEqual([...overview.matchAll(/class="home-metric-num">(\d+)</g)].map(m => m[1]), ['25', '4', '11']);
+        const archive = html.split('class="home-archive-grid"')[1].split('</div>')[0];
+        assert.equal(archive.match(/<h4><a href=/g)?.length, 8);
+        assert.equal(archive.match(/class="home-project-stack"><span>/g)?.length, 11);
+        assert.doesNotMatch(html, /home-bio-index|href="#bio-\d+"/);
         assert.ok(!html.includes('aria-controls="about-bio-full"'));
         const data = JSON.parse(html.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)[1]);
         assert.equal(data.mentions.numberOfItems, 25);
@@ -234,9 +250,9 @@ test('all local page, font, image and resource targets exist', () => {
             for (const option of set.split(',')) check(option.trim().split(/\s+/)[0]);
         }
         if (file.endsWith('index.html')) {
-            assert.equal(markup.match(/class="project-briefing"/g)?.length, 25);
+            assert.equal(markup.match(/class="project-briefing"/g)?.length, 14);
             assert.equal(markup.match(/data-thumb="/g)?.length, 15);
-            assert.ok(markup.includes('class="profile-intro"') && markup.includes('id="particles-js"'));
+            assert.ok(markup.includes('id="particles-js"'));
         }
     }
 });

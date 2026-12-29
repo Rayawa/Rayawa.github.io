@@ -148,13 +148,24 @@
               <h2 class="home-overview-title" id="overview-title" data-reveal>
                 你好，这里是 <span>Ray</span>
               </h2>
-              <p class="home-overview-tagline" data-reveal><span>计算机在读 · 专注人工智能前沿</span><span class="tagline-divider"> · </span><span>跨界极客 · 影像爱好者</span></p>
-
-              <p class="profile-intro">欢迎来到我的个人主页，我是Ray～我出生于2007年，现就读于北方工业大学计算机科学与技术专业。在计算机之外，我对前沿人工智能，尤其是大语言模型方向同样兴趣浓厚。</p>
-              <a href="#aboutTextBlock" class="profile-read">阅读完整个人自述 · <time datetime="2026-12-20">2026.12.20</time> <span aria-hidden="true">↘</span></a>
-              <div class="home-overview-actions">
-                <a class="home-editorial-pill" href="#projects">查看项目 <span aria-hidden="true">↓</span></a>
-                <a class="home-editorial-link" href="#contact">联系我 <span aria-hidden="true">→</span></a>
+              <nav class="home-overview-actions" aria-label="总览导航">
+                <a href="#aboutTextBlock">个人自述 <span aria-hidden="true">↘</span></a>
+                <a href="#projects">查看项目 <span aria-hidden="true">↘</span></a>
+                <a href="#contact">联系我 <span aria-hidden="true">↘</span></a>
+              </nav>
+              <div class="home-metrics-strip" aria-label="站点概览">
+                <div class="home-metric" data-reveal>
+                  <span class="home-metric-num">25</span>
+                  <span class="home-metric-label">项目与创作</span>
+                </div>
+                <div class="home-metric" data-reveal>
+                  <span class="home-metric-num">4</span>
+                  <span class="home-metric-label">开发平台</span>
+                </div>
+                <div class="home-metric" data-reveal>
+                  <span class="home-metric-num">11</span>
+                  <span class="home-metric-label">精选摄影</span>
+                </div>
               </div>
             </div>
 
@@ -164,15 +175,15 @@
                 <div class="home-portrait-frame">
                   <img src="ray.jpg" alt="Ray Chen 的头像" width="480" height="480" loading="lazy" decoding="async" srcset="/static/resources/responsive/avatar-320.webp 320w" sizes="auto, 128px">
                 </div>
-                <div class="home-star-badge" id="heroStar">
-                  <a href="thanks.html" class="home-star-link" aria-label="查看致谢页面" title="致谢">
-                    <svg viewBox="0 0 24 24" aria-hidden="true" width="20" height="20" fill="currentColor"><path d="m12 1.5 3 7 7.5.8-5.7 5 1.6 7.2-6.4-3.9-6.4 3.9 1.6-7.2-5.7-5L9 8.5Z"></path></svg>
-                  </a>
-                  <span class="home-star-tooltip">致谢</span>
-                </div>
               </div>
               <figcaption class="home-portrait-meta">
-                <p class="home-portrait-aliases">Ray汐 · 清霁Ray · Rayawa</p>
+                <div class="home-portrait-byline">
+                  <p class="home-portrait-aliases">Ray汐 · 清霁Ray · Rayawa</p>
+                  <a href="thanks.html" class="home-star-link" id="heroStar">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" width="18" height="18" fill="currentColor"><path d="m12 1.5 3 7 7.5.8-5.7 5 1.6 7.2-6.4-3.9-6.4 3.9 1.6-7.2-5.7-5L9 8.5Z"></path></svg>
+                    致谢
+                  </a>
+                </div>
                 <p class="home-portrait-quote" lang="en">Everything is possible by code.</p>
               </figcaption>
             </figure>
@@ -211,21 +222,6 @@
               </header>
               <p class="profile-step-body">J'apprends le français；热爱听音乐；跑步骑行中；在提瓦特、海特洛与塔卫二切换；音游在线，每天赚费沉底石头人（）。</p>
             </article>
-          </div>
-
-          <div class="home-metrics-strip" aria-label="站点概览">
-            <div class="home-metric" data-reveal>
-              <span class="home-metric-num">25<span class="home-metric-plus">+</span></span>
-              <span class="home-metric-label">项目与个人创作（14 主要 · 11 课程与创作）</span>
-            </div>
-            <div class="home-metric" data-reveal>
-              <span class="home-metric-num">4</span>
-              <span class="home-metric-label">跨端与端侧生态（HarmonyOS · Apple · Android · Ascend）</span>
-            </div>
-            <div class="home-metric" data-reveal>
-              <span class="home-metric-num">11</span>
-              <span class="home-metric-label">精选摄影与无人机航拍作品</span>
-            </div>
           </div>
         </div>
         <a class="home-scroll-cue" href="#pillars" aria-label="前往三大内容篇章">
@@ -292,7 +288,7 @@
           <p class="home-chapter-meta">北方工业大学 · 计算机科学与技术</p>
           <nav class="home-subnav" aria-label="关于我章节导航">
             <a href="#about-focus">当前专注</a>
-            <a href="#about-summary">核心技术与轨迹</a>
+            <a href="#about-summary">成长轨迹</a>
             <a href="#aboutTextBlock">个人自述</a>
           </nav>
         </header>
@@ -305,99 +301,79 @@
             </div>
             <div class="home-focus-list" id="statusCardBlock">
               <article class="home-focus-item" data-focus-item>
-                <span class="home-focus-index" aria-hidden="true">01</span>
-                <div class="home-focus-content">
-                  <h4><a href="projects/AstraPlusCar.html">昇腾 AI 与智能设备 <span aria-hidden="true">↗</span></a></h4>
-                  <p>昇腾 · CANN · Ascend C 算子与端侧推理<br>OpenHarmony 移植与机器人软硬件协同</p>
-                </div>
+                <h4><a href="projects/AstraPlusCar.html">昇腾 AI 与移动机器人 <span aria-hidden="true">↗</span></a></h4>
+                <p>开发 Ascend C 算子，优化端侧推理，用 AstraPlus 智能小车做室内建图。</p>
               </article>
               <article class="home-focus-item" data-focus-item>
-                <span class="home-focus-index" aria-hidden="true">02</span>
-                <div class="home-focus-content">
-                  <h4><a href="projects/TextVideoGen.html">大模型与 AI 工程 <span aria-hidden="true">↗</span></a></h4>
-                  <p>LLM 架构与推理框架学习<br>AI Agent、Harness Engineering 与自动化工作流</p>
-                </div>
+                <h4><a href="projects/TextVideoGen.html">大模型与 AI 工程 <span aria-hidden="true">↗</span></a></h4>
+                <p>研究模型推理，尝试让 AI 智能体参与视频制作。</p>
               </article>
               <article class="home-focus-item" data-focus-item>
-                <span class="home-focus-index" aria-hidden="true">03</span>
-                <div class="home-focus-content">
-                  <h4><a href="projects/Dashboard.html">原生应用生态 <span aria-hidden="true">↗</span></a></h4>
-                  <p>Harmony Dashboard 长期维护<br>HarmonyOS、Apple 等多端应用探索</p>
-                </div>
+                <h4><a href="projects/Dashboard.html">原生应用 <span aria-hidden="true">↗</span></a></h4>
+                <p>长期维护鸿蒙应用看板，也在探索 Apple 平台开发。</p>
               </article>
               <article class="home-focus-item" data-focus-item>
-                <span class="home-focus-index" aria-hidden="true">04</span>
-                <div class="home-focus-content">
-                  <h4><a href="projects/Biology.html">系统开发与交叉探索 <span aria-hidden="true">↗</span></a></h4>
-                  <p>深化算法与 C++，探索 Rust 与系统开发<br>关注 AI for Science、生信与医学交叉</p>
-                </div>
+                <h4><a href="projects/Biology.html">系统开发与生物学 <span aria-hidden="true">↗</span></a></h4>
+                <p>深入学习 C++ 和 Rust，关注 AI 在生物学与医学中的应用。</p>
               </article>
             </div>
           </div>
+
           <div class="home-about-block" id="about-summary">
             <div class="home-subblock-head" data-reveal>
-              <span class="home-subblock-label" lang="en">HIGHLIGHTS</span>
-              <h3>核心技术与轨迹</h3>
+              <span class="home-subblock-label" lang="en">MILESTONES</span>
+              <h3>成长轨迹</h3>
             </div>
-            <p class="home-spotlight-tags"><span lang="en">Ascend</span> 端侧 AI 与算子 · <span lang="en">HarmonyOS</span> · <span lang="en">OpenHarmony IoT</span> · 具身智能</p>
-            <dl class="home-ledger">
-              <div class="home-ledger-row" data-reveal>
-                <dt>程序与工程</dt>
-                <dd>ArkTS · C/C++ · Ascend C · Python · Rust · Swift · Kotlin · Java · C# · Web · CANN · MindSpore Lite · YOLO · OpenHarmony · ArkUI · SwiftUI · AI Agent</dd>
-              </div>
-              <div class="home-ledger-row" data-reveal>
-                <dt>平台与成果</dt>
-                <dd>数字产业学院 · 华为 ICT 学院 · 华为 HCIA-AI 认证 · 昇腾 310B / Hi3861 移植 · 华为 ICT 大赛 · 开放原子大赛 · Harmony Dashboard · AstraPlusCar · Sweet Potato Mod</dd>
-              </div>
-              <div class="home-ledger-row" data-reveal>
-                <dt>学科交叉</dt>
-                <dd>高中酵母菌 PCR 实验 · 三篇生物学研究文稿 · 农杆菌转化法交互网页 · AI for Science · 英语演讲与 BP 辩论 · 法语学习</dd>
-              </div>
-            </dl>
-            <div class="home-details-grid" id="about-details-full">
-              <div class="home-details-group" id="stackCardBlock">
-                <h4 class="home-details-heading">技术栈与领域</h4>
-                <dl class="home-ledger">
-                  <div class="home-ledger-row">
-                    <dt>程序语言</dt>
-                    <dd>ArkTS · C/C++ · Ascend C · Python · Rust · Swift · Kotlin · Java · C# · Web</dd>
-                  </div>
-                  <div class="home-ledger-row">
-                    <dt><a href="#projects">AI 与全栈工程 <span aria-hidden="true">↗</span></a></dt>
-                    <dd>CANN · MindSpore Lite · YOLO · OpenHarmony · ArkUI · SwiftUI · AI Agent</dd>
-                  </div>
-                  <div class="home-ledger-row">
-                    <dt>平台与开源协作</dt>
-                    <dd>数字产业学院 · 华为 ICT 学院 · Harmony Dashboard · AstraPlusCar · Sweet Potato Mod</dd>
-                  </div>
-                  <div class="home-ledger-row">
-                    <dt><a href="projects/Biology.html">生物学与交叉兴趣 <span aria-hidden="true">↗</span></a></dt>
-                    <dd>酵母菌 PCR 实验 · 生物学小论文 · 农杆菌交互网页 · AI for Science</dd>
-                  </div>
-                </dl>
-              </div>
-
-              <div class="home-details-group" id="roadmapCardBlock">
-                <h4 class="home-details-heading">部分成就</h4>
-                <dl class="home-ledger">
-                  <div class="home-ledger-row">
-                    <dt>编程与工程</dt>
-                    <dd>信息学奥赛 · Sweet Potato Mod · Harmony Dashboard · 开放原子大赛</dd>
-                  </div>
-                  <div class="home-ledger-row">
-                    <dt><a href="projects/Biology.html">生物学领域 <span aria-hidden="true">↗</span></a></dt>
-                    <dd>高中酵母菌 PCR 实验 · 三篇生物学研究文稿 · 农杆菌转化法交互网页</dd>
-                  </div>
-                  <div class="home-ledger-row">
-                    <dt>昇腾 AI · 鸿蒙</dt>
-                    <dd>华为 HCIA-AI 认证 · 昇腾 310B / Hi3861 移植 · 华为 ICT 大赛 · 昇腾实践课程建设</dd>
-                  </div>
-                  <div class="home-ledger-row">
-                    <dt>其他领域</dt>
-                    <dd>英语演讲与 BP 辩论 · 小号六级 · 巅峰七阶 A 疯眼 · 摄影与航拍</dd>
-                  </div>
-                </dl>
-              </div>
+            <ol class="home-timeline" id="roadmapCardBlock">
+              <li>
+                <span class="home-timeline-date">小学到初中</span>
+                <div>
+                  <h4><a href="projects/SPM.html">从 Arduino 到 Minecraft <span aria-hidden="true">↗</span></a></h4>
+                  <p>我用 C 给 Arduino 写程序，后来学了 C++，参加信息学奥赛，还和朋友一起做了「烤地瓜」模组。</p>
+                </div>
+              </li>
+              <li>
+                <span class="home-timeline-date">高中</span>
+                <div>
+                  <h4><a href="projects/Biology.html">在实验室研究酵母菌 <span aria-hidden="true">↗</span></a></h4>
+                  <p>在老师的指导下完成了酵母菌 PCR 实验，写了三篇生物学研究文稿。</p>
+                </div>
+              </li>
+              <li>
+                <span class="home-timeline-date"><time datetime="2025-09">2025.09</time></span>
+                <div>
+                  <h4><a href="projects/Dashboard.html">加入鸿蒙应用看板项目 <span aria-hidden="true">↗</span></a></h4>
+                  <p>我参与开发的 Dashboard 在开放原子大赛中获奖，现在已进入长期维护阶段。</p>
+                </div>
+              </li>
+              <li>
+                <span class="home-timeline-date">现在</span>
+                <div>
+                  <h4><a href="projects/QiZhi01.html">在昇腾上做端侧推理 <span aria-hidden="true">↗</span></a></h4>
+                  <p>在数字产业学院参与 Ascend C 算子开发和推理优化，也参与昇腾实践课程设计。</p>
+                </div>
+              </li>
+            </ol>
+            <div class="home-experience" id="about-details-full">
+              <h4 id="stackCardBlock">技术栈与其他经历</h4>
+              <dl class="home-ledger">
+                <div class="home-ledger-row">
+                  <dt>编程语言</dt>
+                  <dd>ArkTS · C/C++ · Ascend C · Python · Rust · Swift · Kotlin · Java · C#</dd>
+                </div>
+                <div class="home-ledger-row">
+                  <dt><a href="#projects">AI 与应用开发 <span aria-hidden="true">↗</span></a></dt>
+                  <dd>CANN · MindSpore Lite · YOLO · AI Agent · OpenHarmony · ArkUI · SwiftUI · Web</dd>
+                </div>
+                <div class="home-ledger-row">
+                  <dt>实践与竞赛</dt>
+                  <dd>昇腾 310B · Hi3861 系统移植 · 华为 ICT 学院 · HCIA-AI 认证 · 华为 ICT 大赛</dd>
+                </div>
+                <div class="home-ledger-row">
+                  <dt>代码之外</dt>
+                  <dd>英语演讲与 BP 辩论 · 法语学习 · 小号六级 · 摄影与航拍 · 巅峰七阶 A 疯眼</dd>
+                </div>
+              </dl>
             </div>
           </div>
         </div>
@@ -407,12 +383,6 @@
           <div class="home-subblock-head" id="about-bio-toggle">
             <span class="home-subblock-label" lang="en">PROFILE &amp; ARCHIVE</span>
             <h3>个人自述</h3>
-            <nav class="home-subnav home-bio-index" aria-label="个人自述">
-              <a href="#bio-01">童年的代码与高中实验室</a>
-              <a href="#bio-03">大学与鸿蒙开发</a>
-              <a href="#bio-06">从应用到智能硬件</a>
-              <a href="#bio-11">代码之外</a>
-            </nav>
           </div>
 
           <div id="about-bio-full">
@@ -496,19 +466,14 @@
             <p class="home-kicker" lang="en">PROJECTS</p>
             <h2 class="home-chapter-title" id="projects-title">项目</h2>
           </div>
-          <div class="home-projects-header-side">
-            <p class="home-chapter-subtitle">把热爱写成项目，把项目做成长期作品。</p>
-            <p class="home-projects-desc">我主导或主要参与的项目，覆盖鸿蒙与昇腾、AI 工作流、科研实验与开源协作。</p>
-          </div>
-        </header>
-        <div class="project-toolbar">
+          <div class="project-toolbar">
             <div class="home-project-filters" role="group" aria-label="筛选项目视图">
               <button class="home-filter-btn is-active" type="button" data-project-tab="all" aria-pressed="true">全部 (25)</button>
-              <button class="home-filter-btn" type="button" data-project-tab="featured" aria-pressed="false">精选代表 (6)</button>
-              <button class="home-filter-btn" type="button" data-project-tab="all-main" aria-pressed="false">全部主要项目 (14)</button>
+              <button class="home-filter-btn" type="button" data-project-tab="featured" aria-pressed="false">精选</button>
+              <button class="home-filter-btn" type="button" data-project-tab="all-main" aria-pressed="false">主要项目</button>
               <button class="home-filter-btn" type="button" data-project-tab="harmony-ascend" aria-pressed="false">鸿蒙与昇腾</button>
               <button class="home-filter-btn" type="button" data-project-tab="ai-science" aria-pressed="false">AI 与科研</button>
-              <button class="home-filter-btn" type="button" data-project-tab="archive" aria-pressed="false">课程与创作 (11)</button>
+              <button class="home-filter-btn" type="button" data-project-tab="archive" aria-pressed="false">课程与创作</button>
             </div>
             <div class="project-layout" role="group" aria-label="项目布局">
               <button type="button" data-project-layout="index" aria-pressed="true" aria-label="图文目录" title="图文目录">
@@ -518,11 +483,9 @@
                 <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>
               </button>
             </div>
-        </div>
-        <div class="home-project-settings">
-          <p class="home-filter-status" id="home-project-count" aria-live="polite" role="status">当前展示全部 25 个项目（14 主要项目 · 11 课程与创作）</p>
-          <button type="button" id="project-descriptions" aria-pressed="false" data-collapse="收起简介">展开简介</button>
-        </div>
+          </div>
+          <p class="visually-hidden" id="home-project-count" aria-live="polite" role="status">当前展示全部 25 个项目（14 主要项目 · 11 课程与创作）</p>
+        </header>
 
         <div class="projects-scroll-pane" id="projects-scroll-pane">
         <!-- Part 1: Main Projects -->
@@ -531,16 +494,10 @@
           <div class="project-exhibit">
             <div class="project-frames"></div>
             <div class="project-exhibit-details">
-              <div class="project-caption">
-                <span class="project-position">01</span>
-                <span class="project-meter"></span>
-                <span class="project-total">14</span>
-                <span class="project-exhibit-cat"></span>
-              </div>
-              <div class="project-exhibit-head">
-                <p class="project-current-name">Dashboard应用看板</p>
-                <a class="project-exhibit-link home-editorial-link" href="projects/Dashboard.html">查看详情 <span aria-hidden="true">↗</span></a>
-              </div>
+              <a class="project-exhibit-link" href="projects/Dashboard.html">
+                <span class="project-current-name">Dashboard应用看板</span>
+                <span aria-hidden="true">↗</span>
+              </a>
               <p class="project-exhibit-desc"></p>
               <div class="project-exhibit-foot">
                 <p class="project-exhibit-stack"></p>
@@ -562,10 +519,10 @@
                 <h4><a href="projects/Dashboard.html">Dashboard应用看板 <span aria-hidden="true">↗</span></a></h4>
 
                 <a class="home-award-link" href="https://competition.openatom.tech/competitionInfo?id=b8259a23b45fe3f76caffd970a3a962b#heading-5-0" target="_blank" rel="noopener">开放原子大赛获奖作品 <span aria-hidden="true">↗</span></a>
-                <details class="project-briefing">
-                  <summary aria-label="项目介绍 · Dashboard应用看板 · Rust · ArkTS · 数据可视化 · OpenAPI"><span class="home-project-stack">Rust · ArkTS · 数据可视化 · OpenAPI</span><span class="briefing-mark" aria-hidden="true"></span></summary>
+                <div class="project-briefing">
                   <p class="home-project-desc">与 Shenjack 合作的鸿蒙应用市场看板，可查询应用、查看版本和下载趋势。鸿蒙版已更新至 3.2.0，新增口碑榜；另有 Apple 原生客户端和开发中的 Android 版。</p>
-                </details>
+                  <p class="home-project-stack">Rust · ArkTS · 数据可视化 · OpenAPI</p>
+                </div>
               </div>
             </article>
 
@@ -582,10 +539,10 @@
                 </div>
                 <h4><a href="projects/AstraPlusCar.html">AstraPlus智能小车 <span aria-hidden="true">↗</span></a></h4>
 
-                <details class="project-briefing">
-                  <summary aria-label="项目介绍 · AstraPlus智能小车 · 昇腾 · HarmonyOS · ESP32 · 机器人"><span class="home-project-stack">昇腾 · HarmonyOS · ESP32 · 机器人</span><span class="briefing-mark" aria-hidden="true"></span></summary>
+                <div class="project-briefing">
                   <p class="home-project-desc">连接昇腾设备端、ESP32 底盘与 HarmonyOS 手机控制端。设备端基于昇腾官方 E2E 样例，含路标辅助、巡线、目标追踪三套自动驾驶场景；手机端提供视频预览、三向雷达与驾驶操控，并有失联停车保护。</p>
-                </details>
+                  <p class="home-project-stack">昇腾 · HarmonyOS · ESP32 · 机器人</p>
+                </div>
               </div>
             </article>
 
@@ -601,10 +558,10 @@
                 </div>
                 <h4><a href="projects/WeakSignal.html">基于光杠杆放大的微弱电信号测量系统 <span aria-hidden="true">↗</span></a></h4>
 
-                <details class="project-briefing">
-                  <summary aria-label="项目介绍 · 基于光杠杆放大的微弱电信号测量系统 · Arduino · 光杠杆放大 · PSD传感器 · 嵌入式"><span class="home-project-stack">Arduino · 光杠杆放大 · PSD传感器 · 嵌入式</span><span class="briefing-mark" aria-hidden="true"></span></summary>
+                <div class="project-briefing">
                   <p class="home-project-desc">物理竞赛项目。用线圈偏转和光杠杆把微弱电信号转为光点位移，再由 PSD 传感器和 ADS1115 采样，配合 Arduino 程序与 Python 工具做标定和分析。</p>
-                </details>
+                  <p class="home-project-stack">Arduino · 光杠杆放大 · PSD传感器 · 嵌入式</p>
+                </div>
               </div>
             </article>
 
@@ -620,10 +577,10 @@
                 </div>
                 <h4><a href="projects/ElvaCos.html">绮秀 ElvaCos <span aria-hidden="true">↗</span></a></h4>
 
-                <details class="project-briefing">
-                  <summary aria-label="项目介绍 · 绮秀 ElvaCos · HarmonyOS · ArkTS · 离线优先 · 加密 RDB"><span class="home-project-stack">HarmonyOS · ArkTS · 离线优先 · 加密 RDB</span><span class="briefing-mark" aria-hidden="true"></span></summary>
+                <div class="project-briefing">
                   <p class="home-project-desc">给 Coser 用的 HarmonyOS 应用：安排 Cos 计划，列准备和打包清单，整理活动、照片与花费。数据保存在本机，目前为 1.0.0-beta.1。</p>
-                </details>
+                  <p class="home-project-stack">HarmonyOS · ArkTS · 离线优先 · 加密 RDB</p>
+                </div>
               </div>
             </article>
 
@@ -639,10 +596,10 @@
                 </div>
                 <h4><a href="projects/QiZhi01.html">基于启智01与开源鸿蒙5.0.3的肺炎病灶检测 <span aria-hidden="true">↗</span></a></h4>
 
-                <details class="project-briefing">
-                  <summary aria-label="项目介绍 · 基于启智01与开源鸿蒙5.0.3的肺炎病灶检测 · 昇腾310B · OpenHarmony · NPU推理 · YOLOv5"><span class="home-project-stack">昇腾310B · OpenHarmony · NPU推理 · YOLOv5</span><span class="briefing-mark" aria-hidden="true"></span></summary>
+                <div class="project-briefing">
                   <p class="home-project-desc">将 OpenHarmony 5.0.3 移植到昇腾 310B 开发套件，并在其上实现 X 光胸片肺炎病灶检测应用。<br>前半是内核、驱动与构建链适配（合入 43 个补丁），后半是 ArkTS 界面与 YOLOv5s 推理，CPU 与 NPU 两条路径均已验证。</p>
-                </details>
+                  <p class="home-project-stack">昇腾310B · OpenHarmony · NPU推理 · YOLOv5</p>
+                </div>
               </div>
             </article>
 
@@ -659,10 +616,10 @@
                 </div>
                 <h4><a href="projects/SmartShed.html">基于Hi3861的智慧大棚系统 <span aria-hidden="true">↗</span></a></h4>
 
-                <details class="project-briefing">
-                  <summary aria-label="项目介绍 · 基于Hi3861的智慧大棚系统 · OpenHarmony · HarmonyOS · MQTT · 物联网"><span class="home-project-stack">OpenHarmony · HarmonyOS · MQTT · 物联网</span><span class="briefing-mark" aria-hidden="true"></span></summary>
+                <div class="project-briefing">
                   <p class="home-project-desc">两块 Hi3861 开发板采集大棚环境数据并控制灯、风扇和水泵，通过 EMQX 传递 MQTT 消息。HarmonyOS 应用用于查看读数、手动调节或按阈值自动控制。</p>
-                </details>
+                  <p class="home-project-stack">OpenHarmony · HarmonyOS · MQTT · 物联网</p>
+                </div>
               </div>
             </article>
 
@@ -678,10 +635,10 @@
                 </div>
                 <h4><a href="projects/Loci.html">时迹 Loci <span aria-hidden="true">↗</span></a></h4>
 
-                <details class="project-briefing">
-                  <summary aria-label="项目介绍 · 时迹 Loci · HarmonyOS · ArkUI V2 · 时间记录 · 本地存储"><span class="home-project-stack">HarmonyOS · ArkUI V2 · 时间记录 · 本地存储</span><span class="briefing-mark" aria-hidden="true"></span></summary>
+                <div class="project-briefing">
                   <p class="home-project-desc">记录每天的时间与事项，按天或按周回看，用图表查看时间分配。支持多行文本输入、跨夜记录，也保留地点与到访记忆。HarmonyOS 原生应用，开发中。</p>
-                </details>
+                  <p class="home-project-stack">HarmonyOS · ArkUI V2 · 时间记录 · 本地存储</p>
+                </div>
               </div>
             </article>
 
@@ -697,10 +654,10 @@
                 </div>
                 <h4><a href="projects/Biology.html">生物学项目 <span aria-hidden="true">↗</span></a></h4>
 
-                <details class="project-briefing">
-                  <summary aria-label="项目介绍 · 生物学项目 · PCR · 分子生物学 · 研究论文 · 凝胶电泳"><span class="home-project-stack">PCR · 分子生物学 · 研究论文 · 凝胶电泳</span><span class="briefing-mark" aria-hidden="true"></span></summary>
+                <div class="project-briefing">
                   <p class="home-project-desc">收录生物学方向的三类成果：一个留下完整记录的 PCR 课堂实验（设计、凝胶电泳结果与报告）、三篇研究文稿（朊病毒蛋白质猜想、卡尔文循环、酵母菌平板变橙分析），以及一个把农杆菌转化法做成可拖拽操作的交互网页。</p>
-                </details>
+                  <p class="home-project-stack">PCR · 分子生物学 · 研究论文 · 凝胶电泳</p>
+                </div>
               </div>
             </article>
 
@@ -716,10 +673,10 @@
                 </div>
                 <h4><a href="projects/SPM.html">Sweet Potato Mod <span aria-hidden="true">↗</span></a></h4>
 
-                <details class="project-briefing">
-                  <summary aria-label="项目介绍 · Sweet Potato Mod · Fabric · Java · 模组开发 · 资源包"><span class="home-project-stack">Fabric · Java · 模组开发 · 资源包</span><span class="briefing-mark" aria-hidden="true"></span></summary>
+                <div class="project-briefing">
                   <p class="home-project-desc">与 Featurehouse 团队合作开发的 Minecraft 模组。加入地瓜种植、加工和附魔玩法，包含四个方块、五种物品及用灵魂火激活的魔法锅。版本 1.5.1。</p>
-                </details>
+                  <p class="home-project-stack">Fabric · Java · 模组开发 · 资源包</p>
+                </div>
               </div>
             </article>
 
@@ -735,10 +692,10 @@
                 </div>
                 <h4><a href="projects/ComplexSweeper.html">复扫雷 ComplexSweeper <span aria-hidden="true">↗</span></a></h4>
 
-                <details class="project-briefing">
-                  <summary aria-label="项目介绍 · 复扫雷 ComplexSweeper · ArkTS · Kotlin · SwiftUI · 复数扫雷"><span class="home-project-stack">ArkTS · Kotlin · SwiftUI · 复数扫雷</span><span class="briefing-mark" aria-hidden="true"></span></summary>
+                <div class="project-briefing">
                   <p class="home-project-desc">基于青月晓原作的三端原生移植：圆复数与闵可夫斯基两种模式、三档难度和独立战绩。HarmonyOS、Android、iOS / iPadOS / macOS 源码已合并公开；1.2.0 支持彩色／黑白外观与长按清旗翻开。</p>
-                </details>
+                  <p class="home-project-stack">ArkTS · Kotlin · SwiftUI · 复数扫雷</p>
+                </div>
               </div>
             </article>
 
@@ -754,10 +711,10 @@
                 </div>
                 <h4><a href="https://dr.shenjack.top/" target="_blank" rel="noopener">Difficult Rocket <span aria-hidden="true">↗</span></a></h4>
 
-                <details class="project-briefing">
-                  <summary aria-label="项目介绍 · Difficult Rocket · Rust · 火箭模拟器 · 物理模拟 · 协作开发"><span class="home-project-stack">Rust · 火箭模拟器 · 物理模拟 · 协作开发</span><span class="briefing-mark" aria-hidden="true"></span></summary>
+                <div class="project-briefing">
                   <p class="home-project-desc">与 @shenjack 协作的火箭模拟项目，以更轻量的方式探索类似 Simple Rockets 的玩法；这是一个侧重游戏制作与协作实践的项目。</p>
-                </details>
+                  <p class="home-project-stack">Rust · 火箭模拟器 · 物理模拟 · 协作开发</p>
+                </div>
               </div>
             </article>
 
@@ -773,10 +730,10 @@
                 </div>
                 <h4><a href="projects/RockPaperScissors.html">Rock Paper Scissors <span aria-hidden="true">↗</span></a></h4>
 
-                <details class="project-briefing">
-                  <summary aria-label="项目介绍 · Rock Paper Scissors · YOLO11n · 机器学习 · Python · 随机森林"><span class="home-project-stack">YOLO11n · 机器学习 · Python · 随机森林</span><span class="briefing-mark" aria-hidden="true"></span></summary>
+                <div class="project-briefing">
                   <p class="home-project-desc">暑期 Python 课程项目，主要用 YOLO11n 识别石头、剪刀、布三种手势。验证集 mAP50 为 0.940，测试集为 0.934；也收录了前期 Python 与机器学习练习。</p>
-                </details>
+                  <p class="home-project-stack">YOLO11n · 机器学习 · Python · 随机森林</p>
+                </div>
               </div>
             </article>
 
@@ -792,10 +749,10 @@
                 </div>
                 <h4><a href="projects/TextVideoGen.html">TextVideoGen 文本视频工作区 <span aria-hidden="true">↗</span></a></h4>
 
-                <details class="project-briefing">
-                  <summary aria-label="项目介绍 · TextVideoGen 文本视频工作区 · OpenCode · TypeScript · FFmpeg · JSON Schema"><span class="home-project-stack">OpenCode · TypeScript · FFmpeg · JSON Schema</span><span class="briefing-mark" aria-hidden="true"></span></summary>
+                <div class="project-briefing">
                   <p class="home-project-desc">在 OpenCode 中制作视频的本地工作区，包含配音、分镜、浏览器动画渲染和 FFmpeg 合成工具。修改时可重做部分场景，目前由 Agent 与 Skills 组织制作流程。</p>
-                </details>
+                  <p class="home-project-stack">OpenCode · TypeScript · FFmpeg · JSON Schema</p>
+                </div>
               </div>
             </article>
 
@@ -811,140 +768,78 @@
                 </div>
                 <h4><a href="projects/YoloSecurityPlatform.html">校园智能安防远程监控平台 <span aria-hidden="true">↗</span></a></h4>
 
-                <details class="project-briefing">
-                  <summary aria-label="项目介绍 · 校园智能安防远程监控平台 · YOLOv5 · Spring Boot · WebSocket · HarmonyOS"><span class="home-project-stack">YOLOv5 · Spring Boot · WebSocket · HarmonyOS</span><span class="briefing-mark" aria-hidden="true"></span></summary>
+                <div class="project-briefing">
                   <p class="home-project-desc">实训课程中的安防监控项目。YOLOv5 识别图片和视频，Spring Boot 保存告警并通过 WebSocket 推送，Web 与 HarmonyOS 客户端用于查看和处理。</p>
-                </details>
+                  <p class="home-project-stack">YOLOv5 · Spring Boot · WebSocket · HarmonyOS</p>
+                </div>
               </div>
             </article>
           </div>
         </div>
 
-        <!-- Part 2: Coursework & Personal Creations (Shown via tab or Show All button) -->
+        <!-- Part 2: Coursework & Personal Creations -->
         <div class="home-projects-group home-archive-group" id="archive-projects-group">
           <div class="home-subblock-head">
             <span class="home-subblock-label" lang="en">COURSEWORK &amp; CREATIONS</span>
             <h3>课程项目与个人创作</h3>
-            <p class="home-subblock-desc">课程项目、小工具与影音创作，多数是为自己或身边人做的。</p>
           </div>
 
           <div class="home-archive-grid">
             <article class="home-archive-item">
-              <span class="home-project-cat">学校项目</span>
               <h4><a href="projects/SchoolPapers.html">学校论文 <span aria-hidden="true">↗</span></a></h4>
-
-              <details class="project-briefing">
-                  <summary aria-label="项目介绍 · 学校论文 · 通信工程 · HarmonyOS · 嵌入式 · 课程论文"><span class="home-project-stack">通信工程 · HarmonyOS · 嵌入式 · 课程论文</span><span class="briefing-mark" aria-hidden="true"></span></summary>
-                  <p>按通信工程、HarmonyOS 应用与 Hi3861 嵌入式三个方向归档的课程论文与实验报告，共 8 篇，涵盖技术综述、应用设计与智慧场景原型。</p>
-                </details>
+              <p class="home-project-stack"><span>通信工程</span><span>HarmonyOS</span><span>嵌入式</span></p>
             </article>
 
             <article class="home-archive-item">
-              <span class="home-project-cat">鸿蒙</span>
               <h4><a href="projects/Hi3861.html">Hi3861嵌入式开发 <span aria-hidden="true">↗</span></a></h4>
-
-              <details class="project-briefing">
-                  <summary aria-label="项目介绍 · Hi3861嵌入式开发 · OpenHarmony · GPIO · PWM · I²C"><span class="home-project-stack">OpenHarmony · GPIO · PWM · I²C</span><span class="briefing-mark" aria-hidden="true"></span></summary>
-                  <p>以交通灯状态机、灯光与蜂鸣器联动、环境数据采集、自定义 AT 指令四条路径组织的 OpenHarmony 嵌入式练习，覆盖 GPIO、PWM、ADC、I²C 与 UART。</p>
-                </details>
+              <p class="home-project-stack"><span>OpenHarmony</span><span>GPIO</span><span>PWM</span></p>
             </article>
 
             <article class="home-archive-item">
-              <span class="home-project-cat">鸿蒙与昇腾</span>
               <h4><a href="projects/PetSnap.html">基于MindSpore的猫狗识别 <span aria-hidden="true">↗</span></a></h4>
-
-              <details class="project-briefing">
-                  <summary aria-label="项目介绍 · 基于MindSpore的猫狗识别 · MindSpore · MobileNetV2 · 端侧推理 · 迁移学习"><span class="home-project-stack">MindSpore · MobileNetV2 · 端侧推理 · 迁移学习</span><span class="briefing-mark" aria-hidden="true"></span></summary>
-                  <p>从 MindSpore / MobileNetV2 迁移学习实验延伸到 HarmonyOS 原生应用。通过相册或拍照输入图片，使用 MindSpore Lite 在 CPU 本地完成猫狗分类，支持深浅色界面。</p>
-                </details>
+              <p class="home-project-stack"><span>MindSpore</span><span>MobileNetV2</span><span>端侧推理</span></p>
             </article>
 
             <article class="home-archive-item is-static">
-              <span class="home-project-cat">影片</span>
               <h4>《寿怡红群芳开夜宴》</h4>
-
-              <details class="project-briefing">
-                  <summary aria-label="项目介绍 · 《寿怡红群芳开夜宴》 · 导演 · 摄影 · 剪辑 · 短片"><span class="home-project-stack">导演 · 摄影 · 剪辑 · 短片</span><span class="briefing-mark" aria-hidden="true"></span></summary>
-                  <p>参与《红楼梦》剧组 2023 年末的翻拍活动，承担导演、摄影和剪辑工作，完整经历从现场拍摄到成片整理的创作流程。</p>
-                </details>
+              <p class="home-project-stack"><span>导演</span><span>摄影</span><span>剪辑</span></p>
             </article>
 
             <article class="home-archive-item is-static">
-              <span class="home-project-cat">InDesign</span>
               <h4>毕业纪念册</h4>
-
-              <details class="project-briefing">
-                  <summary aria-label="项目介绍 · 毕业纪念册 · InDesign · 版式设计 · NFC · 实体印刷"><span class="home-project-stack">InDesign · 版式设计 · NFC · 实体印刷</span><span class="briefing-mark" aria-hidden="true"></span></summary>
-                  <p>使用 InDesign 反复打磨版式与内容，并为实体纪念册加入可访问网站的 NFC 标签；集体照与「送你一朵小红花」构成视觉记忆点。</p>
-                </details>
+              <p class="home-project-stack"><span>InDesign</span><span>版式设计</span><span>NFC</span></p>
             </article>
 
             <article class="home-archive-item is-static">
-              <span class="home-project-cat">影片</span>
               <h4>whn生日</h4>
-
-              <details class="project-briefing">
-                  <summary aria-label="项目介绍 · whn生日 · 分镜 · 拍摄 · 剪辑 · 纪念影像"><span class="home-project-stack">分镜 · 拍摄 · 剪辑 · 纪念影像</span><span class="briefing-mark" aria-hidden="true"></span></summary>
-                  <p>为 2024 年 11 月的生日活动制作影像内容，参与分镜、拍摄与后期剪辑，把一次线下聚会整理成可留存的视频作品。</p>
-                </details>
+              <p class="home-project-stack"><span>分镜</span><span>拍摄</span><span>剪辑</span></p>
             </article>
 
             <article class="home-archive-item">
-              <span class="home-project-cat">学校项目</span>
               <h4><a href="projects/CarRent.html">基于链表的汽车租赁管理系统 <span aria-hidden="true">↗</span></a></h4>
-
-              <details class="project-briefing">
-                  <summary aria-label="项目介绍 · 基于链表的汽车租赁管理系统 · C++11 · 数据结构 · 文件持久化 · 单向链表"><span class="home-project-stack">C++11 · 数据结构 · 文件持久化 · 单向链表</span><span class="briefing-mark" aria-hidden="true"></span></summary>
-                  <p>C++11 编写的命令行汽车租赁管理工具，用单向链表管理车辆、用户与租车记录，数据以二进制文件持久化。支持增删改查、租车退车、分类查询、分组统计、票据打印与操作日志。</p>
-                </details>
+              <p class="home-project-stack"><span>C++11</span><span>数据结构</span><span>文件持久化</span></p>
             </article>
 
             <article class="home-archive-item">
-              <span class="home-project-cat">学校项目</span>
               <h4><a href="projects/CommChain.html">基于C#的数字通信系统模拟器 <span aria-hidden="true">↗</span></a></h4>
-
-              <details class="project-briefing">
-                  <summary aria-label="项目介绍 · 基于C#的数字通信系统模拟器 · C# · .NET · 数字通信 · xUnit"><span class="home-project-stack">C# · .NET · 数字通信 · xUnit</span><span class="briefing-mark" aria-hidden="true"></span></summary>
-                  <p>C# 通信原理课程项目。在控制台逐步演示文本编码、信号调制、信道传递和解调还原，也可以连续运行各环节，查看输入与输出。</p>
-                </details>
+              <p class="home-project-stack"><span>C#</span><span>.NET</span><span>数字通信</span></p>
             </article>
 
             <article class="home-archive-item">
-              <span class="home-project-cat">Python</span>
               <h4><a href="projects/GaokaoQuery.html">高考录取结果查询工具 <span aria-hidden="true">↗</span></a></h4>
-
-              <details class="project-briefing">
-                  <summary aria-label="项目介绍 · 高考录取结果查询工具 · Python · Playwright · pandas · openpyxl"><span class="home-project-stack">Python · Playwright · pandas · openpyxl</span><span class="briefing-mark" aria-hidden="true"></span></summary>
-                  <p>用 Python 和 Playwright 辅助查询录取结果，将院校、专业、批次及查询状态写回 Excel。历史项目已归档，查询入口未重新验证。</p>
-                </details>
+              <p class="home-project-stack"><span>Python</span><span>Playwright</span><span>pandas</span></p>
             </article>
 
             <article class="home-archive-item">
-              <span class="home-project-cat">网页</span>
               <h4><a href="projects/idv.html">第五人格，启动！ <span aria-hidden="true">↗</span></a></h4>
-
-              <details class="project-briefing">
-                  <summary aria-label="项目介绍 · 第五人格，启动！ · JavaScript · 实用工具 · localStorage"><span class="home-project-stack">JavaScript · 实用工具 · localStorage</span><span class="briefing-mark" aria-hidden="true"></span></summary>
-                  <p>《第五人格》排位目标计算器：输入当前积分、目标段位与赛季日期，计算剩余天数与每日所需积分，并提供手动加减分与历史记录。</p>
-                </details>
+              <p class="home-project-stack"><span>JavaScript</span><span>实用工具</span><span>localStorage</span></p>
             </article>
 
             <article class="home-archive-item">
-              <span class="home-project-cat">网页</span>
               <h4><a href="projects/xxh.html">xxh的感情契合度测试 <span aria-hidden="true">↗</span></a></h4>
-
-              <details class="project-briefing">
-                  <summary aria-label="项目介绍 · xxh的感情契合度测试 · JavaScript · 互动网页 · 本地计分"><span class="home-project-stack">JavaScript · 互动网页 · 本地计分</span><span class="briefing-mark" aria-hidden="true"></span></summary>
-                  <p>双人依次匿名答题，在浏览器本地比较价值观、生活方式和附加议题；结果提供总分、分项分数与题目明细，答案不会上传。</p>
-                </details>
+              <p class="home-project-stack"><span>JavaScript</span><span>互动网页</span><span>本地计分</span></p>
             </article>
           </div>
-        </div>
-
-        <div class="home-projects-footer-cta" data-reveal>
-          <button class="home-editorial-link home-projects-more-btn" id="projects-show-all" type="button" aria-expanded="true" aria-controls="main-projects-group archive-projects-group">
-            收起至精选代表 (6) <span aria-hidden="true">↑</span>
-          </button>
         </div>
         </div>
       </div>

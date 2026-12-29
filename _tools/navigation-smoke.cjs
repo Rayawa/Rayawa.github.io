@@ -149,6 +149,17 @@ async function returnToSource(browser) {
             const entry = site + locale + '#overview';
             await page.goto(entry);
             await ready();
+            for (const id of ['aboutTextBlock', 'projects', 'contact']) {
+                await page.locator(`.home-overview-actions a[href="#${id}"]`).tap();
+                await page.waitForURL(site + locale + '#' + id);
+                await page.waitForFunction(id => {
+                    const rect = document.getElementById(id).getBoundingClientRect();
+                    return rect.top >= -2 && rect.top < innerHeight / 3;
+                }, id);
+                await page.goBack();
+                await page.waitForURL(entry);
+                await ready();
+            }
             const links = ['.home-star-link'];
             if (!locale) links.push('.home-life-feature[href$="piano.html"]',
                 '.home-life-feature[href$="books.html"]', 'footer a[href$="thanks.html"]');
@@ -157,7 +168,7 @@ async function returnToSource(browser) {
                 await link.evaluate(a => a.scrollIntoView({block: 'center', behavior: 'instant'}));
                 const before = await link.boundingBox();
                 const url = await link.evaluate(a => a.href);
-                // At 20 px from the centre, the tap is just outside the visible star.
+                // Check that tapping the label beside the star works as well.
                 const dx = selector === '.home-star-link' ? 20 : 0;
                 await page.touchscreen.tap(before.x + before.width / 2 + dx, before.y + before.height / 2);
                 await page.waitForURL(url);

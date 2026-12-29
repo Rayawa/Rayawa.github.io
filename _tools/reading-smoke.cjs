@@ -105,15 +105,14 @@ async function journey(browser, engine, { width, height, lang, next, open, filte
         assert.equal(expected.length, filter === 'featured' ? 6 : 8);
         if (reduced) assert.equal(await page.locator('#main-projects-list').evaluate(el => el.getAnimations().length), 0);
         await checkList(expected);
+        await page.waitForFunction(() => !document.getElementById('main-projects-list').getAnimations().length);
 
         // Measure the actual row or cover before leaving. The sticky preview's
         // position is unrelated to the row that should return to the reader.
-        const summary = card.locator('summary');
-        if (open === 'keyboard') await summary.press('Space');
-        else await activate(summary);
-        await card.locator('details[open] p').waitFor();
+        if (open !== 'preview') assert.ok(await card.locator('.home-project-desc').isVisible());
         const marker = open === 'cover' ? card.locator('.home-project-media') : title;
         await marker.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+        await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
         if (open === 'preview') {
             await title.hover();
             await page.locator('.has-exhibit .project-exhibit-link[href$="SmartShed.html"]').waitFor();
@@ -125,10 +124,12 @@ async function journey(browser, engine, { width, height, lang, next, open, filte
         await page.goBack();
         await ready(home + '#projects');
         await checkList(expected);
-        assert.equal(await page.locator('#projects details[open]').count(), 1);
-        assert.ok(await card.locator('details[open] p').isVisible());
+        if (open !== 'preview') assert.ok(await card.locator('.home-project-desc').isVisible());
         const after = await top(marker);
         assert.ok(Math.abs(after - before) < 3, `project moved from ${before} to ${after} on Back`);
+        if (open === 'preview') {
+            assert.equal(await page.getAttribute('.project-exhibit-link', 'href'), await title.getAttribute('href'));
+        }
 
         // Forward into the article. Change languages midway through it, then
         // use the translated site's Projects link instead of retracing history.
@@ -152,13 +153,20 @@ async function journey(browser, engine, { width, height, lang, next, open, filte
         await checkList(expected);
 
         await visitSection(next, 'about');
+        await activate(page.locator('.home-chapter-anchor a[href="#about-summary"]'));
+        await at('about-summary');
+        assert.equal(await page.locator('#about-details-full .home-ledger-row:visible').count(), 4);
+        assert.equal(await page.locator('main details, main summary').count(), 0);
         await activate(page.locator('.home-chapter-anchor a[href="#aboutTextBlock"]'));
         await at('aboutTextBlock');
-        await activate(page.locator('.home-bio-index a[href="#bio-06"]'));
+        assert.equal(await page.locator('#aboutTextBlock nav').count(), 0);
+        // Old paragraph bookmarks and language transfers still use these IDs.
+        await page.goto(pathFor(next) + 'index.html#bio-06');
         await at('bio-06');
         if (touch) {
             await switchLanguage(lang, 'index.html#bio-06');
             await at('bio-06');
+            assert.ok(await page.locator('#about-details-full dl').isVisible());
             await checkList(expected);
         } else {
             const paragraph = page.locator('#bio-07');

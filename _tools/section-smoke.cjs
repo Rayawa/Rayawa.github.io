@@ -78,6 +78,81 @@ async function check(browser) {
 
         // Walk the whole document in both directions without scrollTo or
         // synthetic WheelEvents. Overshoots must stop at the *current* edge.
+        let firstHeld;
+        async function readLastRows(sign) {
+            const snapshot = () => page.evaluate(() => {
+                const list = document.getElementById('main-projects-list');
+                const preview = document.querySelector('.project-exhibit');
+                const cover = preview.querySelector('.home-project-media.is-previewed');
+                const active = list.querySelector('article.is-previewed');
+                const frame = preview.getBoundingClientRect();
+                const header = document.querySelector('.home-projects-header').getBoundingClientRect();
+                const last = list.getBoundingClientRect().bottom;
+                return {
+                    y: scrollY, last, top: frame.top,
+                    height: active.getBoundingClientRect().height,
+                    current: Number(active.querySelector('.home-work-num').textContent),
+                    visible: frame.top >= header.bottom && frame.bottom <= innerHeight &&
+                        cover.href === active.querySelector('h4 a').href && cover.querySelector('img').naturalWidth > 0
+                };
+            });
+            const stop = await page.evaluate(() => {
+                const list = document.getElementById('main-projects-list');
+                const pad = getComputedStyle(document.getElementById('projects-scroll-pane')).paddingTop;
+                return Math.round(scrollY + list.getBoundingClientRect().bottom - innerHeight + parseFloat(pad));
+            });
+            await at(stop, 'last rows stop');
+            // Keep scrolling within the same gesture, without pausing for
+            // the time it would take to perform a full chapter transition.
+            await page.evaluate(() => new Promise(resolve =>
+                requestAnimationFrame(() => requestAnimationFrame(resolve))));
+            const pinned = await snapshot();
+            if (sign > 0) {
+                firstHeld = pinned.current;
+                assert.ok(firstHeld > 1 && firstHeld < 14);
+            } else assert.equal(pinned.current, 14, 'return from other projects');
+            assert.ok(pinned.visible);
+            const last = sign > 0 ? 14 : firstHeld;
+            async function expectRow(index) {
+                await page.waitForTimeout(220);
+                const step = await snapshot();
+                assert.equal(step.y, pinned.y, 'preview step moved the document');
+                assert.equal(step.last, pinned.last, 'list moved');
+                assert.equal(step.top, pinned.top, 'preview moved');
+                assert.equal(step.current, index, 'preview should follow row travel');
+                assert.ok(step.visible, 'missing or covered image ' + step.current);
+            }
+            // Each taper travels two rows in roughly 200 ms. Counting only
+            // fresh wheel gestures drops nearly the entire decaying swipe.
+            const taper = [24, 22, 20, 18, 16, 14, 12, 10, 8, 6, 4, 2];
+            const rows = Math.round(taper.reduce((a, b) => a + b) / pinned.height);
+            assert.equal(rows, 2);
+            await burst(taper.map(n => sign * n));
+            await expectRow(pinned.current + sign * rows);
+            await burst([12, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1].map(n => -sign * n));
+            await expectRow(pinned.current + sign);
+            for (let i = pinned.current + sign; i !== last - sign; i += sign) {
+                await wheel(120 * sign);
+                await expectRow(i + sign);
+            }
+            // Cross into the last title with a partial gesture. Only travel
+            // beyond its centre should scroll the page in either direction.
+            const stride = await page.evaluate(([last, sign]) => {
+                const rows = document.querySelectorAll('#main-projects-list article');
+                const centre = row => {
+                    const box = row.getBoundingClientRect();
+                    return box.top + box.height / 2;
+                };
+                return Math.abs(centre(rows[last - 1]) - centre(rows[last - sign - 1]));
+            }, [last, sign]);
+            const partial = Math.round(stride * .65);
+            await wheel(partial * sign);
+            await expectRow(last);
+            await wheel(sign * 10);
+            await expectRow(last);
+            await wheel(sign * 40);
+            await at(pinned.y + sign * Math.round(partial + 50 - stride), 'release only excess distance');
+        }
         async function read(id, sign) {
             const { top, end } = edges[id];
             if (end <= top + 1) return;
@@ -90,6 +165,10 @@ async function check(browser) {
                 await at(start + sign * 67, id + ' fine reversal');
             }
             await wheel(sign * (end - top + 1400));
+            if (id === 'projects') {
+                await readLastRows(sign);
+                await wheel(sign * (end - top + 1400));
+            }
             await at(limit, id + ' clamp');
             await burst([9, 6, 4, 2].map(n => sign * n));
             await page.waitForTimeout(240);
@@ -129,22 +208,22 @@ async function check(browser) {
         await at(edges.projects.top, 'anchor');
         // Click its visible coordinates. An automated scrollIntoView while
         // Firefox is finishing the fragment scroll can move the page again.
-        const button = await page.locator('#project-descriptions').boundingBox();
+        const button = await page.locator('[data-project-layout=grid]').boundingBox();
         await page.mouse.click(button.x + button.width / 2, button.y + button.height / 2);
         const changed = await readEdges();
-        assert.ok(changed.projects.end > edges.projects.end + 200, 'expanded projects');
+        assert.ok(changed.projects.end > edges.projects.end + 200, 'grid with full briefs');
         await page.mouse.move(110, 430);
         await wheel(changed.projects.end - await y() - 90);
-        await at(changed.projects.end - 90, 'expanded list');
+        await at(changed.projects.end - 90, 'grid');
         await page.keyboard.press('PageDown');
         await at(changed.projects.end, 'last 90 pixels');
         await page.keyboard.press('PageDown');
-        await at(changed['bridge-gallery'].top, 'page past expanded list');
+        await at(changed['bridge-gallery'].top, 'page past grid');
         await page.keyboard.press('PageUp');
         await at(changed.projects.end, 'return to the new end');
         // The URL still says #projects after the wheel advances. The language
         // link and Back must follow the actual reading position, including
-        // the expanded rows, even after a late native fragment restoration.
+        // the grid layout, even after a late native fragment restoration.
         await wheel(120);
         await at(changed['bridge-gallery'].top, 'poster before translation');
         await page.click('.home-languages a[hreflang="en"]');

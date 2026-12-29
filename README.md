@@ -38,7 +38,7 @@ A personal portfolio website deployed on GitHub Pages, presenting technical proj
 - Aerial opening, typed wordmark and loading progress
 - Editorial project pages with photographs, captions and a sticky chapter index
 - Floating utility buttons: Back to top with a scroll progress ring, and page refresh
-- A filterable project index and expandable descriptions
+- A filterable project index with synchronized previews and a grid with full descriptions
 - Dark theme for comfortable viewing
 - Read each long section to its edge before moving to the next. Contact and footer scroll freely. Reduced motion and cross-document transitions are supported.
 

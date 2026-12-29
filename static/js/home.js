@@ -39,14 +39,14 @@
     }
     const saved = history.state?.portfolio || transferredView() || returningView();
     const view = { ...saved };
+    let projectBrowser;
     document.addEventListener('click', event => {
         const link = event.target.closest('a[href]');
         if (!link || link.origin !== location.origin || link.pathname === location.pathname ||
             link.target || event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-        view.open = Array.from(document.querySelectorAll('details'), (item, i) => item.open ? i : -1).filter(i => i >= 0);
         if (link.hreflang) {
-            const { tab, layout, album, slide, automatic, open } = view;
-            const state = { tab, layout, album, slide, automatic, open };
+            const { tab, layout, album, slide, automatic } = view;
+            const state = { tab, layout, album, slide, automatic };
             try {
                 sessionStorage.setItem(languageKey, JSON.stringify({ url: link.href, time: Date.now(), state }));
             } catch (_) { /* Optional. */ }
@@ -101,6 +101,7 @@
             const top = fits || entry.landmark ? entry.linkTop : innerHeight / 3;
             const delta = rect.top - top;
             if (Math.abs(delta) > 2) scrollBy({top: delta, behavior: 'instant'});
+            if (entry.project) projectBrowser?.restore(target);
         }
         if (event.type === 'pagereveal') return align();
         const input = untilInput();
@@ -168,7 +169,7 @@
         function update() {
             frame = 0;
             if (pending >= 0) return;
-            // All three indexes start after the cover. Reading offscreen
+            // Both indexes start after the cover. Reading offscreen
             // headings here would lay out the archive in the fallback font.
             if (scrollY <= 0) return select(-1);
             const line = Math.max(byId('navbar').offsetHeight + 18, innerHeight * (chapter ? .42 : .32));
@@ -210,7 +211,7 @@
 
     // A chapter occupies [top, bottom - viewport] in the document. Only the
     // one-screen gap between that interval and the next chapter is a page turn.
-    // Read the actual edges after filters, disclosures, resize and history jumps.
+    // Read the actual edges after filters, layout changes, resize and history jumps.
     function initSectionScroll() {
         const sections = [...document.querySelectorAll('main > section')];
         const stops = sections.slice(1, sections.indexOf(byId('contact')) + 1);
@@ -221,7 +222,7 @@
         let ranges, turn, gesture, touch, timer;
 
         function nativeInput(e) {
-            return motion.matches || document.hidden || window.visualViewport?.scale > 1 ||
+            return document.hidden || window.visualViewport?.scale > 1 ||
                 viewer?.open || menu?.classList.contains('is-open') || e.defaultPrevented ||
                 e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.('input, textarea, select, [contenteditable], dialog');
         }
@@ -289,16 +290,27 @@
         addEventListener('wheel', e => {
             touch = null;
             if (!e.cancelable || nativeInput(e) || e.shiftKey || Math.abs(e.deltaX) >= Math.abs(e.deltaY)) return;
-            const dy = e.deltaY * (e.deltaMode === 1 ? 24 : e.deltaMode === 2 ? innerHeight : 1);
+            let dy = e.deltaY * (e.deltaMode === 1 ? 24 : e.deltaMode === 2 ? innerHeight : 1);
             const sign = Math.sign(dy);
             const y = scrollY;
-            const path = turn ? { from: turn.to, to: turn.from } : route(y, sign);
+            let project = !turn && projectBrowser?.route(y, sign, dy);
+            if (project?.remaining !== undefined) {
+                dy = project.remaining;
+                if (!dy || motion.matches) {
+                    e.preventDefault();
+                    if (dy) scrollBy({top: dy, behavior: 'instant'});
+                    return;
+                }
+                project = null;
+            }
+            const settling = gesture?.sign === sign && gesture.restUntil > performance.now();
+            if (motion.matches && !project && !settling) return;
+            const path = turn ? { from: turn.to, to: turn.from } : project || route(y, sign);
             // Contact and footer are native. Only catch a return across their top.
             if (path.free && (sign > 0 || y + dy >= path.limit)) return;
             e.preventDefault();
             const amount = Math.abs(dy);
             const advancing = turn && sign === Math.sign(turn.to - turn.from);
-            const settling = gesture?.sign === sign && gesture.restUntil > performance.now();
             // A busy renderer can batch trailing samples for a whole transition.
             // Keep the direction and decay history while that turn is in flight.
             const tail = gesture?.spent && gesture.decaying && (amount < gesture.last || amount < threshold);
@@ -329,11 +341,20 @@
                 gesture.spent = path.to !== undefined;
                 if (gesture.spent) return move(path.from, path.to);
             }
-            const proposed = y + dy + gesture.remainder;
+            // At the last project rows the same gesture keeps moving the
+            // selection. Only chapter boundaries consume the rest of a flick.
+            const travel = dy + gesture.remainder;
+            if (path.step) {
+                const carry = gesture.previewCarry;
+                gesture.remainder = gesture.previewCarry = 0;
+                return path.step(travel, carry);
+            }
+            const proposed = y + travel;
             const clamped = sign > 0 ? Math.min(path.limit, proposed) : Math.max(path.limit, proposed);
             const target = Math.round(clamped);
             gesture.remainder = clamped - target;
-            gesture.spent = target === path.limit;
+            gesture.previewCarry = project ? proposed - clamped : 0;
+            gesture.spent = !project && target === path.limit;
             scrollTo({ top: target, behavior: 'instant' });
         }, { passive: false });
 
@@ -341,15 +362,29 @@
             gesture = touch = null;
             const space = e.key === ' ';
             if (nativeInput(e) || (e.shiftKey && !space)) return cancel();
-            if (space && e.target.closest?.('button, a, summary, [role="button"]')) return cancel();
-            if (!space && e.key !== 'PageDown' && e.key !== 'PageUp') return cancel();
-            const sign = e.shiftKey || e.key === 'PageUp' ? -1 : 1;
+            if (space && e.target.closest?.('button, a, [role="button"]')) return cancel();
+            const arrow = e.key === 'ArrowDown' || e.key === 'ArrowUp';
+            if (!space && !arrow && e.key !== 'PageDown' && e.key !== 'PageUp') return cancel();
+            const sign = e.shiftKey || e.key === 'PageUp' || e.key === 'ArrowUp' ? -1 : 1;
+            const project = !turn && projectBrowser?.route(scrollY, sign);
+            if (project?.step) {
+                e.preventDefault();
+                return project.step();
+            }
+            if (arrow || motion.matches) {
+                if (project) {
+                    e.preventDefault();
+                    const distance = Math.min(arrow ? 40 : innerHeight * .78, Math.abs(project.limit - scrollY));
+                    scrollBy({top: sign * distance, behavior: 'instant'});
+                }
+                return cancel();
+            }
             if (turn) {
                 e.preventDefault();
                 if (sign !== Math.sign(turn.to - turn.from)) move(turn.to, turn.from);
                 return;
             }
-            const path = route(scrollY, sign);
+            const path = project || route(scrollY, sign);
             if (path.free) return;
             e.preventDefault();
             if (path.to !== undefined) return move(path.from, path.to);
@@ -358,8 +393,7 @@
             const projects = byId('projects');
             const bounds = projects.getBoundingClientRect();
             if (bounds.top <= 1 && bounds.bottom >= innerHeight - 1) {
-                const settings = projects.querySelector('.home-project-settings');
-                const inset = byId('navbar').offsetHeight + parseFloat(getComputedStyle(settings).scrollMarginTop);
+                const inset = byId('navbar').offsetHeight + parseFloat(getComputedStyle(byId('projects-scroll-pane')).scrollMarginTop);
                 step = Math.min(step, Math.max(1, innerHeight - inset));
             }
             move(scrollY, scrollY + sign * Math.min(step, Math.abs(path.limit - scrollY)));
@@ -370,7 +404,7 @@
         const passive = { passive: true };
         addEventListener('touchstart', e => {
             cancel();
-            if (nativeInput(e) || e.touches.length !== 1 || e.target.closest?.('.gallery-track')) return;
+            if (motion.matches || nativeInput(e) || e.touches.length !== 1 || e.target.closest?.('.gallery-track')) return;
             touch = { y: e.touches[0].clientY, start: scrollY };
         }, passive);
         addEventListener('touchmove', e => {
@@ -678,18 +712,14 @@
         schedule();
     }
 
-    if (saved?.open) {
-        document.querySelectorAll('details').forEach((item, i) => { item.open = saved.open.includes(i); });
-    }
     for (const init of [
         prepareFirstView,
         initSectionScroll,
         initScrollCues,
-        () => initProjectBrowser({ byId, language, motion, view }),
+        () => { projectBrowser = initProjectBrowser({ byId, language, motion, view }); },
         initGallery,
         () => initSectionLinks('.home-nav-links a', true),
         () => initSectionLinks('.home-chapter-anchor .home-subnav a'),
-        () => initSectionLinks('.home-bio-index a'),
         alignInitialSection
     ]) {
         try { init(); } catch (err) { console.error(err); }

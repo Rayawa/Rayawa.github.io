@@ -20,16 +20,21 @@ async function inspect() {
     check(document.documentElement.scrollWidth <= innerWidth + 1, 'document overflows');
     const essay = document.getElementById('aboutTextBlock');
     const padding = parseFloat(getComputedStyle(essay).paddingLeft);
-    for (const element of essay.querySelectorAll('.home-bio-prose, .home-bio-index')) {
+    for (const element of essay.querySelectorAll('.home-bio-prose')) {
         check(Math.abs(box(element).left - box(essay).left - padding) < 1 &&
             Math.abs(box(essay).right - box(element).right - padding) < 1, 'narrow ' + element.className);
+    }
+    for (const p of essay.querySelectorAll('.home-bio-prose p')) {
+        const style = getComputedStyle(p);
+        const indent = p.matches(':lang(zh):not(.home-bio-sign)') ? 2 * parseFloat(style.fontSize) : 0;
+        check(Math.abs(parseFloat(style.textIndent) - indent) < .1, 'incorrect paragraph indent ' + p.id);
     }
     // Check the rendered colors, including inherited masthead and footer
     // rules, so one shared accent cannot silently replace the sky blue.
     if (innerWidth === 1920 && innerHeight === 1080) {
         const palette = [
             ['#home .home-motto-line, .home-overview-title span, .home-bridge-sub', 'rgb(182, 221, 250)'],
-            ['#navbar .home-languages a[aria-current], .profile-read, .footer-heading', 'rgb(181, 214, 220)'],
+            ['#navbar .home-languages a[aria-current], .home-overview-actions a, .footer-heading', 'rgb(181, 214, 220)'],
             ['#about .home-chapter-subtitle', 'rgb(200, 207, 212)'],
             ['.footer-description', 'rgb(160, 169, 177)']
         ];
@@ -90,7 +95,17 @@ async function inspect() {
     if (innerWidth >= 1024 && innerHeight >= 600) {
         check(Math.abs(profile.height - innerHeight) <= 2, 'profile height ' + profile.height);
     }
-    const components = '.profile-step, .home-metric, .profile-intro, .tagline-pair, .home-portrait';
+    const metrics = [...document.querySelectorAll('.home-metric')].map(box);
+    check(metrics.every(r => Math.abs(r.top - metrics[0].top) < 1), 'metrics not in one row');
+    check(metrics[0].top >= box(document.querySelector('.home-overview-actions')).bottom, 'metrics cover links');
+    check(metrics[0].bottom < box(document.querySelector('.profile-steps')).top, 'metrics below interests');
+    if (innerWidth > 740) check(metrics[2].right <= box(document.querySelector('.home-portrait')).left, 'metrics outside left column');
+    if (innerWidth > 560) {
+        const cards = [...document.querySelectorAll('[data-focus-item]')].map(box);
+        check(cards[0].top === cards[1].top && cards[2].top === cards[3].top &&
+            cards[0].left === cards[2].left && cards[0].bottom < cards[2].top, 'focus grid');
+    }
+    const components = '.profile-step, .home-metric, .home-overview-actions, .home-star-link, .home-portrait';
     for (const el of document.getElementById('overview').querySelectorAll(components)) {
         check(box(el).bottom <= profile.bottom + 1 && el.scrollWidth <= el.clientWidth + 2, 'profile clipping ' + el.className);
     }

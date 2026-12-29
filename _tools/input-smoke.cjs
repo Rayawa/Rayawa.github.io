@@ -67,20 +67,40 @@ async function keyboard(browser) {
     await page.waitForSelector('.project-toolbar');
     await page.waitForTimeout(400);
     const projectPage = await press('PageDown', 1);
-    const controls = await page.locator('.project-toolbar').evaluate(el => el.getBoundingClientRect().bottom);
+    const controls = await page.locator('.home-projects-header').evaluate(el => el.getBoundingClientRect().bottom);
     assert.ok(projectPage <= 720 - controls + 1, 'no rows skipped under the sticky project title');
     await press('PageUp', -1);
-    const summary = page.locator('[data-project-card] summary').first();
-    await summary.focus();
-    await page.keyboard.press('Space');
-    assert.ok(await summary.evaluate(el => el.parentElement.open), 'Space toggles the selected disclosure');
-    await page.keyboard.press('Space');
-    await page.locator('#project-descriptions').click();
-    assert.equal(await page.locator('#projects details[open]').count(), 25);
-    await page.locator('#project-descriptions').click();
-    assert.equal(await page.locator('#projects details[open]').count(), 0);
+    assert.equal(await page.locator('#projects details, #projects summary').count(), 0);
+    if (await page.locator('.has-exhibit').count()) {
+        // Page down to the bottom of the right column, then use keys to
+        // visit the rest without hiding the left column under the header.
+        const row = page.locator('[data-project-card]').last();
+        const edge = await page.evaluate(() => {
+            const bottom = document.getElementById('main-projects-list').getBoundingClientRect().bottom;
+            const edge = innerHeight - parseFloat(getComputedStyle(document.getElementById('projects-scroll-pane')).paddingTop);
+            scrollBy({top: bottom - edge - 90, behavior: 'instant'});
+            return edge;
+        });
+        await press('PageDown', 1);
+        const pinned = await y();
+        const current = () => page.locator('.has-exhibit .is-previewed .home-work-num').evaluate(el => Number(el.textContent));
+        const start = await current();
+        const box = await row.boundingBox();
+        assert.ok(start < 14 && Math.abs(box.y + box.height - edge) < 2);
+        for (let i = start + 1; i <= 14; i++) {
+            await page.keyboard.press(i % 2 ? 'PageDown' : 'ArrowDown');
+            assert.equal(await current(), i);
+            assert.equal(await y(), pinned);
+        }
+        await page.keyboard.press('PageUp');
+        assert.equal(await current(), 13);
+        await page.keyboard.press('Space');
+        assert.equal(await current(), 14);
+        await press('PageDown', 1);
+    }
     await page.locator('[data-project-layout=grid]').click();
     assert.equal(await page.locator('[data-project-card] .home-project-media').count(), 14);
+    assert.equal(await page.locator('[data-project-card] .home-project-desc:visible').count(), 14);
     await page.locator('[data-project-layout=index]').click();
     await page.locator('[data-project-card] h4 a').nth(1).focus();
     await page.waitForTimeout(250);

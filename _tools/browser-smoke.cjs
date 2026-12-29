@@ -60,7 +60,8 @@ async function check(browser, reduced) {
         }
         assert.equal(await canvas.count(), 1);
         if (reduced) await page.emulateMedia({ reducedMotion: 'reduce' });
-        assert.ok(await page.isVisible('.profile-intro'));
+        assert.equal(await page.locator('.home-overview-actions a:visible').count(), 3);
+        assert.equal(await page.locator('.home-metric:visible').count(), 3);
         await page.mouse.move(480, 450);
         await page.mouse.wheel(0, 140);
         if (reduced) {

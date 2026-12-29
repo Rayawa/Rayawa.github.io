@@ -18,7 +18,7 @@ async function inspect() {
     const cards = all('[data-project-card]');
     const other = all('.home-archive-item');
     const labels = all('[data-project-tab]');
-    const descriptions = one('#project-descriptions');
+    if (one('details, summary, #project-descriptions')) throw Error('Unexpected project disclosure');
     let count = 0;
     await document.fonts.ready;
     await settled();
@@ -42,37 +42,38 @@ async function inspect() {
             check(tab.ariaPressed === 'true' && select.value === key, 'filter synchronization');
             check([...cards, ...other].every(card => Boolean(visible(card)) === shown.includes(card)), 'matching rows');
             check(wanted.every((card, i) => Number(card.querySelector('.home-work-num').textContent) === i + 1), 'numbering');
-            for (const open of [true, false]) {
-                if ((descriptions.ariaPressed === 'true') !== open) descriptions.click();
-                check((descriptions.ariaPressed === 'true') === open, 'disclosure button');
-                check(document.documentElement.scrollWidth <= innerWidth + 1, 'page overflow');
-                for (const card of shown) {
-                    const details = card.querySelector('details');
-                    const height = details.getBoundingClientRect().height - parseFloat(getComputedStyle(details).paddingTop);
-                    const summaryHeight = details.querySelector('summary').getBoundingClientRect().height;
-                    check(details.open === open && (height > summaryHeight + 1) === open, 'disclosure state');
-                    for (const el of card.querySelectorAll('h4, h4 a, summary, .home-project-stack, p')) {
-                        if (el.tagName === 'P' && !open) continue;
-                        check(visible(el) && el.scrollWidth <= el.clientWidth + 2, 'clipped ' + el.innerText.slice(0, 55));
+            check(document.documentElement.scrollWidth <= innerWidth + 1, 'page overflow');
+            for (const card of shown) {
+                const paired = card.closest('.has-exhibit');
+                for (const el of card.querySelectorAll('h4, h4 a, p')) {
+                    if (paired && el.closest('.project-briefing')) {
+                        check(!visible(el), 'duplicated brief beside preview');
+                        continue;
                     }
+                    check(visible(el) && el.scrollWidth <= el.clientWidth + 2, 'clipped ' + el.innerText.slice(0, 55));
                 }
-                count++;
+                if (other.includes(card)) {
+                    check(card.querySelectorAll('.home-project-stack span').length >= 2, 'archive tags');
+                    check(Boolean(card.querySelector('a[href]')) !== card.matches('.is-static'), 'archive destination');
+                }
             }
+            count++;
         }
         labels[0].click();
         await settled();
         const title = one('#projects-title');
-        const toolbar = one('.project-toolbar');
+        const header = one('.home-projects-header');
         const positions = [];
         for (const card of [cards[5], cards[9]]) {
             card.scrollIntoView({block: 'start', behavior: 'instant'});
             await settled();
             const heading = title.getBoundingClientRect();
             const nav = document.getElementById('navbar').getBoundingClientRect();
-            const tools = toolbar.getBoundingClientRect();
-            const pinned = getComputedStyle(toolbar).position === 'sticky';
-            if (heading.top < nav.bottom - 1 || heading.bottom > (pinned ? tools.top : innerHeight / 2) + 1 ||
-                card.getBoundingClientRect().top < (pinned ? tools.bottom : heading.bottom) - 1) {
+            const pinned = header.getBoundingClientRect();
+            const tools = one('.project-toolbar').getBoundingClientRect();
+            if (pinned.top < nav.bottom - 1 || pinned.bottom > innerHeight / 2 + 1 ||
+                heading.bottom > pinned.bottom || tools.bottom > pinned.bottom ||
+                card.getBoundingClientRect().top < pinned.bottom - 1) {
                 throw Error(section.dataset.layout + ' title, filters or focused project covered');
             }
             positions.push(heading.top);
@@ -88,7 +89,7 @@ async function previewRows() {
     if (!preview) throw Error('Missing paired layout');
     row[5].scrollIntoView({block: 'center', behavior: 'instant'});
     await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-    const edge = document.querySelector('.project-toolbar').getBoundingClientRect().bottom;
+    const edge = document.querySelector('.home-projects-header').getBoundingClientRect().bottom;
     for (const card of row) {
         card.dispatchEvent(new PointerEvent('pointermove', { bubbles: true }));
         const box = preview.getBoundingClientRect();
@@ -96,6 +97,8 @@ async function previewRows() {
         if (document.querySelectorAll('[data-project-card][aria-current="true"]').length !== 1 ||
             !card.matches('.is-previewed[aria-current="true"]') ||
             preview.querySelector('.project-exhibit-link').href !== name.href ||
+            preview.querySelector('.project-exhibit-desc').textContent !== card.querySelector('.home-project-desc').textContent.trim() ||
+            preview.querySelector('.project-exhibit-stack').textContent !== card.querySelector('.home-project-stack').textContent.trim() ||
             preview.querySelector('.project-current-name').textContent !== name.firstChild.textContent.trim() ||
             preview.querySelector('.home-project-media.is-previewed').href !== name.href) {
             throw Error('Preview does not match ' + name.textContent);

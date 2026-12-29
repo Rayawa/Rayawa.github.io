@@ -146,16 +146,24 @@
             <div class="home-overview-intro">
               <p class="home-kicker" data-reveal>Présentation</p>
               <h2 class="home-overview-title" id="overview-title" data-reveal>Salut, c'est <span>Ray !</span></h2>
-              <p class="home-overview-tagline" data-reveal>
-                <span class="tagline-pair">Étudiant en informatique <span>Passionné d'IA de pointe</span></span>
-                <span class="tagline-pair">Geek transdisciplinaire <span>Amateur de photo</span></span>
-              </p>
-
-              <p class="profile-intro">Bienvenue sur ma page personnelle, je suis Ray~ Né en 2007, j'étudie actuellement les sciences et technologies informatiques à la North China University of Technology. Au-delà de l'informatique, je porte un vif intérêt à l'intelligence artificielle de pointe, en particulier aux grands modèles de langage.</p>
-              <a href="#aboutTextBlock" class="profile-read">Lire le profil complet · <time datetime="2026-12-20">20.12.2026</time> <span aria-hidden="true">↘</span></a>
-              <div class="home-overview-actions">
-                <a class="home-editorial-pill" href="#projects">Voir les projets <span aria-hidden="true">↓</span></a>
-                <a class="home-editorial-link" href="#contact">Me contacter <span aria-hidden="true">→</span></a>
+              <nav class="home-overview-actions" aria-label="Accès rapide">
+                <a href="#aboutTextBlock">Profil <span aria-hidden="true">↘</span></a>
+                <a href="#projects">Projets <span aria-hidden="true">↘</span></a>
+                <a href="#contact">Contact <span aria-hidden="true">↘</span></a>
+              </nav>
+              <div class="home-metrics-strip" aria-label="Aperçu">
+                <div class="home-metric" data-reveal>
+                  <span class="home-metric-num">25</span>
+                  <span class="home-metric-label">Projets</span>
+                </div>
+                <div class="home-metric" data-reveal>
+                  <span class="home-metric-num">4</span>
+                  <span class="home-metric-label">Plateformes</span>
+                </div>
+                <div class="home-metric" data-reveal>
+                  <span class="home-metric-num">11</span>
+                  <span class="home-metric-label">Photos</span>
+                </div>
               </div>
             </div>
 
@@ -165,15 +173,15 @@
                 <div class="home-portrait-frame">
                   <img src="../ray.jpg" alt="Ray Chen" width="480" height="480" loading="lazy" decoding="async" srcset="/static/resources/responsive/avatar-320.webp 320w" sizes="auto, 128px">
                 </div>
-                <div class="home-star-badge" id="heroStar">
-                  <a href="thanks.html" class="home-star-link" aria-label="Remerciements" title="Remerciements">
-                    <svg viewBox="0 0 24 24" aria-hidden="true" width="20" height="20" fill="currentColor"><path d="m12 1.5 3 7 7.5.8-5.7 5 1.6 7.2-6.4-3.9-6.4 3.9 1.6-7.2-5.7-5L9 8.5Z"></path></svg>
-                  </a>
-                  <span class="home-star-tooltip">Remerciements</span>
-                </div>
               </div>
               <figcaption class="home-portrait-meta">
-                <p class="home-portrait-aliases">Ray汐 · 清霁Ray · Rayawa</p>
+                <div class="home-portrait-byline">
+                  <p class="home-portrait-aliases">Ray汐 · 清霁Ray · Rayawa</p>
+                  <a href="thanks.html" class="home-star-link" id="heroStar">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" width="18" height="18" fill="currentColor"><path d="m12 1.5 3 7 7.5.8-5.7 5 1.6 7.2-6.4-3.9-6.4 3.9 1.6-7.2-5.7-5L9 8.5Z"></path></svg>
+                    Merci
+                  </a>
+                </div>
                 <p class="home-portrait-quote" lang="en">Everything is possible by code.</p>
               </figcaption>
             </figure>
@@ -186,7 +194,7 @@
                 <h3 class="profile-step-title">Noyau</h3>
                 <span class="profile-en" lang="en">CORE</span>
               </header>
-              <p class="profile-step-body">Optimisation d'inférence IA embarquée et développement d'opérateurs Ascend, développement d'applications natives HarmonyOS, IoT OpenHarmony et IA incarnée.</p>
+              <p class="profile-step-body">Inférence et opérateurs Ascend, applis natives HarmonyOS, IoT OpenHarmony et IA incarnée.</p>
             </article>
             <article class="profile-step" id="profile-1" data-profile-step="1">
               <header class="profile-step-head">
@@ -194,7 +202,7 @@
                 <h3 class="profile-step-title">Pistes</h3>
                 <span class="profile-en" lang="en">SIDE</span>
               </header>
-              <p class="profile-step-body">Développement Web + workflows IA ; approfondissement de Rust et C++, et veille sur les avancées de l'IA de pointe.</p>
+              <p class="profile-step-body">Web et automatisation par IA. J’étudie Rust et C++ et je suis la recherche en IA.</p>
             </article>
             <article class="profile-step" id="profile-2" data-profile-step="2">
               <header class="profile-step-head">
@@ -202,7 +210,7 @@
                 <h3 class="profile-step-title">Photo</h3>
                 <span class="profile-en" lang="en">PHOTO</span>
               </header>
-              <p class="profile-step-body">Principalement photo de paysage et prises de vue par drone, en perfectionnement sur la retouche et le portrait...... <a class="home-identity-jump" href="#gallery">Galerie <span aria-hidden="true">↗</span></a></p>
+              <p class="profile-step-body">Paysages et vues par drone. Je travaille le portrait et la retouche. <a class="home-identity-jump" href="#gallery">Galerie <span aria-hidden="true">↗</span></a></p>
             </article>
             <article class="profile-step" id="profile-3" data-profile-step="3">
               <header class="profile-step-head">
@@ -210,23 +218,8 @@
                 <h3 class="profile-step-title">Vie</h3>
                 <span class="profile-en" lang="en">LIFE</span>
               </header>
-              <p class="profile-step-body">J'apprends le français ; j'adore écouter de la musique ; course et vélo ; je navigue entre Teyvat, Hethereau et Talos-II ; jeux de rythme en ligne, grind quotidien de deck Golem ().</p>
+              <p class="profile-step-body">Français, musique, course et vélo. Je passe de Teyvat à Hethereau et Talos-II, entre jeux de rythme et deck Golem.</p>
             </article>
-          </div>
-
-          <div class="home-metrics-strip" aria-label="Aperçu">
-            <div class="home-metric" data-reveal>
-              <span class="home-metric-num">25<span class="home-metric-plus">+</span></span>
-              <span class="home-metric-label">Projets et créations (14 principaux · 11 autres)</span>
-            </div>
-            <div class="home-metric" data-reveal>
-              <span class="home-metric-num">4</span>
-              <span class="home-metric-label">Écosystèmes (HarmonyOS · Apple · Android · Ascend)</span>
-            </div>
-            <div class="home-metric" data-reveal>
-              <span class="home-metric-num">11</span>
-              <span class="home-metric-label">Photographies et vues aériennes</span>
-            </div>
           </div>
         </div>
         <a class="home-scroll-cue" href="#pillars" aria-label="Chapitres">
@@ -293,7 +286,7 @@
           <p class="home-chapter-meta">Université de technologie de Chine du Nord · Informatique</p>
           <nav class="home-subnav" aria-label="À propos">
             <a href="#about-focus">Priorités actuelles</a>
-            <a href="#about-summary">Stack technique et domaines</a>
+            <a href="#about-summary">Parcours</a>
             <a href="#aboutTextBlock">Profil</a>
           </nav>
         </header>
@@ -306,81 +299,79 @@
             </div>
             <div class="home-focus-list" id="statusCardBlock">
               <article class="home-focus-item" data-focus-item>
-                <span class="home-focus-index" aria-hidden="true">01</span>
-                <div class="home-focus-content">
-                  <h4><a href="projects/AstraPlusCar.html">Ascend AI &amp; Systèmes intelligents <span aria-hidden="true">↗</span></a></h4>
-                  <p>Ascend · CANN · Ascend C et inférence embarquée<br>Portage OpenHarmony et robotique</p>
-                </div>
+                <h4><a href="projects/AstraPlusCar.html">IA sur Ascend et robotique <span aria-hidden="true">↗</span></a></h4>
+                <p>Je développe des opérateurs Ascend C, optimise l’inférence embarquée et cartographie des espaces avec AstraPlus.</p>
               </article>
               <article class="home-focus-item" data-focus-item>
-                <span class="home-focus-index" aria-hidden="true">02</span>
-                <div class="home-focus-content">
-                  <h4><a href="projects/TextVideoGen.html">LLM &amp; Ingénierie IA <span aria-hidden="true">↗</span></a></h4>
-                  <p>Architectures LLM et systèmes d'inférence<br>Agents IA, Harness Engineering et workflows R&amp;D</p>
-                </div>
+                <h4><a href="projects/TextVideoGen.html">LLM et ingénierie IA <span aria-hidden="true">↗</span></a></h4>
+                <p>J’étudie l’inférence et j’expérimente avec des agents IA pour la production vidéo.</p>
               </article>
               <article class="home-focus-item" data-focus-item>
-                <span class="home-focus-index" aria-hidden="true">03</span>
-                <div class="home-focus-content">
-                  <h4><a href="projects/Dashboard.html">Applications natives <span aria-hidden="true">↗</span></a></h4>
-                  <p>Maintenance long terme de Harmony Dashboard<br>Applications HarmonyOS, Apple et multi-écosystèmes</p>
-                </div>
+                <h4><a href="projects/Dashboard.html">Applications natives <span aria-hidden="true">↗</span></a></h4>
+                <p>Je maintiens Harmony Dashboard et découvre le développement sur les plateformes Apple.</p>
               </article>
               <article class="home-focus-item" data-focus-item>
-                <span class="home-focus-index" aria-hidden="true">04</span>
-                <div class="home-focus-content">
-                  <h4><a href="projects/Biology.html">Systèmes &amp; Interdisciplinarité <span aria-hidden="true">↗</span></a></h4>
-                  <p>Algorithmes, C++, Rust et dev système<br>AI for Science, bio-informatique et médecine</p>
-                </div>
+                <h4><a href="projects/Biology.html">Systèmes et biologie <span aria-hidden="true">↗</span></a></h4>
+                <p>J’approfondis le C++ et Rust et j’explore les usages de l’IA en biologie et en médecine.</p>
               </article>
             </div>
           </div>
+
           <div class="home-about-block" id="about-summary">
             <div class="home-subblock-head" data-reveal>
-              <span class="home-subblock-label" lang="en">HIGHLIGHTS</span>
-              <h3>Stack technique et domaines</h3>
+              <span class="home-subblock-label" lang="en">MILESTONES</span>
+              <h3>Parcours</h3>
             </div>
-            <p class="home-spotlight-tags">Ascend · HarmonyOS · OpenHarmony IoT · IA incarnée</p>
-            <dl class="home-ledger" id="stackCardBlock">
-              <div class="home-ledger-row">
-                <dt>Langages</dt>
-                <dd>ArkTS · C/C++ · Ascend C · Python · Rust · Swift · Kotlin · Java · C# · Web</dd>
-              </div>
-              <div class="home-ledger-row">
-                <dt><a href="#projects">IA &amp; Full-Stack <span aria-hidden="true">↗</span></a></dt>
-                <dd>CANN · MindSpore Lite · YOLO · OpenHarmony · ArkUI · SwiftUI · Agents IA</dd>
-              </div>
-              <div class="home-ledger-row">
-                <dt>Campus &amp; Open Source</dt>
-                <dd>School of Digital Industry · Huawei ICT Academy · Harmony Dashboard · AstraPlusCar · Sweet Potato Mod</dd>
-              </div>
-              <div class="home-ledger-row">
-                <dt><a href="projects/Biology.html">Biologie &amp; Bio-IA <span aria-hidden="true">↗</span></a></dt>
-                <dd>PCR sur levure · Essais de biologie · Labo web Agrobacterium · AI for Science</dd>
-              </div>
-            </dl>
-            <div class="home-details-grid" id="about-details-full">
-              <div class="home-details-group" id="roadmapCardBlock">
-                <h4 class="home-details-heading">Sélection de réalisations</h4>
-                <dl class="home-ledger">
-                  <div class="home-ledger-row">
-                    <dt>Programmation</dt>
-                    <dd>Olympiades d'Informatique · Sweet Potato Mod · Harmony Dashboard · Concours OpenAtom</dd>
-                  </div>
-                  <div class="home-ledger-row">
-                    <dt><a href="projects/Biology.html">Biologie <span aria-hidden="true">↗</span></a></dt>
-                    <dd>Expérience PCR sur levure · 3 textes de recherche · Web interactif Agrobacterium</dd>
-                  </div>
-                  <div class="home-ledger-row">
-                    <dt>Ascend AI &amp; HarmonyOS</dt>
-                    <dd>Huawei HCIA-AI · Portage Ascend 310B / Hi3861 · Huawei ICT Competition · Cours Ascend</dd>
-                  </div>
-                  <div class="home-ledger-row">
-                    <dt>Autres</dt>
-                    <dd>Éloquence anglaise &amp; débat BP · Trompette niv. 6 · Peak Tier VII Mad Eyes badge A · Photographie</dd>
-                  </div>
-                </dl>
-              </div>
+            <ol class="home-timeline" id="roadmapCardBlock">
+              <li>
+                <span class="home-timeline-date">École et collège</span>
+                <div>
+                  <h4><a href="projects/SPM.html">D’Arduino à Minecraft <span aria-hidden="true">↗</span></a></h4>
+                  <p>J’ai programmé sur Arduino en C, appris le C++, participé aux Olympiades d’informatique et contribué au mod Sweet Potato.</p>
+                </div>
+              </li>
+              <li>
+                <span class="home-timeline-date">Lycée</span>
+                <div>
+                  <h4><a href="projects/Biology.html">Au laboratoire de biologie <span aria-hidden="true">↗</span></a></h4>
+                  <p>Avec l’aide de mes professeurs, j’ai réalisé une expérience de PCR sur levure et rédigé trois travaux de recherche en biologie.</p>
+                </div>
+              </li>
+              <li>
+                <span class="home-timeline-date"><time datetime="2025-09">Sept. 2025</time></span>
+                <div>
+                  <h4><a href="projects/Dashboard.html">Mes débuts sur Harmony Dashboard <span aria-hidden="true">↗</span></a></h4>
+                  <p>Après le développement de nouvelles fonctions, j’ai pris part à la maintenance. Notre projet a reçu un prix au concours OpenAtom.</p>
+                </div>
+              </li>
+              <li>
+                <span class="home-timeline-date">Aujourd’hui</span>
+                <div>
+                  <h4><a href="projects/QiZhi01.html">Inférence embarquée sur Ascend <span aria-hidden="true">↗</span></a></h4>
+                  <p>À l’École de l’industrie numérique, je développe des opérateurs Ascend C, optimise l’inférence et participe à la conception de travaux pratiques.</p>
+                </div>
+              </li>
+            </ol>
+            <div class="home-experience" id="about-details-full">
+              <h4 id="stackCardBlock">Outils et autres expériences</h4>
+              <dl class="home-ledger">
+                <div class="home-ledger-row">
+                  <dt>Langages</dt>
+                  <dd>ArkTS · C/C++ · Ascend C · Python · Rust · Swift · Kotlin · Java · C#</dd>
+                </div>
+                <div class="home-ledger-row">
+                  <dt><a href="#projects">IA et applications <span aria-hidden="true">↗</span></a></dt>
+                  <dd>CANN · MindSpore Lite · YOLO · Agents IA · OpenHarmony · ArkUI · SwiftUI · Web</dd>
+                </div>
+                <div class="home-ledger-row">
+                  <dt>Pratique et concours</dt>
+                  <dd>Ascend 310B · Portage sur Hi3861 · Huawei ICT Academy · Certification HCIA-AI · Concours Huawei ICT</dd>
+                </div>
+                <div class="home-ledger-row">
+                  <dt>Au-delà du code</dt>
+                  <dd>Éloquence en anglais · Débat BP · Français · Trompette niveau 6 · Photographie aérienne · Mad Eyes, rang VII et badge A</dd>
+                </div>
+              </dl>
             </div>
           </div>
         </div>
@@ -390,12 +381,6 @@
           <div class="home-subblock-head" id="about-bio-toggle">
             <span class="home-subblock-label" lang="en">PROFILE &amp; ARCHIVE</span>
             <h3>Profil</h3>
-            <nav class="home-subnav home-bio-index" aria-label="Profil">
-              <a href="#bio-01">Mes débuts et le laboratoire du lycée</a>
-              <a href="#bio-03">L’université et HarmonyOS</a>
-              <a href="#bio-06">Des applications aux objets connectés</a>
-              <a href="#bio-11">Au-delà du code</a>
-            </nav>
           </div>
 
           <div id="about-bio-full">
@@ -477,21 +462,16 @@
           <div class="home-projects-header-main">
             <span class="home-chapter-num" aria-hidden="true">02</span>
             <p class="home-kicker" lang="en">PROJECTS</p>
-            <h2 class="home-chapter-title" id="projects-title">Mes Projets</h2>
+            <h2 class="home-chapter-title" id="projects-title">Projets</h2>
           </div>
-          <div class="home-projects-header-side">
-            <p class="home-chapter-subtitle">Transformer la passion en projets, et les projets en œuvres durables.</p>
-            <p class="home-projects-desc">Des projets que je pilote ou auxquels je participe, couvrant HarmonyOS et Ascend, les flux de travail IA, l’expérimentation scientifique et la collaboration open source.</p>
-          </div>
-        </header>
-        <div class="project-toolbar">
+          <div class="project-toolbar">
             <div class="home-project-filters" role="group" aria-label="Filtrer les projets">
               <button class="home-filter-btn is-active" type="button" data-project-tab="all" aria-pressed="true">Tout (25)</button>
-              <button class="home-filter-btn" type="button" data-project-tab="featured" aria-pressed="false">Sélection (6)</button>
-              <button class="home-filter-btn" type="button" data-project-tab="all-main" aria-pressed="false">Projets principaux (14)</button>
+              <button class="home-filter-btn" type="button" data-project-tab="featured" aria-pressed="false">Sélection</button>
+              <button class="home-filter-btn" type="button" data-project-tab="all-main" aria-pressed="false">Principaux</button>
               <button class="home-filter-btn" type="button" data-project-tab="harmony-ascend" aria-pressed="false">HarmonyOS et Ascend</button>
               <button class="home-filter-btn" type="button" data-project-tab="ai-science" aria-pressed="false">IA et recherche</button>
-              <button class="home-filter-btn" type="button" data-project-tab="archive" aria-pressed="false">Autres projets (11)</button>
+              <button class="home-filter-btn" type="button" data-project-tab="archive" aria-pressed="false">Autres</button>
             </div>
             <div class="project-layout" role="group" aria-label="Présentation des projets">
               <button type="button" data-project-layout="index" aria-pressed="true" aria-label="Index illustré" title="Index illustré">
@@ -501,11 +481,9 @@
                 <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>
               </button>
             </div>
-        </div>
-        <div class="home-project-settings">
-          <p class="home-filter-status" id="home-project-count" aria-live="polite" role="status">Les 25 projets (14 principaux · 11 autres)</p>
-          <button type="button" id="project-descriptions" aria-pressed="false" data-collapse="Masquer les descriptions">Afficher les descriptions</button>
-        </div>
+          </div>
+          <p class="visually-hidden" id="home-project-count" aria-live="polite" role="status">Les 25 projets (14 principaux · 11 autres)</p>
+        </header>
 
         <div class="projects-scroll-pane" id="projects-scroll-pane">
         <!-- Part 1: Main Projects -->
@@ -514,16 +492,10 @@
           <div class="project-exhibit">
             <div class="project-frames"></div>
             <div class="project-exhibit-details">
-              <div class="project-caption">
-                <span class="project-position">01</span>
-                <span class="project-meter"></span>
-                <span class="project-total">14</span>
-                <span class="project-exhibit-cat"></span>
-              </div>
-              <div class="project-exhibit-head">
-                <p class="project-current-name">Dashboard · Marché des applications</p>
-                <a class="project-exhibit-link home-editorial-link" href="projects/Dashboard.html">Voir le projet <span aria-hidden="true">↗</span></a>
-              </div>
+              <a class="project-exhibit-link" href="projects/Dashboard.html">
+                <span class="project-current-name">Dashboard · Marché des applications</span>
+                <span aria-hidden="true">↗</span>
+              </a>
               <p class="project-exhibit-desc"></p>
               <div class="project-exhibit-foot">
                 <p class="project-exhibit-stack"></p>
@@ -545,10 +517,10 @@
                 <h4><a href="projects/Dashboard.html">Dashboard · Marché des applications <span aria-hidden="true">↗</span></a></h4>
 
                 <a class="home-award-link" href="https://competition.openatom.tech/competitionInfo?id=b8259a23b45fe3f76caffd970a3a962b#heading-5-0" target="_blank" rel="noopener">Lauréat du concours OpenAtom <span aria-hidden="true">↗</span></a>
-                <details class="project-briefing">
-                  <summary aria-label="Présentation du projet · Dashboard · Marché des applications · Rust · ArkTS · Visualisation de données · OpenAPI"><span class="home-project-stack">Rust · ArkTS · Visualisation de données · OpenAPI</span><span class="briefing-mark" aria-hidden="true"></span></summary>
+                <div class="project-briefing">
                   <p class="home-project-desc">Un outil de consultation du marché HarmonyOS développé avec Shenjack : recherche, versions et tendances de téléchargement. HarmonyOS 3.2.0 ajoute un classement des avis ; un client Apple existe et Android est en développement.</p>
-                </details>
+                  <p class="home-project-stack">Rust · ArkTS · Visualisation de données · OpenAPI</p>
+                </div>
               </div>
             </article>
 
@@ -565,10 +537,10 @@
                 </div>
                 <h4><a href="projects/AstraPlusCar.html">AstraPlusCar · Voiture intelligente <span aria-hidden="true">↗</span></a></h4>
 
-                <details class="project-briefing">
-                  <summary aria-label="Présentation du projet · AstraPlusCar · Voiture intelligente · Ascend · HarmonyOS · ESP32 · Robotique"><span class="home-project-stack">Ascend · HarmonyOS · ESP32 · Robotique</span><span class="briefing-mark" aria-hidden="true"></span></summary>
+                <div class="project-briefing">
                   <p class="home-project-desc">Relie un module Ascend, un châssis ESP32 et une télécommande HarmonyOS. Le côté appareil s'appuie sur l'exemple E2E officiel d'Ascend avec trois scénarios de conduite autonome — assistance par panneaux, suivi de ligne et poursuite de cible — tandis que le téléphone offre l'aperçu vidéo, un radar à trois directions et les commandes de conduite, avec arrêt de sécurité en cas de perte de liaison.</p>
-                </details>
+                  <p class="home-project-stack">Ascend · HarmonyOS · ESP32 · Robotique</p>
+                </div>
               </div>
             </article>
 
@@ -584,10 +556,10 @@
                 </div>
                 <h4><a href="projects/WeakSignal.html">Mesure de Signaux Faibles par Amplification à Levier Optique <span aria-hidden="true">↗</span></a></h4>
 
-                <details class="project-briefing">
-                  <summary aria-label="Présentation du projet · Mesure de Signaux Faibles par Amplification à Levier Optique · Arduino · Amplification à levier optique · Capteur PSD · Embarqué"><span class="home-project-stack">Arduino · Amplification à levier optique · Capteur PSD · Embarqué</span><span class="briefing-mark" aria-hidden="true"></span></summary>
+                <div class="project-briefing">
                   <p class="home-project-desc">Un projet de concours de physique. Bobine et levier optique convertissent de faibles signaux électriques en déplacement lumineux, lu par un capteur PSD et un ADS1115. Arduino et Python servent à la calibration et à l’analyse.</p>
-                </details>
+                  <p class="home-project-stack">Arduino · Amplification à levier optique · Capteur PSD · Embarqué</p>
+                </div>
               </div>
             </article>
 
@@ -603,10 +575,10 @@
                 </div>
                 <h4><a href="projects/ElvaCos.html">ElvaCos · Organisation cosplay <span aria-hidden="true">↗</span></a></h4>
 
-                <details class="project-briefing">
-                  <summary aria-label="Présentation du projet · ElvaCos · Organisation cosplay · HarmonyOS · ArkTS · Hors ligne · RDB chiffrée"><span class="home-project-stack">HarmonyOS · ArkTS · Hors ligne · RDB chiffrée</span><span class="briefing-mark" aria-hidden="true"></span></summary>
+                <div class="project-briefing">
                   <p class="home-project-desc">Une application HarmonyOS pour préparer ses cosplays : projets, tâches, bagages, événements, photos et dépenses. Les données restent sur l’appareil. Version actuelle : 1.0.0-beta.1.</p>
-                </details>
+                  <p class="home-project-stack">HarmonyOS · ArkTS · Hors ligne · RDB chiffrée</p>
+                </div>
               </div>
             </article>
 
@@ -622,10 +594,10 @@
                 </div>
                 <h4><a href="projects/QiZhi01.html">Qizhi01 · Ascend AI Full-Stack <span aria-hidden="true">↗</span></a></h4>
 
-                <details class="project-briefing">
-                  <summary aria-label="Présentation du projet · Qizhi01 · Ascend AI Full-Stack · Ascend 310B · OpenHarmony · Inférence NPU · YOLOv5"><span class="home-project-stack">Ascend 310B · OpenHarmony · Inférence NPU · YOLOv5</span><span class="briefing-mark" aria-hidden="true"></span></summary>
+                <div class="project-briefing">
                   <p class="home-project-desc">Porte OpenHarmony 5.0.3 sur le kit de développement Ascend 310B et y construit une application de détection de lésions pneumoniques sur radiographie.<br>La première moitié couvre l'adaptation du noyau, des pilotes et de la chaîne de compilation (43 correctifs intégrés) ; la seconde ajoute une interface ArkTS avec inférence YOLOv5s, validée sur les chemins CPU et NPU.</p>
-                </details>
+                  <p class="home-project-stack">Ascend 310B · OpenHarmony · Inférence NPU · YOLOv5</p>
+                </div>
               </div>
             </article>
 
@@ -642,10 +614,10 @@
                 </div>
                 <h4><a href="projects/SmartShed.html">SmartShed — Serre Intelligente <span aria-hidden="true">↗</span></a></h4>
 
-                <details class="project-briefing">
-                  <summary aria-label="Présentation du projet · SmartShed — Serre Intelligente · OpenHarmony · HarmonyOS · MQTT · IoT"><span class="home-project-stack">OpenHarmony · HarmonyOS · MQTT · IoT</span><span class="briefing-mark" aria-hidden="true"></span></summary>
+                <div class="project-briefing">
                   <p class="home-project-desc">Deux cartes Hi3861 mesurent l’environnement d’une serre et commandent éclairage, ventilateur et pompe via MQTT et EMQX. L’application HarmonyOS affiche les mesures et propose un contrôle manuel ou par seuils.</p>
-                </details>
+                  <p class="home-project-stack">OpenHarmony · HarmonyOS · MQTT · IoT</p>
+                </div>
               </div>
             </article>
 
@@ -661,10 +633,10 @@
                 </div>
                 <h4><a href="projects/Loci.html">Shiji · Loci <span aria-hidden="true">↗</span></a></h4>
 
-                <details class="project-briefing">
-                  <summary aria-label="Présentation du projet · Shiji · Loci · HarmonyOS · ArkUI V2 · Journal du temps · Stockage local"><span class="home-project-stack">HarmonyOS · ArkUI V2 · Journal du temps · Stockage local</span><span class="briefing-mark" aria-hidden="true"></span></summary>
+                <div class="project-briefing">
                   <p class="home-project-desc">Noter activités et horaires, revoir les jours ou semaines et consulter le temps par catégorie. Saisie multiligne, passages à minuit et conservation des lieux et visites. Application HarmonyOS native en développement.</p>
-                </details>
+                  <p class="home-project-stack">HarmonyOS · ArkUI V2 · Journal du temps · Stockage local</p>
+                </div>
               </div>
             </article>
 
@@ -680,10 +652,10 @@
                 </div>
                 <h4><a href="projects/Biology.html">Projets de biologie <span aria-hidden="true">↗</span></a></h4>
 
-                <details class="project-briefing">
-                  <summary aria-label="Présentation du projet · Projets de biologie · PCR · Biologie moléculaire · Articles de recherche · Électrophorèse sur gel"><span class="home-project-stack">PCR · Biologie moléculaire · Articles de recherche · Électrophorèse sur gel</span><span class="briefing-mark" aria-hidden="true"></span></summary>
+                <div class="project-briefing">
                   <p class="home-project-desc">Trois volets de travaux en biologie : une expérience de PCR en classe entièrement documentée (conception, résultats d'électrophorèse sur gel et rapport), trois textes de recherche (une hypothèse sur la protéine prion, le cycle de Calvin et une analyse de boîtes de levures virant à l'orange), et une page web interactive qui transforme la transformation par Agrobacterium en exercice de glisser-déposer.</p>
-                </details>
+                  <p class="home-project-stack">PCR · Biologie moléculaire · Articles de recherche · Électrophorèse sur gel</p>
+                </div>
               </div>
             </article>
 
@@ -699,10 +671,10 @@
                 </div>
                 <h4><a href="projects/SPM.html">Sweet Potato Mod <span aria-hidden="true">↗</span></a></h4>
 
-                <details class="project-briefing">
-                  <summary aria-label="Présentation du projet · Sweet Potato Mod · Fabric · Java · Développement de mods · Pack de ressources"><span class="home-project-stack">Fabric · Java · Développement de mods · Pack de ressources</span><span class="briefing-mark" aria-hidden="true"></span></summary>
+                <div class="project-briefing">
                   <p class="home-project-desc">Un mod Minecraft créé avec l’équipe Featurehouse. Culture, transformation et enchantement de patates douces, avec quatre blocs, cinq objets et un chaudron activé par le feu des âmes. Version 1.5.1.</p>
-                </details>
+                  <p class="home-project-stack">Fabric · Java · Développement de mods · Pack de ressources</p>
+                </div>
               </div>
             </article>
 
@@ -718,10 +690,10 @@
                 </div>
                 <h4><a href="projects/ComplexSweeper.html">ComplexSweeper · Démineur complexe <span aria-hidden="true">↗</span></a></h4>
 
-                <details class="project-briefing">
-                  <summary aria-label="Présentation du projet · ComplexSweeper · Démineur complexe · ArkTS · Kotlin · SwiftUI · Nombres complexes"><span class="home-project-stack">ArkTS · Kotlin · SwiftUI · Nombres complexes</span><span class="briefing-mark" aria-hidden="true"></span></summary>
+                <div class="project-briefing">
                   <p class="home-project-desc">Portages natifs du jeu de Qingyuexiao : modes circulaire et Minkowski, trois difficultés et scores séparés. Les sources HarmonyOS, Android et iOS / iPadOS / macOS sont publiques dans un seul dépôt ; la version 1.2.0 ajoute couleur / monochrome et révélation après retrait du drapeau par appui long.</p>
-                </details>
+                  <p class="home-project-stack">ArkTS · Kotlin · SwiftUI · Nombres complexes</p>
+                </div>
               </div>
             </article>
 
@@ -737,10 +709,10 @@
                 </div>
                 <h4><a href="https://dr.shenjack.top/" target="_blank" rel="noopener">Difficult Rocket (Collaboration) <span aria-hidden="true">↗</span></a></h4>
 
-                <details class="project-briefing">
-                  <summary aria-label="Présentation du projet · Difficult Rocket (Collaboration) · Rust · Simulateur de fusée · Simulation physique · Développement collaboratif"><span class="home-project-stack">Rust · Simulateur de fusée · Simulation physique · Développement collaboratif</span><span class="briefing-mark" aria-hidden="true"></span></summary>
+                <div class="project-briefing">
                   <p class="home-project-desc">Un projet de simulation de fusée mené avec @shenjack, explorant un gameplay proche de Simple Rockets avec une approche plus légère ; l'accent porte ici sur la pratique de la création de jeu et la collaboration.</p>
-                </details>
+                  <p class="home-project-stack">Rust · Simulateur de fusée · Simulation physique · Développement collaboratif</p>
+                </div>
               </div>
             </article>
 
@@ -756,10 +728,10 @@
                 </div>
                 <h4><a href="projects/RockPaperScissors.html">Détection Pierre-Papier-Ciseaux <span aria-hidden="true">↗</span></a></h4>
 
-                <details class="project-briefing">
-                  <summary aria-label="Présentation du projet · Détection Pierre-Papier-Ciseaux · YOLO11n · Apprentissage automatique · Python · Forêt aléatoire"><span class="home-project-stack">YOLO11n · Apprentissage automatique · Python · Forêt aléatoire</span><span class="briefing-mark" aria-hidden="true"></span></summary>
+                <div class="project-briefing">
                   <p class="home-project-desc">Un projet de cours Python centré sur la détection pierre, feuille et ciseaux avec YOLO11n. mAP50 : 0,940 en validation et 0,934 en test. Inclut aussi les premiers exercices Python et de machine learning.</p>
-                </details>
+                  <p class="home-project-stack">YOLO11n · Apprentissage automatique · Python · Forêt aléatoire</p>
+                </div>
               </div>
             </article>
 
@@ -775,10 +747,10 @@
                 </div>
                 <h4><a href="projects/TextVideoGen.html">TextVideoGen <span aria-hidden="true">↗</span></a></h4>
 
-                <details class="project-briefing">
-                  <summary aria-label="Présentation du projet · TextVideoGen · OpenCode · TypeScript · FFmpeg · JSON Schema"><span class="home-project-stack">OpenCode · TypeScript · FFmpeg · JSON Schema</span><span class="briefing-mark" aria-hidden="true"></span></summary>
+                <div class="project-briefing">
                   <p class="home-project-desc">Un espace local de création vidéo dans OpenCode : voix, storyboard, animations dans le navigateur et composition FFmpeg. Les scènes se révisent séparément ; agents et skills organisent actuellement la production.</p>
-                </details>
+                  <p class="home-project-stack">OpenCode · TypeScript · FFmpeg · JSON Schema</p>
+                </div>
               </div>
             </article>
 
@@ -794,138 +766,78 @@
                 </div>
                 <h4><a href="projects/YoloSecurityPlatform.html">Plateforme de surveillance IA <span aria-hidden="true">↗</span></a></h4>
 
-                <details class="project-briefing">
-                  <summary aria-label="Présentation du projet · Plateforme de surveillance IA · YOLOv5 · Spring Boot · WebSocket · HarmonyOS"><span class="home-project-stack">YOLOv5 · Spring Boot · WebSocket · HarmonyOS</span><span class="briefing-mark" aria-hidden="true"></span></summary>
+                <div class="project-briefing">
                   <p class="home-project-desc">Un projet de cours de surveillance. YOLOv5 analyse images et vidéos ; Spring Boot enregistre les alertes et les diffuse par WebSocket. Les clients Web et HarmonyOS permettent de les consulter et de les traiter.</p>
-                </details>
+                  <p class="home-project-stack">YOLOv5 · Spring Boot · WebSocket · HarmonyOS</p>
+                </div>
               </div>
             </article>
           </div>
         </div>
 
-        <!-- Part 2: Coursework & Personal Creations (Shown via tab or Show All button) -->
+        <!-- Part 2: Coursework & Personal Creations -->
         <div class="home-projects-group home-archive-group" id="archive-projects-group">
           <div class="home-subblock-head">
             <span class="home-subblock-label" lang="en">COURSEWORK &amp; CREATIONS</span>
             <h3>Autres projets</h3>
-            <p class="home-subblock-desc">Projets de cours, petits outils et créations audiovisuelles, la plupart réalisés pour moi-même ou pour mon entourage.</p>
           </div>
 
           <div class="home-archive-grid">
             <article class="home-archive-item">
-              <span class="home-project-cat">Projet scolaire</span>
               <h4><a href="projects/SchoolPapers.html">Travaux universitaires <span aria-hidden="true">↗</span></a></h4>
-
-              <details class="project-briefing">
-                  <summary aria-label="Présentation du projet · Travaux universitaires · Ingénierie des communications · HarmonyOS · Embarqué · Articles de cours"><span class="home-project-stack">Ingénierie des communications · HarmonyOS · Embarqué · Articles de cours</span><span class="briefing-mark" aria-hidden="true"></span></summary>
-                  <p>Des articles de cours et rapports de laboratoire classés sous trois rubriques — ingénierie des communications, applications HarmonyOS et travaux embarqués Hi3861 — huit au total, allant de la revue technique à la conception d'application et au prototype de scénario intelligent.</p>
-                </details>
+              <p class="home-project-stack"><span>Ingénierie des communications</span><span>HarmonyOS</span><span>Embarqué</span></p>
             </article>
 
             <article class="home-archive-item">
-              <span class="home-project-cat">HarmonyOS</span>
               <h4><a href="projects/Hi3861.html">OpenHarmony Hi3861 <span aria-hidden="true">↗</span></a></h4>
-
-              <details class="project-briefing">
-                  <summary aria-label="Présentation du projet · OpenHarmony Hi3861 · OpenHarmony · GPIO · PWM · I²C"><span class="home-project-stack">OpenHarmony · GPIO · PWM · I²C</span><span class="briefing-mark" aria-hidden="true"></span></summary>
-                  <p>Des exercices embarqués OpenHarmony organisés selon quatre pistes — machine à états de feu tricolore, coordination lumières et buzzer, collecte de données environnementales et commandes AT personnalisées — couvrant GPIO, PWM, ADC, I²C et UART.</p>
-                </details>
+              <p class="home-project-stack"><span>OpenHarmony</span><span>GPIO</span><span>PWM</span></p>
             </article>
 
             <article class="home-archive-item">
-              <span class="home-project-cat">HarmonyOS et Ascend</span>
               <h4><a href="projects/PetSnap.html">Reconnaissance de chats et de chiens avec MindSpore <span aria-hidden="true">↗</span></a></h4>
-
-              <details class="project-briefing">
-                  <summary aria-label="Présentation du projet · Reconnaissance de chats et de chiens avec MindSpore · MindSpore · MobileNetV2 · Inférence embarquée · Apprentissage par transfert"><span class="home-project-stack">MindSpore · MobileNetV2 · Inférence embarquée · Apprentissage par transfert</span><span class="briefing-mark" aria-hidden="true"></span></summary>
-                  <p>Une application HarmonyOS native issue de l’expérience MindSpore / MobileNetV2. Une photo de galerie ou prise avec l’appareil est classée localement sur CPU avec MindSpore Lite, dans une interface claire ou sombre.</p>
-                </details>
+              <p class="home-project-stack"><span>MindSpore</span><span>MobileNetV2</span><span>Inférence embarquée</span></p>
             </article>
 
             <article class="home-archive-item is-static">
-              <span class="home-project-cat">Film</span>
               <h4>« Shou Yi Hong Qun Fang Kai Ye Yan »</h4>
-
-              <details class="project-briefing">
-                  <summary aria-label="Présentation du projet · « Shou Yi Hong Qun Fang Kai Ye Yan » · Réalisation · Cadrage · Montage · Court-métrage"><span class="home-project-stack">Réalisation · Cadrage · Montage · Court-métrage</span><span class="briefing-mark" aria-hidden="true"></span></summary>
-                  <p>Participation au tournage de fin 2023 de la troupe du Rêve dans le pavillon rouge, en tant que réalisateur, cadreur et monteur, avec l'ensemble du processus créatif, du tournage sur site au montage final.</p>
-                </details>
+              <p class="home-project-stack"><span>Réalisation</span><span>Cadrage</span><span>Montage</span></p>
             </article>
 
             <article class="home-archive-item is-static">
-              <span class="home-project-cat">InDesign</span>
               <h4>Album de Fin d'Études</h4>
-
-              <details class="project-briefing">
-                  <summary aria-label="Présentation du projet · Album de Fin d'Études · InDesign · Mise en page · NFC · Impression"><span class="home-project-stack">InDesign · Mise en page · NFC · Impression</span><span class="briefing-mark" aria-hidden="true"></span></summary>
-                  <p>Un travail de mise en page et de contenu repris sans cesse dans InDesign, avec une étiquette NFC ajoutée à l'album imprimé pour pointer vers ce site ; la photo de groupe et « Une petite fleur rouge » en constituent les souvenirs visuels.</p>
-                </details>
+              <p class="home-project-stack"><span>InDesign</span><span>Mise en page</span><span>NFC</span></p>
             </article>
 
             <article class="home-archive-item is-static">
-              <span class="home-project-cat">Film</span>
               <h4>Anniversaire WHN</h4>
-
-              <details class="project-briefing">
-                  <summary aria-label="Présentation du projet · Anniversaire WHN · Storyboard · Tournage · Montage · Film commémoratif"><span class="home-project-stack">Storyboard · Tournage · Montage · Film commémoratif</span><span class="briefing-mark" aria-hidden="true"></span></summary>
-                  <p>Production de contenus vidéo pour un anniversaire en novembre 2024, avec participation au storyboard, au tournage et au montage, transformant une fête hors ligne en une pièce vidéo durable.</p>
-                </details>
+              <p class="home-project-stack"><span>Storyboard</span><span>Tournage</span><span>Montage</span></p>
             </article>
 
             <article class="home-archive-item">
-              <span class="home-project-cat">Projet scolaire</span>
               <h4><a href="projects/CarRent.html">Système de gestion de location de voitures par liste chaînée <span aria-hidden="true">↗</span></a></h4>
-
-              <details class="project-briefing">
-                  <summary aria-label="Présentation du projet · Système de gestion de location de voitures par liste chaînée · C++11 · Structures de données · Persistance de fichiers · Liste simplement chaînée"><span class="home-project-stack">C++11 · Structures de données · Persistance de fichiers · Liste simplement chaînée</span><span class="briefing-mark" aria-hidden="true"></span></summary>
-                  <p>Un outil de location de voitures en ligne de commande écrit en C++11, qui gère véhicules, clients et locations par listes simplement chaînées et persiste les données en fichiers binaires. Il prend en charge le CRUD, la location et le retour, les requêtes catégorielles, les statistiques groupées, l'impression de reçus et un journal des opérations.</p>
-                </details>
+              <p class="home-project-stack"><span>C++11</span><span>Structures de données</span><span>Persistance de fichiers</span></p>
             </article>
 
             <article class="home-archive-item">
-              <span class="home-project-cat">Projet scolaire</span>
               <h4><a href="projects/CommChain.html">Simulateur de système de communication numérique en C# <span aria-hidden="true">↗</span></a></h4>
-
-              <details class="project-briefing">
-                  <summary aria-label="Présentation du projet · Simulateur de système de communication numérique en C# · C# · .NET · Communication numérique · xUnit"><span class="home-project-stack">C# · .NET · Communication numérique · xUnit</span><span class="briefing-mark" aria-hidden="true"></span></summary>
-                  <p>Un projet de cours en C# : codage du texte, modulation, transmission et démodulation depuis un menu console. Les étapes peuvent être exécutées séparément ou à la suite pour observer leurs entrées et sorties.</p>
-                </details>
+              <p class="home-project-stack"><span>C#</span><span>.NET</span><span>Communication numérique</span></p>
             </article>
 
             <article class="home-archive-item">
-              <span class="home-project-cat">Python</span>
               <h4><a href="projects/GaokaoQuery.html">Consultation des résultats d’admission <span aria-hidden="true">↗</span></a></h4>
-
-              <details class="project-briefing">
-                  <summary aria-label="Présentation du projet · Consultation des résultats d’admission · Python · Playwright · pandas · openpyxl"><span class="home-project-stack">Python · Playwright · pandas · openpyxl</span><span class="briefing-mark" aria-hidden="true"></span></summary>
-                  <p>Un outil Python et Playwright pour consulter les admissions et inscrire établissement, spécialité, session et état de requête dans Excel. Projet historique archivé ; le point d’accès n’a pas été revérifié.</p>
-                </details>
+              <p class="home-project-stack"><span>Python</span><span>Playwright</span><span>pandas</span></p>
             </article>
 
             <article class="home-archive-item">
-              <span class="home-project-cat">Web</span>
               <h4><a href="projects/idv.html">Identity V, Start ! <span aria-hidden="true">↗</span></a></h4>
-
-              <details class="project-briefing">
-                  <summary aria-label="Présentation du projet · Identity V, Start ! · JavaScript · Utilitaire · localStorage"><span class="home-project-stack">JavaScript · Utilitaire · localStorage</span><span class="briefing-mark" aria-hidden="true"></span></summary>
-                  <p>Un planificateur de classement Identity V : saisissez vos points actuels, le rang visé et les dates de saison pour obtenir les jours restants et les points nécessaires par jour, avec ajustements manuels du score et historique.</p>
-                </details>
+              <p class="home-project-stack"><span>JavaScript</span><span>Utilitaire</span><span>localStorage</span></p>
             </article>
 
             <article class="home-archive-item">
-              <span class="home-project-cat">Web</span>
               <h4><a href="projects/xxh.html">Test de compatibilité XXH <span aria-hidden="true">↗</span></a></h4>
-
-              <details class="project-briefing">
-                  <summary aria-label="Présentation du projet · Test de compatibilité XXH · JavaScript · Web interactif · Score local"><span class="home-project-stack">JavaScript · Web interactif · Score local</span><span class="briefing-mark" aria-hidden="true"></span></summary>
-                  <p>Deux personnes répondent anonymement à tour de rôle, comparant valeurs, mode de vie et questions annexes directement dans le navigateur ; le résultat fournit un score total, des scores par section et le détail des questions, et les réponses ne sont jamais envoyées.</p>
-                </details>
+              <p class="home-project-stack"><span>JavaScript</span><span>Web interactif</span><span>Score local</span></p>
             </article>
           </div>
-        </div>
-
-        <div class="home-projects-footer-cta" data-reveal>
-          <button class="home-editorial-link home-projects-more-btn" id="projects-show-all" type="button" aria-expanded="true" aria-controls="main-projects-group archive-projects-group">Retour à la sélection (6) <span aria-hidden="true">↑</span></button>
         </div>
         </div>
       </div>
