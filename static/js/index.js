@@ -1,3 +1,63 @@
+// Start before the first paint when possible. A late script must never cover
+// a page somebody is already using, including a restored history entry.
+function initOpening() {
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    if (motion.matches || location.hash || scrollY ||
+        performance.getEntriesByType('navigation')[0]?.type === 'back_forward' ||
+        performance.getEntriesByName('first-contentful-paint').length) return;
+    try {
+        if (sessionStorage.getItem('rayawa_loaded')) return;
+        sessionStorage.setItem('rayawa_loaded', '1');
+    } catch (_) { /* Session storage is optional. */ }
+
+    const root = document.documentElement;
+    const events = new AbortController();
+    const { signal } = events;
+    function finish() {
+        events.abort();
+        root.classList.remove('is-opening', 'opening-reveal');
+        document.querySelector('.home-opening')?.remove();
+        initHeroParallax();
+    }
+    for (const type of ['wheel', 'scroll', 'pointerdown', 'touchstart', 'keydown', 'hashchange', 'pagehide']) {
+        addEventListener(type, finish, { signal, passive: true });
+    }
+    motion.addEventListener('change', finish, { signal });
+    root.classList.add('is-opening');
+    let photoReady = false, wordReady = false;
+    function reveal() {
+        if (signal.aborted || !wordReady || !photoReady) return;
+        root.classList.add('opening-reveal');
+        initHeroParallax();
+    }
+    function ready() {
+        photoReady = true;
+        reveal();
+    }
+    function waitForPhoto() {
+        const photo = document.querySelector('.home-welcome-image');
+        if (photo?.decode) photo.decode().then(ready, ready);
+        else ready();
+    }
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', waitForPhoto, { signal });
+    } else waitForPhoto();
+    document.addEventListener('animationend', event => {
+        if (event.animationName === 'opening-line') {
+            wordReady = true;
+            reveal();
+        }
+        if (event.animationName === 'opening-exit') finish();
+    }, { signal });
+    // A stalled image or a disabled animation cannot keep the page covered.
+    const limit = setTimeout(ready, 1400);
+    const timeout = setTimeout(finish, 2100);
+    signal.addEventListener('abort', () => {
+        clearTimeout(limit);
+        clearTimeout(timeout);
+    });
+}
+
 function initContactForm() {
     const form = document.getElementById('contactForm');
     if (!form) return;
@@ -183,10 +243,16 @@ function initParticlePointerFollow() {
 
 function initHeroParallax() {
     // The photograph and heading are visible on first paint, even without JS.
-    if (!location.hash) document.getElementById('home')?.classList.add('is-stage-entered');
+    if (!location.hash && !scrollY) document.getElementById('home')?.classList.add('is-stage-entered');
 }
 
-initHeroParallax();
-initContactForm();
-initParticleMotion(initParticlePointerFollow,
-    document.querySelectorAll('main > .home-page:not(.home-welcome), .footer'));
+function initHomepage() {
+    if (!document.documentElement.classList.contains('is-opening')) initHeroParallax();
+    initContactForm();
+    initParticleMotion(initParticlePointerFollow,
+        document.querySelectorAll('main > .home-page:not(.home-welcome), .footer'));
+}
+
+initOpening();
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initHomepage);
+else initHomepage();

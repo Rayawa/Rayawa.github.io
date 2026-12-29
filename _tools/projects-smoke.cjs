@@ -59,6 +59,25 @@ async function inspect() {
                 count++;
             }
         }
+        labels[0].click();
+        await settled();
+        const title = one('#projects-title');
+        const toolbar = one('.project-toolbar');
+        const positions = [];
+        for (const card of [cards[5], cards[9]]) {
+            card.scrollIntoView({block: 'start', behavior: 'instant'});
+            await settled();
+            const heading = title.getBoundingClientRect();
+            const nav = document.getElementById('navbar').getBoundingClientRect();
+            const tools = toolbar.getBoundingClientRect();
+            const pinned = getComputedStyle(toolbar).position === 'sticky';
+            if (heading.top < nav.bottom - 1 || heading.bottom > (pinned ? tools.top : innerHeight / 2) + 1 ||
+                card.getBoundingClientRect().top < (pinned ? tools.bottom : heading.bottom) - 1) {
+                throw Error(section.dataset.layout + ' title, filters or focused project covered');
+            }
+            positions.push(heading.top);
+        }
+        if (Math.abs(positions[0] - positions[1]) > 1) throw Error('project heading scrolled away');
     }
     return count;
 }

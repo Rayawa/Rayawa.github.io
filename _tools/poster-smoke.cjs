@@ -18,6 +18,12 @@ async function inspect() {
     const box = el => el.getBoundingClientRect();
     const nav = box(document.querySelector('#navbar'));
     check(document.documentElement.scrollWidth <= innerWidth + 1, 'document overflows');
+    const essay = document.getElementById('aboutTextBlock');
+    const padding = parseFloat(getComputedStyle(essay).paddingLeft);
+    for (const element of essay.querySelectorAll('.home-bio-prose, .home-bio-index')) {
+        check(Math.abs(box(element).left - box(essay).left - padding) < 1 &&
+            Math.abs(box(essay).right - box(element).right - padding) < 1, 'narrow ' + element.className);
+    }
     // Check the rendered colors, including inherited masthead and footer
     // rules, so one shared accent cannot silently replace the sky blue.
     if (innerWidth === 1920 && innerHeight === 1080) {
@@ -40,6 +46,18 @@ async function inspect() {
         const section = document.getElementById(id);
         const frame = box(section);
         check(Math.abs(frame.height - innerHeight) <= 2, id + ' is not one viewport');
+        if (id === 'home') {
+            check(getComputedStyle(section.querySelector('h1')).fontFamily.includes('Inter') &&
+                getComputedStyle(section.querySelector('.home-motto-line')).fontStyle === 'italic', 'opening type changed');
+        } else {
+            const tint = getComputedStyle(section.querySelector('.home-bridge-stage'), '::before');
+            check(tint.backgroundImage === 'none' && tint.backgroundColor !== 'rgba(0, 0, 0, 0)' &&
+                tint.pointerEvents === 'none', id + ' needs a flat tint');
+            for (const label of section.querySelectorAll('.pillar-name, .home-bridge-heading, .home-bridge-sub')) {
+                const style = getComputedStyle(label);
+                check(style.fontStyle === 'normal' && style.fontFamily.includes('Archivo'), 'chapter type ' + id);
+            }
+        }
         const text = 'h1, .pillar-name, .pillar-num, .pillar-arrow, .home-bridge-num, .home-bridge-heading, .home-bridge-sub';
         for (const element of section.querySelectorAll(text)) {
             if (!element.offsetWidth) continue;

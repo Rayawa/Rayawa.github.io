@@ -2,6 +2,8 @@
 
 function initProjectBrowser({ byId, language, motion, view }) {
     const section = byId('projects');
+    const header = section.querySelector('.home-projects-header');
+    const title = header.querySelector('.home-projects-header-main');
     const toolbar = section.querySelector('.project-toolbar');
     const number = n => String(n).padStart(2, '0');
 
@@ -211,7 +213,13 @@ function initProjectBrowser({ byId, language, motion, view }) {
         picker.append(selectedName, select);
         rail.after(picker);
         function measure() {
+            // Only the title row stays pinned in compact layouts. Use the real
+            // translated heights for the next sticky element and focus targets.
+            const heading = header.getBoundingClientRect().height || title.getBoundingClientRect().height;
+            const tools = getComputedStyle(toolbar).position === 'sticky' ? toolbar.getBoundingClientRect().height : 0;
             const compact = rail.scrollWidth > rail.clientWidth + 1;
+            section.style.setProperty('--work-heading', heading + 'px');
+            section.style.setProperty('--work-tools', tools + 'px');
             const wasCompact = !picker.hidden;
             if (wasCompact === compact) return;
             const restore = rail.contains(document.activeElement) || document.activeElement === select;
@@ -222,8 +230,10 @@ function initProjectBrowser({ byId, language, motion, view }) {
         // A font swap can change a label's width without resizing the rail.
         // Observe the labels too, so skipped content waits for its first layout.
         if (window.ResizeObserver) {
-            const sizes = new ResizeObserver(measure);
-            for (const item of [rail, ...tabs]) sizes.observe(item);
+            // Resizing the preview can also change the observed section height.
+            const sizes = new ResizeObserver(() => requestAnimationFrame(measure));
+            for (const item of [header, title, toolbar, rail, ...tabs]) sizes.observe(item);
+            matchMedia('(max-height: 520px)').addEventListener('change', measure);
         } else {
             addEventListener('resize', measure);
             document.fonts.addEventListener('loadingdone', measure);
@@ -267,7 +277,8 @@ function initProjectBrowser({ byId, language, motion, view }) {
         let lastTab;
         function apply(tab, fromEnd = false) {
             if (tab === lastTab) return;
-            const reset = lastTab && !fromEnd && toolbar.getBoundingClientRect().top < byId('navbar').offsetHeight + 2;
+            const reset = lastTab && !fromEnd &&
+                toolbar.getBoundingClientRect().top <= parseFloat(getComputedStyle(toolbar).top) + 2;
             const animate = lastTab && !motion.matches && typeof list.animate === 'function';
             lastTab = tab;
             view.tab = tab;

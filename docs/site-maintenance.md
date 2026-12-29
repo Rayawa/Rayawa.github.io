@@ -6,7 +6,9 @@
 
 编辑 [_tools/layout.cjs](../_tools/layout.cjs) 后运行 `node _tools/metadata.cjs`。命令会同时更新各页的 `site-navigation`、`site-directory` 和 `site-meta` 注释区间，以及手册、积分计算器和双人问卷的模板区域。保留这些边界，不要手改区间里的生成结果。用 `node _tools/metadata.cjs --check` 可以只检查同步状态，发现差异时命令会列出相应文件并返回非零退出码。主内容区须有唯一的 ID 和 `tabindex="-1"`，以便跳过导航。独立查看器和 404 保留原有入口。全屏互动课保留自己的底部操作栏。
 
-桌面端的侧栏和图片跟随文档滚动。可悬停的精确指针在宽度至少 960 px、高度至少 680 px 时采用并排项目预览。触屏或短屏仍在每条标题旁显示封面。900 px 及以下的自述改为单列，800 px 及以下使用折叠菜单，700 px 及以下的项目网格改为单列。分类控件以各语言的实际文字宽度决定是否使用系统选单。
+个人自述、结语和签名使用整个内容区，四节目录排在正文上方。项目标题在主导航下吸顶，紧凑布局只固定标题行，说明文字随列表滚动。窗口高度超过 520 px 时筛选栏也会吸顶。脚本测量实际高度，为图文预览、键盘翻页和焦点定位留出空间。
+
+可悬停的精确指针在宽度至少 960 px、高度至少 680 px 时采用并排项目预览。触屏或短屏仍在每条标题旁显示封面。800 px 及以下使用折叠菜单，700 px 及以下的项目网格改为单列。分类控件以各语言的实际文字宽度决定是否使用系统选单。
 
 ## 快捷消息
 
@@ -80,6 +82,7 @@ node _tools/render-social.cjs projects/AstraPlusCar.html en/projects/AstraPlusCa
 - 普通内页在对应段落上加 `data-reading-anchor`。三种语言使用相同的 `id` 和阅读顺序。切换语言时，[公共脚本](../static/js/common.js)按当前阅读位置选取目标，读者滚过原链接所指的章节后仍能跳到相应段落。
 - 长文的 `.pe-toc-inner` 中按顺序放置对应的章节链接，引入 [chapters.js](../static/js/chapters.js)。目录宽度不足时自动增加原生选单。Hi3861 的三语页面都在首份 HTML 中提供同一份中文手册和本地化目录。更改 [Markdown 源文档](../static/resources/openharmony/README.md) 的二级标题时，同步更新 [handbook.cjs](../_tools/handbook.cjs) 的标题、锚点和译名，然后执行 `node _tools/metadata.cjs`。标记正文语言的 `lang="zh-CN"` 和中文正文字体须保留。
 - 首页在当前标签页切换语言时，通过 `sessionStorage` 一次性传递项目筛选、展开项、相册和播放状态。目标网址须完全匹配，超过 30 秒失效。表单内容不参与传递。禁用存储时仍可通过锚点跳转。
+- [首页脚本](../static/js/index.js)在同一标签页首次从顶部进入时播放 `rayawa.top` 开场。横线展开并且首图可用后，画面上下打开。图片等待上限为 1.4 秒，整个开场最多 2.1 秒。点击、触摸、键盘或滚动都能直接跳过。直达章节、历史返回、减弱动画或禁用脚本时直接进入页面。
 - 从详情页点击“项目”回首页时，仅在同一标签页、来源项目匹配且不超过 30 分钟时恢复筛选和布局。浏览器返回另用当前历史条目恢复离开时的位置。目录和网格的样式在 [work.css](../static/css/work.css)，筛选、编号、折叠和图文联动在 [work.js](../static/js/work.js)，跨页位置恢复在 [home.js](../static/js/home.js)。
 - 首页只有一个文档滚动条。[home.js](../static/js/home.js) 以板块顶端和末屏为边界。自述、项目和相册里先逐像素阅读，超过本板的滚动量停在边缘。同方向继续滚动，有效输入累计 48 像素后进入下一板，反向返回上一板末屏。转场中允许反向，触控板的惯性尾段不应触发第二次翻页。展开项目、换语言和窗口缩放后使用实际内容高度。
 - 空格和翻页键按阅读方向逐屏移动，方向键由浏览器或焦点控件处理。触屏保留系统惯性和缩放，手指离开且接近入口时只补齐很短的距离。联系区、页脚、表单、打开的菜单和灯箱保留原生操作。减弱动画时使用自由滚动。
@@ -88,7 +91,9 @@ node _tools/render-social.cjs projects/AstraPlusCar.html en/projects/AstraPlusCa
 
 ## 中文字体与照片
 
-中文使用本地 WOFF2 子集。中文首页只需加载自己的正文和标题文件，目前合计约 267 KiB。普通英法页面使用约 14 KiB 的中文标签字体，保留中文原稿的 Hi3861 手册使用完整正文子集。首页首次从顶部进入时，浏览器可在字体就绪前跳过远处章节的排版。带锚点的链接、返回操作和读者主动操作均使用实际章节高度。
+中文使用本地 WOFF2 子集。中文首页的中文正文和标题文件合计约 267 KiB。普通英法页面使用约 14 KiB 的中文标签字体，保留中文原稿的 Hi3861 手册使用完整正文子集。首页首次从顶部进入时，浏览器可在字体就绪前跳过远处章节的排版。带锚点的链接、返回操作和读者主动操作均使用实际章节高度。
+
+三联入口、项目海报和摄影海报共用 `.home-bridge-stage::before` 的单色遮罩。中文海报使用现有的 Noto Sans SC 可变字重。序号和英法文共用约 8.5 KiB 的 [Archivo](https://github.com/google/fonts/tree/main/ofl/archivo) 子集。若这些文字缺字，下载原始可变字体并运行 `python3 _tools/subset-fonts.py --poster 'Archivo[wdth,wght].ttf'`，保留[字体许可](../static/vendor/archivo/OFL.txt)。海港首屏沿用独立的字体和遮罩。
 
 改动中文、样式中的字体选择器或动态界面文字后，运行 `python3 _tools/subset-fonts.py --check`。只检查覆盖范围时无需下载源字体。缺字时将 [Noto Sans SC](https://github.com/google/fonts/tree/main/ofl/notosanssc) 与 [Noto Serif SC](https://github.com/google/fonts/tree/main/ofl/notoserifsc) 的可变 TTF 分别保存为同一目录下的 `NotoSansSC.ttf`、`NotoSerifSC.ttf`，运行 `python3 _tools/subset-fonts.py 字体目录`。保留两个 OFL 许可文件。更改标题选择器时，同步更新脚本中的标题范围。
 

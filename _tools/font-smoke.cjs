@@ -20,12 +20,12 @@ async function check(browser) {
         const fonts = new Set();
         page.on('pageerror', error => errors.push(error.message));
         page.on('response', response => {
-            const match = response.url().match(/\/chinese-fonts\/([\w-]+)\.woff2/);
+            const match = response.url().match(/\/(?:chinese-fonts|archivo)\/([\w-]+)\.woff2/);
             if (match) fonts.add(match[1]);
         });
         for (const [file, expected] of [
-            ['', ['home-display-sc', 'home-text-sc']],
-            ['en/', ['labels-sc']], ['fr/', ['labels-sc']],
+            ['', ['chapter-latin', 'home-display-sc', 'home-text-sc']],
+            ['en/', ['chapter-latin', 'labels-sc']], ['fr/', ['chapter-latin', 'labels-sc']],
             ['life/books.html', ['display-sc', 'text-sc']],
             ['fr/projects/Hi3861-readme.html', ['text-sc']]
         ]) {

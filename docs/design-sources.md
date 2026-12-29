@@ -34,7 +34,7 @@
 
 |下载名与作者页面|查看的源码|本站如何调整|
 |---|---|---|
-|luther · [StyleShout Luther](https://styleshout.com/free-templates/luther/)|`Luther_1_0_0/index.html` 的 `.s-about`、`.folio-list`|把履历与作品清单改成左侧章节、右侧条目，沿用到个人自述与钢琴曲目。|
+|luther · [StyleShout Luther](https://styleshout.com/free-templates/luther/)|`Luther_1_0_0/index.html` 的 `.s-about`、`.folio-list`|当前专注、技术轨迹与钢琴曲目采用左侧章节、右侧条目。个人自述通栏排版。|
 |hudson · [StyleShout Hudson](https://styleshout.com/free-templates/hudson/)|`Hudson_1_0_0/index.html` 的 `.s-about__list`、`.entry__thumb`|总览先显示 Ray 的原文，四组兴趣共用一块版面，选择时同步换图。|
 |monica · [StyleShout Monica](https://styleshout.com/free-templates/monica/)|`Monica_1_0_0/single.html` 的文章头部、正文、`.post-nav`|项目页拆分题头与长文，前后项目继续使用三语的相对链接。|
 |waldo · [StyleShout Waldo](https://styleshout.com/free-templates/waldo/)|`Waldo_1_0_0/js/main.js` 的 `ssScrollSpy` 和移动端菜单|切换语言前，根据实际滚动位置和固定导航的高度寻找对应段落。三种语言内容长短不同，以共同锚点配对。|
@@ -90,6 +90,6 @@
 - Tablesaw 示例采用 [Filament Group 的 MIT 许可](licenses/Tablesaw-MIT.txt)。响应式排版在本站脚本和样式中实现。
 - Tocbot 示例使用 [Tim Scanlin 的 MIT 许可](licenses/Tocbot-MIT.txt)。站内目录由本地 JavaScript 实现，无运行时框架依赖。
 - Shift 下载包的 README 标注 FreeHTML5.co 与第三方资源，未单列免费版完整许可。Pigra 下载包的 LICENSE.txt 标注 CC BY 4.0 和保留署名要求。两套均仅对照，未引入代码和素材。
-- 中文标题采用 [Noto Serif SC](https://github.com/google/fonts/tree/main/ofl/notoserifsc) 的 600 字重，正文采用 [Noto Sans SC](https://github.com/google/fonts/tree/main/ofl/notosanssc) 可变字重。[字体许可](../static/vendor/chinese-fonts/)与 [Inter](../static/vendor/inter/LICENSE)、[Font Awesome](../static/vendor/fontawesome/LICENSE.txt)、[Marked](../static/vendor/marked/LICENSE.md)、[Tailwind CSS](../static/vendor/tailwindcss/LICENSE) 和 [particles.js](../static/vendor/particles.js/LICENSE.md) 一同保留。
+- 常规中文标题采用 [Noto Serif SC](https://github.com/google/fonts/tree/main/ofl/notoserifsc) 的 600 字重，正文与三张章节海报采用 [Noto Sans SC](https://github.com/google/fonts/tree/main/ofl/notosanssc) 可变字重。海报序号和英法文采用 [Archivo](https://github.com/google/fonts/tree/main/ofl/archivo) 2.001 的本地子集。[Archivo 许可](../static/vendor/archivo/OFL.txt)、[中文字体许可](../static/vendor/chinese-fonts/)与 [Inter](../static/vendor/inter/LICENSE)、[Font Awesome](../static/vendor/fontawesome/LICENSE.txt)、[Marked](../static/vendor/marked/LICENSE.md)、[Tailwind CSS](../static/vendor/tailwindcss/LICENSE) 和 [particles.js](../static/vendor/particles.js/LICENSE.md) 一同保留。
 - 摄影使用 Ray 提供的作品。新增照片使用中性文件名、WebP 网页副本与独立小图，导出时移除拍摄信息。原有照片的站内链接继续有效。
 - 智慧大棚插画和手机控制画面来自仓库中[智慧大棚演示文稿](../static/resources/openharmony/smartshed.pptx)的 `ppt/media/image4.png` 与 `image15.png`。网页使用去除元数据后的 WebP 副本。视频工作区的分享卡片采用站内样例的两帧静态画面。

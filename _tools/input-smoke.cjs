@@ -12,7 +12,8 @@ async function keyboard(browser) {
     const y = () => page.evaluate(() => scrollY);
     async function press(key, direction) {
         const before = await y();
-        await page.keyboard.press(key);
+        // WebKit can receive down and up in the same frame and never start a native scroll.
+        await page.keyboard.press(key, {delay: key.startsWith('Arrow') ? 50 : 0});
         // Observe actual motion before testing its distance. A fixed delay on
         // a busy renderer can expire before the first scrolling frame.
         await page.waitForFunction(({before, direction}) => (scrollY - before) * direction > 0,
@@ -42,7 +43,7 @@ async function keyboard(browser) {
     await press('End', 1);
     assert.ok(await page.evaluate(() => Math.abs(document.documentElement.scrollHeight - innerHeight - scrollY) < 3));
     await press('Home', -1);
-    assert.equal(await y(), 0);
+    await page.waitForFunction(() => scrollY === 0, null, {timeout: 3000});
 
     // A light brush at a full-screen stop doesn't turn a page. The same
     // fine, reversible motion in the middle of the essay moves pixel for pixel.
@@ -65,6 +66,10 @@ async function keyboard(browser) {
     await page.goto(site + '#projects');
     await page.waitForSelector('.project-toolbar');
     await page.waitForTimeout(400);
+    const projectPage = await press('PageDown', 1);
+    const controls = await page.locator('.project-toolbar').evaluate(el => el.getBoundingClientRect().bottom);
+    assert.ok(projectPage <= 720 - controls + 1, 'no rows skipped under the sticky project title');
+    await press('PageUp', -1);
     const summary = page.locator('[data-project-card] summary').first();
     await summary.focus();
     await page.keyboard.press('Space');

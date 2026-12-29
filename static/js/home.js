@@ -352,8 +352,17 @@
             const path = route(scrollY, sign);
             if (path.free) return;
             e.preventDefault();
-            if (path.to !== undefined) move(path.from, path.to);
-            else move(scrollY, scrollY + sign * Math.min(innerHeight * .78, Math.abs(path.limit - scrollY)));
+            if (path.to !== undefined) return move(path.from, path.to);
+            let step = innerHeight * .78;
+            // A keyboard page must leave the next row below the pinned controls.
+            const projects = byId('projects');
+            const bounds = projects.getBoundingClientRect();
+            if (bounds.top <= 1 && bounds.bottom >= innerHeight - 1) {
+                const settings = projects.querySelector('.home-project-settings');
+                const inset = byId('navbar').offsetHeight + parseFloat(getComputedStyle(settings).scrollMarginTop);
+                step = Math.min(step, Math.max(1, innerHeight - inset));
+            }
+            move(scrollY, scrollY + sign * Math.min(step, Math.abs(path.limit - scrollY)));
         });
 
         // Touch keeps native panning and momentum. After the finger lifts,
@@ -393,13 +402,19 @@
             if (touch?.sign) touch.ended = true;
             settle();
         }, passive);
-        addEventListener('scroll', settle, passive);
+        // WebKit can adjust scrollY for the new viewport before firing resize.
+        // Compare the previous chapter boundaries with the last scroll event.
+        let lastScrollY = scrollY;
+        addEventListener('scroll', () => {
+            lastScrollY = scrollY;
+            settle();
+        }, passive);
         // A resized full-height photograph changes every subsequent offset.
         // Preserve an aligned edge only, never pull a reader out of mid-page.
         addEventListener('resize', () => {
             if (!ranges) return; // No previous edge to preserve on the initial resize.
             const old = ranges;
-            const y = scrollY;
+            const y = lastScrollY;
             const busy = turn || touch?.sign || viewer?.open || menu?.classList.contains('is-open') ||
                 window.visualViewport?.scale > 1 || document.activeElement?.matches('input, select, textarea, [contenteditable]');
             cancel();

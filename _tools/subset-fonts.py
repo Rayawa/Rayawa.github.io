@@ -12,7 +12,8 @@ ROOT = Path(__file__).resolve().parents[1]
 DEST = ROOT / "static/vendor/chinese-fonts"
 CHINESE = re.compile(r"[\u3000-\u303f\u3400-\u9fff\uf900-\ufaff\uff01-\uff60]")
 PUNCTUATION = set("，。？！《》〈〉（）【】、；：～％")
-HOME_TITLES = {"home-overview-title", "home-chapter-title", "home-bridge-heading", "home-bridge-sub", "pillar-name"}
+HOME_TITLES = {"home-overview-title", "home-chapter-title"}
+POSTER_TITLES = {"pillar-num", "pillar-name", "home-bridge-num", "home-bridge-heading", "home-bridge-sub"}
 
 
 class Text(HTMLParser):
@@ -22,10 +23,14 @@ class Text(HTMLParser):
         self.body = set()
         self.display = set()
         self.heading = None
+        self.poster = set()
+        self.poster_tag = None
         self.thanks = False
 
     def handle_starttag(self, tag, attrs):
         classes = set(dict(attrs).get("class", "").split())
+        if classes & POSTER_TITLES:
+            self.poster_tag = tag
         # Match the serif selectors in home.css and portfolio.css. Only the
         # credits page uses that typeface for its level-two headings.
         title = tag == "h1" or (self.thanks and tag == "h2")
@@ -40,12 +45,16 @@ class Text(HTMLParser):
     def handle_endtag(self, tag):
         if tag == self.heading:
             self.heading = None
+        if tag == self.poster_tag:
+            self.poster_tag = None
 
     def handle_data(self, data):
         chars = CHINESE.findall(data)
         self.body.update(chars)
         if self.heading:
             self.display.update(chars)
+        if self.poster_tag:
+            self.poster.update(CHINESE.sub("", data.strip()))
 
     def include(self, path):
         self.body.update(CHINESE.findall(path.read_text(encoding="utf-8")))
@@ -80,6 +89,7 @@ def collect():
         ("home-text-sc.woff2", home.body | PUNCTUATION, None),
         ("home-display-sc.woff2", home.display, 600),
         ("labels-sc.woff2", labels.body, None),
+        ("chapter-latin.woff2", home.poster | labels.poster, None),
     ]
 
 
@@ -92,6 +102,8 @@ def build(src, chars, path, weight):
     tool = subset.Subsetter(options)
     tool.populate(text="".join(sorted(chars)))
     tool.subset(font)
+    if "wdth" in {axis.axisTag for axis in font["fvar"].axes}:
+        instantiateVariableFont(font, {"wdth": 100}, inplace=True)
     if weight:
         instantiateVariableFont(font, {"wght": weight}, inplace=True)
     font.flavor = "woff2"
@@ -102,12 +114,17 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     run = parser.add_mutually_exclusive_group(required=True)
     run.add_argument("source", type=Path, nargs="?", help="folder containing the Noto Sans SC and Serif SC variable TTFs")
+    run.add_argument("--poster", type=Path, help="rebuild the chapter numerals and Latin titles from Archivo[wdth,wght].ttf")
     run.add_argument("--check", action="store_true", help="only verify coverage of the checked-in subsets")
     args = parser.parse_args()
     failures = []
     for name, codes, weight in collect():
         file = DEST / name
-        if args.source:
+        if name == "chapter-latin.woff2":
+            file = DEST.parent / "archivo" / name
+            if args.poster:
+                build(args.poster, codes, file, weight)
+        elif args.source:
             source = "NotoSerifSC.ttf" if weight else "NotoSansSC.ttf"
             build(args.source / source, codes, file, weight)
         if not file.exists():
