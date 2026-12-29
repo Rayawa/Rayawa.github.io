@@ -157,11 +157,9 @@ async function journey(browser, engine, { width, height, lang, next, open, filte
         await visitSection(next, 'pillars');
         await activate(page.locator('#pillars .home-pillar-link[href="#about"]'));
         await at('about');
-        await activate(page.locator('.home-chapter-anchor a[href="#about-summary"]'));
-        await at('about-summary');
         assert.equal(await page.locator('#about-details-full .home-ledger-row:visible').count(), 4);
         assert.equal(await page.locator('main details, main summary').count(), 0);
-        await activate(page.locator('.home-chapter-anchor a[href="#aboutTextBlock"]'));
+        await activate(page.locator('#about .home-scroll-cue[href="#aboutTextBlock"]'));
         await at('aboutTextBlock');
         assert.equal(await page.locator('#aboutTextBlock nav').count(), 0);
         // Old paragraph bookmarks and language transfers still use these IDs.

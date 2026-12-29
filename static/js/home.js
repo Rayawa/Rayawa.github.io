@@ -45,8 +45,8 @@
         if (!link || link.origin !== location.origin || link.pathname === location.pathname ||
             link.target || event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
         if (link.hreflang) {
-            const { tab, layout, slide, automatic } = view;
-            const state = { tab, layout, slide, automatic };
+            const { tab, layout, slide } = view;
+            const state = { tab, layout, slide };
             try {
                 sessionStorage.setItem(languageKey, JSON.stringify({ url: link.href, time: Date.now(), state }));
             } catch (_) { /* Optional. */ }
@@ -437,23 +437,6 @@
         document.querySelectorAll('.home-scroll-cue').forEach(cue => observer.observe(cue));
     }
 
-    // Wait for the star to settle in view so a jump past the overview doesn't use up the hint.
-    function initStarHint() {
-        const badge = byId('heroStar');
-        if (!badge || !window.IntersectionObserver) return;
-        let pending;
-        const observer = new IntersectionObserver(([entry]) => {
-            clearTimeout(pending);
-            if (entry.intersectionRatio < .9) return;
-            pending = setTimeout(() => {
-                observer.disconnect();
-                badge.classList.add('is-hinting');
-                setTimeout(() => badge.classList.remove('is-hinting'), 2500);
-            }, 350);
-        }, { threshold: .9, rootMargin: '-112px 0px 0px' });
-        observer.observe(badge);
-    }
-
     // The page and the larger viewer share one sequence of photographs.
     function initGallery() {
         const carousel = byId('galleryCarousel');
@@ -464,13 +447,12 @@
         const caption = byId('home-photo-caption');
         const dialog = document.querySelector('.gallery-lightbox');
         const expand = carousel.querySelector('.gallery-expand');
-        const play = carousel.querySelector('.gallery-play');
         const dots = byId('galleryDots');
         const stageParent = carousel.parentNode;
         const format = value => String(value).padStart(2, '0');
         let current = 0;
-        let automatic = !motion.matches && saved?.automatic !== false;
         let visible = false;
+        let focusPaused = false;
         let timer;
         let startPoint;
         let displayed;
@@ -506,13 +488,8 @@
 
         function schedule() {
             clearInterval(timer);
-            view.automatic = automatic;
-            play.classList.toggle('is-paused', !automatic);
-            const label = automatic ? play.dataset.pause : play.dataset.play;
-            play.setAttribute('aria-label', label);
-            play.title = label;
-            if (!automatic || !visible || document.hidden) return;
-            if (carousel.matches(':hover') && !play.matches(':hover')) return;
+            if (motion.matches || !visible || document.hidden || dialog.open || focusPaused) return;
+            if (carousel.matches(':hover')) return;
             timer = setInterval(() => show(current + 1), 5200);
         }
 
@@ -522,7 +499,6 @@
             view.slide = current;
             const image = slides[current].querySelector('img');
             if (manual || visible) image.loading = 'eager';
-            if (manual) automatic = false;
             carousel.querySelector('.home-gallery-meta').setAttribute('aria-live', manual ? 'polite' : 'off');
             displayPhoto(slides[current], image);
             buttons.forEach((button, i) => {
@@ -587,12 +563,13 @@
             return { x: box.left + box.width / 2, y: box.top + box.height / 2, fit };
         }
         function setViewer(open) {
-            expand.setAttribute('aria-label', open ? expand.dataset.close : expand.dataset.open);
+            const label = open ? expand.dataset.close : expand.dataset.open;
+            expand.setAttribute('aria-label', label);
+            expand.title = label;
             const photo = displayed.querySelector('img');
             const before = open && pictureRect(photo);
             if (open) {
-                automatic = false;
-                schedule();
+                clearInterval(timer);
                 dialog.before(placeholder);
                 placeholder.style.height = `${carousel.offsetHeight}px`;
                 dialog.append(carousel);
@@ -609,21 +586,24 @@
                 track.querySelectorAll('img').forEach(img => img.getAnimations?.().forEach(a => a.cancel()));
                 placeholder.replaceWith(carousel);
                 stageParent.insertBefore(dialog, carousel);
+                schedule();
             }
             expand.focus({ preventScroll: true });
         }
         const placeholder = document.createElement('div');
         expand.addEventListener('click', () => dialog.open ? dialog.close() : setViewer(true));
         dialog.addEventListener('close', () => setViewer(false));
-        play.addEventListener('click', () => {
-            automatic = !automatic;
-            schedule();
-        });
         carousel.addEventListener('mouseenter', () => clearInterval(timer));
         carousel.addEventListener('mouseleave', schedule);
         carousel.addEventListener('focusin', event => {
-            if (event.target !== play && event.target.matches(':focus-visible')) {
-                automatic = false;
+            if (event.target.matches(':focus-visible')) {
+                focusPaused = true;
+                schedule();
+            }
+        });
+        carousel.addEventListener('focusout', event => {
+            if (!carousel.contains(event.relatedTarget)) {
+                focusPaused = false;
                 schedule();
             }
         });
@@ -645,10 +625,7 @@
             startPoint = null;
             schedule();
         }, { passive: true });
-        motion.addEventListener('change', () => {
-            if (motion.matches) automatic = false;
-            schedule();
-        });
+        motion.addEventListener('change', schedule);
         document.addEventListener('visibilitychange', schedule);
         if ('IntersectionObserver' in window) {
             new IntersectionObserver(([entry]) => {
@@ -670,11 +647,9 @@
         prepareFirstView,
         initSectionScroll,
         initScrollCues,
-        initStarHint,
         () => { projectBrowser = initProjectBrowser({ byId, language, motion, view }); },
         initGallery,
         () => initSectionLinks('.home-nav-links a', true),
-        () => initSectionLinks('.home-chapter-anchor .home-subnav a'),
         alignInitialSection
     ]) {
         try { init(); } catch (err) { console.error(err); }

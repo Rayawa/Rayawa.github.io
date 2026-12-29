@@ -149,25 +149,21 @@
               <h2 class="home-overview-title" id="overview-title" data-reveal>
                 你好，这里是 <span>Ray</span>
               </h2>
-              <nav class="home-overview-actions" aria-label="总览导航">
-                <a href="#aboutTextBlock">个人自述 <span aria-hidden="true">↘</span></a>
-                <a href="#projects">查看项目 <span aria-hidden="true">↘</span></a>
-                <a href="#contact">联系我 <span aria-hidden="true">↘</span></a>
-              </nav>
-              <div class="home-metrics-strip" aria-label="站点概览">
-                <div class="home-metric" data-reveal>
+              <p class="home-overview-lead" data-reveal>北方工业大学计算机在读 · 昇腾 AI · 鸿蒙开发 · 航拍摄影</p>
+              <nav class="home-metrics-strip" aria-label="站点概览">
+                <a class="home-metric" href="#projects" data-reveal>
                   <span class="home-metric-num">25</span>
-                  <span class="home-metric-label">项目与创作</span>
-                </div>
-                <div class="home-metric" data-reveal>
+                  <span class="home-metric-label">项目与创作 <span class="home-metric-arrow" aria-hidden="true">↗</span></span>
+                </a>
+                <a class="home-metric" href="#about" data-reveal>
                   <span class="home-metric-num">4</span>
-                  <span class="home-metric-label">开发平台</span>
-                </div>
-                <div class="home-metric" data-reveal>
+                  <span class="home-metric-label">开发平台 <span class="home-metric-arrow" aria-hidden="true">↗</span></span>
+                </a>
+                <a class="home-metric" href="#gallery" data-reveal>
                   <span class="home-metric-num">12</span>
-                  <span class="home-metric-label">摄影作品</span>
-                </div>
-              </div>
+                  <span class="home-metric-label">摄影作品 <span class="home-metric-arrow" aria-hidden="true">↗</span></span>
+                </a>
+              </nav>
             </div>
 
             <figure class="home-portrait" data-reveal>
@@ -279,139 +275,110 @@
       </div>
     </section>
     <section class="home-page home-chapter home-chapter-about" id="about" aria-labelledby="about-title">
-      <div class="about-scroll-pane" id="about-scroll-pane">
-        <div class="home-shell home-split-layout">
-        <header class="home-chapter-anchor">
-          <span class="home-chapter-num" aria-hidden="true">01</span>
-          <p class="home-kicker" lang="en">ABOUT ME</p>
-          <h2 class="home-chapter-title" id="about-title">关于我</h2>
-          <p class="home-chapter-subtitle">跨越学科的边界，只为连接更广阔的世界。</p>
-          <p class="home-chapter-meta">北方工业大学 · 计算机科学与技术</p>
-          <nav class="home-subnav" aria-label="关于我章节导航">
-            <a href="#about-focus">当前专注</a>
-            <a href="#about-summary">成长轨迹</a>
-            <a href="#aboutTextBlock">个人自述</a>
-          </nav>
-        </header>
+      <div class="home-block-stage">
+        <div class="home-shell">
+          <div class="home-about-top">
+            <header class="home-chapter-anchor">
+              <div class="home-about-kicker-row">
+                <span class="home-chapter-num" aria-hidden="true">01</span>
+                <p class="home-kicker" lang="en">ABOUT ME</p>
+              </div>
+              <h2 class="home-chapter-title" id="about-title">关于我</h2>
+              <p class="home-chapter-subtitle">跨越学科的边界，只为连接更广阔的世界。</p>
+              <p class="home-chapter-meta">北方工业大学 · 计算机科学与技术</p>
+            </header>
 
-        <div class="home-about-body">
-          <div class="home-about-block" id="about-focus">
-            <div class="home-subblock-head" data-reveal>
-              <span class="home-subblock-label" lang="en">CURRENT FOCUS</span>
-              <h3>当前专注</h3>
-            </div>
-            <div class="home-focus-list" id="statusCardBlock">
-              <article class="home-focus-item" data-focus-item>
-                <h4><a href="projects/AstraPlusCar.html">昇腾 AI 与移动机器人 <span aria-hidden="true">↗</span></a></h4>
-                <p>开发 Ascend C 算子，优化端侧推理，用 AstraPlus 智能小车做室内建图。</p>
-              </article>
-              <article class="home-focus-item" data-focus-item>
-                <h4><a href="projects/TextVideoGen.html">大模型与 AI 工程 <span aria-hidden="true">↗</span></a></h4>
-                <p>研究模型推理，尝试让 AI 智能体参与视频制作。</p>
-              </article>
-              <article class="home-focus-item" data-focus-item>
-                <h4><a href="projects/Dashboard.html">原生应用 <span aria-hidden="true">↗</span></a></h4>
-                <p>长期维护鸿蒙应用看板，也在探索 Apple 平台开发。</p>
-              </article>
-              <article class="home-focus-item" data-focus-item>
-                <h4><a href="projects/Biology.html">系统开发与生物学 <span aria-hidden="true">↗</span></a></h4>
-                <p>深入学习 C++ 和 Rust，关注 AI 在生物学与医学中的应用。</p>
-              </article>
-            </div>
-          </div>
-
-          <div class="home-about-block" id="about-summary">
-            <div class="home-subblock-head" data-reveal>
-              <span class="home-subblock-label" lang="en">MILESTONES</span>
-              <h3>成长轨迹</h3>
-            </div>
-            <ol class="home-timeline" id="roadmapCardBlock">
-              <li>
-                <span class="home-timeline-date">小学到初中</span>
-                <div>
-                  <h4><a href="projects/SPM.html">从 Arduino 到 Minecraft <span aria-hidden="true">↗</span></a></h4>
-                  <p>我用 C 给 Arduino 写程序，后来学了 C++，参加信息学奥赛，还和朋友一起做了「烤地瓜」模组。</p>
-                </div>
-              </li>
-              <li>
-                <span class="home-timeline-date">高中</span>
-                <div>
-                  <h4><a href="projects/Biology.html">在实验室研究酵母菌 <span aria-hidden="true">↗</span></a></h4>
-                  <p>在老师的指导下完成了酵母菌 PCR 实验，写了三篇生物学研究文稿。</p>
-                </div>
-              </li>
-              <li>
-                <span class="home-timeline-date"><time datetime="2025-09">2025.09</time></span>
-                <div>
-                  <h4><a href="projects/Dashboard.html">加入鸿蒙应用看板项目 <span aria-hidden="true">↗</span></a></h4>
-                  <p>我参与开发的 Dashboard 在开放原子大赛中获奖，现在已进入长期维护阶段。</p>
-                </div>
-              </li>
-              <li>
-                <span class="home-timeline-date">现在</span>
-                <div>
-                  <h4><a href="projects/QiZhi01.html">在昇腾上做端侧推理 <span aria-hidden="true">↗</span></a></h4>
-                  <p>在数字产业学院参与 Ascend C 算子开发和推理优化，也参与昇腾实践课程设计。</p>
-                </div>
-              </li>
-            </ol>
             <div class="home-experience" id="about-details-full">
-              <h4 id="stackCardBlock">技术栈与其他经历</h4>
+              <h3 class="home-kicker" id="stackCardBlock">技术栈与其他经历</h3>
               <dl class="home-ledger">
                 <div class="home-ledger-row">
                   <dt>编程语言</dt>
-                  <dd>ArkTS · C/C++ · Ascend C · Python · Rust · Swift · Kotlin · Java · C#</dd>
+                  <dd><span>ArkTS</span><span>C/C++</span><span>Ascend C</span><span>Python</span><span>Rust</span><span>Swift</span><span>Kotlin</span><span>Java</span><span>C#</span></dd>
                 </div>
                 <div class="home-ledger-row">
                   <dt><a href="#projects">AI 与应用开发 <span aria-hidden="true">↗</span></a></dt>
-                  <dd>CANN · MindSpore Lite · YOLO · AI Agent · OpenHarmony · ArkUI · SwiftUI · Web</dd>
+                  <dd><span>CANN</span><span>MindSpore Lite</span><span>YOLO</span><span>AI Agent</span><span>OpenHarmony</span><span>ArkUI</span><span>SwiftUI</span><span>Web</span></dd>
                 </div>
                 <div class="home-ledger-row">
                   <dt>实践与竞赛</dt>
-                  <dd>昇腾 310B · Hi3861 系统移植 · 华为 ICT 学院 · HCIA-AI 认证 · 华为 ICT 大赛</dd>
+                  <dd><span>昇腾 310B</span><span>Hi3861 系统移植</span><span>华为 ICT 学院</span><span>HCIA-AI 认证</span><span>华为 ICT 大赛</span></dd>
                 </div>
                 <div class="home-ledger-row">
                   <dt>代码之外</dt>
-                  <dd>英语演讲与 BP 辩论 · 法语学习 · 小号六级 · 摄影与航拍 · 巅峰七阶 A 疯眼</dd>
+                  <dd><span>英语演讲与 BP 辩论</span><span>法语学习</span><span>小号六级</span><span>摄影与航拍</span><span>巅峰七阶 A 疯眼</span></dd>
                 </div>
               </dl>
             </div>
           </div>
-        </div>
-        </div>
 
-        <div class="home-shell home-bio-block" id="aboutTextBlock">
-          <div class="home-subblock-head" id="about-bio-toggle">
-            <span class="home-subblock-label" lang="en">PROFILE &amp; ARCHIVE</span>
-            <h3>个人自述</h3>
-          </div>
-
-          <div id="about-bio-full">
-            <div class="home-bio-prose">
-              <h4 class="bio-chapter"><span aria-hidden="true">01</span>童年的代码与高中实验室</h4>
-              <p id="bio-01" data-reading-anchor>我与编程缘分始于童年：刚记事时就在玩Scratch这类模块化编程，之后又接触了EV3机器人和Arduino UNO开发板，一直沉浸其中。三四年级时，Arduino的C语言是我接触的第一门正经编程语言，也是我人生中第一次体验“嵌入式开发”。再后来，我开始学习C++并投身信息学奥赛。升入初中后，我参与制作了Minecraft“烤地瓜”模组项目。记得当时还有人找我们签合同购买源码，将模组上架网易版本。虽然合同现已过期，项目也因学业而搁置，但现在想起来仍充满回忆。</p>
-              <p id="bio-02" data-reading-anchor>高中三年，我几乎没碰代码，而是把精力投入到了生物学相关的研究中。生物学也因此成为我探索世界的另一扇窗；高中时遇见的两位非常优秀的生物老师，是我与这门学科结缘的关键。她们不仅教会了我知识，更以卓越的专业素养，把我从一个单纯的爱好者培养成了能够独立思考的研究者。在老师的指导下，我在高中实验室完成了酵母菌PCR实验，把高等的实验内容带到了高中课堂。我也写了几篇自己感兴趣话题的小论文。虽然现在就读于计算机专业，但我对分子生物学、生物医学与临床医学的兴趣并没有因此消失。未来如果有机会，我也希望在AI for Science、生物信息学与医学等交叉领域进行一些探索。生物学或许依然是我的一种“遗憾美”。</p>
-              <h4 class="bio-chapter"><span aria-hidden="true">02</span>大学与鸿蒙开发</h4>
-              <p id="bio-03" data-reading-anchor>2025年9月，我开始接触鸿蒙，成为鸿蒙开发者，并参与鸿蒙应用看板项目。转眼一年过去，这个项目已经从大规模开发转入长期维护。我的技术栈也从单纯的鸿蒙应用开发，逐步扩展到开源鸿蒙与昇腾全栈。</p>
-              <p id="bio-04" data-reading-anchor>目前，我在学校数字产业学院参与技术研发、华为校园项目、学生组织和学科竞赛等工作。数院既是我做技术研发和工程实践的地方，也是我参与校企合作、华为校园生态建设、学生组织、课程建设和学科竞赛的主要平台。除了自己的技术学习和项目开发，我也参与华为ICT学院的相关工作，涉及鸿蒙与昇腾技术生态、人才培养、技术认证、竞赛实践以及校企资源协调对接。</p>
-              <p id="bio-05" data-reading-anchor>在教学与人才培养方面，我参与过昇腾项目式综合实践课程的方案设计、实验任务论证和技术实践建设，涉及昇腾AI技术与应用、鸿蒙智联应用开发等微专业方向，也参与过把产业技术、工程项目和学科竞赛融入课程实践的探索。通过这些工作，我接触了技术研发、项目交付、课程设计、实验体系建设和成果展示等不同环节。数院对我而言早已不只是写代码的地方，也是我接触产业技术、开展科研探索、参与团队协作、把想法付诸实践的平台。在这些实践中，我的项目逐渐覆盖HarmonyOS原生应用开发、OpenHarmony系统移植、昇腾AI算子开发与推理优化、嵌入式系统、物联网、计算机视觉、具身智能以及机器人软硬件协同等方向，并已取得华为HCIA-AI认证。</p>
-              <h4 class="bio-chapter"><span aria-hidden="true">03</span>从应用到智能硬件</h4>
-              <p id="bio-06" data-reading-anchor>在应用软件方面，除了长期参与Harmony Dashboard的开发和维护，我也围绕个人效率、任务管理、信息交互和跨设备协同等场景做过一些应用，接触过从前端交互、后端服务、API接入到软件发布与版本维护的完整流程。在HarmonyOS之外，我也在探索Apple平台和其他软件生态的开发。</p>
-              <p id="bio-07" data-reading-anchor>在嵌入式与智能硬件方面，我参与过基于Hi3861的OpenHarmony系统移植，以及智能温室项目，也接触过传感器、通信模块、机械臂、移动机器人和物联网系统的开发。早期更多是相对独立的软硬件功能实现，现在则在做融合环境感知、计算机视觉、实时视频传输、空间建图、路径规划与终端控制的机器人系统，逐渐把不同领域的知识整合进更复杂的工程项目中。</p>
-              <p id="bio-08" data-reading-anchor>在人工智能方面，我的实践从上层应用逐渐深入到底层计算，涵盖基于昇腾计算平台的模型部署、YOLO目标检测、端侧AI推理、Ascend C算子开发和性能优化。我也参与过华为ICT大赛相关的算子开发与优化，以及围绕昇腾平台模型推理性能开展的实验研究与论文撰写。除此之外，我还探索过古籍识别、具身智能、AI辅助研究等应用方向。</p>
-              <p id="bio-09" data-reading-anchor>当然，我的项目并不都围绕鸿蒙和人工智能。我也做过个人网站、信息查询系统、通信相关项目、自动化工具、游戏和Minecraft Mod等不同类型的开发实践。除了个人开发之外，我也参与开源协作、团队研发和学科竞赛，接触过项目管理、技术方案设计、实验验证、技术文档和成果展示等工作。对我而言，做项目本身就是一种娱乐：从一个突如其来的想法，到技术选型、系统设计、工程实现，再到最终把它变成一个真正能运行的东西，这个过程本身就足够有趣。</p>
-              <p id="bio-10" data-reading-anchor>现阶段，我正在进一步深入昇腾计算平台、CANN异构计算架构和AI推理系统，同时持续提升算法与C++工程能力，并探索Rust和系统级开发。大语言模型（LLM）也是我目前最主要的学习与研究方向之一。从Transformer的数学原理、模型架构、注意力机制，到底层算子、推理框架和上层智能体系统，我都希望建立更完整的认知。我长期关注全球前沿人工智能研究与模型发展，会阅读相关论文，偶尔在Bilibili分享自己的理解。我也对人工智能时代的软件工程范式很感兴趣，尤其是AI Agent、Harness Engineering、多智能体协作和自动化研发工作流，并在自己的实际项目中尝试把这些技术融入研发过程。相比单纯用AI辅助编程，我更感兴趣的是如何构建一套能让人工智能持续参与复杂工程任务的系统，以及这种变化会如何重新定义未来的软件开发与科研工作。</p>
-              <h4 class="bio-chapter"><span aria-hidden="true">04</span>代码之外</h4>
-              <p id="bio-11" data-reading-anchor>在代码之外，我热爱跑步与骑行，相机和无人机则是出门必备（非常拥护大疆和哈苏）。对我而言，摄影的乐趣远不止于最后那张照片，更在于切换视角时的构图巧思、尝试不同的叙事风格，以及在既有基础上推陈出新的创作过程。我是一个重度的机圈与数码发烧友，周围很多同学朋友在换新设备时时常会找我导购；只要有发布会，直播间里肯定少不了我。音乐也是我人生中不可割舍的一部分。我考过小号六级证书（只不过现在不太会了），也自学过一点钢琴。无论是在通勤路上，还是在编写代码、调试网页与硬件的专注时刻，音乐不仅是滤除杂音的背景，更是与我灵感同频的共振。此外，我喜欢看F1，梅赛德斯奔驰AMG是我的主队（恭喜Kimi获得2026年WDC）。虽然我依旧钟情于保时捷与AMG这种纯粹的性能机器，但也时刻关注着国产新能源的前沿发展。</p>
-              <p id="bio-12" data-reading-anchor>游戏方面，我是Minecraft老玩家，也算一名“原学家”（大概）。近期正在玩明日方舟和异环，也活跃于Arcaea、Phigros等音游；我很喜欢绝区零的角色。我在第五人格玩疯眼和雕刻家，曾经打过一次巅峰七阶的A疯眼，求生者主要玩古董商和咒术师。皇室战争里我爱玩石头人体系，主力卡组是自己配的克隆石卡组。Steam上最喜欢的游戏是生化危机9。此外我还热衷于玩模拟飞行，虽然已经2026年了，但我还在玩FSX，这游戏就是我的童年。</p>
-              <p id="bio-13" data-reading-anchor>身为理科生，我却对世界文化怀有极强的好奇心，也很乐意了解各个国家的风土人情。中小学时期的英语演讲比赛与两年英国议会制辩论（BP）经历，为我打下了坚实的语言基础。最近我也在学习法语。从Cécile Corbel的空灵吟唱，到枫丹水国的浪漫景致；从《清涟》的悠扬旋律，到《莫里哀》的经典对白——法语的魅力正不断驱使着我，向这门语言的更深处漫溯。</p>
+          <div class="home-about-focus" id="about-focus" aria-labelledby="about-focus-title">
+            <h3 class="home-subblock-label" id="about-focus-title" data-reveal>当前专注</h3>
+            <div class="home-focus-list" id="statusCardBlock">
+              <article class="home-focus-item" data-focus-item>
+                <h4><span class="home-focus-num" aria-hidden="true">01</span><a href="projects/AstraPlusCar.html">昇腾 AI 与移动机器人 <span class="home-focus-arrow" aria-hidden="true">↗</span></a></h4>
+                <p>开发 Ascend C 算子，优化端侧推理，用 AstraPlus 智能小车做室内建图。</p>
+              </article>
+              <article class="home-focus-item" data-focus-item>
+                <h4><span class="home-focus-num" aria-hidden="true">02</span><a href="projects/TextVideoGen.html">大模型与 AI 工程 <span class="home-focus-arrow" aria-hidden="true">↗</span></a></h4>
+                <p>研究模型推理，尝试让 AI 智能体参与视频制作。</p>
+              </article>
+              <article class="home-focus-item" data-focus-item>
+                <h4><span class="home-focus-num" aria-hidden="true">03</span><a href="projects/Dashboard.html">原生应用 <span class="home-focus-arrow" aria-hidden="true">↗</span></a></h4>
+                <p>长期维护鸿蒙应用看板，也在探索 Apple 平台开发。</p>
+              </article>
+              <article class="home-focus-item" data-focus-item>
+                <h4><span class="home-focus-num" aria-hidden="true">04</span><a href="projects/Biology.html">系统开发与生物学 <span class="home-focus-arrow" aria-hidden="true">↗</span></a></h4>
+                <p>深入学习 C++ 和 Rust，关注 AI 在生物学与医学中的应用。</p>
+              </article>
             </div>
           </div>
-          <div class="home-bio-prose profile-closing" id="bio-closing" data-reading-anchor>
-            <p>无论是深挖底层算子与大模型架构，还是保留对生命科学与世界文化的好奇，我一直觉得，在做技术之外，保持一个立体、鲜活的自己同样重要。这里记录着我的项目、思考与日常。如果你对人工智能、系统开发或交叉学科感兴趣，或者刚好也有相同的爱好，随时欢迎与我交流。</p>
-            <p>很高兴认识你。</p>
-            <p class="home-bio-sign">——Ray<br>2026.12.20</p>
+        </div>
+        <a class="home-scroll-cue" href="#aboutTextBlock" aria-label="前往个人自述">
+          <span class="scroll-cue-track" aria-hidden="true">
+            <span class="scroll-cue-beam"></span>
+          </span>
+          <span class="scroll-cue-chevrons" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <polyline class="cue-chev-1" points="6 7 12 13 18 7"></polyline>
+              <polyline class="cue-chev-2" points="6 13 12 19 18 13"></polyline>
+            </svg>
+          </span>
+        </a>
+      </div>
+    </section>
+
+    <section class="home-page home-chapter home-chapter-bio" id="aboutTextBlock" aria-labelledby="about-bio-title">
+      <div class="home-shell home-bio-block">
+        <div class="home-subblock-head" id="about-bio-toggle">
+          <span class="home-subblock-label" lang="en">PROFILE &amp; ARCHIVE</span>
+          <h2 id="about-bio-title">个人自述</h2>
+        </div>
+
+        <div id="about-bio-full">
+          <div class="home-bio-prose">
+            <h3 class="bio-chapter"><span aria-hidden="true">01</span>童年的代码与高中实验室</h3>
+            <p id="bio-01" data-reading-anchor>我与编程缘分始于童年：刚记事时就在玩Scratch这类模块化编程，之后又接触了EV3机器人和Arduino UNO开发板，一直沉浸其中。三四年级时，Arduino的C语言是我接触的第一门正经编程语言，也是我人生中第一次体验“嵌入式开发”。再后来，我开始学习C++并投身信息学奥赛。升入初中后，我参与制作了Minecraft“烤地瓜”模组项目。记得当时还有人找我们签合同购买源码，将模组上架网易版本。虽然合同现已过期，项目也因学业而搁置，但现在想起来仍充满回忆。</p>
+            <p id="bio-02" data-reading-anchor>高中三年，我几乎没碰代码，而是把精力投入到了生物学相关的研究中。生物学也因此成为我探索世界的另一扇窗；高中时遇见的两位非常优秀的生物老师，是我与这门学科结缘的关键。她们不仅教会了我知识，更以卓越的专业素养，把我从一个单纯的爱好者培养成了能够独立思考的研究者。在老师的指导下，我在高中实验室完成了酵母菌PCR实验，把高等的实验内容带到了高中课堂。我也写了几篇自己感兴趣话题的小论文。虽然现在就读于计算机专业，但我对分子生物学、生物医学与临床医学的兴趣并没有因此消失。未来如果有机会，我也希望在AI for Science、生物信息学与医学等交叉领域进行一些探索。生物学或许依然是我的一种“遗憾美”。</p>
+            <h3 class="bio-chapter"><span aria-hidden="true">02</span>大学与鸿蒙开发</h3>
+            <p id="bio-03" data-reading-anchor>2025年9月，我开始接触鸿蒙，成为鸿蒙开发者，并参与鸿蒙应用看板项目。转眼一年过去，这个项目已经从大规模开发转入长期维护。我的技术栈也从单纯的鸿蒙应用开发，逐步扩展到开源鸿蒙与昇腾全栈。</p>
+            <p id="bio-04" data-reading-anchor>目前，我在学校数字产业学院参与技术研发、华为校园项目、学生组织和学科竞赛等工作。数院既是我做技术研发和工程实践的地方，也是我参与校企合作、华为校园生态建设、学生组织、课程建设和学科竞赛的主要平台。除了自己的技术学习和项目开发，我也参与华为ICT学院的相关工作，涉及鸿蒙与昇腾技术生态、人才培养、技术认证、竞赛实践以及校企资源协调对接。</p>
+            <p id="bio-05" data-reading-anchor>在教学与人才培养方面，我参与过昇腾项目式综合实践课程的方案设计、实验任务论证和技术实践建设，涉及昇腾AI技术与应用、鸿蒙智联应用开发等微专业方向，也参与过把产业技术、工程项目和学科竞赛融入课程实践的探索。通过这些工作，我接触了技术研发、项目交付、课程设计、实验体系建设和成果展示等不同环节。数院对我而言早已不只是写代码的地方，也是我接触产业技术、开展科研探索、参与团队协作、把想法付诸实践的平台。在这些实践中，我的项目逐渐覆盖HarmonyOS原生应用开发、OpenHarmony系统移植、昇腾AI算子开发与推理优化、嵌入式系统、物联网、计算机视觉、具身智能以及机器人软硬件协同等方向，并已取得华为HCIA-AI认证。</p>
+            <h3 class="bio-chapter"><span aria-hidden="true">03</span>从应用到智能硬件</h3>
+            <p id="bio-06" data-reading-anchor>在应用软件方面，除了长期参与Harmony Dashboard的开发和维护，我也围绕个人效率、任务管理、信息交互和跨设备协同等场景做过一些应用，接触过从前端交互、后端服务、API接入到软件发布与版本维护的完整流程。在HarmonyOS之外，我也在探索Apple平台和其他软件生态的开发。</p>
+            <p id="bio-07" data-reading-anchor>在嵌入式与智能硬件方面，我参与过基于Hi3861的OpenHarmony系统移植，以及智能温室项目，也接触过传感器、通信模块、机械臂、移动机器人和物联网系统的开发。早期更多是相对独立的软硬件功能实现，现在则在做融合环境感知、计算机视觉、实时视频传输、空间建图、路径规划与终端控制的机器人系统，逐渐把不同领域的知识整合进更复杂的工程项目中。</p>
+            <p id="bio-08" data-reading-anchor>在人工智能方面，我的实践从上层应用逐渐深入到底层计算，涵盖基于昇腾计算平台的模型部署、YOLO目标检测、端侧AI推理、Ascend C算子开发和性能优化。我也参与过华为ICT大赛相关的算子开发与优化，以及围绕昇腾平台模型推理性能开展的实验研究与论文撰写。除此之外，我还探索过古籍识别、具身智能、AI辅助研究等应用方向。</p>
+            <p id="bio-09" data-reading-anchor>当然，我的项目并不都围绕鸿蒙和人工智能。我也做过个人网站、信息查询系统、通信相关项目、自动化工具、游戏和Minecraft Mod等不同类型的开发实践。除了个人开发之外，我也参与开源协作、团队研发和学科竞赛，接触过项目管理、技术方案设计、实验验证、技术文档和成果展示等工作。对我而言，做项目本身就是一种娱乐：从一个突如其来的想法，到技术选型、系统设计、工程实现，再到最终把它变成一个真正能运行的东西，这个过程本身就足够有趣。</p>
+            <p id="bio-10" data-reading-anchor>现阶段，我正在进一步深入昇腾计算平台、CANN异构计算架构和AI推理系统，同时持续提升算法与C++工程能力，并探索Rust和系统级开发。大语言模型（LLM）也是我目前最主要的学习与研究方向之一。从Transformer的数学原理、模型架构、注意力机制，到底层算子、推理框架和上层智能体系统，我都希望建立更完整的认知。我长期关注全球前沿人工智能研究与模型发展，会阅读相关论文，偶尔在Bilibili分享自己的理解。我也对人工智能时代的软件工程范式很感兴趣，尤其是AI Agent、Harness Engineering、多智能体协作和自动化研发工作流，并在自己的实际项目中尝试把这些技术融入研发过程。相比单纯用AI辅助编程，我更感兴趣的是如何构建一套能让人工智能持续参与复杂工程任务的系统，以及这种变化会如何重新定义未来的软件开发与科研工作。</p>
+            <h3 class="bio-chapter"><span aria-hidden="true">04</span>代码之外</h3>
+            <p id="bio-11" data-reading-anchor>在代码之外，我热爱跑步与骑行，相机和无人机则是出门必备（非常拥护大疆和哈苏）。对我而言，摄影的乐趣远不止于最后那张照片，更在于切换视角时的构图巧思、尝试不同的叙事风格，以及在既有基础上推陈出新的创作过程。我是一个重度的机圈与数码发烧友，周围很多同学朋友在换新设备时时常会找我导购；只要有发布会，直播间里肯定少不了我。音乐也是我人生中不可割舍的一部分。我考过小号六级证书（只不过现在不太会了），也自学过一点钢琴。无论是在通勤路上，还是在编写代码、调试网页与硬件的专注时刻，音乐不仅是滤除杂音的背景，更是与我灵感同频的共振。此外，我喜欢看F1，梅赛德斯奔驰AMG是我的主队（恭喜Kimi获得2026年WDC）。虽然我依旧钟情于保时捷与AMG这种纯粹的性能机器，但也时刻关注着国产新能源的前沿发展。</p>
+            <p id="bio-12" data-reading-anchor>游戏方面，我是Minecraft老玩家，也算一名“原学家”（大概）。近期正在玩明日方舟和异环，也活跃于Arcaea、Phigros等音游；我很喜欢绝区零的角色。我在第五人格玩疯眼和雕刻家，曾经打过一次巅峰七阶的A疯眼，求生者主要玩古董商和咒术师。皇室战争里我爱玩石头人体系，主力卡组是自己配的克隆石卡组。Steam上最喜欢的游戏是生化危机9。此外我还热衷于玩模拟飞行，虽然已经2026年了，但我还在玩FSX，这游戏就是我的童年。</p>
+            <p id="bio-13" data-reading-anchor>身为理科生，我却对世界文化怀有极强的好奇心，也很乐意了解各个国家的风土人情。中小学时期的英语演讲比赛与两年英国议会制辩论（BP）经历，为我打下了坚实的语言基础。最近我也在学习法语。从Cécile Corbel的空灵吟唱，到枫丹水国的浪漫景致；从《清涟》的悠扬旋律，到《莫里哀》的经典对白——法语的魅力正不断驱使着我，向这门语言的更深处漫溯。</p>
           </div>
+        </div>
+        <div class="home-bio-prose profile-closing" id="bio-closing" data-reading-anchor>
+          <p>无论是深挖底层算子与大模型架构，还是保留对生命科学与世界文化的好奇，我一直觉得，在做技术之外，保持一个立体、鲜活的自己同样重要。这里记录着我的项目、思考与日常。如果你对人工智能、系统开发或交叉学科感兴趣，或者刚好也有相同的爱好，随时欢迎与我交流。</p>
+          <p>很高兴认识你。</p>
+          <p class="home-bio-sign">——Ray<br>2026.12.20</p>
         </div>
       </div>
       <div class="home-block-cue">
@@ -518,6 +485,7 @@
                   <span class="home-project-cat">鸿蒙</span>
                 </div>
                 <h4><a href="projects/Dashboard.html">Dashboard应用看板 <span aria-hidden="true">↗</span></a></h4>
+                <p class="home-project-summary">跨端鸿蒙应用市场看板，支持应用检索、版本与下载趋势分析。</p>
 
                 <a class="home-award-link" href="https://competition.openatom.tech/competitionInfo?id=b8259a23b45fe3f76caffd970a3a962b#heading-5-0" target="_blank" rel="noopener">开放原子大赛获奖作品 <span aria-hidden="true">↗</span></a>
                 <div class="project-briefing">
@@ -539,6 +507,7 @@
                   <span class="home-project-cat">鸿蒙与昇腾</span>
                 </div>
                 <h4><a href="projects/AstraPlusCar.html">AstraPlus智能小车 <span aria-hidden="true">↗</span></a></h4>
+                <p class="home-project-summary">昇腾端侧、ESP32 底盘与鸿蒙控制端协同的自动驾驶智能小车。</p>
 
                 <div class="project-briefing">
                   <p class="home-project-desc">连接昇腾设备端、ESP32 底盘与 HarmonyOS 手机控制端。设备端基于昇腾官方 E2E 样例，含路标辅助、巡线、目标追踪三套自动驾驶场景；手机端提供视频预览、三向雷达与驾驶操控，并有失联停车保护。</p>
@@ -558,6 +527,7 @@
                   <span class="home-project-cat">物理竞赛</span>
                 </div>
                 <h4><a href="projects/WeakSignal.html">基于光杠杆放大的微弱电信号测量系统 <span aria-hidden="true">↗</span></a></h4>
+                <p class="home-project-summary">基于线圈偏转、光杠杆放大与 PSD 传感器的微弱电信号测量系统。</p>
 
                 <div class="project-briefing">
                   <p class="home-project-desc">物理竞赛项目。用线圈偏转和光杠杆把微弱电信号转为光点位移，再由 PSD 传感器和 ADS1115 采样，配合 Arduino 程序与 Python 工具做标定和分析。</p>
@@ -577,6 +547,7 @@
                   <span class="home-project-cat">鸿蒙</span>
                 </div>
                 <h4><a href="projects/ElvaCos.html">绮秀 ElvaCos <span aria-hidden="true">↗</span></a></h4>
+                <p class="home-project-summary">面向 Coser 的离线优先鸿蒙应用，管理计划、清单、活动与花费。</p>
 
                 <div class="project-briefing">
                   <p class="home-project-desc">给 Coser 用的 HarmonyOS 应用：安排 Cos 计划，列准备和打包清单，整理活动、照片与花费。数据保存在本机，目前为 1.0.0-beta.1。</p>
@@ -596,6 +567,7 @@
                   <span class="home-project-cat">鸿蒙与昇腾</span>
                 </div>
                 <h4><a href="projects/QiZhi01.html">基于启智01与开源鸿蒙5.0.3的肺炎病灶检测 <span aria-hidden="true">↗</span></a></h4>
+                <p class="home-project-summary">将 OpenHarmony 5.0.3 移植至昇腾 310B，实现端侧 X 光肺炎病灶检测。</p>
 
                 <div class="project-briefing">
                   <p class="home-project-desc">将 OpenHarmony 5.0.3 移植到昇腾 310B 开发套件，并在其上实现 X 光胸片肺炎病灶检测应用。<br>前半是内核、驱动与构建链适配（合入 43 个补丁），后半是 ArkTS 界面与 YOLOv5s 推理，CPU 与 NPU 两条路径均已验证。</p>
@@ -616,6 +588,7 @@
                   <span class="home-project-cat">鸿蒙</span>
                 </div>
                 <h4><a href="projects/SmartShed.html">基于Hi3861的智慧大棚系统 <span aria-hidden="true">↗</span></a></h4>
+                <p class="home-project-summary">两块 Hi3861 开发板结合 MQTT 与鸿蒙应用的智慧大棚环境监测控制系统。</p>
 
                 <div class="project-briefing">
                   <p class="home-project-desc">两块 Hi3861 开发板采集大棚环境数据并控制灯、风扇和水泵，通过 EMQX 传递 MQTT 消息。HarmonyOS 应用用于查看读数、手动调节或按阈值自动控制。</p>
@@ -635,6 +608,7 @@
                   <span class="home-project-cat">鸿蒙</span>
                 </div>
                 <h4><a href="projects/Loci.html">时迹 Loci <span aria-hidden="true">↗</span></a></h4>
+                <p class="home-project-summary">面向个人时间记录、周复盘与地点记忆整理的鸿蒙原生应用。</p>
 
                 <div class="project-briefing">
                   <p class="home-project-desc">记录每天的时间与事项，按天或按周回看，用图表查看时间分配。支持多行文本输入、跨夜记录，也保留地点与到访记忆。HarmonyOS 原生应用，开发中。</p>
@@ -654,6 +628,7 @@
                   <span class="home-project-cat">生物学</span>
                 </div>
                 <h4><a href="projects/Biology.html">生物学项目 <span aria-hidden="true">↗</span></a></h4>
+                <p class="home-project-summary">收录高中酵母菌 PCR 实验记录、三篇生物学研究文稿与交互实验网页。</p>
 
                 <div class="project-briefing">
                   <p class="home-project-desc">收录生物学方向的三类成果：一个留下完整记录的 PCR 课堂实验（设计、凝胶电泳结果与报告）、三篇研究文稿（朊病毒蛋白质猜想、卡尔文循环、酵母菌平板变橙分析），以及一个把农杆菌转化法做成可拖拽操作的交互网页。</p>
@@ -673,6 +648,7 @@
                   <span class="home-project-cat">Minecraft</span>
                 </div>
                 <h4><a href="projects/SPM.html">Sweet Potato Mod <span aria-hidden="true">↗</span></a></h4>
+                <p class="home-project-summary">围绕地瓜种植、加工与魔法附魔玩法的 Minecraft Fabric 合作模组。</p>
 
                 <div class="project-briefing">
                   <p class="home-project-desc">与 Featurehouse 团队合作开发的 Minecraft 模组。加入地瓜种植、加工和附魔玩法，包含四个方块、五种物品及用灵魂火激活的魔法锅。版本 1.5.1。</p>
@@ -692,6 +668,7 @@
                   <span class="home-project-cat">游戏移植</span>
                 </div>
                 <h4><a href="projects/ComplexSweeper.html">复扫雷 ComplexSweeper <span aria-hidden="true">↗</span></a></h4>
+                <p class="home-project-summary">支持圆复数与闵可夫斯基模式的三端原生复数扫雷游戏移植。</p>
 
                 <div class="project-briefing">
                   <p class="home-project-desc">基于青月晓原作的三端原生移植：圆复数与闵可夫斯基两种模式、三档难度和独立战绩。HarmonyOS、Android、iOS / iPadOS / macOS 源码已合并公开；1.2.0 支持彩色／黑白外观与长按清旗翻开。</p>
@@ -711,6 +688,7 @@
                   <span class="home-project-cat">Python</span>
                 </div>
                 <h4><a href="https://dr.shenjack.top/" target="_blank" rel="noopener">Difficult Rocket <span aria-hidden="true">↗</span></a></h4>
+                <p class="home-project-summary">与 @shenjack 协作开发的轻量级火箭物理模拟游戏项目。</p>
 
                 <div class="project-briefing">
                   <p class="home-project-desc">与 @shenjack 协作的火箭模拟项目，以更轻量的方式探索类似 Simple Rockets 的玩法；这是一个侧重游戏制作与协作实践的项目。</p>
@@ -730,6 +708,7 @@
                   <span class="home-project-cat">学校项目</span>
                 </div>
                 <h4><a href="projects/RockPaperScissors.html">Rock Paper Scissors <span aria-hidden="true">↗</span></a></h4>
+                <p class="home-project-summary">基于 YOLO11n 的石头剪刀布手势目标检测与机器学习课程实践。</p>
 
                 <div class="project-briefing">
                   <p class="home-project-desc">暑期 Python 课程项目，主要用 YOLO11n 识别石头、剪刀、布三种手势。验证集 mAP50 为 0.940，测试集为 0.934；也收录了前期 Python 与机器学习练习。</p>
@@ -749,6 +728,7 @@
                   <span class="home-project-cat">AI工作流</span>
                 </div>
                 <h4><a href="projects/TextVideoGen.html">TextVideoGen 文本视频工作区 <span aria-hidden="true">↗</span></a></h4>
+                <p class="home-project-summary">结合配音、分镜、浏览器渲染与 FFmpeg 的 AI 智能体本地视频制作工作区。</p>
 
                 <div class="project-briefing">
                   <p class="home-project-desc">在 OpenCode 中制作视频的本地工作区，包含配音、分镜、浏览器动画渲染和 FFmpeg 合成工具。修改时可重做部分场景，目前由 Agent 与 Skills 组织制作流程。</p>
@@ -768,6 +748,7 @@
                   <span class="home-project-cat">学校项目</span>
                 </div>
                 <h4><a href="projects/YoloSecurityPlatform.html">校园智能安防远程监控平台 <span aria-hidden="true">↗</span></a></h4>
+                <p class="home-project-summary">融合 YOLOv5 检测、Spring Boot 告警推送与 Web 及鸿蒙客户端的安防监控平台。</p>
 
                 <div class="project-briefing">
                   <p class="home-project-desc">实训课程中的安防监控项目。YOLOv5 识别图片和视频，Spring Boot 保存告警并通过 WebSocket 推送，Web 与 HarmonyOS 客户端用于查看和处理。</p>
@@ -968,10 +949,6 @@
               </a>
             </div>
           </div>
-          <button type="button" class="gallery-expand" data-open="全屏查看" data-close="退出全屏" aria-label="全屏查看">
-            <svg class="expand" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"></path></svg>
-            <svg class="exit" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5l14 14M19 5 5 19"></path></svg>
-          </button>
 
           <div class="home-gallery-bar">
             <div class="home-gallery-meta" aria-live="off">
@@ -980,9 +957,9 @@
             </div>
 
             <div class="home-gallery-actions">
-              <button class="gallery-play" type="button" data-pause="暂停轮播" data-play="自动轮播" aria-label="暂停轮播">
-                <svg class="pause" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5v14m8-14v14"></path></svg>
-                <svg class="play" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4l12 8-12 8z"></path></svg>
+              <button type="button" class="gallery-expand" data-open="全屏查看" data-close="退出全屏" aria-label="全屏查看" title="全屏查看">
+                <svg class="expand" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"></path></svg>
+                <svg class="exit" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5l14 14M19 5 5 19"></path></svg>
               </button>
               <button class="gallery-nav prev" type="button"><span aria-hidden="true">‹</span> 上一张</button>
               <button class="gallery-nav next" type="button">下一张 <span aria-hidden="true">›</span></button>

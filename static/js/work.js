@@ -33,13 +33,29 @@ function initProjectBrowser({ byId, language, motion, view }) {
         const linkEl = main.querySelector('.project-exhibit-link');
         const awardEl = main.querySelector('.project-exhibit-award');
         const pane = byId('projects-scroll-pane');
+        const list = byId('main-projects-list');
         let showing = [], active, frame, line, bottomGap;
         let held, selectionY, markerTimer, fromBelow = false;
+        let lastPointer, scrollAnchor, scrollLockUntil = 0, pointerHovering = false;
         // The last rows remain on screen together. Stop the document when
         // the last one fits and step through the projects inside that spread.
         function firstReadable() {
             const index = showing.findIndex(({card}) => card.getBoundingClientRect().bottom > line);
             return index < 0 ? showing.length - 1 : index;
+        }
+        function hoveredItem() {
+            if (!pointerHovering || list.classList.contains('is-wheel-stepping')) return null;
+            const target = lastPointer
+                ? document.elementFromPoint(lastPointer.x, lastPointer.y)?.closest('[data-project-card]')
+                : list.querySelector('[data-project-card]:hover');
+            if (!target || !list.contains(target)) return null;
+            const box = target.getBoundingClientRect();
+            if (box.bottom <= header.getBoundingClientRect().bottom || box.top >= innerHeight) return null;
+            return showing.find(item => item.card === target) || null;
+        }
+        function lockPointerForScroll() {
+            scrollLockUntil = performance.now() + 220;
+            scrollAnchor = lastPointer ? { ...lastPointer } : null;
         }
         function distanceToStop(rect) {
             const distance = Math.round(rect.bottom + bottomGap - innerHeight);
@@ -48,7 +64,11 @@ function initProjectBrowser({ byId, language, motion, view }) {
                 held = null;
             } else if (!held) {
                 const first = firstReadable();
-                held = { first, index: fromBelow ? showing.length - 1 : first, offset: 0 };
+                const current = active ? showing.indexOf(active) : -1;
+                const index = fromBelow
+                    ? showing.length - 1
+                    : (pointerHovering && current >= first ? current : first);
+                held = { first, index, offset: 0 };
             }
             return distance;
         }
@@ -75,6 +95,8 @@ function initProjectBrowser({ byId, language, motion, view }) {
             return { step: (pixels, carry) => advance(next, pixels, carry) };
         }
         function advance(next, pixels, carry = 0) {
+            lockPointerForScroll();
+            list.classList.add('is-wheel-stepping');
             // The reading position is measured from the selected row's centre.
             // Carry the distance across the row boundary, including on reversal.
             const height = showing[held.index].card.getBoundingClientRect().height;
@@ -146,6 +168,8 @@ function initProjectBrowser({ byId, language, motion, view }) {
             const rect = main.getBoundingClientRect();
             if (rect.top >= innerHeight || rect.bottom <= 0) {
                 held = null;
+                pointerHovering = false;
+                list.classList.remove('is-wheel-stepping');
                 fromBelow = rect.bottom <= 0;
                 return;
             }
@@ -159,8 +183,9 @@ function initProjectBrowser({ byId, language, motion, view }) {
                 const box = card.getBoundingClientRect();
                 return box.bottom > header.getBoundingClientRect().bottom && box.top < innerHeight;
             });
+            const hovered = !focused && hoveredItem();
             const index = distance < -1 ? showing.length - 1 : firstReadable();
-            highlight(focused || showing[index]);
+            highlight(focused || hovered || showing[index]);
         }
         function queue() {
             if (showing.length && !frame) frame = requestAnimationFrame(track);
@@ -177,6 +202,7 @@ function initProjectBrowser({ byId, language, motion, view }) {
             const paired = wide.matches && view.layout === 'index' && !main.hidden;
             const changed = main.classList.contains('has-exhibit') !== paired;
             main.classList.toggle('has-exhibit', paired);
+            list.classList.remove('is-wheel-stepping');
             fromBelow = false;
             highlight(null);
             if (changed) {
@@ -232,8 +258,33 @@ function initProjectBrowser({ byId, language, motion, view }) {
             distanceToStop(main.getBoundingClientRect());
             selectRow(target);
         }
-        main.addEventListener('pointermove', event => selectRow(event.target), {passive: true});
-        main.addEventListener('focusin', event => selectRow(event.target));
+        main.addEventListener('pointermove', event => {
+            if (event.isTrusted) {
+                const insideList = list.contains(event.target);
+                pointerHovering = insideList;
+                const moved = !lastPointer || event.clientX !== lastPointer.x || event.clientY !== lastPointer.y;
+                if (!moved) return;
+                lastPointer = { x: event.clientX, y: event.clientY };
+                if (performance.now() < scrollLockUntil) {
+                    if (!scrollAnchor) scrollAnchor = { ...lastPointer };
+                    if (Math.hypot(event.clientX - scrollAnchor.x, event.clientY - scrollAnchor.y) < 12) return;
+                    scrollLockUntil = 0;
+                    scrollAnchor = null;
+                }
+                list.classList.remove('is-wheel-stepping');
+                if (!insideList) return;
+            }
+            selectRow(event.target);
+        }, {passive: true});
+        list.addEventListener('pointerleave', () => {
+            pointerHovering = false;
+            list.classList.remove('is-wheel-stepping');
+        }, {passive: true});
+        main.addEventListener('focusin', event => {
+            list.classList.remove('is-wheel-stepping');
+            selectRow(event.target);
+        });
+        addEventListener('wheel', lockPointerForScroll, {passive: true});
         preview.addEventListener('focusout', queue);
         wide.addEventListener('change', refresh);
         addEventListener('scroll', queue, {passive: true});

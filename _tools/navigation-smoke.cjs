@@ -153,8 +153,8 @@ async function returnToSource(browser) {
             const entry = site + locale + '#overview';
             await page.goto(entry);
             await ready();
-            for (const id of ['aboutTextBlock', 'projects', 'contact']) {
-                await page.locator(`.home-overview-actions a[href="#${id}"]`).tap();
+            for (const id of ['projects', 'about', 'gallery']) {
+                await page.locator(`.home-metrics-strip a[href="#${id}"]`).tap();
                 await page.waitForURL(site + locale + '#' + id);
                 await page.waitForFunction(id => {
                     const rect = document.getElementById(id).getBoundingClientRect();

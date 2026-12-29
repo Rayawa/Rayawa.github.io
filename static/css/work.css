@@ -327,10 +327,11 @@
 /* In the paired view the active cover already carries the full brief. */
 [data-layout=index] .home-projects-showcase > article:first-of-type { border-top: 0; }
 .has-exhibit .project-briefing { display: none; }
+.home-project-summary { display: none; }
 .has-exhibit .home-project-card {
     position: relative;
     display: block;
-    --row-pad: clamp(.78rem, 1.18vw, 1.25rem);
+    --row-pad: clamp(.68rem, 1.02vw, 1rem);
     padding: var(--row-pad) 1rem var(--row-pad) 3.65rem;
     border: none;
     border-bottom: 1px solid var(--home-line);
@@ -355,7 +356,7 @@
     position: absolute;
     top: var(--row-pad);
     left: 1.05rem;
-    height: 2.75rem;
+    height: 1.85rem;
     align-items: center;
 }
 .has-exhibit .home-work-num { font: .85rem var(--label-mono); }
@@ -363,15 +364,38 @@
 .has-exhibit .home-project-cat, .has-exhibit .home-project-body > .home-award-link { display: none; }
 .has-exhibit .home-project-body h4 {
     margin-block: 0;
-    font-size: clamp(1rem, 1.32vw, 1.26rem);
+    font-size: clamp(1rem, 1.32vw, 1.24rem);
     font-weight: 500;
-    line-height: 1.48;
+    line-height: 1.42;
     color: var(--home-ink-body);
 }
 .has-exhibit .home-project-body h4 a {
-    min-height: 2.75rem;
+    min-height: 1.85rem;
     align-items: center;
     gap: .35rem;
+}
+.has-exhibit .home-project-summary {
+    display: block;
+    margin-top: .22rem;
+    padding-right: 1.85rem;
+    color: var(--home-muted);
+    font-size: clamp(.78rem, .92vw, .85rem);
+    line-height: 1.5;
+    text-wrap: pretty;
+    transition: color .2s ease;
+}
+.has-exhibit .home-project-card:is(:hover, :focus-within, .is-previewed) .home-project-summary {
+    color: var(--home-ink-body);
+}
+.has-exhibit .is-wheel-stepping .home-project-card:not(.is-previewed) h4 a:hover {
+    color: var(--home-ink-body);
+}
+.has-exhibit .is-wheel-stepping .home-project-card:not(.is-previewed) h4 span {
+    opacity: .45;
+    transform: none;
+}
+.has-exhibit .is-wheel-stepping .home-project-card:not(.is-previewed) .home-project-summary {
+    color: var(--home-muted);
 }
 .has-exhibit .home-project-body h4 span { opacity: .45; }
 .has-exhibit .is-previewed .home-project-body h4 a { color: var(--home-white); }

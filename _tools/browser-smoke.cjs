@@ -158,7 +158,7 @@ async function check(browser, reduced) {
         assert.equal(await page.getAttribute('#projects', 'data-layout'), 'grid');
         assert.equal(await page.locator('#projects article:visible').count(), 11);
         assert.equal(await page.innerText('#home-photo-count'), '08 / 12');
-        assert.ok(await page.locator('.gallery-play.is-paused').count());
+        assert.equal(await page.locator('.home-gallery-actions .gallery-expand').count(), 1);
 
         await page.goto(site + 'projects/AstraPlusCar.html#modes');
         await page.locator('#harmonyos').evaluate(el => el.scrollIntoView({ behavior: 'instant' }));

@@ -35,7 +35,7 @@ async function inspect() {
         const palette = [
             ['#home .home-motto-line, .home-overview-title span, .home-bridge-num', 'rgb(182, 221, 250)'],
             ['.home-bridge-sub', 'rgb(246, 246, 244)'],
-            ['#navbar .home-languages a[aria-current], .home-overview-actions a, .footer-heading', 'rgb(181, 214, 220)'],
+            ['#navbar .home-languages a[aria-current], .home-metric-arrow, .footer-heading', 'rgb(181, 214, 220)'],
             ['#about .home-chapter-subtitle', 'rgb(200, 207, 212)'],
             ['.footer-description', 'rgb(160, 169, 177)']
         ];
