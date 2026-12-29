@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DEST = ROOT / "static/vendor/chinese-fonts"
 CHINESE = re.compile(r"[\u3000-\u303f\u3400-\u9fff\uf900-\ufaff\uff01-\uff60]")
 PUNCTUATION = set("，。？！《》〈〉（）【】、；：～％")
-HOME_TITLES = {"home-overview-title", "home-chapter-title"}
+HOME_TITLES = {"home-overview-title", "home-chapter-title", "pillar-name", "home-bridge-heading"}
 POSTER_TITLES = {"pillar-num", "pillar-name", "home-bridge-num", "home-bridge-heading", "home-bridge-sub"}
 
 

@@ -33,7 +33,8 @@ async function inspect() {
     // rules, so one shared accent cannot silently replace the sky blue.
     if (innerWidth === 1920 && innerHeight === 1080) {
         const palette = [
-            ['#home .home-motto-line, .home-overview-title span, .home-bridge-sub', 'rgb(182, 221, 250)'],
+            ['#home .home-motto-line, .home-overview-title span, .home-bridge-num', 'rgb(182, 221, 250)'],
+            ['.home-bridge-sub', 'rgb(246, 246, 244)'],
             ['#navbar .home-languages a[aria-current], .home-overview-actions a, .footer-heading', 'rgb(181, 214, 220)'],
             ['#about .home-chapter-subtitle', 'rgb(200, 207, 212)'],
             ['.footer-description', 'rgb(160, 169, 177)']
@@ -56,11 +57,19 @@ async function inspect() {
                 getComputedStyle(section.querySelector('.home-motto-line')).fontStyle === 'italic', 'opening type changed');
         } else {
             const tint = getComputedStyle(section.querySelector('.home-bridge-stage'), '::before');
-            check(tint.backgroundImage === 'none' && tint.backgroundColor !== 'rgba(0, 0, 0, 0)' &&
-                tint.pointerEvents === 'none', id + ' needs a flat tint');
-            for (const label of section.querySelectorAll('.pillar-name, .home-bridge-heading, .home-bridge-sub')) {
+            check(tint.backgroundImage.includes('linear-gradient') && tint.pointerEvents === 'none',
+                id + ' needs a directional gradient');
+            if (id !== 'pillars' && innerWidth > 700) {
+                check(tint.backgroundImage.includes('radial-gradient'), id + ' needs edge shading');
+            }
+            for (const label of section.querySelectorAll('.pillar-name, .home-bridge-heading')) {
                 const style = getComputedStyle(label);
-                check(style.fontStyle === 'normal' && style.fontFamily.includes('Archivo'), 'chapter type ' + id);
+                const face = label.matches(':lang(zh)') ? 'Ray Home Serif SC' : 'Archivo';
+                check(style.fontWeight === '600' && style.fontFamily.includes(face), 'chapter type ' + id);
+            }
+            for (const number of section.querySelectorAll('.pillar-num, .home-bridge-num')) {
+                const style = getComputedStyle(number);
+                check(style.fontStyle === 'italic' && style.fontFamily.includes('Georgia'), 'chapter number ' + id);
             }
         }
         const text = 'h1, .pillar-name, .pillar-num, .pillar-arrow, .home-bridge-num, .home-bridge-heading, .home-bridge-sub';
@@ -87,7 +96,8 @@ async function inspect() {
         if (innerWidth === 1920 && innerHeight === 1080) {
             check(Math.abs(box(title).left - 72) <= 1, id + ' constrained to prose column');
             const size = parseFloat(getComputedStyle(title).fontSize);
-            check(Math.abs(size - (id === 'home' ? 176 : 116)) < 1, id + ' type scale');
+            check(Math.abs(size - (id === 'home' ? 176 : 105.6)) < 1, id + ' type scale');
+            if (id !== 'home') check(parseFloat(getComputedStyle(last).fontSize) === 32, id + ' subtitle scale');
         }
     }
 
