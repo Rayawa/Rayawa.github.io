@@ -106,7 +106,14 @@ async function render() {
         for (const file of files) {
             const html = fs.readFileSync(path.join(root, file), 'utf8');
             const info = pageInfo(file, html);
-            const { name, lang, heading, share, category } = info;
+            const { name, lang, share } = info;
+            let { heading, category } = info;
+            // Use the short greeting and its caption from the full-screen cover.
+            if (name === 'thanks') {
+                const [, caption, greeting] = html.match(/<p class="thanks-kicker"[^>]*>([^]*?)<\/p>\s*<h1>([^<]+)<\/h1>/);
+                category = caption.replace(/<[^>]+>/g, '').trim();
+                heading = greeting;
+            }
             const contents = contentsFor(name, html);
             if (contents && (!contents.length || (info.items && contents.reduce((n, [count]) => n + Number(count), 0) !== info.items.length))) {
                 throw new Error(`Check the source for the chapter or paper list in ${file}`);

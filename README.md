@@ -45,7 +45,7 @@ A personal portfolio website deployed on GitHub Pages, presenting technical proj
 ### 📊 Content modules
 1. **Introduction**: Basic information, current focus, technologies and fields, and selected achievements
 2. **Projects** — Browse all 25 works by default, including 14 main projects and 11 course or personal works. Filter to see six highlights.
-3. **Photography and life** — 11 selected photographs, four travel photographs, piano, books, drawing and other interests.
+3. **Photography and life** — A single gallery of 12 photographs, plus piano, books and other interests.
 4. **Contact**: Social links including GitHub, Xiaohongshu, and Bilibili
 5. **Acknowledgments page** (`thanks.html`) and **404 page** (`404.html`)
 

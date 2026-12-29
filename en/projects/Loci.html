@@ -58,13 +58,10 @@
   <link rel="preload" as="font" href="/static/vendor/inter/inter-latin-wght-normal.woff2" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/static/css/icons.css">
   <link rel="stylesheet" href="/static/css/common.css">
-  <link rel="stylesheet" href="/static/css/subpage.css">
-  <link rel="stylesheet" href="/static/css/project-showcase.css">
-  <link rel="stylesheet" href="/static/css/project-layout.css">
-  <link rel="stylesheet" href="/static/css/app-projects.css">
   <link rel="stylesheet" href="/static/css/portfolio.css">
+  <link rel="stylesheet" href="/static/css/project-stories.css">
 </head>
-<body class="project-showcase loci-project portfolio page-loci">
+<body class="portfolio page-loci work-view">
   <!-- site-navigation -->
   <div id="site-navbar" tabindex="-1">
     <a class="home-skip" href="#main-content">Skip to content</a>
@@ -101,33 +98,81 @@
   </div>
   <!-- /site-navigation -->
   <div id="particles-js" aria-hidden="true"></div>
-  <main class="page project-page pe-page" id="main-content" tabindex="-1">
+
+  <main class="page project-page work" id="main-content" tabindex="-1">
     <nav class="story-trail" aria-label="Breadcrumb">
       <a href="../index.html#projects"><span aria-hidden="true">←</span> Projects</a><span class="folio-number" aria-hidden="true">07 / 25</span>
     </nav>
-
-    <header class="story-hero with-media" data-title="short">
-      <div class="ps-hero-copy story-copy"><span class="project-category">HarmonyOS</span><span class="ps-eyebrow">Loci · Daily Journal</span><h1>Shiji · Loci</h1><p>A HarmonyOS daily time journal. Record activities and their start and end times, review days or weeks, and see time by category. Place and visit records remain available.</p><div class="ps-actions"><a class="ps-button" href="https://github.com/Rayawa/Loci" target="_blank" rel="noopener"><i class="fab fa-github"></i> GitHub repository</a></div></div>
-      <div class="ps-hero-visual loci-icon story-visual"><img src="/static/resources/apps/loci-foreground.png" alt="Shiji · Loci" width="1024" height="1024" fetchpriority="high" decoding="async" srcset="/static/resources/responsive/loci-foreground-256.webp 256w, /static/resources/responsive/loci-foreground-512.webp 512w" sizes="(max-width: 760px) 34vw, 240px"></div>
+    <header class="story-hero with-media" data-size="short">
+      <div class="story-copy">
+        <h1>Shiji · Loci</h1>
+        <p class="work-intro">Loci is a HarmonyOS time journal that turns a few lines of notes into a timeline. Write down when a class began, when you started work and how late you stayed up. Review the day one entry at a time or look back over the week to see where your time went.</p>
+        <div class="work-links work-actions">
+          <a href="https://github.com/Rayawa/Loci" target="_blank" rel="noopener">GitHub repository<span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+      <figure class="work-image work-icon">
+        <img src="/static/resources/apps/loci-foreground.png" alt="Shiji · Loci" width="1024" height="1024" fetchpriority="high" decoding="async" srcset="/static/resources/responsive/loci-foreground-256.webp 256w, /static/resources/responsive/loci-foreground-512.webp 512w" sizes="(max-width: 760px) 34vw, 240px">
+      </figure>
     </header>
-    <section class="ps-section" id="stream" data-reading-anchor>
-      <div class="ps-section-head"><h2>Keep a record of your day</h2></div>
-      <div class="ps-grid-2">
-        <article class="ps-card"><h3>Times and activities</h3><p>Type or paste several lines of times and activities, or edit with the time picker. Add categories and notes; overnight entries, overlapping periods and single time points are supported.</p></article>
-        <article class="ps-card"><h3>Day and week views</h3><p>The journal opens on today. Swipe between dates or jump through the calendar, review entries in reverse time order, and set wake-up and bedtime for each day.</p></article>
-        <article class="ps-card"><h3>Time statistics</h3><p>A category pie chart shows where time went. Weekly bars compare one activity across days, using the selected date.</p></article>
-        <article class="ps-card"><h3>Places and visits</h3><p>Places have their own tab with map and list views. Each place can hold several visits, with separate notes, moods and dates.</p></article>
+
+    <section class="work-section" id="parser-demo" data-reading-anchor>
+      <h2>From a few lines to a timeline</h2>
+      <p>You can jot down times and activities during the day and paste the whole note into Loci at night. Separate the start and end times with a dash when you know both. One time is enough to mark a moment. The time picker is available if you need to adjust an entry later.</p>
+      <div class="pe-table-wrap work-data">
+        <table class="pe-table" data-stack>
+          <caption>Six lines from one day, shown in the order they were written.</caption>
+          <thead><tr><th scope="col">Original note</th><th scope="col">Timeline entry</th><th scope="col">Duration</th></tr></thead>
+          <tbody>
+            <tr><td><strong>7:25 Wake up</strong></td><td>Start of the waking day</td><td>—</td></tr>
+            <tr><td><strong>8:00-9:30 Calculus</strong></td><td>Class</td><td>1 h 30 min</td></tr>
+            <tr><td><strong>12:10 Lunch</strong></td><td>A single moment</td><td>0 min</td></tr>
+            <tr><td><strong>14:30-17:10 ArkTS database migration</strong></td><td>Development session</td><td>2 h 40 min</td></tr>
+            <tr><td><strong>23:30-3:00 Work on the Loci week view</strong></td><td>Ends at 03:00 the next morning</td><td>3 h 30 min</td></tr>
+            <tr><td><strong>3:00 Go to bed</strong></td><td>End of the waking day</td><td>—</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>The journal shows the newest entry first. Bedtime at 03:00 appears next to the work that just ended. Scroll back past the database migration and lunch to reach the start of the day.</p>
+    </section>
+
+    <section class="work-section" id="overnight" data-reading-anchor>
+      <h2>A day that stretches past midnight</h2>
+      <p>You can set wake-up and bedtime separately for each day. This day began at 07:25, so the final 03:00 falls on the following morning. Half an hour before midnight plus three hours after midnight makes a single three-and-a-half-hour session. It stays on the day the work began.</p>
+      <div class="work-example">
+        <h3>Adding up the day</h3>
+        <p>Tag calculus as Study and the two work sessions as Development. That gives 1 hour 30 minutes of study and 6 hours 10 minutes of development. Together, the three intervals cover 7 hours 40 minutes.</p>
+        <p>Lunch at 12:10 has no end time, so it remains a point on the timeline. Waking up and going to bed mark the boundaries of the day. The gaps between activities stay open.</p>
       </div>
     </section>
-    <section class="ps-section" id="design-decisions" data-reading-anchor>
-      <div class="ps-section-head"><h2>Stored on the device</h2></div><p class="ps-note">ArkData stores time entries and places locally. Database migrations retain older place and visit records. The four main tabs are Journal, Places, Statistics and Profile.</p>
+
+    <section class="work-section" id="stream" data-reading-anchor>
+      <h2>Keep a record of your day</h2>
+      <div class="work-rows">
+        <article>
+          <h3>Times and activities</h3>
+          <p>The journal opens on today. Add a note to any entry. If a lab runs from 09:00 to 11:00 and you speak to your supervisor at 10:30, keep both entries without cutting the lab into two sessions.</p>
+        </article>
+        <article>
+          <h3>Day and week views</h3>
+          <p>Swipe from date to date or jump through the calendar. In the seven-day grid, compare mornings full of classes and see which evenings stretched into the early hours.</p>
+        </article>
+        <article>
+          <h3>Time statistics</h3>
+          <p>The category pie chart shows how large a share of the example day went to development. Pick one activity and use the weekly bars to compare its duration across days. The charts follow the selected date.</p>
+        </article>
+        <article>
+          <h3>Places and visits</h3>
+          <p>A café needs only one place entry. A visit to finish coursework and a later visit to meet friends can each have their own date, mood and notes. Return to the place to read both memories together.</p>
+        </article>
+      </div>
     </section>
-    <section class="ps-section">
-      <div class="ps-section-head"><h2>In development</h2></div><p class="ps-note">Time entries, daily routines and the new navigation are implemented. Maps and location still need service configuration and device checks. Huawei account screens exist; live sign-in and cloud sync are unfinished.</p>
+
+    <section class="work-section" id="design-decisions" data-reading-anchor>
+      <h2>Stored on the device</h2>
+      <p>Time entries, routines and places stay on the device and remain available offline. Existing places and visits are kept across updates. Online maps and location still need service configuration and device checks. Huawei sign-in and cloud sync are unavailable.</p>
     </section>
-    <section class="ps-section">
-      <div class="ps-section-head"><h2>Technology</h2></div><div class="ps-stack"><span class="ps-tag">HarmonyOS</span><span class="ps-tag">ArkTS</span><span class="ps-tag">ArkUI V2</span><span class="ps-tag">ArkData</span><span class="ps-tag">Map Kit</span></div>
-    </section>
+
     <nav class="bottombar project-navigation" aria-label="Browse projects">
       <a class="story-neighbor" rel="prev" href="SmartShed.html">
         <span>← Previous project</span>
@@ -140,6 +185,7 @@
       </a>
     </nav>
   </main>
+
   <!-- site-directory -->
   <footer class="footer" id="site-footer">
     <div class="container">

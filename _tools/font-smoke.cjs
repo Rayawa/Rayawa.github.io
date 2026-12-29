@@ -56,19 +56,19 @@ async function check(browser) {
                 await page.mouse.wheel(0, 120);
                 await page.waitForFunction(() => Math.abs(scrollY - innerHeight) <= 1);
             } else {
-                await page.click('.home-nav-links a[href="#projects"]');
+                await page.click('.home-nav-links a[href="#bridge-projects"]');
             }
             await page.waitForFunction(() => !document.body.classList.contains('fonts-loading'));
             release();
             await loaded(page);
             await page.unroute(font);
             await page.waitForFunction(id => Math.abs(document.getElementById(id).getBoundingClientRect().top) <= 2,
-                wheel ? 'overview' : 'projects');
+                wheel ? 'overview' : 'bridge-projects');
             if (wheel) {
                 await page.mouse.wheel(0, -120);
                 await page.waitForFunction(() => scrollY < 2);
             } else {
-                assert.equal(await page.locator('.home-nav-links [aria-current]').getAttribute('href'), '#projects');
+                assert.equal(await page.locator('.home-nav-links [aria-current]').getAttribute('href'), '#bridge-projects');
             }
         }
         assert.deepEqual(errors, []);

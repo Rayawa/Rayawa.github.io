@@ -63,13 +63,14 @@ function readingTools(name, t) {
 function navigation({group, lang, name}, main, links) {
     const t = strings[lang.tag];
     const home = name === 'index' ? '' : `/${lang.prefix}index.html`;
+    // Open chapters on their photographs. Detail pages link back to the content directly.
     const items = [
-        ['#about', t.about],
-        ['#projects', lang.projects],
-        ['#gallery', lang.life],
+        [home ? '' : '#home', lang.home],
+        [home ? '#about' : '#pillars', t.about],
+        [home ? '#projects' : '#bridge-projects', lang.projects],
+        [home ? '#gallery' : '#bridge-gallery', lang.life],
         ['#contact', t.contact]
     ];
-    if (home) items.unshift(['', lang.home]);
     const current = group.startsWith('projects/') ? '#projects' : group.startsWith('life/') ? '#gallery' : null;
     const list = items.map(([hash, title]) => {
         const active = current === hash ? ' class="is-active" aria-current="location"' : '';

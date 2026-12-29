@@ -1,0 +1,474 @@
+@font-face {
+    font-family: "Ms Madi";
+    font-display: swap;
+    src: url(../vendor/ms-madi/signature.woff2) format("woff2");
+}
+
+/* The photograph stays behind the cover, the names and the site directory. */
+.page-thanks {
+    --thanks-edge: max(var(--home-edge), env(safe-area-inset-left), env(safe-area-inset-right));
+    --thanks-blue: #c1e3ff;
+    --thanks-line: rgb(215 232 251 / 32%);
+    background: #0c1725;
+}
+.thanks-backdrop {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+}
+.thanks-backdrop img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 53% 42%;
+}
+.thanks-backdrop::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+        linear-gradient(90deg, rgb(5 14 29 / 68%), rgb(5 14 29 / 48%) 38%, transparent 76%),
+        linear-gradient(0deg, rgb(3 11 22 / 60%), rgb(5 14 29 / 12%) 39%, transparent 70%, rgb(5 14 29 / 74%));
+}
+.page-thanks .navbar.home-nav:not(.scrolled):not(:has(.is-open)) {
+    background: transparent;
+    box-shadow: none;
+}
+.page-thanks > .fab-tools:has(.fab-top.is-hidden) { visibility: hidden; }
+.page-thanks .footer {
+    --home-muted: #c2cedb;
+    background: rgb(5 13 24 / 69%);
+    border-color: var(--thanks-line);
+}
+
+.thanks-cover {
+    display: grid;
+    grid-template-rows: 1fr auto;
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: var(--home-nav-height) var(--thanks-edge) max(1.5rem, env(safe-area-inset-bottom));
+}
+.thanks-intro {
+    align-self: center;
+    overflow-wrap: anywhere;
+    padding-block: 2rem;
+    text-shadow: 0 .08em .35em rgb(0 5 16 / 35%);
+}
+.thanks-kicker {
+    display: flex;
+    align-items: center;
+    gap: .7rem;
+    font: italic clamp(1.35rem, 2.1vw, 2.5rem)/1.25 var(--display-serif);
+    color: var(--thanks-blue);
+}
+.thanks-kicker svg { width: .76em; height: .76em; }
+.thanks-kicker::after {
+    content: "";
+    width: 2em;
+    height: 1px;
+    background: currentColor;
+}
+.thanks-intro h1 {
+    margin: .16em 0 .2em -.045em;
+    font: 500 clamp(3.5rem, min(11vw, 18svh), 12rem)/1.08 var(--display-serif);
+    letter-spacing: -.055em;
+    word-spacing: .075em;
+    color: #fff;
+}
+.thanks-intro h1:lang(zh) {
+    font: 600 clamp(5rem, min(11vw, 20svh), 12rem)/1.16 var(--font-headline);
+    letter-spacing: .075em;
+}
+.thanks-intro h1 + p {
+    max-width: min(32em, 47vw);
+    font-size: clamp(1.05rem, 1.55vw, 1.6rem);
+    line-height: 1.75;
+    text-wrap: balance;
+    color: #f0f6ff;
+}
+.thanks-index,
+.thanks-list { counter-reset: entry; }
+.thanks-index {
+    --index-padding: clamp(.75rem, 2vh, 1.75rem);
+    position: relative;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: .5rem;
+    border-top: 1px solid var(--thanks-line);
+    padding-block: var(--index-padding);
+}
+/* Carry a soft shadow with the links as they cross the snow. */
+.thanks-index::before {
+    content: "";
+    position: absolute;
+    inset: -18svh calc(-1 * var(--thanks-edge));
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(transparent, rgb(3 11 22 / 58%) 18svh, rgb(3 11 22 / 58%) calc(100% - 18svh), transparent);
+}
+.thanks-index a,
+.thanks-group h2 {
+    display: flex;
+    gap: .65em;
+    align-items: baseline;
+    counter-increment: entry;
+}
+.thanks-index a::before,
+.thanks-group h2::before {
+    content: counter(entry, decimal-leading-zero);
+    flex: none;
+    white-space: nowrap;
+    font: italic 1.15em/1 var(--display-serif);
+    color: var(--thanks-blue);
+}
+.thanks-index a {
+    min-width: 44px;
+    padding-block: .65rem;
+    font-size: clamp(.9rem, 1.2vw, 1.32rem);
+    font-weight: 500;
+    color: inherit;
+    text-decoration: none;
+    transition: color .2s ease, transform .25s var(--ease-out);
+}
+.thanks-index a:is(:hover, :focus-visible) {
+    color: var(--thanks-blue);
+    transform: translateY(-.2rem);
+}
+
+/* Leave the summit visible to the right of the reading column. */
+.thanks-roll {
+    position: relative;
+    padding: clamp(4rem, 11svh, 9rem) var(--thanks-edge) 0;
+    background: linear-gradient(90deg, rgb(4 12 24 / 75%) 0%, rgb(4 12 24 / 64%) 60%, rgb(4 12 24 / 10%));
+}
+.thanks-roll::before {
+    content: "";
+    position: absolute;
+    inset: -14svh 0 100%;
+    z-index: -1;
+    background: inherit;
+    mask-image: linear-gradient(transparent, black);
+    pointer-events: none;
+}
+.thanks-list {
+    max-width: min(60vw, 56rem);
+    font-size: clamp(1.03rem, 1.32vw, 1.3rem);
+    line-height: 1.85;
+    overflow-wrap: anywhere;
+}
+.thanks-group {
+    scroll-margin-top: clamp(1.5rem, 6svh, 4.5rem);
+}
+.thanks-group + .thanks-group { margin-top: clamp(3.5rem, 7vw, 7rem); }
+.thanks-group h2 {
+    margin-bottom: .68em;
+    color: #fff;
+    font: 500 clamp(2.15rem, 3.6vw, 3.75rem)/1.25 var(--display-serif);
+    letter-spacing: -.025em;
+    text-wrap: balance;
+}
+.thanks-group h2:lang(zh) { font-family: var(--font-headline); font-weight: 600; letter-spacing: .035em; }
+.thanks-group h2::before { font-size: .55em; }
+.thanks-group h2::after {
+    content: "";
+    flex: 1;
+    align-self: center;
+    height: 1px;
+    background: var(--thanks-line);
+}
+.thanks-group > :is(p,ul) + :is(p,ul) { margin-top: .45em; }
+.thanks-group dl {
+    display: grid;
+    grid-template-columns: 8em minmax(0, 1fr);
+    gap: 1.15em 1.5em;
+    align-items: baseline;
+}
+.thanks-group dl:lang(zh) { grid-template-columns: 5em minmax(0, 1fr); }
+.thanks-group dt {
+    font-size: .92em;
+    font-weight: 550;
+    color: var(--thanks-blue);
+}
+.thanks-group small { color: #c2cedb; font-size: .8em; }
+.thanks-names {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .22em 1.45em;
+    list-style: none;
+    overflow: clip;
+}
+/* A separator sits in each gap, outside the line box at the start of a row. */
+.thanks-names li { position: relative; }
+.thanks-names li::before {
+    content: "";
+    position: absolute;
+    left: -.8em;
+    top: .85em;
+    width: .15em;
+    height: .15em;
+    border-radius: 50%;
+    background: var(--thanks-blue);
+}
+#special-thanks .thanks-names {
+    display: grid;
+    justify-items: start;
+    row-gap: .35em;
+}
+#special-thanks .thanks-names li::before { content: none; }
+.university-teachers li:first-child { width: 100%; }
+.thanks-closing {
+    max-width: 42rem;
+    padding-block: clamp(5rem, 14svh, 12rem);
+    font-size: clamp(1.45rem, 2.3vw, 2.55rem);
+    text-wrap: balance;
+}
+.thanks-signature {
+    display: flex;
+    align-items: center;
+    align-self: flex-end;
+    gap: .24em;
+    margin: .55em 9% 0 0;
+    font: 400 clamp(2rem, min(4.15vw, 8.2svh), 4.8rem)/1.3 "Ms Madi", var(--display-serif);
+    letter-spacing: normal;
+    color: var(--thanks-blue);
+    white-space: nowrap;
+}
+.thanks-signature span {
+    font: 400 .46em/1 var(--display-serif);
+    letter-spacing: -.08em;
+}
+.thanks-closing a {
+    display: inline-block;
+    margin-top: 1em;
+    padding-block: .65rem;
+    font-size: 1rem;
+    color: inherit;
+    text-underline-offset: .4em;
+}
+.thanks-closing a:hover { color: var(--thanks-blue); }
+
+@media (max-width: 1000px) {
+    .thanks-index a { flex-direction: column; gap: .35rem; }
+    .thanks-list { max-width: 42rem; }
+    .thanks-roll { background: rgb(4 12 24 / 63%); }
+}
+@media (max-width: 760px) and (orientation: portrait) {
+    .thanks-backdrop img { object-position: 55% 50%; }
+    .thanks-backdrop::after {
+        background: linear-gradient(0deg, rgb(3 11 22 / 72%), transparent 72%, rgb(5 14 29 / 72%));
+    }
+    .thanks-intro {
+        margin-inline: calc(-1 * var(--thanks-edge));
+        padding-inline: var(--thanks-edge);
+        background: linear-gradient(transparent, rgb(5 14 29 / 51%) 38%, rgb(5 14 29 / 32%) 80%, transparent);
+    }
+}
+@media (max-width: 760px) {
+    .thanks-intro { align-self: end; padding-block: 16svh clamp(2rem, 7svh, 4.5rem); }
+    .thanks-intro h1 { font-size: clamp(3rem, 17vw, 5.75rem); }
+    .thanks-intro h1:lang(zh) { font-size: clamp(4.25rem, 22vw, 6.75rem); }
+    .thanks-intro h1 + p { font-size: 1rem; max-width: 24em; }
+    .thanks-index {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0 .5rem;
+        padding-block: .75rem 0;
+    }
+    .thanks-index:lang(zh) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .thanks-index a { flex-direction: row; gap: .5em; overflow-wrap: anywhere; }
+    .thanks-index:lang(zh) a { flex-direction: column; }
+    .thanks-list { font-size: 1rem; }
+    .thanks-group dl,
+    .thanks-group dl:lang(zh) { grid-template-columns: 1fr; gap: .25rem; }
+    .thanks-group dd + dt { margin-top: 1em; }
+    .thanks-group h2 { gap: .5em; font-size: clamp(1.85rem, 6vw, 2.4rem); }
+    .thanks-closing { padding-block: 4rem; }
+}
+@media (max-height: 520px) and (min-width: 500px) {
+    .thanks-cover { padding-bottom: max(.5rem, env(safe-area-inset-bottom)); }
+    .thanks-intro { align-self: center; padding-block: .5rem; }
+    .thanks-kicker { font-size: 1.05rem; }
+    .thanks-intro h1,
+    .thanks-intro h1:lang(zh) { font-size: 17svh; margin-block: .08em; }
+    .thanks-intro h1 + p { max-width: min(32em, 60vw); font-size: .9rem; line-height: 1.5; }
+    .thanks-index { grid-template-columns: repeat(4, minmax(0, 1fr)); padding-block: 0; }
+    .thanks-index a,
+    .thanks-index:lang(zh) a {
+        flex-direction: row;
+        align-items: center;
+        gap: .35em;
+        min-height: 44px;
+        padding-block: .25rem;
+        font-size: .82rem;
+    }
+}
+
+/* Only the interactive desktop view takes over the viewport. The same markup
+   remains a continuous document on phones and when scripting is unavailable. */
+html.thanks-stage { overflow: hidden; overscroll-behavior-y: none; }
+.thanks-stage .page {
+    display: grid;
+    grid-template-columns: minmax(0, 43fr) minmax(0, 57fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+    column-gap: 6vw;
+    height: 100vh;
+    height: 100dvh;
+    padding: var(--home-nav-height) var(--thanks-edge) max(1.5rem, env(safe-area-inset-bottom));
+}
+.thanks-stage .thanks-cover { display: contents; }
+.thanks-stage :is(.footer, .fab-tools, .reading-progress),
+.thanks-stage .thanks-index::before,
+.thanks-stage .thanks-roll::before { display: none; }
+.thanks-stage .thanks-backdrop::after {
+    background:
+        linear-gradient(90deg, rgb(4 13 26 / 62%), rgb(5 14 29 / 39%) 30%, rgb(4 14 30 / 63%) 52%, rgb(3 12 25 / 75%)),
+        linear-gradient(0deg, rgb(3 11 22 / 87%), rgb(5 14 29 / 12%) 39%, transparent 70%, rgb(5 14 29 / 64%));
+}
+.thanks-stage .thanks-intro { padding: 0; }
+.thanks-stage .thanks-intro h1 { font-size: min(7.5vw, 15svh, 10.5rem); }
+.thanks-stage .thanks-intro h1:lang(zh) { font-size: min(11vw, 19svh, 12rem); }
+.thanks-stage .thanks-intro h1 + p { font-size: clamp(1rem, 1.35vw, 1.5rem); }
+.thanks-stage .thanks-index { grid-area: 2 / 1 / 3 / -1; }
+.thanks-stage .thanks-index a { position: relative; color: #c2cedb; }
+.thanks-stage .thanks-index a:is([aria-current], :hover, :focus-visible) { transform: none; color: white; }
+.thanks-stage .thanks-index a[aria-current]::after {
+    content: "";
+    position: absolute;
+    inset: calc(-1 * var(--index-padding) - 1px) 0 auto;
+    height: 3px;
+    background: var(--thanks-blue);
+}
+
+.thanks-stage .thanks-roll {
+    grid-area: 1 / 2;
+    min-height: 0;
+    padding: 0;
+    background: none;
+}
+.thanks-stage .thanks-list {
+    height: 100%;
+    max-width: 58rem;
+    margin-inline: auto;
+    counter-reset: entry var(--group-index);
+    font-size: clamp(1rem, min(1.4vw, 2.35svh), 1.55rem);
+    line-height: 1.65;
+}
+.thanks-stage .thanks-list > :not([hidden]) {
+    display: flex;
+    flex-direction: column;
+    justify-content: safe center;
+    height: 100%;
+    padding-block: 1rem;
+    margin: 0;
+    scroll-margin: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+}
+.thanks-stage .thanks-list > * > * { flex-shrink: 0; }
+/* A signed, two-line dedication. The little stars echo the home portrait. */
+.thanks-opening {
+    color: var(--thanks-blue);
+    font: 400 clamp(1.25rem, min(2.4vw, 4.8svh), 3.1rem)/1.5 var(--display-serif);
+    text-align: center;
+    text-wrap: balance;
+    text-shadow: 0 .05em .3em rgb(2 9 21 / 60%);
+    background: radial-gradient(ellipse 58% 36%, rgb(3 15 34 / 35%), transparent);
+}
+.thanks-opening:lang(zh) {
+    font: 600 clamp(1.55rem, min(3.2vw, 6.5svh), 3.7rem)/1.5 var(--font-headline);
+    letter-spacing: .085em;
+}
+.thanks-opening p:first-child {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: .85em;
+    margin-bottom: .84em;
+    font-size: .8em;
+    font-style: italic;
+    letter-spacing: .035em;
+}
+.thanks-opening p:first-child::before,
+.thanks-opening p:first-child::after {
+    content: "";
+    width: min(5.2em, 23%);
+    height: .9em;
+    background: currentColor;
+    mask: linear-gradient(90deg, transparent, #000) left center / calc(100% - 1.13em) 1px no-repeat,
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 0Q13 11 24 12Q13 13 12 24Q11 13 0 12Q11 11 12 0Z'/%3E%3C/svg%3E") right center / .76em .9em no-repeat;
+}
+.thanks-opening p:first-child::after { transform: rotate(180deg); }
+/* Centre the Chinese characters optically, letting the punctuation hang. */
+.thanks-opening:lang(zh) p:first-child {
+    font-size: .65em;
+    font-style: normal;
+    letter-spacing: .22em;
+}
+.thanks-opening:lang(zh) p:first-child::after { margin-left: -.68em; }
+.thanks-opening:lang(zh) p + p { padding-left: .6em; }
+.thanks-stage .thanks-group h2 {
+    margin-bottom: .75em;
+    font-size: clamp(2rem, min(3.8vw, 6.7svh), 4.5rem);
+}
+.thanks-stage .thanks-group dl { grid-template-columns: max-content minmax(0, 1fr); gap: 1em 1.5em; }
+/* Keep the four course teachers together, or balance them in pairs on phones. */
+.thanks-stage .thanks-names,
+.university-teachers:lang(zh) {
+    display: block;
+    text-wrap: balance;
+    word-spacing: 1.15em;
+    line-height: 1.84;
+}
+.thanks-stage .thanks-names li,
+.university-teachers:lang(zh) li {
+    display: inline-block;
+    max-width: 100%;
+    vertical-align: top;
+    word-spacing: normal;
+}
+/* Break after GPT and Gemini while keeping all five models in one list. */
+.thanks-names.ai-models { display: flex; row-gap: 0; }
+.ai-models::after { content: ""; flex-basis: 100%; }
+.ai-models li:nth-child(n + 3) { order: 1; }
+@media (max-width: 350px) {
+    .thanks-names.ai-models { column-gap: .75em; }
+    .ai-models li::before { left: -.45em; }
+}
+.thanks-stage :is(#family, #special-thanks, #collaborators) { font-size: 1.2em; }
+.thanks-stage #family .thanks-names { max-width: 18em; }
+.thanks-stage #special-thanks .thanks-names { font-size: 1.2em; }
+.thanks-stage .thanks-closing { padding: 1.5em 0 0; font-size: 1.16em; }
+
+@media (max-height: 760px), (max-width: 1120px) {
+    .thanks-stage .page { padding-bottom: max(.5rem, env(safe-area-inset-bottom)); column-gap: 4vw; }
+    .thanks-stage .thanks-group dl { gap: .75em 1.2em; }
+    .thanks-stage .thanks-list { font-size: 1rem; line-height: 1.55; }
+    .thanks-stage .thanks-names { line-height: 1.68; }
+    .thanks-stage .thanks-group h2 { margin-bottom: .5em; }
+    .thanks-stage .thanks-closing { padding-top: 1em; }
+}
+@media (max-width: 1050px) and (max-height: 700px), (max-height: 625px) {
+    .thanks-stage .thanks-index { --index-padding: .2rem; }
+    .thanks-stage .thanks-list { font-size: .94rem; line-height: 1.48; }
+    .thanks-stage .thanks-list > :not([hidden]) { padding-block: .375rem; }
+    .thanks-stage .thanks-group dl { gap: .65em 1em; }
+    .thanks-stage .thanks-names { line-height: 1.52; word-spacing: .94em; }
+    .thanks-stage .thanks-names li::before { top: .7em; left: -.69em; }
+    .thanks-stage .thanks-closing a { padding-block: .4rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+    .thanks-stage .thanks-list :is(h2, p, dt, li, small, a) {
+        animation: thanks-appear .5s var(--ease-out) both;
+        animation-delay: calc(var(--order, 0) * 34ms);
+    }
+    .thanks-stage .thanks-opening p + p { animation-delay: .14s; }
+    .thanks-stage .thanks-opening .thanks-signature {
+        animation: thanks-appear .65s var(--ease-out) .32s both;
+    }
+    @keyframes thanks-appear {
+        from { opacity: 0; transform: translateY(.5rem); }
+    }
+}

@@ -58,12 +58,10 @@
   <link rel="preload" as="font" href="/static/vendor/inter/inter-latin-wght-normal.woff2" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/static/css/icons.css">
   <link rel="stylesheet" href="/static/css/common.css">
-  <link rel="stylesheet" href="/static/css/subpage.css">
-  <link rel="stylesheet" href="/static/css/project-layout.css">
   <link rel="stylesheet" href="/static/css/portfolio.css">
+  <link rel="stylesheet" href="/static/css/project-stories.css">
 </head>
-<body class="portfolio page-biology">
-  <!-- 导航栏组件 -->
+<body class="portfolio page-biology work-view">
   <!-- site-navigation -->
   <div id="site-navbar" tabindex="-1">
     <a class="home-skip" href="#main-content">Aller au contenu</a>
@@ -100,149 +98,92 @@
   </div>
   <!-- /site-navigation -->
   <div id="particles-js" aria-hidden="true"></div>
-  <main class="page project-page pe-page" id="main-content" tabindex="-1">
+
+  <main class="page project-page work" id="main-content" tabindex="-1">
     <nav class="story-trail" aria-label="Fil d’Ariane">
       <a href="../index.html#projects"><span aria-hidden="true">←</span> Projets</a><span class="folio-number" aria-hidden="true">08 / 25</span>
     </nav>
-
-    <header class="story-hero with-media" data-title="short">
+    <header class="story-hero with-media" data-size="mid">
       <div class="story-copy">
-      <h1>Projets de biologie</h1>
-      <p>Trois types de travaux de biologie sont réunis ici : une expérience de PCR en classe avec un dossier complet, trois textes de recherche, et un laboratoire web interactif qui transforme la transformation par Agrobacterium en exercice de glisser-déposer. L’ordre est expérience → articles → interactif, et chaque élément ouvre son document source.</p>
-    </div>
-      <figure class="story-visual"><img src="/static/resources/main_page/bio.webp" alt="" decoding="async" width="1000" height="498"></figure>
+        <h1>Projets de biologie</h1>
+        <p class="work-intro">Ces notes ont commencé au lycée, en cours de biologie. Une boîte devenue orange m’a donné matière à un carnet d’observation. D’autres questions sont venues du manuel. Une flèche peut résumer la photosynthèse, mais comment le carbone de l’air entre-t-il dans une molécule de sucre ? J’ai réuni ici mes rapports, mes textes et une illustration pour la classe.</p>
+        <div class="work-links work-actions">
+          <a href="#papers">Archives des thèses</a>
+          <a href="gene.html">Leçon interactive</a>
+        </div>
+      </div>
+      <figure class="work-image work-notebook">
+        <img src="/static/resources/bio/saccharomyces.jpg" alt="Quatre boîtes de Petri datées et numérotées à la main" width="1000" height="1000" decoding="async">
+        <figcaption>Carnet de biologie, mars 2024.</figcaption>
+      </figure>
     </header>
 
-    <section class="pcr-lab">
-      <div class="section-header">
-        <h2>Laboratoire PCR</h2>
-        <p>Pionnier de la première expérience PCR au lycée, introduisant des expériences de biologie avancées en classe.<br>Exploration des dosages optimaux de réactifs pour les expériences en classe grâce à des pré-expériences et des expériences de quantité de matrice.</p>
+    <section class="work-section" id="pcr" data-reading-anchor>
+      <h2>Laboratoire PCR</h2>
+      <p>Ces deux devoirs datent du premier cours de PCR de notre lycée. Dans le manuel, le mot « amplification » désigne le fait d’obtenir assez de copies d’un fragment d’ADN pour le rendre observable. Ces textes correspondent à deux moments, avant et après le cours.</p>
+      <p>Le premier texte expose la question et les attentes. Le second rassemble observations, images et interprétations. Les relire ensemble permet de distinguer les suppositions de départ des observations consignées en classe.</p>
+      <div class="work-links">
+        <a href="/static/resources/bio/pcr_design.pdf" target="_blank" rel="noopener">Conception expérimentale · PDF<span aria-hidden="true">↗</span></a>
+        <a href="/static/resources/bio/pcr_report.pdf" target="_blank" rel="noopener">Rapport de laboratoire final · PDF<span aria-hidden="true">↗</span></a>
       </div>
-      <div class="pcr-content">
-        <div class="pcr-result">
-          <div class="gel-display">
-            <div class="display-frame">
-              <img src="../../static/resources/bio/pcr.jpg" alt="Résultats d’électrophorèse sur gel PCR" loading="lazy" width="1000" height="669" decoding="async">
-            </div>
-            <div class="gel-caption">L'électrophorèse sur gel montre des bandes claires, confirmant l'amplification réussie du gène cible.<br>Comparé au marqueur standard, la longueur est d'environ 600 pb, conforme aux attentes expérimentales.</div>
+    </section>
+
+    <section class="work-section" id="papers" data-reading-anchor>
+      <h2>Archives des thèses</h2>
+      <p>Le premier essai explore une conjecture. Les deux autres textes sont des brouillons. Les aperçus reproduisent des pages originales en chinois.</p>
+      <div class="work-paper-view biology-text" id="prion">
+        <div>
+          <h3>Sur la conjecture des protéines comme matériel génétique dans des organismes extrêmement, extrêmement spéciaux</h3>
+          <p class="study-date">Essai · 2024.06.23</p>
+          <p>Un schéma du manuel relie l’ADN, l’ARN et les protéines. Avec un camarade, en lisant des textes sur la forme des protéines, nous nous sommes demandé ce qui sépare la transmission d’une forme de celle d’une information génétique. Cette question a donné naissance à notre essai.</p>
+          <p>Le texte interroge les propriétés d’un support de l’hérédité et conserve nos questions en suspens. Le titre exprime une hypothèse de lycéens qui reste spéculative.</p>
+          <div class="work-links">
+            <a href="/static/resources/bio/prion.pdf" target="_blank" rel="noopener">Lire le texte original · PDF<span aria-hidden="true">↗</span></a>
           </div>
         </div>
-        <div class="pcr-docs">
-          <div class="doc-card">
-            <div class="doc-icon">
-              <i class="fas fa-drafting-compass"></i>
-            </div>
-            <div class="doc-content">
-              <h3>Conception expérimentale</h3>
-              <p>Conception expérimentale PCR détaillée incluant la conception d'amorces, les paramètres de cyclage thermique et l'optimisation du système de réaction. Pratique pour les cours de biologie au lycée, fournissant une référence pour les expériences futures.</p>
-              <div class="single-action">
-                <a class="button button-outline" href="../../static/resources/bio/pcr_design.pdf" target="_blank" rel="noopener">Conception expérimentale</a>
-              </div>
-            </div>
+        <figure>
+          <a href="/static/resources/bio/prion.pdf#page=1" target="_blank" rel="noopener"><img src="/static/resources/bio/essay-abstract.webp" loading="lazy" width="951" height="1092" decoding="async" alt="Résumé original · Page 1 du PDF"></a>
+          <figcaption>Résumé original · Page 1 du PDF</figcaption>
+        </figure>
+      </div>
+      <div class="work-paper-view biology-text" id="c3">
+        <div>
+          <h3>Recherche en biologie moléculaire sur le cycle de Calvin chez les plantes C3</h3>
+          <p class="study-date">Brouillon · 2024.06.08</p>
+          <p>Si le schéma revient toujours à son point de départ, où sort le carbone destiné aux sucres ? Pour ce travail scolaire, j’ai agrandi plusieurs flèches et dessiné les molécules de part et d’autre.</p>
+          <p>Certains composés carbonés restent dans le cycle et permettent le tour suivant. D’autres en sortent et servent à former des sucres. La vue générale et les dessins moléculaires permettent de suivre ces deux destinations.</p>
+          <figure class="study-figure"><img src="/static/resources/bio/c3.png" alt="Article sur la photosynthèse des plantes C3" loading="lazy" width="856" height="288" decoding="async"><figcaption>Extrait du brouillon · Évolution de la structure des sucres</figcaption>
+          </figure>
+          <div class="work-links">
+            <a href="/static/resources/bio/c3.pdf" target="_blank" rel="noopener">Lire le texte original · PDF<span aria-hidden="true">↗</span></a>
           </div>
-          <div class="doc-card">
-            <div class="doc-icon">
-              <i class="fas fa-clipboard-check"></i>
-            </div>
-            <div class="doc-content">
-              <h3>Rapport de laboratoire final</h3>
-              <p>Enregistrements expérimentaux complets, analyse des données et conclusions validant l'efficacité de la conception expérimentale.</p>
-              <div class="single-action">
-                <a class="button" href="../../static/resources/bio/pcr_report.pdf" target="_blank" rel="noopener">Rapport de laboratoire</a>
-              </div>
-            </div>
+        </div>
+        <figure>
+          <a href="/static/resources/bio/c3.pdf#page=2" target="_blank" rel="noopener"><img src="/static/resources/bio/calvin-abstract.webp" loading="lazy" width="951" height="1344" decoding="async" alt="Résumé original · Page 2 du PDF"></a>
+          <figcaption>Résumé original · Page 2 du PDF</figcaption>
+        </figure>
+      </div>
+      <div class="biology-text study-observation" id="saccharomyces">
+        <div>
+          <h3>Analyse et vérification du changement de couleur orange des plaques dans les expériences sur la levure</h3>
+          <p class="study-date">Brouillon · 2026.03.08</p>
+          <p>Les boîtes datées et numérotées de la photo d’ouverture figurent dans ces notes. La couleur m’a frappé en premier. Une photo garde la trace de cet orange, mais ne peut à elle seule en expliquer l’origine.</p>
+          <p>J’ai distingué ce que je voyais de l’interprétation que j’en faisais. La date indiquée ici est celle du brouillon et diffère de celles de la photo. Plusieurs questions restent ouvertes.</p>
+          <div class="work-links">
+            <a href="/static/resources/bio/saccharomyces.pdf" target="_blank" rel="noopener">Lire le texte original · PDF<span aria-hidden="true">↗</span></a>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="thesis-archive">
-      <div class="section-header">
-        <h2>Archives des thèses</h2>
-        <p>Enregistrements de recherche et de réflexion, incluant des articles terminés et des travaux en cours.</p>
-      </div>
-      <div class="thesis-featured">
-        <article class="thesis-card thesis-published thesis-with-image">
-          <div class="thesis-image-wrap">
-            <img src="../../static/resources/bio/prion.jpeg" alt="Article sur la protéine prion" loading="lazy" width="259" height="195" decoding="async">
-          </div>
-          <div class="thesis-body">
-            <div class="thesis-header">
-              <span class="thesis-badge">Terminé</span>
-              <span class="thesis-date">2024.6.23</span>
-            </div>
-            <h3>Sur la conjecture des protéines comme matériel génétique dans des organismes extrêmement, extrêmement spéciaux</h3>
-            <p class="thesis-abstract">Explore la possibilité que des protéines servent de vecteurs génétiques primitifs, en partant de l’auto-réplication des prions et de la transcription inverse, et prend les limites du dogme central comme question centrale.</p>
-            <dl class="thesis-facts">
-              <div><dt>Question</dt><dd>Une protéine peut-elle servir de matériel génétique chez des organismes très particuliers, comme le font l’ADN et l’ARN ?</dd></div>
-              <div><dt>Méthode</dt><dd>Analyse théorique. Vérifie si les quatre approches classiques d’identification du matériel génétique — marquage isotopique, centrifugation, principe soustractif et séquençage — restent valables pour les rétrovirus, en s’appuyant sur les hypothèses sur l’origine des protéines et des virus.</dd></div>
-              <div><dt>Conclusion</dt><dd>Propose que la transcriptase inverse n’agit comme matériel génétique des rétrovirus qu’avec l’ARN, et suggère que les protéines ont pu jouer un rôle analogue lors du passage du non-vivant au vivant. L’auteur rappelle que la question reste débattue.</dd></div>
-            </dl>
-            <div class="thesis-actions">
-              <a class="button" href="../../static/resources/bio/prion.pdf" target="_blank" rel="noopener">Lire l'article</a>
-            </div>
-          </div>
-        </article>
-      </div>
-      <div class="thesis-grid">
-        <article class="thesis-card thesis-draft thesis-with-image">
-          <div class="thesis-image-wrap">
-            <img src="../../static/resources/bio/c3.png" alt="Article sur la photosynthèse des plantes C3" loading="lazy" width="856" height="288" decoding="async">
-          </div>
-          <div class="thesis-body">
-            <div class="thesis-header">
-              <span class="thesis-badge">Brouillon</span>
-              <span class="thesis-date">2024.6.8</span>
-            </div>
-            <h3>Recherche en biologie moléculaire sur le cycle de Calvin chez les plantes C3</h3>
-            <p class="thesis-abstract">Parcourt le cycle de Calvin, voie centrale de fixation du carbone, sous l’angle de la biologie moléculaire : la séquence réactionnelle est décomposée étape par étape, les réactions clés sont représentées sous forme de structures moléculaires, et la formation des sucres est analysée.</p>
-            <dl class="thesis-facts">
-              <div><dt>Question</dt><dd>Comment se déroule chaque étape du cycle de Calvin, et d’où vient le sucre ?</dd></div>
-              <div><dt>Méthode</dt><dd>Revue de littérature et schémas de structures moléculaires. Reconstitue l’assimilation du carbone dans l’ordre des réactions, dessine les changements de structure aux étapes clés, puis analyse la formation des sucres.</dd></div>
-              <div><dt>Résultat</dt><dd>Transforme une voie d’assimilation complexe en une séquence claire et citable pour les travaux de biologie moléculaire ultérieurs. Le manuscrit est encore en révision.</dd></div>
-            </dl>
-            <div class="thesis-actions">
-              <a class="button button-outline" href="../../static/resources/bio/c3.pdf" target="_blank" rel="noopener">Voir le brouillon</a>
-            </div>
-          </div>
-        </article>
-        <article class="thesis-card thesis-draft thesis-with-image">
-          <div class="thesis-image-wrap">
-            <img src="../../static/resources/bio/saccharomyces.jpg" alt="Article sur l’expérience des boîtes oranges de Saccharomyces cerevisiae" loading="lazy" width="1000" height="1000" decoding="async">
-          </div>
-          <div class="thesis-body">
-            <div class="thesis-header">
-              <span class="thesis-badge">Brouillon</span>
-              <span class="thesis-date">2026.03.08</span>
-            </div>
-            <h3>Analyse et vérification du changement de couleur orange des plaques dans les expériences sur la levure</h3>
-            <p class="thesis-abstract">Étudie pourquoi les boîtes de culture virent parfois à l’orange lors de la culture de levures, en écartant une à une les sources de coloration par des expériences à variable contrôlée, et tire de ce cas une démarche d’analyse des erreurs et de contrôle qualité au laboratoire.</p>
-            <dl class="thesis-facts">
-              <div><dt>Observation</dt><dd>Lors d’une expérience de classe, les levures ont d’abord formé des colonies blanc laiteux normales. Quelque temps plus tard, les colonies ont été recouvertes d’orange jusqu’à ce que toute la boîte vire à l’orange.</dd></div>
-              <div><dt>Méthode</dt><dd>Analyse puis écarte quatre causes possibles (changement des conditions de croissance, mutation, métabolites et exsudats, contamination par d’autres micro-organismes), puis conçoit des expériences à variable contrôlée : changement de souche, lots de dilution séparés, grand erlenmeyer contre petit bécher, boîte scellée ou non, ensemencement par stries contre étalement.</dd></div>
-              <div><dt>État</dt><dd>La coloration par les métabolites de la levure elle-même est écartée — concentrations trop faibles et complexation insuffisante pour colorer toute une boîte. La piste de la contamination est encore à l’étude et le manuscrit reste inachevé.</dd></div>
-            </dl>
-            <div class="thesis-actions">
-              <a class="button button-outline" href="../../static/resources/bio/saccharomyces.pdf" target="_blank" rel="noopener">Voir le brouillon</a>
-            </div>
-          </div>
-        </article>
+    <section class="work-section" id="interactive" data-reading-anchor>
+      <h2>Explorer les processus biologiques grâce au développement interactif</h2>
+      <p>Le dernier projet est une illustration pour la classe. Une page de manuel juxtapose de nombreuses formes et relations. J’ai rendu les éléments déplaçables pour que la personne qui présente puisse s’arrêter sur une vue et en expliquer le sens.</p>
+      <div class="work-links">
+        <a href="gene.html">Accéder à la leçon</a>
       </div>
     </section>
 
-    <section class="hero-interactive">
-      <div class="interactive-content">
-        <div class="interactive-image">
-          <img src="../../static/resources/bio/agrobacterium.jpg" alt="Schéma de la transformation par Agrobacterium" loading="lazy" width="551" height="407" decoding="async">
-          <div class="image-frame"></div>
-        </div>
-        <div class="interactive-text">
-          <h2>Explorer les processus biologiques grâce au développement interactif</h2>
-          <p class="interactive-desc">Transformer des flux de génie génétique complexes en interactions web intuitives, rendant l'apprentissage vivant et engageant. L'application web de transformation par Agrobacterium démontre comment construire des outils d'enseignement de la biologie avec du code.</p>
-          <a class="button button-large" href="gene.html">Lancer la simulation</a>
-        </div>
-      </div>
-    </section>
     <nav class="bottombar project-navigation" aria-label="Parcourir les projets">
       <a class="story-neighbor" rel="prev" href="Loci.html">
         <span>← Projet précédent</span>
@@ -255,7 +196,8 @@
       </a>
     </nav>
   </main>
-    <!-- site-directory -->
+
+  <!-- site-directory -->
   <footer class="footer" id="site-footer">
     <div class="container">
       <div class="footer-content">
@@ -308,7 +250,7 @@
     </div>
   </footer>
   <!-- /site-directory -->
-    <script src="/static/vendor/particles.js/particles.min.js"></script>
-<script src="/static/js/common.js?v=20261226"></script>
+  <script src="/static/vendor/particles.js/particles.min.js"></script>
+  <script src="/static/js/common.js?v=20261226"></script>
 </body>
 </html>

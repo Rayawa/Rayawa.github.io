@@ -58,11 +58,10 @@
   <link rel="preload" as="font" href="/static/vendor/inter/inter-latin-wght-normal.woff2" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/static/css/icons.css">
   <link rel="stylesheet" href="/static/css/common.css">
-  <link rel="stylesheet" href="/static/css/subpage.css">
-  <link rel="stylesheet" href="/static/css/project-layout.css">
   <link rel="stylesheet" href="/static/css/portfolio.css">
+  <link rel="stylesheet" href="/static/css/project-stories.css">
 </head>
-<body class="portfolio page-schoolpapers">
+<body class="portfolio page-schoolpapers work-view">
   <!-- site-navigation -->
   <div id="site-navbar" tabindex="-1">
     <a class="home-skip" href="#main-content">Skip to content</a>
@@ -99,116 +98,155 @@
   </div>
   <!-- /site-navigation -->
   <div id="particles-js" aria-hidden="true"></div>
-  <main class="page project-page pe-page" id="main-content" tabindex="-1">
+
+  <main class="page project-page work" id="main-content" tabindex="-1">
     <nav class="story-trail" aria-label="Breadcrumb">
       <a href="../index.html#projects"><span aria-hidden="true">←</span> Projects</a><span class="folio-number" aria-hidden="true">15 / 25</span>
     </nav>
-
-    <header class="story-hero text-only" data-title="short">
+    <header class="story-hero with-media" data-size="short">
       <div class="story-copy">
-      <h1>Academic Papers</h1>
-      <p>Course papers and lab reports from three directions — communications engineering, HarmonyOS development and embedded systems — grouped by direction, eight in total, tracing the path from coursework to engineering practice.</p>
-    </div>
+        <h1>Academic Papers</h1>
+        <p class="work-intro">Eight papers and lab reports from my telecommunications, HarmonyOS and OpenHarmony courses. They follow projects from soldering a drone controller to entering Dashboard in a competition and modelling a crossroads. Each entry includes its complete abstract.</p>
+        <div class="work-links work-actions">
+          <a href="#comm-papers">Telecommunications</a>
+          <a href="#harmony-papers">HarmonyOS apps</a>
+          <a href="#embedded-papers">Embedded systems</a>
+          <a href="/static/resources/papers/abstracts.pdf#page=9" target="_blank" rel="noopener">View collected abstracts · PDF<span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+      <figure class="work-image work-book">
+        <a href="/static/resources/papers/abstracts.pdf#page=9" target="_blank" rel="noopener"><img src="/static/resources/papers/abstracts-en.webp" width="841" height="960" alt="Preview the abstracts, starting with the drone controller report"></a>
+        <figcaption>Collected abstracts · Eight pages each in Chinese, English and French.</figcaption>
+      </figure>
     </header>
 
-    <section class="thesis-archive" id="comm-papers" data-reading-anchor>
-      <div class="section-header">
-        <h2>Professional Course Papers</h2>
-        <p>Practice summaries and research reports from the Introduction to Telecommunications Engineering course.</p>
-      </div>
-      <div class="thesis-grid">
-        <article class="thesis-card thesis-published">
-          <div class="thesis-body">
-            <div class="thesis-header">
-              <span class="thesis-badge">Comms Eng.</span>
+    <section class="work-section" id="comm-papers" data-reading-anchor>
+      <h2>Professional Course Papers</h2>
+      <div class="work-papers">
+        <article class="thesis-card" id="paper-radio">
+          <div class="paper-context">
+            <h3>Introduction to Telecommunications Engineering — Practice Summary Report</h3>
+            <p>How does a movement on a controller reach a drone? The practical report follows the build from a soldered circuit to a working radio link.</p>
+          </div>
+          <div class="paper-text">
+            <p class="paper-label">Abstract</p>
+            <p class="pe-pub-abstract thesis-abstract">This report documents the entire process from basic soldering to Arduino programming, and finally integrating the nRF24L01 wireless module to implement a drone remote control system. Through the progressive training of &quot;solder, program, control,&quot; the basic skills of embedded hardware-software co-development were mastered, and a preliminary practical understanding of systematic engineering thinking in telecommunications was gained.</p>
+            <div class="work-links">
+              <a href="/static/resources/papers/abstracts.pdf#page=9" target="_blank" rel="noopener">Abstracts · p. 9<span aria-hidden="true">↗</span></a>
             </div>
-            <h3 class="project-title">Introduction to Telecommunications Engineering — Practice Summary Report</h3>
-            <p class="thesis-abstract">This report documents the entire process from basic soldering to Arduino programming, and finally integrating the nRF24L01 wireless module to implement a drone remote control system. Through the progressive training of "solder, program, control," the basic skills of embedded hardware-software co-development were mastered, and a preliminary practical understanding of systematic engineering thinking in telecommunications was gained.</p>
           </div>
         </article>
-        <article class="thesis-card thesis-published">
-          <div class="thesis-body">
-            <div class="thesis-header">
-              <span class="thesis-badge">Comms Eng.</span>
-            </div>
-            <h3 class="project-title">Introduction to Telecommunications Engineering — Research Report</h3>
-            <p class="thesis-abstract">This paper systematically discusses the disciplinary connotation and training system of telecommunications engineering, with a focus on cutting-edge technological advances such as AI-RAN and 6G, as well as interdisciplinary application trends. Combined with personal development planning, it emphasizes the core value of teamwork and lifelong learning for the professional competence of future telecommunications engineers in an era of rapid technological iteration.</p>
+        <article class="thesis-card" id="paper-telecom">
+          <div class="paper-context">
+            <h3>Introduction to Telecommunications Engineering — Research Report</h3>
+            <p>Where can a telecommunications degree lead? I connected my coursework with changes in mobile networks and considered what to study next.</p>
           </div>
-        </article>
-      </div>
-    </section>
-
-    <section class="thesis-archive" id="harmony-papers" data-reading-anchor>
-      <div class="section-header">
-        <h2>HarmonyOS Course &amp; Competition Papers</h2>
-        <p>Course design reports and documentation for the HarmonyOS application development project.</p>
-      </div>
-      <div class="thesis-grid">
-        <article class="thesis-card thesis-published">
-          <div class="thesis-body">
-            <div class="thesis-header">
-              <span class="thesis-badge">HarmonyOS</span>
+          <div class="paper-text">
+            <p class="paper-label">Abstract</p>
+            <p class="pe-pub-abstract thesis-abstract">This paper systematically discusses the disciplinary connotation and training system of telecommunications engineering, with a focus on cutting-edge technological advances such as AI-RAN and 6G, as well as interdisciplinary application trends. Combined with personal development planning, it emphasizes the core value of teamwork and lifelong learning for the professional competence of future telecommunications engineers in an era of rapid technological iteration.</p>
+            <div class="work-links">
+              <a href="/static/resources/papers/abstracts.pdf#page=10" target="_blank" rel="noopener">Abstracts · p. 10<span aria-hidden="true">↗</span></a>
             </div>
-            <h3 class="project-title">OpenAtom Competition App Dashboard Introduction Document</h3>
-            <p class="thesis-abstract">This document provides a detailed introduction to the App Dashboard — a HarmonyOS productivity tool developed with ArkTS. The system integrates app launching, system status monitoring, and personalized widgets through a card-based layout, utilizing LocalStorage for data persistence, aiming to provide users with a highly customizable and convenient desktop aggregation workstation.</p>
-          </div>
-        </article>
-        <article class="thesis-card thesis-published">
-          <div class="thesis-body">
-            <div class="thesis-header">
-              <span class="thesis-badge">HarmonyOS</span>
-            </div>
-            <h3 class="project-title">"HarmonyOS Application Software Development" Course Design Report</h3>
-            <p class="thesis-abstract">This report documents the complete development process of the App Dashboard application. The project adopts the MVVM architecture, implementing application category management, dynamic UI rendering, and interactive features. Through research on the Stage model and declarative development, it verifies the technical advantages and engineering practice value of HarmonyOS in cross-device flow and efficient resource scheduling.</p>
           </div>
         </article>
       </div>
     </section>
 
-    <section class="thesis-archive" id="embedded-papers" data-reading-anchor>
-      <div class="section-header">
-        <h2>OpenHarmony Embedded Development Papers</h2>
-        <p>Smart scenario terminal implementations based on the Hi3861 controller, covering transportation, home, agriculture, and healthcare.</p>
-      </div>
-      <div class="thesis-grid">
-        <article class="thesis-card thesis-published">
-          <div class="thesis-body">
-            <div class="thesis-header">
-              <span class="thesis-badge">Embedded · Traffic</span>
+    <section class="work-section" id="harmony-papers" data-reading-anchor>
+      <h2>HarmonyOS Course & Competition Papers</h2>
+      <div class="work-papers">
+        <article class="thesis-card" id="paper-openatom">
+          <div class="paper-context">
+            <h3>OpenAtom Competition App Dashboard Introduction Document</h3>
+            <p>What’s new in the HarmonyOS app store? The competition entry shows how a set of cards brings new listings and changes together on a phone or desktop.</p>
+          </div>
+          <div class="paper-text">
+            <p class="paper-label">Abstract</p>
+            <p class="pe-pub-abstract thesis-abstract">This document provides a detailed introduction to the App Dashboard — a HarmonyOS productivity tool developed with ArkTS. The system integrates app launching, system status monitoring, and personalized widgets through a card-based layout, utilizing LocalStorage for data persistence, aiming to provide users with a highly customizable and convenient desktop aggregation workstation.</p>
+            <div class="work-links">
+              <a href="/static/resources/papers/abstracts.pdf#page=11" target="_blank" rel="noopener">Abstracts · p. 11<span aria-hidden="true">↗</span></a>
+              <a href="Dashboard.html">Explore Dashboard</a>
             </div>
-            <h3 class="project-title">Embedded Smart Transportation Terminal Based on Hi3861</h3>
-            <p class="thesis-abstract">Based on the Hi3861 controller and traffic light expansion board, this project implements traffic light logic switching and honking detection. Through PWM-controlled signal light timing and integrated buzzer for traffic violation alerts, it verifies OpenHarmony's hardware scheduling capability in digital traffic management and real-time monitoring scenarios.</p>
           </div>
         </article>
-        <article class="thesis-card thesis-published">
-          <div class="thesis-body">
-            <div class="thesis-header">
-              <span class="thesis-badge">Embedded · Home</span>
-            </div>
-            <h3 class="project-title">Embedded Smart Home Terminal Based on Hi3861</h3>
-            <p class="thesis-abstract">This experiment designs a smart home control system using the Hi3861 connected to environmental sensors and actuators. The system supports real-time display of indoor temperature and humidity via an OLED screen, and automatically adjusts lighting and fan status based on environmental parameters, demonstrating the application potential of the HarmonyOS ecosystem in whole-home smart device interconnection.</p>
+        <article class="thesis-card" id="paper-dashboard">
+          <div class="paper-context">
+            <h3>&quot;HarmonyOS Application Software Development&quot; Course Design Report</h3>
+            <p>Can you pick up the same dashboard on another device? This report traces how we grouped apps, updated the cards and supported handoff.</p>
           </div>
-        </article>
-        <article class="thesis-card thesis-published">
-          <div class="thesis-body">
-            <div class="thesis-header">
-              <span class="thesis-badge">Embedded · Agriculture</span>
+          <div class="paper-text">
+            <p class="paper-label">Abstract</p>
+            <p class="pe-pub-abstract thesis-abstract">This report documents the complete development process of the App Dashboard application. The project adopts the MVVM architecture, implementing application category management, dynamic UI rendering, and interactive features. Through research on the Stage model and declarative development, it verifies the technical advantages and engineering practice value of HarmonyOS in cross-device flow and efficient resource scheduling.</p>
+            <div class="work-links">
+              <a href="/static/resources/papers/abstracts.pdf#page=12" target="_blank" rel="noopener">Abstracts · p. 12<span aria-hidden="true">↗</span></a>
+              <a href="Dashboard.html">Explore Dashboard</a>
             </div>
-            <h3 class="project-title">Embedded Smart Agriculture Terminal Based on Hi3861</h3>
-            <p class="thesis-abstract">This report explores the application of OpenHarmony in precision agriculture, collecting soil moisture and ambient light data in real time via Hi3861. The system configures automatic irrigation and supplemental lighting logic, utilizing low-power wireless communication for remote monitoring, providing a hardware prototype reference for intelligent and automated agricultural management.</p>
-          </div>
-        </article>
-        <article class="thesis-card thesis-published">
-          <div class="thesis-body">
-            <div class="thesis-header">
-              <span class="thesis-badge">Embedded · Health</span>
-            </div>
-            <h3 class="project-title">Embedded Smart Healthcare Terminal Based on Hi3861</h3>
-            <p class="thesis-abstract">Focusing on non-contact health monitoring, this project integrates human presence sensing and blood oxygen/heart rate simulation sensors with the Hi3861. The system can alert on abnormal vital signs and upload data via Wi-Fi, demonstrating the high-reliability development advantages of OpenHarmony in personal health assurance and remote medical assistance systems.</p>
           </div>
         </article>
       </div>
     </section>
+
+    <section class="work-section" id="embedded-papers" data-reading-anchor>
+      <h2>OpenHarmony Embedded Development Papers</h2>
+      <div class="work-papers">
+        <article class="thesis-card" id="paper-traffic">
+          <div class="paper-context">
+            <h3>Embedded Smart Transportation Terminal Based on Hi3861</h3>
+            <p>How can a model crossing signal a horn in a quiet zone while the lights keep changing? LEDs show the traffic cycle and a buzzer gives the warning.</p>
+          </div>
+          <div class="paper-text">
+            <p class="paper-label">Abstract</p>
+            <p class="pe-pub-abstract thesis-abstract">Based on the Hi3861 controller and traffic light expansion board, this project implements traffic light logic switching and honking detection. Through PWM-controlled signal light timing and integrated buzzer for traffic violation alerts, it verifies OpenHarmony's hardware scheduling capability in digital traffic management and real-time monitoring scenarios.</p>
+            <div class="work-links">
+              <a href="/static/resources/papers/abstracts.pdf#page=13" target="_blank" rel="noopener">Abstracts · p. 13<span aria-hidden="true">↗</span></a>
+              <a href="Hi3861.html">Related lab · Traffic lights</a>
+            </div>
+          </div>
+        </article>
+        <article class="thesis-card" id="paper-home">
+          <div class="paper-context">
+            <h3>Embedded Smart Home Terminal Based on Hi3861</h3>
+            <p>What happens when the room changes? A small screen shows temperature and humidity while the light and fan respond to the selected settings.</p>
+          </div>
+          <div class="paper-text">
+            <p class="paper-label">Abstract</p>
+            <p class="pe-pub-abstract thesis-abstract">This experiment designs a smart home control system using the Hi3861 connected to environmental sensors and actuators. The system supports real-time display of indoor temperature and humidity via an OLED screen, and automatically adjusts lighting and fan status based on environmental parameters, demonstrating the application potential of the HarmonyOS ecosystem in whole-home smart device interconnection.</p>
+            <div class="work-links">
+              <a href="/static/resources/papers/abstracts.pdf#page=14" target="_blank" rel="noopener">Abstracts · p. 14<span aria-hidden="true">↗</span></a>
+              <a href="Hi3861.html">Related lab · Home automation</a>
+            </div>
+          </div>
+        </article>
+        <article class="thesis-card" id="paper-agriculture">
+          <div class="paper-context">
+            <h3>Embedded Smart Agriculture Terminal Based on Hi3861</h3>
+            <p>Dry soil calls for water and dim light calls for a lamp. This prototype connects each reading to a different action and sends the measurements to a remote display.</p>
+          </div>
+          <div class="paper-text">
+            <p class="paper-label">Abstract</p>
+            <p class="pe-pub-abstract thesis-abstract">This report explores the application of OpenHarmony in precision agriculture, collecting soil moisture and ambient light data in real time via Hi3861. The system configures automatic irrigation and supplemental lighting logic, utilizing low-power wireless communication for remote monitoring, providing a hardware prototype reference for intelligent and automated agricultural management.</p>
+            <div class="work-links">
+              <a href="/static/resources/papers/abstracts.pdf#page=15" target="_blank" rel="noopener">Abstracts · p. 15<span aria-hidden="true">↗</span></a>
+              <a href="SmartShed.html">Related project · SmartShed</a>
+            </div>
+          </div>
+        </article>
+        <article class="thesis-card" id="paper-health">
+          <div class="paper-context">
+            <h3>Embedded Smart Healthcare Terminal Based on Hi3861</h3>
+            <p>Who gets the alert when a reading changes? The demonstration uses simulated pulse and oxygen readings to show the local warning and the record sent over Wi-Fi.</p>
+          </div>
+          <div class="paper-text">
+            <p class="paper-label">Abstract</p>
+            <p class="pe-pub-abstract thesis-abstract">Focusing on non-contact health monitoring, this project integrates human presence sensing and blood oxygen/heart rate simulation sensors with the Hi3861. The system can alert on abnormal vital signs and upload data via Wi-Fi, demonstrating the high-reliability development advantages of OpenHarmony in personal health assurance and remote medical assistance systems.</p>
+            <div class="work-links">
+              <a href="/static/resources/papers/abstracts.pdf#page=16" target="_blank" rel="noopener">Abstracts · p. 16<span aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
     <nav class="bottombar project-navigation" aria-label="Browse projects">
       <a class="story-neighbor" rel="prev" href="YoloSecurityPlatform.html">
         <span>← Previous project</span>
@@ -221,7 +259,8 @@
       </a>
     </nav>
   </main>
-    <!-- site-directory -->
+
+  <!-- site-directory -->
   <footer class="footer" id="site-footer">
     <div class="container">
       <div class="footer-content">
@@ -274,7 +313,7 @@
     </div>
   </footer>
   <!-- /site-directory -->
-    <script src="/static/vendor/particles.js/particles.min.js"></script>
-<script src="/static/js/common.js?v=20261226"></script>
+  <script src="/static/vendor/particles.js/particles.min.js"></script>
+  <script src="/static/js/common.js?v=20261226"></script>
 </body>
 </html>

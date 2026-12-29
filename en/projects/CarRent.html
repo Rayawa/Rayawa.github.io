@@ -58,12 +58,10 @@
   <link rel="preload" as="font" href="/static/vendor/inter/inter-latin-wght-normal.woff2" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/static/css/icons.css">
   <link rel="stylesheet" href="/static/css/common.css">
-  <link rel="stylesheet" href="/static/css/subpage.css">
-  <link rel="stylesheet" href="/static/css/project-showcase.css">
-  <link rel="stylesheet" href="/static/css/project-layout.css">
   <link rel="stylesheet" href="/static/css/portfolio.css">
+  <link rel="stylesheet" href="/static/css/project-stories.css">
 </head>
-<body class="portfolio page-carrent">
+<body class="portfolio page-carrent work-view">
   <!-- site-navigation -->
   <div id="site-navbar" tabindex="-1">
     <a class="home-skip" href="#main-content">Skip to content</a>
@@ -100,51 +98,78 @@
   </div>
   <!-- /site-navigation -->
   <div id="particles-js" aria-hidden="true"></div>
-  <main class="page project-page pe-page" id="main-content" tabindex="-1">
+
+  <main class="page project-page work" id="main-content" tabindex="-1">
     <nav class="story-trail" aria-label="Breadcrumb">
       <a href="../index.html#projects"><span aria-hidden="true">←</span> Projects</a><span class="folio-number" aria-hidden="true">21 / 25</span>
     </nav>
-
-    <header class="story-hero text-only" data-title="mid">
+    <header class="story-hero text-only" data-size="long">
       <div class="story-copy">
-
-      <span class="project-category">School Project</span>
-      <h1>Linked-List Car Rental Management System</h1>
-      <p>A C++11 data-structures course project. Manage vehicles, customers, rentals and returns in a console, using hand-written singly linked lists and binary files, with text charts and an operation log.</p>
-    </div>
+        <h1>Linked-List Car Rental Management System</h1>
+        <p class="work-intro">A terminal program for a car rental desk. Look up the cars available today, issue a rental slip, then settle the hire and return the deposit. At the end of the month, the same program shows the fleet by make and the busiest rental periods.</p>
+      </div>
     </header>
 
-    <section class="ps-section" id="features" data-reading-anchor>
-      <div class="ps-section-head">
-        <h2>Seven functional modules</h2>
-        <p>From data maintenance to business transactions, statistics and system administration, the modules are tied together by shared linked-list data.</p>
-      </div>
-      <div class="ps-grid-3">
-        <article class="ps-card"><span class="ps-card-icon"><i class="fas fa-car"></i></span><h3>Vehicle records</h3><p>Create, edit, delete and view vehicle records, maintaining the base data for rentable cars.</p></article>
-        <article class="ps-card"><span class="ps-card-icon"><i class="fas fa-user"></i></span><h3>Rental customers</h3><p>Maintain renter information that later rental and return transactions refer back to.</p></article>
-        <article class="ps-card"><span class="ps-card-icon"><i class="fas fa-file-signature"></i></span><h3>Renting and returning</h3><p>Handle rental and return transactions, validating vehicle status and updating both sides of the record.</p></article>
-        <article class="ps-card"><span class="ps-card-icon"><i class="fas fa-magnifying-glass"></i></span><h3>Information queries</h3><p>Categorical queries and fuzzy search locate records quickly by vehicle, customer or transaction criteria.</p></article>
-        <article class="ps-card"><span class="ps-card-icon"><i class="fas fa-chart-column"></i></span><h3>Statistics</h3><p>Group and summarise by dimension, rendered as ASCII bar charts so the distribution of the data is visible at a glance.</p></article>
-        <article class="ps-card"><span class="ps-card-icon"><i class="fas fa-gear"></i></span><h3>System settings</h3><p>Password and login handling, report export, the operation log and data clearing round out administration.</p></article>
-      </div>
-    </section>
-
-    <section class="ps-section" id="architecture" data-reading-anchor>
-      <div class="ps-section-head">
-        <h2>Two deliberate implementation choices</h2>
-        <p>The project makes conscious trade-offs around data structures and persistence.</p>
-      </div>
-      <div class="ps-grid-3">
-        <article class="ps-card"><span class="ps-card-icon"><i class="fas fa-link"></i></span><h3>Singly linked lists throughout</h3><p>Every node is allocated with new and released with delete; insertion, removal and traversal are all written by hand as a complete exercise in list and pointer work.</p></article>
-        <article class="ps-card"><span class="ps-card-icon"><i class="fas fa-hard-drive"></i></span><h3>Binary file persistence</h3><p>Data is written to file in a custom binary layout and restored in the same layout on read, sidestepping the cost and ambiguity of text parsing.</p></article>
-        <article class="ps-card"><span class="ps-card-icon"><i class="fas fa-shield-halved"></i></span><h3>Input validation and fault tolerance</h3><p>Dates, identifiers and duplicate records are checked so that invalid input cannot corrupt the list structure or the statistics.</p></article>
-        <article class="ps-card"><span class="ps-card-icon"><i class="fas fa-file-code"></i></span><h3>Single translation unit</h3><p>The core logic sits in one cpp file with submodules pulled in through #include, making it easy to read line by line during coursework review.</p></article>
-        <article class="ps-card"><span class="ps-card-icon"><i class="fas fa-chart-simple"></i></span><h3>ASCII visualisation</h3><p>Bar charts are drawn with plain characters rather than a graphics library, so statistics still render in a pure command-line environment.</p></article>
-        <article class="ps-card"><span class="ps-card-icon"><i class="fas fa-clock-rotate-left"></i></span><h3>Operation log</h3><p>Key actions leave a trail, making data changes easy to trace.</p></article>
+    <section class="work-section" id="features" data-reading-anchor>
+      <h2>Managing a rental office</h2>
+      <p>A customer wants to know which cars are available today and what three days would cost. At the counter you can narrow the list by make, model and colour, then keep only available cars. The chosen vehicle supplies the rate and deposit. On return, the same booking is used for settlement.</p>
+      <div class="work-rows">
+        <article>
+          <h3>Vehicles and customers</h3>
+          <p>Keep vehicle and customer records together, including registration numbers, daily rates and deposits. The system flags duplicate registration and ID numbers.</p>
+        </article>
+        <article>
+          <h3>Rentals and returns</h3>
+          <p>Select an available car and print the rental slip. When the car comes back, the program calculates rent from the actual return date and updates the booking and vehicle records.</p>
+        </article>
+        <article>
+          <h3>Search and statistics</h3>
+          <p>Filter by make, model, colour, status or date, or search by keyword. Text charts show fleet composition, driving experience and monthly trends. Reports can be exported.</p>
+        </article>
       </div>
     </section>
 
-    <section class="ps-section"><div class="ps-section-head"><h2>Course project</h2></div><p class="ps-note">A local console course project with file storage. Concurrent access and online multi-user operation are outside its scope.</p></section>
+    <section class="work-section" id="terminal-demo" data-reading-anchor>
+      <h2>A return receipt</h2>
+      <div class="rental-example">
+        <p>Order 1019 began on 10 July. The car was due back on the 13th and returned on the 15th. The first three days cost ¥320 each. The extra two days were charged at twice the daily rate, and the deposit was returned separately.</p>
+        <table><tbody>
+            <tr><th scope="row">Agreed rental</th><td>3 days × ¥320</td><td>¥960</td></tr>
+            <tr><th scope="row">Late return</th><td>2 days × ¥640</td><td>¥1,280</td></tr>
+            <tr><th scope="row">Deposit</th><td>Returned in full</td><td>¥2,000</td></tr>
+            <tr><th scope="row">Total rent</th><td></td><td>¥2,240</td></tr>
+          </tbody></table>
+      </div>
+      <div class="work-example">
+        <h3>What if the car had arrived on the 13th?</h3>
+        <p>Returning on time would have cost ¥960. The two extra days add ¥1,280, bringing the final charge to ¥2,240. The deposit was collected separately at pickup and returned in full. It neither increases nor reduces that total.</p>
+      </div>
+    </section>
+
+    <section class="work-section" id="fleet" data-reading-anchor>
+      <h2>The fleet at a glance</h2>
+      <div class="rental-example"><div><p>The sample store has 12 vehicles, eight customers and 19 rental records, four still active. Registered cars and cars available today are counted separately, so staff can answer an availability question without opening each booking.</p>
+          <p>In the terminal, each bar is a row of hash marks. The largest count gets 30 positions and the rest scale with it. Two Toyotas take up half the width of four BYDs. The monthly view uses the same idea to show busier periods.</p></div>
+        <figure class="work-fleet">
+          <figcaption>Example fleet by make · 12 vehicles</figcaption>
+          <ul>
+            <li><span>BYD</span><meter min="0" max="4" value="4" aria-label="BYD">4</meter><span>4</span></li>
+            <li><span>Porsche</span><meter min="0" max="4" value="3" aria-label="Porsche">3</meter><span>3</span></li>
+            <li><span>Mercedes</span><meter min="0" max="4" value="3" aria-label="Mercedes">3</meter><span>3</span></li>
+            <li><span>Toyota</span><meter min="0" max="4" value="2" aria-label="Toyota">2</meter><span>2</span></li>
+          </ul>
+        </figure>
+      </div>
+    </section>
+
+    <section class="work-section" id="architecture" data-reading-anchor>
+      <h2>One car, many rentals</h2>
+      <p>This was the problem behind my linked-list exercise. Cars go out again and customers come back. Overwriting the previous booking would erase the history needed at month end. The program keeps three linked lists, one for vehicles, one for customers and one for individual rentals.</p>
+      <p>Closing booking 1019 makes the car available again. The previous dates and charge stay on the rental record. All three lists reload from local files on the next start. The return log for 15 July also records the time, booking number and amount paid.</p>
+    </section>
+
+    <p class="work-note">Vehicles, customers and orders are stored locally for one user. The repository is private.</p>
+
     <nav class="bottombar project-navigation" aria-label="Browse projects">
       <a class="story-neighbor" rel="prev" href="PetSnap.html">
         <span>← Previous project</span>
@@ -157,6 +182,7 @@
       </a>
     </nav>
   </main>
+
   <!-- site-directory -->
   <footer class="footer" id="site-footer">
     <div class="container">

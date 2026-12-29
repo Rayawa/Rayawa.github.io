@@ -60,12 +60,10 @@
   <link rel="preload" as="font" href="/static/vendor/inter/inter-latin-wght-normal.woff2" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/static/css/icons.css">
   <link rel="stylesheet" href="/static/css/common.css">
-  <link rel="stylesheet" href="/static/css/subpage.css">
-  <link rel="stylesheet" href="/static/css/rockpaperscissors.css">
-  <link rel="stylesheet" href="/static/css/project-layout.css">
   <link rel="stylesheet" href="/static/css/portfolio.css">
+  <link rel="stylesheet" href="/static/css/project-stories.css">
 </head>
-<body class="portfolio page-rps">
+<body class="portfolio page-rps work-view">
   <!-- site-navigation -->
   <div id="site-navbar" tabindex="-1">
     <a class="home-skip" href="#main-content">Aller au contenu</a>
@@ -101,401 +99,85 @@
     <div class="home-menu-scrim" id="home-menu-overlay" aria-hidden="true"></div>
   </div>
   <!-- /site-navigation -->
-
   <div id="particles-js" aria-hidden="true"></div>
 
-  <main class="page project-page pe-page" id="main-content" tabindex="-1">
-    <!-- ===== Hero ===== -->
+  <main class="page project-page work" id="main-content" tabindex="-1">
     <nav class="story-trail" aria-label="Fil d’Ariane">
       <a href="../index.html#projects"><span aria-hidden="true">←</span> Projets</a><span class="folio-number" aria-hidden="true">12 / 25</span>
     </nav>
-
-    <header class="story-hero with-media" data-title="mid">
+    <header class="story-hero with-media" data-size="long">
       <div class="story-copy">
-      <span class="hero-badge">Python · Machine Learning · Deep Learning</span>
-      <h1>Détection Pierre-Papier-Ciseaux</h1>
-      <p>Collection de projets du cours Python été 2026, couvrant les bases de la syntaxe Python, la prédiction par régression en Machine Learning, l'analyse des données de comportement étudiant, et la reconnaissance de gestes Pierre-Papier-Ciseaux basée sur YOLO11n.</p>
-      <div class="button-row">
-        <a class="button" href="https://github.com/Rayawa/RockPaperSissors" target="_blank" rel="noopener"><i class="fab fa-github"></i> Dépôt GitHub</a>
-        <a class="button button-outline" href="#project3"><i class="fas fa-camera"></i> Reconnaissance de gestes</a>
+        <h1>Détection Pierre-Papier-Ciseaux</h1>
+        <p class="work-intro">Montrez un poing, deux doigts ou une main ouverte à la caméra. Un cadre suit chaque main et indique pierre, ciseaux ou papier, même si deux personnes jouent ensemble. J’ai réalisé cette démonstration en temps réel pendant mon cours de Python de l’été 2026. On retrouve ici la vidéo et les autres travaux du cours.</p>
+        <div class="work-links work-actions">
+          <a href="#project3">Reconnaissance de gestes</a>
+          <a href="#stages">Aperçu du cours</a>
+          <a href="https://github.com/Rayawa/RockPaperSissors" target="_blank" rel="noopener">Code sur GitHub<span aria-hidden="true">↗</span></a>
+          <a href="/static/resources/rps/rps.gif">GIF original · 23,6 Mo</a>
+        </div>
       </div>
-    </div>
-      <figure class="story-visual"><img src="/static/resources/main_page/rps.webp" alt="" decoding="async" width="1200" height="563"></figure>
+      <figure class="work-image">
+        <video class="project-demo" width="894" height="480" controls="" muted="" playsinline="" loop="" preload="none" poster="/static/resources/rps/poster.jpg" aria-label="Démo de détection Pierre-Papier-Ciseaux">
+          <source src="/static/resources/rps/demo.mp4" type="video/mp4">
+          <source src="/static/resources/rps/demo.webm" type="video/webm">
+        </video>
+        <figcaption>Détection en temps réel des gestes de pierre-papier-ciseaux avec YOLO11n</figcaption>
+      </figure>
     </header>
 
-    <section class="project-brief" aria-label="Le projet en bref">
-
-      <h2>Le projet en bref</h2>
-      <p>Cette page documente un parcours de cours allant des bases de Python à la vision par ordinateur, en quatre étapes : 14 exercices de syntaxe, une régression par forêt aléatoire sur les prix immobiliers californiens, l’analyse de données sur le comportement numérique des élèves, et un détecteur de gestes à trois classes entraîné avec YOLO11n. Le modèle atteint un mAP50 de 0,940 sur l’ensemble de validation, la page listant le jeu de données, la configuration d’entraînement et les résultats d’évaluation.</p>
-      <ul>
-      <li><strong>Progression structurée</strong><span>Bases de programmation, analyse de données structurées et détection visuelle forment une chaîne d’apprentissage continue.</span></li>
-      <li><strong>Tâches de données interprétables</strong><span>Les analyses immobilière et comportementale fournissent l’importance des variables et des comparaisons de modèles.</span></li>
-      <li><strong>Démonstration en direct</strong><span>Le détecteur pierre-feuille-ciseaux est présenté avec une animation et des métriques de validation.</span></li>
-      </ul>
-    </section>
-    <section class="project-guide" aria-label="À propos de ce projet">
-      <h2>À propos de ce projet</h2>
-      <div class="project-guide-grid">
-      <article><h3>Ce qu’il traite</h3><p>Un travail de cours s’arrête souvent à un exemple d’algorithme unique. Ce projet enchaîne les bases de Python, l’apprentissage automatique classique et la détection par apprentissage profond en un parcours unique, avec des données, du code et des résultats complets à chaque étape.</p></article>
-      <article><h3>Contenu des quatre étapes</h3><p>La première étape couvre 14 exercices de syntaxe Python ; la deuxième applique une forêt aléatoire à la régression sur le jeu de données immobilier californien ; la troisième analyse les données de comportement numérique des élèves et produit six types de graphiques ; la quatrième entraîne YOLO11n à détecter les gestes pierre, feuille et ciseaux.</p></article>
-      <article><h3>Ce qu’il utilise</h3><p>Python est le langage principal, avec la forêt aléatoire de scikit-learn pour l’analyse et la modélisation. L’étape de vision utilise YOLO11n avec 2,58 M de paramètres, entraîné sur une RTX 5060.</p></article>
-      <article><h3>Résultats et lecture</h3><p>Le modèle de détection de gestes atteint un mAP50 de 0,940 sur l’ensemble de validation ; la page liste la taille du jeu de données, l’augmentation et la configuration d’entraînement. Le reproduire exige le code du cours, l’environnement de dépendances et les poids du modèle.</p></article>
-      </div>
-    </section>
-    <div class="rps-hero-image">
-      <video class="project-demo" width="894" height="480" controls muted playsinline loop preload="none" poster="../../static/resources/rps/poster.jpg" aria-label="Démo de détection Pierre-Papier-Ciseaux">
-          <source src="../../static/resources/rps/demo.mp4" type="video/mp4">
-          <source src="../../static/resources/rps/demo.webm" type="video/webm">
-        </video>
-        <a class="project-demo-original" href="../../static/resources/rps/rps.gif">GIF original · 23.6 MB</a>
-    </div>
-
-    <nav class="pe-toc" aria-label="Navigation par chapitre">
-      <div class="pe-toc-inner">
-        <a class="pe-toc-pill" href="#stages">Parcours</a>
-        <a class="pe-toc-pill" href="#p1"><b>1</b> Bases de Python</a>
-        <a class="pe-toc-pill" href="#p2-1"><b>2-1</b> Prix immobiliers</a>
-        <a class="pe-toc-pill" href="#p2-2"><b>2-2</b> Résultats scolaires</a>
-        <a class="pe-toc-pill" href="#project3"><b>3</b> Reconnaissance de gestes</a>
-      </div>
-    </nav>
-
-    <div class="rps-overview-grid" id="stages" data-reading-anchor>
-        <div class="rps-overview-card">
-          <span class="rps-overview-index">Project 1</span>
-          <h2>Exercices de base Python</h2>
-          <p>14 exercices d'introduction : types de données, contrôle de flux, fonctions, listes et dictionnaires — couverture complète des bases syntaxiques.</p>
-        </div>
-        <div class="rps-overview-card">
-          <span class="rps-overview-index">Project 2-1</span>
-          <h2>Prédiction des prix immobiliers</h2>
-          <p>Régression par Random Forest pour prédire le prix médian des logements en Californie, R² = 0,805. Confirmation que le revenu et la localisation géographique sont les facteurs d'influence clés.</p>
-        </div>
-        <div class="rps-overview-card">
-          <span class="rps-overview-index">Project 2-2</span>
-          <h2>Analyse du comportement étudiant</h2>
-          <p>Jeu de données réel Kaggle, analyse de l'impact du temps d'étude et du temps d'écran sur le CGPA, comparaison multi-modèles.</p>
-        </div>
-        <div class="rps-overview-card">
-          <span class="rps-overview-index">Project 3</span>
-          <h2>Reconnaissance de gestes YOLO11n</h2>
-          <p>🪨📄✂️ Détection en temps réel de Ciseaux/Pierre/Feuille, mAP50 sur l'ensemble de validation = 0,940, inférence à l'échelle de la milliseconde.</p>
-        </div>
-      </div>
-
-    <!-- ===== Project 1 ===== -->
-    <section class="rps-panel" id="p1" data-reading-anchor>
-      <div class="rps-sub-header">
-        <span class="sub-number">Project 1</span>
-        <div>
-          <h3>Fondamentaux de la programmation Python</h3>
-          <p>Exercices de programmation Python de niveau débutant, sans dépendances tierces</p>
-        </div>
-      </div>
-      <div class="rps-grid">
-        <div class="rps-card">
-          <h3><i class="fas fa-database"></i> Types de données</h3>
-          <ol>
-            <li><code>1.1.py</code> — Carré d'un entier positif</li>
-            <li><code>1.2.py</code> — Sortie formatée des informations d'admission</li>
-            <li><code>1.3.py</code> — Longueur de l'hypoténuse d'un triangle rectangle</li>
-          </ol>
-        </div>
-        <div class="rps-card">
-          <h3><i class="fas fa-calculator"></i> Opérateurs &amp; expressions</h3>
-          <ol>
-            <li><code>2.1.py</code> — Distance euclidienne entre deux points</li>
-            <li><code>2.2.py</code> — Somme des cubes des chiffres d'un nombre à trois chiffres</li>
-            <li><code>2.3.py</code> — Nombre d'occurrences d'une lettre (insensible à la casse)</li>
-          </ol>
-        </div>
-        <div class="rps-card">
-          <h3><i class="fas fa-random"></i> Contrôle de flux &amp; fonctions</h3>
-          <ol>
-            <li><code>3.1-3.2</code> — Niveau de note / Type de caractère</li>
-            <li><code>4.1-4.2</code> — Détermination du nombre de chiffres / Somme factorielle</li>
-            <li><code>5.1-5.2</code> — Encapsulation de fonctions et calculs mathématiques</li>
-            <li><code>6.1-6.2</code> — Compréhensions de liste / Mappage de dictionnaire</li>
-          </ol>
-        </div>
-      </div>
+    <section class="work-section" id="project3" data-reading-anchor>
+      <h2>Reconnaissance de gestes Pierre-Papier-Ciseaux — YOLO11n</h2>
+      <p>Sur l’image de couverture de la vidéo, un poing apparaît dans un cadre bleu marqué « Rock 0.84 ». Sur la capture ci-dessous, une autre main fait le geste des ciseaux à gauche. Chacune a son cadre, son nom et son score. Le programme reconnaît les gestes. Le spectateur peut ensuite appliquer les règles du jeu pour désigner le gagnant.</p>
+      <p>Le programme peut annoter une photo et enregistrer le résultat, ou analyser le flux d’une webcam image par image. Quand la main bouge, le cadre se déplace. Le compteur FPS en haut à gauche indique la fréquence de mise à jour de l’aperçu. Le nombre décimal au-dessus de chaque cadre indique la confiance du modèle dans cette détection.</p>
+      <figure>
+        <a href="/static/resources/main_page/rps.webp" target="_blank" rel="noopener"><img src="/static/resources/main_page/rps.webp" width="1200" height="563" alt="Ciseaux à gauche et pierre à droite" decoding="async" loading="lazy"></a>
+        <figcaption>Scissors 0.60 à gauche, Rock 0.87 à droite. Sur cette image, le modèle reconnaît le poing avec plus de confiance.</figcaption>
+      </figure>
     </section>
 
-    <!-- ===== Project 2-1 ===== -->
-    <section class="rps-panel" id="p2-1" data-reading-anchor>
-      <div class="rps-sub-header">
-        <span class="sub-number">Project 2-1</span>
-        <div>
-          <h3>Prédiction des prix immobiliers en Californie — Régression Random Forest</h3>
-          <p>scikit-learn · California Housing Dataset</p>
-        </div>
+    <section class="work-section" id="results" data-reading-anchor>
+      <h2>Résultats pour les trois gestes</h2>
+      <p>Un poing occupe presque tout le cadre quand il s’approche de la caméra. Une légère rotation du poignet suffit à changer sa silhouette. Pour l’entraînement, les photos ont été retournées, inclinées, éclaircies ou assombries. Le flou et le bruit ajoutés à certaines images ont aussi permis de varier les conditions de prise de vue.</p>
+      <p>Sur les 15 874 images du jeu Roboflow, 14 966 ont servi à l’entraînement, 588 à la validation en cours d’apprentissage et 320 au test final. L’évaluation tient compte du geste annoncé et de la position du cadre autour de la main.</p>
+      <div class="pe-table-wrap work-data">
+        <table class="pe-table" data-stack>
+          <caption>Scores de détection sur les images réservées à l’évaluation (AP50)</caption>
+          <thead><tr><th scope="col">Geste</th><th scope="col">Validation</th><th scope="col">Test</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Pierre</strong></td><td>0,943</td><td>0,951</td></tr>
+            <tr><td><strong>Ciseaux</strong></td><td>0,940</td><td>0,947</td></tr>
+            <tr><td><strong>Papier</strong></td><td>0,936</td><td>0,904</td></tr>
+            <tr><td><strong>Moyenne des trois gestes</strong></td><td>0,940</td><td>0,934</td></tr>
+          </tbody>
+        </table>
       </div>
-
-      <div class="rps-grid-2">
-        <div class="rps-card">
-          <h3><i class="fas fa-table"></i> Jeu de données</h3>
-          <p><strong>California Housing</strong> — Jeu de données intégré à scikit-learn</p>
-          <ul>
-            <li>Taille de l'échantillon : 20 640 enregistrements de quartiers</li>
-            <li>Nombre de caractéristiques : 8 (revenu médian, âge du logement, nombre de pièces, population, localisation géographique, etc.)</li>
-            <li>Cible : MedHouseVal (prix médian du logement, $100K)</li>
-          </ul>
-        </div>
-        <div class="rps-card">
-          <h3><i class="fas fa-chart-line"></i> Évaluation du modèle</h3>
-          <div class="rps-metric">
-            <span class="rps-metric-name">MSE</span>
-            <span class="rps-metric-value">0.2552</span>
-          </div>
-          <div class="rps-metric">
-            <span class="rps-metric-name">RMSE</span>
-            <span class="rps-metric-value">0.5052</span>
-          </div>
-          <div class="rps-metric">
-            <span class="rps-metric-name">R²</span>
-            <span class="rps-metric-value">0.8053</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="rps-card-full">
-        <h3><i class="fas fa-star"></i> Top 4 de l'importance des caractéristiques</h3>
-        <p><strong>MedInc (revenu médian)</strong> &gt; <strong>AveOccup (occupation moyenne)</strong> &gt; <strong>Latitude / Longitude (localisation géographique)</strong> &gt; HouseAge</p>
-        <p style="margin-top:0.4rem;">Le niveau de revenu est le facteur prédictif le plus fort pour les prix immobiliers ; l'importance de la localisation reflète les écarts de prix entre différentes régions de Californie.</p>
-      </div>
-
-      <div class="rps-tags" style="margin-top:1rem;">
-        <span class="rps-tag py">Python</span>
-        <span class="rps-tag ml">scikit-learn</span>
-        <span class="rps-tag ml">Random Forest</span>
-        <span class="rps-tag data">Pandas</span>
-        <span class="rps-tag data">Matplotlib</span>
-      </div>
+      <p>Ces scores portent sur tout un ensemble de photos. La partie commune au cadre prédit et au cadre de référence doit couvrir au moins la moitié de leur surface réunie. Le score par geste tient aussi compte des fausses détections et des mains manquées. Au test, la pierre obtient le meilleur score et le papier le plus faible. La moyenne des trois, ou mAP50, atteint 0,934. Le 0,87 de la capture concerne un seul poing.</p>
     </section>
 
-    <!-- ===== Project 2-2 ===== -->
-    <section class="rps-panel" id="p2-2" data-reading-anchor>
-      <div class="rps-sub-header">
-        <span class="sub-number">Project 2-2</span>
-        <div>
-          <h3>Analyse du comportement numérique et de la performance académique des étudiants</h3>
-          <p>Jeu de données réel Kaggle · Régression linéaire vs Random Forest</p>
-        </div>
-      </div>
-
-      <div class="rps-grid-2">
-        <div class="rps-card">
-          <h3><i class="fas fa-database"></i> Jeu de données</h3>
-          <p><strong>Student Lifestyle and Academic Performance</strong> (Kaggle)</p>
-          <ul>
-            <li>12 champs : Age, Branch, Study_Hours, Sleep_Hours, Screen_Time, Gym, Diet, Attendance, Stress, Residence, Internal_Marks, <strong>CGPA</strong></li>
-            <li>Variable cible : CGPA (moyenne cumulative, 0~10)</li>
-            <li>Exclusion de Internal_Marks pour éviter les fuites de données</li>
-          </ul>
-        </div>
-        <div class="rps-card">
-          <h3><i class="fas fa-tasks"></i> Processus de nettoyage des données</h3>
-          <ul>
-            <li>Sélection des champs → Déduplication</li>
-            <li>Champs numériques : imputation par la médiane des valeurs manquantes</li>
-            <li>Champs catégoriels : imputation par le mode</li>
-            <li>Filtrage des valeurs aberrantes (plages raisonnables pour l'âge, le temps d'étude, etc.)</li>
-            <li>Variables catégorielles : encodage one-hot (drop_first)</li>
-          </ul>
-        </div>
-      </div>
-
-      <div class="rps-sub-header" style="margin-top:2rem;">
-        <div>
-          <h3>Analyse visuelle (6 graphiques)</h3>
-        </div>
-      </div>
-      <div class="rps-grid">
-        <div class="rps-card">
-          <h3><i class="fas fa-chart-bar"></i> Distribution du temps d'écran</h3>
-          <p>Distribution asymétrique à droite, la majorité des étudiants passent 3~8 heures par jour devant un écran</p>
-        </div>
-        <div class="rps-card">
-          <h3><i class="fas fa-chart-line"></i> Temps d'étude vs CGPA</h3>
-          <p>Corrélation positive claire, les étudiants étudiant 6~8 h/jour ont généralement un CGPA plus élevé</p>
-        </div>
-        <div class="rps-card">
-          <h3><i class="fas fa-fire"></i> Top 3 de l'importance des caractéristiques</h3>
-          <p><strong>Temps d'étude</strong> &gt; <strong>Taux d'assiduité</strong> &gt; <strong>Temps d'écran</strong></p>
-        </div>
-      </div>
-
-      <div class="rps-tags" style="margin-top:1rem;">
-        <span class="rps-tag py">Python</span>
-        <span class="rps-tag ml">Linear Regression</span>
-        <span class="rps-tag ml">Random Forest</span>
-        <span class="rps-tag data">Pandas</span>
-        <span class="rps-tag data">Seaborn</span>
-        <span class="rps-tag data">EDA</span>
-      </div>
+    <section class="work-section" id="stages" data-reading-anchor>
+      <h2>Aperçu</h2>
+      <p>La reconnaissance de gestes clôturait le cours d’été. Les premiers programmes manipulaient quelques nombres et des chaînes de caractères. Entre les deux, les travaux sur les logements et les résultats scolaires ont posé deux questions concrètes, le choix des données utiles et la taille des erreurs de prévision.</p>
     </section>
 
-    <!-- ===== Project 3 ===== -->
-    <section class="rps-panel" id="project3" data-reading-anchor>
-      <div class="rps-sub-header">
-        <span class="sub-number">Project 3</span>
-        <div>
-          <h3>Reconnaissance de gestes Pierre-Papier-Ciseaux — YOLO11n</h3>
-          <p>🪨📄✂️ Ultralytics · PyTorch · Détection d'objets</p>
-        </div>
-      </div>
-
-      <div class="rps-grid-2">
-        <div class="rps-card">
-          <h3><i class="fas fa-images"></i> Jeu de données</h3>
-          <p><strong>rock-paper-scissors-sxsw</strong> (Roboflow v11)</p>
-          <ul>
-            <li>Total de <strong>15 874</strong> images</li>
-            <li>Ensemble d'entraînement 14 966 / Validation 588 / Test 320</li>
-            <li>3 classes : Paper (Feuille), Rock (Pierre), Scissors (Ciseaux)</li>
-            <li>Taille d'entrée : 640×640</li>
-          </ul>
-        </div>
-        <div class="rps-card">
-          <h3><i class="fas fa-chart-bar"></i> Augmentation des données</h3>
-          <p>Génération de 7 versions augmentées par image originale :</p>
-          <ul>
-            <li>Retournement horizontal (50%), rotation aléatoire ±12°</li>
-            <li>Cisaillement ±2°, luminosité/exposition ±25%</li>
-            <li>Flou gaussien 0~1,5 px, bruit poivre-et-sel 1%</li>
-          </ul>
-        </div>
-      </div>
-
-      <div class="rps-card-full">
-        <h3><i class="fas fa-microchip"></i> Configuration d'entraînement</h3>
-        <div class="rps-grid" style="margin-top:0.6rem;">
-          <div>
-            <div class="rps-metric"><span class="rps-metric-name">Modèle</span><span class="rps-metric-value">YOLO11n (2.58M params)</span></div>
-            <div class="rps-metric"><span class="rps-metric-name">Epochs</span><span class="rps-metric-value">50</span></div>
-            <div class="rps-metric"><span class="rps-metric-name">Batch</span><span class="rps-metric-value">16</span></div>
-          </div>
-          <div>
-            <div class="rps-metric"><span class="rps-metric-name">Optimiseur</span><span class="rps-metric-value">AdamW</span></div>
-            <div class="rps-metric"><span class="rps-metric-name">Durée d'entraînement</span><span class="rps-metric-value">~3.07h</span></div>
-            <div class="rps-metric"><span class="rps-metric-name">GPU</span><span class="rps-metric-value">RTX 5060 (8GB)</span></div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Résultats d'évaluation -->
-      <div class="rps-sub-header" style="margin-top:2rem;">
-        <div>
-          <h3>Résultats d'évaluation</h3>
-        </div>
-      </div>
-      <div class="rps-grid-2">
-        <div class="rps-card">
-          <h3><i class="fas fa-check-circle"></i> Ensemble de validation</h3>
-          <div class="rps-metric">
-            <span class="rps-metric-name">mAP50 (global)</span>
-            <span class="rps-metric-value" style="font-size:1rem;">0.940</span>
-          </div>
-          <div class="rps-metric">
-            <span class="rps-metric-name">mAP50-95</span>
-            <span class="rps-metric-value">0.697</span>
-          </div>
-          <div class="rps-metric">
-            <span class="rps-metric-name">Précision (P)</span>
-            <span class="rps-metric-value">0.942</span>
-          </div>
-          <div class="rps-metric">
-            <span class="rps-metric-name">Rappel (R)</span>
-            <span class="rps-metric-value">0.891</span>
-          </div>
-          <div class="rps-metric">
-            <span class="rps-metric-name">Vitesse d'inférence</span>
-            <span class="rps-metric-value">&lt; 2.1ms</span>
-          </div>
-        </div>
-        <div class="rps-card">
-          <h3><i class="fas fa-flask"></i> Ensemble de test</h3>
-          <div class="rps-metric">
-            <span class="rps-metric-name">mAP50 (global)</span>
-            <span class="rps-metric-value" style="font-size:1rem;">0.934</span>
-          </div>
-          <div class="rps-metric">
-            <span class="rps-metric-name">mAP50-95</span>
-            <span class="rps-metric-value">0.693</span>
-          </div>
-          <div class="rps-metric">
-            <span class="rps-metric-name">Précision (P)</span>
-            <span class="rps-metric-value">0.898</span>
-          </div>
-          <div class="rps-metric">
-            <span class="rps-metric-name">Rappel (R)</span>
-            <span class="rps-metric-value">0.920</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Détails par classe -->
-      <div class="rps-card-full">
-        <h3><i class="fas fa-list"></i> Performance par classe</h3>
-        <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:1rem; margin-top:0.8rem;">
-          <div class="rps-card">
-            <p style="font-weight:600; margin-bottom:0.4rem;">📄 Paper</p>
-            <div class="rps-metric"><span class="rps-metric-name">Validation mAP50</span><span class="rps-metric-value">0.936</span></div>
-            <div class="rps-metric"><span class="rps-metric-name">Test mAP50</span><span class="rps-metric-value">0.904</span></div>
-          </div>
-          <div class="rps-card">
-            <p style="font-weight:600; margin-bottom:0.4rem;">🪨 Rock</p>
-            <div class="rps-metric"><span class="rps-metric-name">Validation mAP50</span><span class="rps-metric-value">0.943</span></div>
-            <div class="rps-metric"><span class="rps-metric-name">Test mAP50</span><span class="rps-metric-value">0.951</span></div>
-          </div>
-          <div class="rps-card">
-            <p style="font-weight:600; margin-bottom:0.4rem;">✂️ Scissors</p>
-            <div class="rps-metric"><span class="rps-metric-name">Validation mAP50</span><span class="rps-metric-value">0.940</span></div>
-            <div class="rps-metric"><span class="rps-metric-name">Test mAP50</span><span class="rps-metric-value">0.947</span></div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Modes d'application -->
-      <div class="rps-sub-header" style="margin-top:2rem;">
-        <div>
-          <h3>Modes d'application</h3>
-        </div>
-      </div>
-      <div class="rps-grid">
-        <div class="rps-card">
-          <h3><i class="fas fa-image"></i> Inférence sur image unique</h3>
-          <p>Reconnaissance sur n'importe quelle photo de geste, les résultats sont annotés sous forme de boîte englobante + étiquette, sauvegardés dans le répertoire de sortie.</p>
-          <div class="rps-tags" style="margin-top:0.6rem;">
-            <span class="rps-tag py">predict.py</span>
-          </div>
-        </div>
-        <div class="rps-card">
-          <h3><i class="fas fa-video"></i> Détection en temps réel par caméra</h3>
-          <p>Utilisation de la caméra système (1280×720) pour une capture en temps réel, inférence à l'échelle de la milliseconde par image, affichage du taux de trames FPS dans la fenêtre, appuyez sur Q pour quitter.</p>
-          <div class="rps-tags" style="margin-top:0.6rem;">
-            <span class="rps-tag py">detect.py</span>
-          </div>
-        </div>
-        <div class="rps-card">
-          <h3><i class="fas fa-file-code"></i> Scripts d'évaluation</h3>
-          <p>Évaluation sur l'ensemble de validation, évaluation sur l'ensemble de test, outil de téléchargement du jeu de données, couverture complète du flux d'entraînement au déploiement.</p>
-          <div class="rps-tags" style="margin-top:0.6rem;">
-            <span class="rps-tag py">evaluate.py / test.py</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="rps-tags" style="margin-top:1rem;">
-        <span class="rps-tag py">Python</span>
-        <span class="rps-tag dl">PyTorch</span>
-        <span class="rps-tag dl">YOLO11n</span>
-        <span class="rps-tag dl">Ultralytics</span>
-        <span class="rps-tag cv">OpenCV</span>
-        <span class="rps-tag cv">Roboflow</span>
-        <span class="rps-tag data">CUDA</span>
-      </div>
+    <section class="work-section" id="p1" data-reading-anchor>
+      <h2>Exercices de base Python</h2>
+      <p>Parmi les 14 exercices, l’un consiste à compter une lettre sans distinguer majuscules et minuscules. Dans « Rock Paper Scissors », le R initial et les deux r minuscules donnent trois occurrences. Les exercices suivants introduisent les listes, les dictionnaires et les fonctions pour réutiliser la même règle sur différents textes.</p>
     </section>
+
+    <section class="work-section" id="p2-1" data-reading-anchor>
+      <h2>Prédiction des prix immobiliers</h2>
+      <p>Chacune des 20 640 lignes du travail sur le logement en Californie représente un quartier. Il s’agit d’estimer la valeur médiane de ses logements à partir de huit caractéristiques, dont les revenus, l’âge des logements, le nombre de pièces, l’occupation et les coordonnées. Une forêt aléatoire fait la moyenne des estimations de nombreux arbres de décision.</p>
+      <p>Le revenu médian pesait le plus dans les prévisions, suivi de l’occupation moyenne et de la localisation. Le modèle expliquait environ 80 % des écarts observés au test, avec une erreur de prédiction (RMSE) de près de 50 500 dollars. L’exercice permet de comparer des quartiers. Il ne donne pas le prix de vente d’une maison particulière.</p>
+    </section>
+
+    <section class="work-section" id="p2-2" data-reading-anchor>
+      <h2>Analyse du comportement étudiant</h2>
+      <p>Le travail suivant exploite des données Kaggle pour étudier les liens entre le temps de travail, l’assiduité, le temps d’écran et la moyenne générale. Le tableau contenait aussi les notes de contrôle continu. Les utiliser pour prédire la moyenne aurait masqué ce que les habitudes seules permettent de déduire. Cette colonne a donc été retirée avant de comparer une régression linéaire et une forêt aléatoire.</p>
+      <p>Les six graphiques montrent que la plupart des étudiants de cet échantillon passaient de trois à huit heures par jour devant un écran. Ceux qui étudiaient six à huit heures par jour avaient tendance à obtenir de meilleures notes. Le temps d’étude, l’assiduité et le temps d’écran arrivaient en tête des variables utiles, dans cet ordre. Ces liens ne permettent pas de chiffrer le bénéfice d’une heure de travail supplémentaire pour un étudiant donné.</p>
+    </section>
+
+    <p class="work-note">La vidéo montre une session enregistrée avec une webcam. Pour lancer la détection sur son ordinateur, il faut le code du cours, ses dépendances et les poids du modèle entraîné.</p>
+
     <nav class="bottombar project-navigation" aria-label="Parcourir les projets">
       <a class="story-neighbor" rel="prev" href="ComplexSweeper.html">
         <span>← Projet précédent</span>
@@ -565,6 +247,5 @@
   <script src="/static/vendor/particles.js/particles.min.js"></script>
   <script src="/static/js/common.js?v=20261226"></script>
   <script src="/static/js/project-video.js"></script>
-  <script src="/static/js/chapters.js"></script>
 </body>
 </html>

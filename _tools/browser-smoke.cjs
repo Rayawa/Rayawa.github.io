@@ -15,11 +15,19 @@ async function check(browser, reduced) {
     page.on('response', response => { if (response.status() >= 400) errors.push(response.url()); });
 
     async function jump(id) {
-        await page.click(`.home-nav-links a[href="#${id}"]`);
+        const cover = 'bridge-' + id;
+        await page.click(`.home-nav-links a[href="#${cover}"]`);
+        await page.waitForFunction(cover => {
+            const y = document.getElementById(cover).getBoundingClientRect().top;
+            return Math.abs(y) <= 1 && location.hash === '#' + cover &&
+                document.querySelector('.home-nav-links [aria-current]')?.hash === location.hash;
+        }, cover);
+        await page.click(`#${cover} .home-scroll-cue[href="#${id}"]`);
         await page.waitForFunction(id => {
             const y = document.getElementById(id).getBoundingClientRect().top;
-            return Math.abs(y) <= 1 && document.querySelector('.home-nav-links [aria-current]')?.hash === '#' + id;
+            return Math.abs(y) <= 1 && location.hash === '#' + id;
         }, id);
+        assert.equal(await page.locator('.home-nav-links [aria-current]').getAttribute('href'), '#' + cover);
     }
 
     try {
@@ -85,27 +93,29 @@ async function check(browser, reduced) {
         assert.equal(await page.locator('#about-bio-full p:visible').count(), 13);
 
         await jump('gallery');
-        await page.click('[data-collection="journeys"][type=button]');
+        assert.equal(await page.locator('.gallery-dot').count(), 12);
         assert.equal(await page.locator('.gallery-dot[tabindex="0"]').count(), 1);
         await page.focus('.gallery-dot[tabindex="0"]');
         await page.keyboard.press('ArrowDown');
-        assert.equal(await page.innerText('#home-photo-count'), '02 / 04');
+        assert.equal(await page.innerText('#home-photo-count'), '04 / 12');
         assert.equal(await page.locator('.gallery-dot[aria-pressed="true"][tabindex="0"]:focus').count(), 1);
         await page.keyboard.press('ArrowUp');
-        assert.equal(await page.innerText('#home-photo-count'), '01 / 04');
+        assert.equal(await page.innerText('#home-photo-count'), '01 / 12');
         await page.keyboard.press('End');
-        assert.equal(await page.innerText('#home-photo-count'), '04 / 04');
+        assert.equal(await page.innerText('#home-photo-count'), '12 / 12');
         await page.keyboard.press('Home');
-        assert.equal(await page.innerText('#home-photo-count'), '01 / 04');
+        assert.equal(await page.innerText('#home-photo-count'), '01 / 12');
         await page.click('.gallery-nav.prev');
-        await page.waitForSelector('.gallery-slide.active img[data-thumb$="23.webp"]');
+        await page.waitForSelector('.gallery-slide:last-child.active img');
         await page.click('.gallery-expand');
         await page.waitForSelector('dialog[open] .gallery-track');
         await page.keyboard.press('ArrowRight');
-        await page.waitForSelector('.gallery-slide.active img[data-thumb$="15.webp"]');
+        await page.waitForSelector('.gallery-slide:first-child.active img');
         await page.keyboard.press('Escape');
         await page.waitForSelector('#gallery .home-shell > #galleryCarousel');
-        assert.equal(await page.innerText('#home-photo-count'), '01 / 04');
+        assert.equal(await page.innerText('#home-photo-count'), '01 / 12');
+        await page.click('.gallery-dot:nth-child(8)');
+        await page.waitForSelector('.gallery-slide:nth-child(8).active');
 
         await jump('projects');
         assert.equal(await page.locator('#projects article:visible').count(), 25);
@@ -139,14 +149,15 @@ async function check(browser, reduced) {
             return box.top >= 55 && box.bottom < innerHeight && Math.abs(box.top - history.state.portfolio.linkTop) < 3;
         });
         assert.equal(await page.locator('#projects article:visible').count(), 11);
-        assert.equal(await page.locator('.gallery-dot').count(), 4);
+        assert.equal(await page.locator('.gallery-dot').count(), 12);
+        assert.equal(await page.innerText('#home-photo-count'), '08 / 12');
         assert.equal(await page.locator('.profile-step[data-profile-step]:visible').count(), 4);
 
         await page.click('.home-languages [hreflang="en"]');
         await page.waitForURL('**/en/index.html#projects');
         assert.equal(await page.getAttribute('#projects', 'data-layout'), 'grid');
         assert.equal(await page.locator('#projects article:visible').count(), 11);
-        assert.equal(await page.innerText('#home-photo-count'), '01 / 04');
+        assert.equal(await page.innerText('#home-photo-count'), '08 / 12');
         assert.ok(await page.locator('.gallery-play.is-paused').count());
 
         await page.goto(site + 'projects/AstraPlusCar.html#modes');

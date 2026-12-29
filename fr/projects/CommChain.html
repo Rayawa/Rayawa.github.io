@@ -58,12 +58,10 @@
   <link rel="preload" as="font" href="/static/vendor/inter/inter-latin-wght-normal.woff2" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/static/css/icons.css">
   <link rel="stylesheet" href="/static/css/common.css">
-  <link rel="stylesheet" href="/static/css/subpage.css">
-  <link rel="stylesheet" href="/static/css/project-showcase.css">
-  <link rel="stylesheet" href="/static/css/project-layout.css">
   <link rel="stylesheet" href="/static/css/portfolio.css">
+  <link rel="stylesheet" href="/static/css/project-stories.css">
 </head>
-<body class="portfolio page-commchain">
+<body class="portfolio page-commchain work-view">
   <!-- site-navigation -->
   <div id="site-navbar" tabindex="-1">
     <a class="home-skip" href="#main-content">Aller au contenu</a>
@@ -100,48 +98,98 @@
   </div>
   <!-- /site-navigation -->
   <div id="particles-js" aria-hidden="true"></div>
-  <main class="page project-page pe-page" id="main-content" tabindex="-1">
+
+  <main class="page project-page work" id="main-content" tabindex="-1">
     <nav class="story-trail" aria-label="Fil d’Ariane">
       <a href="../index.html#projects"><span aria-hidden="true">←</span> Projets</a><span class="folio-number" aria-hidden="true">22 / 25</span>
     </nav>
-
-    <header class="story-hero text-only" data-title="long">
+    <header class="story-hero text-only" data-size="xl">
       <div class="story-copy">
-
-      <span class="project-category">Projet scolaire</span>
-      <h1>Simulateur de système de communication numérique en C#</h1>
-      <p>Un projet de cours de programmation en C#. Un menu console présente codage du texte, modulation, transmission et démodulation, séparément ou à la suite jusqu’au texte restitué.</p>
-    </div>
+        <h1>Simulateur de système de communication numérique en C#</h1>
+        <p class="work-intro">Saisissez une phrase, ajoutez un peu de bruit et lisez ce qui arrive. Ce simulateur de communication numérique réunit les deux extrémités sur un ordinateur. Il montre le trajet suivi, le nombre de bits modifiés et les erreurs que le récepteur a pu corriger.</p>
+      </div>
     </header>
 
-    <section class="ps-section" id="pipeline" data-reading-anchor>
-      <div class="ps-section-head">
-        <h2>Étapes couvertes</h2>
-        <p>Chaque maillon s'exécute seul, ce qui permet d'examiner son entrée et sa sortie.</p>
-      </div>
-      <div class="ps-grid-3">
-        <article class="ps-card"><span class="ps-card-icon"><i class="fas fa-file-zipper"></i></span><h3>Codage de source</h3><p>Implémente le codage de Huffman : comptage des fréquences de caractères, construction d'une table de codes préfixes, calcul du taux de compression, et vérification que le décodage restaure le texte d'origine.</p></article>
-        <article class="ps-card"><span class="ps-card-icon"><i class="fas fa-link"></i></span><h3>Structures de données personnalisées</h3><p>Une file par liste chaînée écrite à la main, avec traçage de l'enfilement et du défilement en regard du compteur, et vérification de la gestion d'exception lors d'un défilement sur file vide.</p></article>
-        <article class="ps-card"><span class="ps-card-icon"><i class="fas fa-wave-square"></i></span><h3>Modulation du signal</h3><p>Projette une séquence binaire sur une forme de signal transmissible, étape centrale de toute la chaîne.</p></article>
-        <article class="ps-card"><span class="ps-card-icon"><i class="fas fa-tower-broadcast"></i></span><h3>Simulation du canal</h3><p>Modélise le trajet du signal dans le canal, entre modulation et démodulation.</p></article>
-        <article class="ps-card"><span class="ps-card-icon"><i class="fas fa-arrow-rotate-left"></i></span><h3>Démodulation et restitution</h3><p>Récupère la séquence binaire à partir du signal reçu et la retransforme en texte, en la comparant à l'entrée d'origine.</p></article>
-        <article class="ps-card"><span class="ps-card-icon"><i class="fas fa-flask-vial"></i></span><h3>Tests reproductibles</h3><p>Les tests utilisent une graine aléatoire fixe pour comparer les entrées et sorties des étapes de communication.</p></article>
-      </div>
-    </section>
-
-    <section class="ps-section">
-      <div class="ps-section-head">
-        <h2>Pourquoi la bibliothèque de base seule</h2>
-        <p>Le projet limite délibérément ses dépendances pour que chaque étape reste visible dans le code, au lieu de se cacher derrière un framework.</p>
-      </div>
-      <div class="ps-grid-3">
-        <article class="ps-card"><span class="ps-card-icon"><i class="fas fa-cubes"></i></span><h3>Aucune dépendance tierce</h3><p>Aucun paquet NuGet n'est introduit en dehors de xUnit pour le projet de tests : cloner le dépôt et installer le SDK .NET suffit à le lancer.</p></article>
-        <article class="ps-card"><span class="ps-card-icon"><i class="fas fa-book-open"></i></span><h3>Des principes visibles</h3><p>Le codage, la modulation et la démodulation sont entièrement implémentés dans le projet et peuvent se lire en regard du support de cours.</p></article>
-        <article class="ps-card"><span class="ps-card-icon"><i class="fas fa-terminal"></i></span><h3>Interaction en console</h3><p>Les démonstrations se choisissent par numéro de menu, sans interface graphique, avec un comportement identique sous macOS, Windows et Linux.</p></article>
+    <section class="work-section" id="pipeline" data-reading-anchor>
+      <h2>Étapes couvertes</h2>
+      <p>On voudrait transmettre le moins de bits possible, mais le destinataire a besoin d’indices pour repérer les erreurs. Pourquoi raccourcir un message pour aussitôt le rallonger ? Le simulateur permet de suivre ce choix sur une seule phrase.</p>
+      <p>Chaque étape peut s’exécuter séparément pour comparer son entrée et sa sortie. On peut aussi transmettre un message de bout en bout.</p>
+      <div class="work-grid">
+        <article>
+          <h3>Codage du texte</h3>
+          <p>Le programme compte les occurrences des caractères, construit une table de Huffman et compare la taille du texte avant et après compression.</p>
+        </article>
+        <article>
+          <h3>Routage et modulation</h3>
+          <p>Il calcule le chemin le plus court et transforme les bits en signal. La console affiche les variations d’amplitude et de fréquence.</p>
+        </article>
+        <article>
+          <h3>Restitution</h3>
+          <p>On peut modifier un bit en cours de transmission pour observer la correction à la réception, puis comparer le texte décodé à l’original.</p>
+        </article>
       </div>
     </section>
 
-    <section class="ps-section"><div class="ps-section-head"><h2>Démonstration de cours</h2></div><p class="ps-note">Implémenté avec les bibliothèques de base C# / .NET 10 et xUnit pour les tests. Présente les étapes de communication sans matériel réel d’émission ou de réception.</p></section>
+    <section class="work-section" id="message" data-reading-anchor>
+      <h2>Six lettres au fil du codage</h2>
+      <p>Prenons AAAABC comme exemple facile à calculer. Au départ, comptons le texte seul, sans les en-têtes ni la table de codes.</p>
+      <div class="work-rows">
+        <article>
+          <h3>Raccourcir le texte</h3>
+          <p>A apparaît quatre fois, B et C une fois chacun. En attribuant 0 à A, 10 à B et 11 à C, on écrit AAAABC sous la forme 00001011. Huit bits suffisent pour le texte.</p>
+        </article>
+        <article>
+          <h3>Transmettre le mode de lecture</h3>
+          <p>La suite de bits seule ne dit pas quelle lettre représente 0. Une trame distincte contient la table des codes et la longueur utile. En comptant ces indications, un message court peut occuper plus de place que l’original.</p>
+        </article>
+        <article>
+          <h3>Ajouter des indices</h3>
+          <p>Le bruit peut transformer un 0 en 1. Trois bits de contrôle accompagnent chaque groupe de quatre bits de données. Ils permettent de situer une erreur isolée parmi les sept bits. Les huit bits précédents donnent donc deux groupes, soit quatorze bits.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="work-section" id="workbench" data-reading-anchor>
+      <h2>Trois niveaux de bruit</h2>
+      <p>Voici les résultats de trois simulations complètes.</p>
+      <div class="work-rows">
+        <article>
+          <h3>Niveau 0 · Sans erreur</h3>
+          <p>Aucune erreur détectée. Le texte reçu correspond exactement au texte envoyé.</p>
+        </article>
+        <article>
+          <h3>Niveau 1 · Bruit faible</h3>
+          <p>Le code de Hamming a corrigé six erreurs isolées. Toutes les trames ont passé le contrôle et le texte original a été restitué.</p>
+        </article>
+        <article>
+          <h3>Niveau 2 · Bruit fort</h3>
+          <p>Dans certains blocs, plusieurs bits ont changé, au-delà de la capacité de correction. Le récepteur a détecté et écarté deux trames endommagées.</p>
+        </article>
+      </div>
+      <div class="work-example">
+        <h3>Pourquoi six erreurs peuvent être plus faciles à corriger que deux</h3>
+        <p>Tout dépend de la répartition. Une erreur dans chacun de six groupes est corrigeable séparément. Deux erreurs dans le même groupe laissent trop peu d’indices. Une vérification supplémentaire porte sur chaque trame entière. Au troisième essai, elle a conduit au rejet de deux trames, chacune pouvant contenir de nombreux groupes de bits.</p>
+      </div>
+    </section>
+
+    <section class="work-section" id="run" data-reading-anchor>
+      <h2>Lire les autres résultats</h2>
+      <p>Ces chiffres viennent de la démonstration sans erreur enregistrée dans le programme, distincte de l’exemple des six lettres.</p>
+      <div class="pe-table-wrap work-data">
+        <table class="pe-table" data-stack>
+          <thead><tr><th scope="col">Affichage</th><th scope="col">Interprétation</th></tr></thead>
+          <tbody>
+            <tr><td><strong>61.4%</strong></td><td>Le taux de compression de Huffman affiché concerne le codage seul. La mise en trames et la correction ajoutent ensuite des bits.</td></tr>
+            <tr><td><strong>META × 1 · DATA × 3</strong></td><td>Une trame contient les codes et la longueur. Trois transportent le texte. La restitution demande les deux types de trames.</td></tr>
+            <tr><td><strong>0 → 2 → 5 → 7</strong></td><td>Le message part de 0, passe par 2 et 5 et atteint 7. Le coût total de 11 est le plus faible des chemins possibles.</td></tr>
+            <tr><td><strong>BER = 0.0000</strong></td><td>Aucun bit erroné ici. Quatre paquets étrangers ont été filtrés. La comparaison finale confirme que chaque caractère est identique.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <p class="work-note">Cette simulation pédagogique se déroule entièrement sur un ordinateur.</p>
+
     <nav class="bottombar project-navigation" aria-label="Parcourir les projets">
       <a class="story-neighbor" rel="prev" href="CarRent.html">
         <span>← Projet précédent</span>
@@ -154,6 +202,7 @@
       </a>
     </nav>
   </main>
+
   <!-- site-directory -->
   <footer class="footer" id="site-footer">
     <div class="container">

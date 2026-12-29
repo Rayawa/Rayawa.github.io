@@ -96,7 +96,9 @@ async function journey(browser, engine, { width, height, lang, next, open, filte
         const home = pathFor(lang) + 'index.html';
         await page.goto(home);
         await page.waitForSelector('body.home-ready:not(.fonts-loading)');
-        await visitSection(lang, 'projects');
+        await visitSection(lang, 'bridge-projects');
+        await activate(page.locator('#bridge-projects .home-scroll-cue'));
+        await at('projects');
         await activate(page.locator(`[data-project-layout="${layout}"]`));
         if (touch) assert.ok(await picker.isVisible(), 'a compact filter is available');
         if (await picker.isVisible()) await picker.selectOption(filter);
@@ -152,7 +154,9 @@ async function journey(browser, engine, { width, height, lang, next, open, filte
         await visitSection(next, 'projects');
         await checkList(expected);
 
-        await visitSection(next, 'about');
+        await visitSection(next, 'pillars');
+        await activate(page.locator('#pillars .home-pillar-link[href="#about"]'));
+        await at('about');
         await activate(page.locator('.home-chapter-anchor a[href="#about-summary"]'));
         await at('about-summary');
         assert.equal(await page.locator('#about-details-full .home-ledger-row:visible').count(), 4);

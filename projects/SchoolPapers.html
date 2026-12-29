@@ -58,12 +58,10 @@
   <link rel="preload" as="font" href="/static/vendor/inter/inter-latin-wght-normal.woff2" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/static/css/icons.css">
   <link rel="stylesheet" href="/static/css/common.css">
-  <link rel="stylesheet" href="/static/css/subpage.css">
-  <link rel="stylesheet" href="/static/css/project-layout.css">
-  <link rel="stylesheet" href="/static/css/project-editorial.css">
   <link rel="stylesheet" href="/static/css/portfolio.css">
+  <link rel="stylesheet" href="/static/css/project-stories.css">
 </head>
-<body class="project-editorial portfolio page-schoolpapers">
+<body class="portfolio page-schoolpapers work-view">
   <!-- site-navigation -->
   <div id="site-navbar" tabindex="-1">
     <a class="home-skip" href="#main-content">跳到主要内容</a>
@@ -101,7 +99,7 @@
   <!-- /site-navigation -->
   <div id="particles-js" aria-hidden="true"></div>
 
-  <main class="page project-page pe-page" id="main-content" tabindex="-1">
+  <main class="page project-page work" id="main-content" tabindex="-1">
     <nav class="pe-breadcrumb story-trail" aria-label="面包屑导航">
       <a href="../index.html#projects">项目</a>
       <span>/</span>
@@ -109,128 +107,145 @@
       <span>/</span>
       <span>学校论文</span>
     <span class="folio-number" aria-hidden="true">15 / 25</span></nav>
-
-    <header class="story-hero text-only" data-title="short">
-      <div class="pe-hero-main story-copy">
-        <span class="pe-category-label">课程论文 · 实验报告归档</span>
+    <header class="story-hero with-media" data-size="short">
+      <div class="story-copy">
         <h1>学校论文</h1>
-        <p class="pe-lead">收录我在通信工程、鸿蒙应用开发与 OpenHarmony 嵌入式系统三个方向的课程论文与实验报告，按学科主线整理为三组、共 8 篇，记录从理论梳理到软硬件工程落地的完整过程。</p>
+        <p class="work-intro">这里收录了我在通信工程、鸿蒙应用开发与 OpenHarmony 嵌入式开发课程中写的 8 篇论文和实验报告。从亲手焊接一套无人机遥控器，到把应用看板带去参赛，再到用开发板模拟十字路口，每篇都留有当时的完整摘要。</p>
+        <div class="work-links work-actions">
+          <a href="#comm-papers">通信工程</a>
+          <a href="#harmony-papers">HarmonyOS 应用开发</a>
+          <a href="#embedded-papers">OpenHarmony 嵌入式开发</a>
+          <a href="/static/resources/papers/abstracts.pdf#page=1" target="_blank" rel="noopener">预览摘要集 · PDF<span aria-hidden="true">↗</span></a>
+        </div>
       </div>
+      <figure class="work-image work-book">
+        <a href="/static/resources/papers/abstracts.pdf#page=1" target="_blank" rel="noopener"><img src="/static/resources/papers/abstracts-zh.webp" width="841" height="960" alt="预览摘要集，第一篇为无人机遥控器实践报告"></a>
+        <figcaption>课程论文摘要集 · 中、英、法三种文字，各 8 页。</figcaption>
+      </figure>
     </header>
 
-    <section class="pe-overview-bar" aria-label="技术栈与标签纵览">
-      <div class="pe-tag-list">
-        <span class="pe-tag is-key">通信工程</span>
-        <span class="pe-tag is-key">HarmonyOS / ArkTS</span>
-        <span class="pe-tag is-key">OpenHarmony</span>
-        <span class="pe-tag">Hi3861 嵌入式</span>
-        <span class="pe-tag">物联网终端</span>
-      </div>
-      <span class="pe-meta-summary">3 个研究方向 · 共 8 篇课程论文与实验报告</span>
-    </section>
-
-    <section class="pe-section" id="comm-papers" data-reading-anchor>
-      <div class="pe-section-head">
-        <h2>专业课论文</h2>
-        <p class="pe-section-intro">通信工程专业导论课程的硬件实践总结与学科前景研究报告。</p>
-      </div>
-
-      <div class="pe-pub-grid">
-        <article class="pe-pub-card">
-          <div class="pe-pub-body">
-            <div class="pe-pub-head">
-              <span class="pe-tag is-key">通信工程</span>
-            </div>
+    <section class="work-section" id="comm-papers" data-reading-anchor>
+      <h2>专业课论文</h2>
+      <div class="work-papers">
+        <article class="thesis-card" id="paper-radio">
+          <div class="paper-context">
             <h3>通信工程专业导论实践总结报告</h3>
-            <p class="pe-pub-abstract">本报告记录了从基础电路焊接到 Arduino 编程，再到集成 nRF24L01 无线收发模块实现无人机遥控系统的完整实验过程。通过“焊、编、控”的递进式训练，掌握了嵌入式软硬件协同开发的基本技能，并对通信工程的系统化工程思维形成了初步实践体会。</p>
+            <p>一套无人机遥控器怎样把手上的动作传给远处的飞机？这次实践从焊好第一块电路板开始，最后让两端通过无线模块收发信号。</p>
+          </div>
+          <div class="paper-text">
+            <p class="paper-label">原摘要</p>
+            <p class="pe-pub-abstract thesis-abstract">本报告记录了从基础电路焊接到 Arduino 编程，再到集成 nRF24L01 无线收发模块实现无人机遥控系统的完整实验过程。通过“焊、编、控”的递进式训练，掌握了嵌入式软硬件协同开发的基本技能，并对通信工程的系统化工程思维形成了初步实践体会。</p>
+            <div class="work-links">
+              <a href="/static/resources/papers/abstracts.pdf#page=1" target="_blank" rel="noopener">摘要集第 1 页<span aria-hidden="true">↗</span></a>
+            </div>
           </div>
         </article>
-
-        <article class="pe-pub-card">
-          <div class="pe-pub-body">
-            <div class="pe-pub-head">
-              <span class="pe-tag is-key">通信工程</span>
-            </div>
+        <article class="thesis-card" id="paper-telecom">
+          <div class="paper-context">
             <h3>通信工程专业导论研究报告</h3>
-            <p class="pe-pub-abstract">本文系统论述了通信工程的学科内涵与培养体系，重点分析了 AI-RAN、6G 等前沿技术进展及跨学科应用趋势。结合个人学习与职业规划，探讨在技术快速更迭背景下，团队协作与持续学习能力对通信工程师职业素养的核心价值。</p>
+            <p>学通信工程，以后会做什么？我把专业课里学到的内容和移动网络的变化放在一起，也写了自己对选课和职业方向的考虑。</p>
+          </div>
+          <div class="paper-text">
+            <p class="paper-label">原摘要</p>
+            <p class="pe-pub-abstract thesis-abstract">本文系统论述了通信工程的学科内涵与培养体系，重点分析了 AI-RAN、6G 等前沿技术进展及跨学科应用趋势。结合个人学习与职业规划，探讨在技术快速更迭背景下，团队协作与持续学习能力对通信工程师职业素养的核心价值。</p>
+            <div class="work-links">
+              <a href="/static/resources/papers/abstracts.pdf#page=2" target="_blank" rel="noopener">摘要集第 2 页<span aria-hidden="true">↗</span></a>
+            </div>
           </div>
         </article>
       </div>
     </section>
 
-    <section class="pe-section" id="harmony-papers" data-reading-anchor>
-      <div class="pe-section-head">
-        <h2>HarmonyOS 课程与参赛论文</h2>
-        <p class="pe-section-intro">围绕鸿蒙应用软件开发课程设计与开放原子赛事整理的工程介绍与架构分析报告。</p>
-      </div>
-
-      <div class="pe-pub-grid">
-        <article class="pe-pub-card">
-          <div class="pe-pub-body">
-            <div class="pe-pub-head">
-              <span class="pe-tag is-key">HarmonyOS</span>
-            </div>
+    <section class="work-section" id="harmony-papers" data-reading-anchor>
+      <h2>HarmonyOS 课程与参赛论文</h2>
+      <div class="work-papers">
+        <article class="thesis-card" id="paper-openatom">
+          <div class="paper-context">
             <h3>开放原子大赛应用看板介绍文档</h3>
-            <p class="pe-pub-abstract">该文档详细介绍了基于 ArkTS 开发的 HarmonyOS 效率工具——应用看板（Dashboard）。系统采用卡片化布局集成应用生态观察、状态监控与个性化浏览组件，利用 LocalStorage 与持久化缓存构建清晰的数据视图，打造便捷的桌面及移动端聚合工作台。</p>
+            <p>鸿蒙应用市场最近上架了什么？在比赛展示里，我把原本需要逐项查找的动态放进几张卡片，让人打开桌面或手机就能看到。</p>
+          </div>
+          <div class="paper-text">
+            <p class="paper-label">原摘要</p>
+            <p class="pe-pub-abstract thesis-abstract">该文档详细介绍了基于 ArkTS 开发的 HarmonyOS 效率工具——应用看板（Dashboard）。系统采用卡片化布局集成应用生态观察、状态监控与个性化浏览组件，利用 LocalStorage 与持久化缓存构建清晰的数据视图，打造便捷的桌面及移动端聚合工作台。</p>
+            <div class="work-links">
+              <a href="/static/resources/papers/abstracts.pdf#page=3" target="_blank" rel="noopener">摘要集第 3 页<span aria-hidden="true">↗</span></a>
+              <a href="Dashboard.html">查看应用看板</a>
+            </div>
           </div>
         </article>
-
-        <article class="pe-pub-card">
-          <div class="pe-pub-body">
-            <div class="pe-pub-head">
-              <span class="pe-tag is-key">HarmonyOS</span>
-            </div>
+        <article class="thesis-card" id="paper-dashboard">
+          <div class="paper-context">
             <h3>“鸿蒙应用软件开发”课设报告</h3>
-            <p class="pe-pub-abstract">本报告记录了应用看板 App 的完整课程设计开发历程。工程采用 MVVM 分层架构，实现应用分类管理、动态 UI 渲染与多维数据交互功能，并通过对 Stage 模型与 ArkUI 声明式开发的深入实践，验证了鸿蒙系统在跨设备接续流转与资源调度上的工程价值。</p>
+            <p>同一款看板，换到另一台设备上还能接着看吗？课设报告从应用如何分类、卡片怎样跟着数据更新，写到跨设备接续。</p>
+          </div>
+          <div class="paper-text">
+            <p class="paper-label">原摘要</p>
+            <p class="pe-pub-abstract thesis-abstract">本报告记录了应用看板 App 的完整课程设计开发历程。工程采用 MVVM 分层架构，实现应用分类管理、动态 UI 渲染与多维数据交互功能，并通过对 Stage 模型与 ArkUI 声明式开发的深入实践，验证了鸿蒙系统在跨设备接续流转与资源调度上的工程价值。</p>
+            <div class="work-links">
+              <a href="/static/resources/papers/abstracts.pdf#page=4" target="_blank" rel="noopener">摘要集第 4 页<span aria-hidden="true">↗</span></a>
+              <a href="Dashboard.html">查看应用看板</a>
+            </div>
           </div>
         </article>
       </div>
     </section>
 
-    <section class="pe-section" id="embedded-papers" data-reading-anchor>
-      <div class="pe-section-head">
-        <h2>OpenHarmony 嵌入式开发论文</h2>
-        <p class="pe-section-intro">基于 Hi3861 控制器设计的智慧场景终端实现报告，分别面向交通、家居、农业与医疗四个典型应用领域。</p>
-      </div>
-
-      <div class="pe-pub-grid">
-        <article class="pe-pub-card">
-          <div class="pe-pub-body">
-            <div class="pe-pub-head">
-              <span class="pe-tag">嵌入式 · 交通</span>
-            </div>
+    <section class="work-section" id="embedded-papers" data-reading-anchor>
+      <h2>OpenHarmony 嵌入式开发论文</h2>
+      <div class="work-papers">
+        <article class="thesis-card" id="paper-traffic">
+          <div class="paper-context">
             <h3>基于 Hi3861 的嵌入式智慧交通终端实现</h3>
-            <p class="pe-pub-abstract">基于 Hi3861 主控芯片与交通灯扩展板，实现了标准红绿灯状态机切换与禁鸣笛噪音识别告警功能。利用 PWM 控制信号灯相位时长，并结合蜂鸣器联动模拟交通违规提醒，验证了 OpenHarmony 在数字化交通管理场景中的硬件实时调度能力。</p>
+            <p>路口的红绿灯按时切换，遇到禁鸣区的喇叭声又该怎样提醒？扩展板上的信号灯和蜂鸣器分别演示了这两件事。</p>
+          </div>
+          <div class="paper-text">
+            <p class="paper-label">原摘要</p>
+            <p class="pe-pub-abstract thesis-abstract">基于 Hi3861 主控芯片与交通灯扩展板，实现了标准红绿灯状态机切换与禁鸣笛噪音识别告警功能。利用 PWM 控制信号灯相位时长，并结合蜂鸣器联动模拟交通违规提醒，验证了 OpenHarmony 在数字化交通管理场景中的硬件实时调度能力。</p>
+            <div class="work-links">
+              <a href="/static/resources/papers/abstracts.pdf#page=5" target="_blank" rel="noopener">摘要集第 5 页<span aria-hidden="true">↗</span></a>
+              <a href="Hi3861.html">相关实验 · 交通灯</a>
+            </div>
           </div>
         </article>
-
-        <article class="pe-pub-card">
-          <div class="pe-pub-body">
-            <div class="pe-pub-head">
-              <span class="pe-tag">嵌入式 · 家居</span>
-            </div>
+        <article class="thesis-card" id="paper-home">
+          <div class="paper-context">
             <h3>基于 Hi3861 的嵌入式智慧家居终端实现</h3>
-            <p class="pe-pub-abstract">设计并实现了一套室内环境智能控制终端，通过 Hi3861 连接温湿度传感器与执行器件。系统可在 OLED 屏幕上实时刷新环境读数，并依据设定参数自动调节灯光亮度与风扇状态，体现出鸿蒙生态在全屋设备互联与本地协同响应中的优势。</p>
+            <p>室内环境变了，人和设备各能看到什么？小屏幕显示温湿度，灯光和风扇则按预先设好的条件作出响应。</p>
+          </div>
+          <div class="paper-text">
+            <p class="paper-label">原摘要</p>
+            <p class="pe-pub-abstract thesis-abstract">设计并实现了一套室内环境智能控制终端，通过 Hi3861 连接温湿度传感器与执行器件。系统可在 OLED 屏幕上实时刷新环境读数，并依据设定参数自动调节灯光亮度与风扇状态，体现出鸿蒙生态在全屋设备互联与本地协同响应中的优势。</p>
+            <div class="work-links">
+              <a href="/static/resources/papers/abstracts.pdf#page=6" target="_blank" rel="noopener">摘要集第 6 页<span aria-hidden="true">↗</span></a>
+              <a href="Hi3861.html">相关实验 · 智能家居</a>
+            </div>
           </div>
         </article>
-
-        <article class="pe-pub-card">
-          <div class="pe-pub-body">
-            <div class="pe-pub-head">
-              <span class="pe-tag">嵌入式 · 农业</span>
-            </div>
+        <article class="thesis-card" id="paper-agriculture">
+          <div class="paper-context">
             <h3>基于 Hi3861 的嵌入式智慧农业终端实现</h3>
-            <p class="pe-pub-abstract">面向精准农业监测需求，利用 Hi3861 连续采集土壤湿度与环境光照强度数据，构建自动灌溉与智能补光执行逻辑。配合低功耗 Wi-Fi 无线通信完成远端数据上报，为小型农业生产的自动化监控提供了一套轻量级硬件原型方案。</p>
+            <p>土壤干了需要浇水，天色暗了需要补光。这篇报告把两种读数分别对应到两种动作，再把棚里的情况传到远端。</p>
+          </div>
+          <div class="paper-text">
+            <p class="paper-label">原摘要</p>
+            <p class="pe-pub-abstract thesis-abstract">面向精准农业监测需求，利用 Hi3861 连续采集土壤湿度与环境光照强度数据，构建自动灌溉与智能补光执行逻辑。配合低功耗 Wi-Fi 无线通信完成远端数据上报，为小型农业生产的自动化监控提供了一套轻量级硬件原型方案。</p>
+            <div class="work-links">
+              <a href="/static/resources/papers/abstracts.pdf#page=7" target="_blank" rel="noopener">摘要集第 7 页<span aria-hidden="true">↗</span></a>
+              <a href="SmartShed.html">相关项目 · 智慧大棚</a>
+            </div>
           </div>
         </article>
-
-        <article class="pe-pub-card">
-          <div class="pe-pub-body">
-            <div class="pe-pub-head">
-              <span class="pe-tag">嵌入式 · 医疗</span>
-            </div>
+        <article class="thesis-card" id="paper-health">
+          <div class="paper-context">
             <h3>基于 Hi3861 的嵌入式智慧医疗终端实现</h3>
-            <p class="pe-pub-abstract">面向非接触式日常健康看护场景，借助 Hi3861 集成人体感应与血氧、心率模拟传感采集模块。当监测到异常体征波动时，系统即时发出本地告警并通过 Wi-Fi 同步上传记录，展示了 OpenHarmony 在个人健康监测终端上的稳定响应能力。</p>
+            <p>当屏幕上的数值出现异常，现场和远端会分别收到什么？演示使用模拟的心率和血氧数据，展示本地告警与记录上传。</p>
+          </div>
+          <div class="paper-text">
+            <p class="paper-label">原摘要</p>
+            <p class="pe-pub-abstract thesis-abstract">面向非接触式日常健康看护场景，借助 Hi3861 集成人体感应与血氧、心率模拟传感采集模块。当监测到异常体征波动时，系统即时发出本地告警并通过 Wi-Fi 同步上传记录，展示了 OpenHarmony 在个人健康监测终端上的稳定响应能力。</p>
+            <div class="work-links">
+              <a href="/static/resources/papers/abstracts.pdf#page=8" target="_blank" rel="noopener">摘要集第 8 页<span aria-hidden="true">↗</span></a>
+            </div>
           </div>
         </article>
       </div>

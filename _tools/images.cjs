@@ -18,7 +18,7 @@ function profile(src, width) {
     const name = path.basename(src, path.extname(src));
     if (src === 'ray.jpg') return ['avatar', [320], '128px', 90];
     if (name === 'IMG_20250723_174511') return ['project-intro', [width], '(max-width: 900px) 100vw, 48vw', 85];
-    if (name === 'IMG_20260212_155345') return ['credits', [640, width], sizes.hero, 86];
+    if (name === 'IMG_20260212_155345') return ['credits', [640, width], 'max(100vw, 133.34vh)', 86];
     if (name === 'vehicle') return [name, [320, width], sizes.hero, 85];
     if (name === 'room-preview') return [name, [800, width], sizes.stage, 88];
     if (['app_icon', 'petsnap-icon', 'loci-foreground'].includes(name)) return [name, [256, 512], sizes.app, 92];

@@ -58,12 +58,10 @@
   <link rel="preload" as="font" href="/static/vendor/inter/inter-latin-wght-normal.woff2" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/static/css/icons.css">
   <link rel="stylesheet" href="/static/css/common.css">
-  <link rel="stylesheet" href="/static/css/subpage.css">
-  <link rel="stylesheet" href="/static/css/project-layout.css">
-  <link rel="stylesheet" href="/static/css/project-editorial.css">
   <link rel="stylesheet" href="/static/css/portfolio.css">
+  <link rel="stylesheet" href="/static/css/project-stories.css">
 </head>
-<body class="project-editorial portfolio page-gaokaoquery">
+<body class="portfolio page-gaokaoquery work-view">
   <!-- site-navigation -->
   <div id="site-navbar" tabindex="-1">
     <a class="home-skip" href="#main-content">跳到主要内容</a>
@@ -101,7 +99,7 @@
   <!-- /site-navigation -->
   <div id="particles-js" aria-hidden="true"></div>
 
-  <main class="page project-page pe-page" id="main-content" tabindex="-1">
+  <main class="page project-page work" id="main-content" tabindex="-1">
     <nav class="pe-breadcrumb story-trail" aria-label="面包屑导航">
       <a href="../index.html#projects">项目</a>
       <span>/</span>
@@ -109,125 +107,60 @@
       <span>/</span>
       <span>GaokaoQuery</span>
     <span class="folio-number" aria-hidden="true">23 / 25</span></nav>
-
-    <header class="story-hero text-only" data-title="short">
-      <div class="pe-hero-main story-copy">
-        <span class="pe-category-label">Python 自动化脚本 · 历史归档</span>
+    <header class="story-hero text-only" data-size="mid">
+      <div class="story-copy">
         <h1>高考录取结果查询工具</h1>
-        <p class="pe-lead">把反复复制准考证号、网页点查询再抄进表格的枯燥流程，交给一个省心稳妥的小助手。自动读入 Excel 名单、拉起可见浏览器配合人工确认，核对姓名无误后安稳写回每条录取去向。</p>
+        <p class="work-intro">以前整理高考录取去向，要反复复制准考证号、打开网页查询，再把结果抄回表格。这个小工具能从 Excel 读入名单，在浏览器里配合人工确认，核对姓名后把录取去向写回原表。项目现已归档。</p>
       </div>
     </header>
 
-    <section class="pe-overview-bar" aria-label="技术栈与标签纵览">
-      <div class="pe-tag-list">
-        <span class="pe-tag is-key">Python</span>
-        <span class="pe-tag is-key">Playwright</span>
-        <span class="pe-tag">pandas</span>
-        <span class="pe-tag">openpyxl</span>
-        <span class="pe-tag">Excel 批量回写</span>
-        <span class="pe-tag">断点续查与备份</span>
-      </div>
-      <span class="pe-meta-summary">历史归档（私有仓库）</span>
-    </section>
-
-    <section class="pe-section" id="dataflow" data-reading-anchor>
-      <div class="pe-section-head">
-        <h2>一条稳妥的数据流转链</h2>
-        <p class="pe-section-intro">采用“浏览器人工可见 + 读写全自动”的半自动策略，直接把表格字段约束和备份安全嵌进三个工作阶段里。</p>
-      </div>
-
-      <div class="pe-dataflow">
-        <article class="pe-flow-card">
-          <div>
-            <span class="pe-status-pill">输入阶段</span>
-            <h3>Excel 名单读取</h3>
-            <p>从主表格读入待查名单，支持跳过已查记录、指定行号续跑或重查异常条目。</p>
-          </div>
-          <div class="pe-flow-fields">
-            <span class="pe-tag">准考证号</span>
-            <span class="pe-tag">考生号</span>
-            <span class="pe-tag">姓名</span>
-          </div>
+    <section class="work-section" id="dataflow" data-reading-anchor>
+      <h2>从待查名单到录取去向</h2>
+      <p>整理录取去向时，一张表里会同时有三种人。有的已经查到了学校和专业，有的还在等结果，还有的网页上只显示了学校。隔几天再查，如果没有留下这些区别，就只能从第一行开始翻。这个工具当时帮我把每次查询的进展也记进了表里。</p>
+      <div class="work-grid">
+        <article>
+          <h3>Excel 名单读取</h3>
+          <p>从表格中读入待查名单，跳过已有结果的记录。中途暂停后，可以从指定行继续，也能单独复查此前没有结果的条目。</p>
         </article>
-
-        <div class="pe-flow-arrow" aria-hidden="true"><i class="fas fa-arrow-right"></i></div>
-
-        <article class="pe-flow-card">
-          <div>
-            <span class="pe-status-pill">查询阶段</span>
-            <h3>可见浏览器协同核对</h3>
-            <p>使用有头 Chromium 提交查询，遇图形验证码人工随手接管；抓回结果先比对姓名防串行，并细标“暂无结果 / 专业为空 / 不匹配”。</p>
-          </div>
-          <div class="pe-flow-fields">
-            <span class="pe-tag is-key">Playwright Chromium</span>
-            <span class="pe-tag">防串行核对</span>
-          </div>
+        <article>
+          <h3>浏览器查询与核对</h3>
+          <p>查询过程在可见的浏览器窗口中进行。遇到图形验证或弹窗时，由使用者在页面上确认。取得结果后先核对姓名。</p>
         </article>
-
-        <div class="pe-flow-arrow" aria-hidden="true"><i class="fas fa-arrow-right"></i></div>
-
-        <article class="pe-flow-card">
-          <div>
-            <span class="pe-status-pill is-muted">落盘阶段</span>
-            <h3>安全回写与双重备份</h3>
-            <p>按周期写回工作簿并生成即时 .bak 与时间戳历史快照，断网中断也不丢进度。</p>
-          </div>
-          <div class="pe-flow-fields">
-            <span class="pe-tag">录取院校</span>
-            <span class="pe-tag">专业 / 批次</span>
-            <span class="pe-tag">查询状态</span>
-          </div>
+        <article>
+          <h3>结果回写</h3>
+          <p>姓名一致时，录取院校、专业和批次会写回原来那一行。暂无结果、姓名不符或缺少专业的记录会单独标明，便于复查。</p>
         </article>
       </div>
     </section>
 
-    <section class="pe-section" id="features">
-      <div class="pe-section-head">
-        <h2>实用贴心的细节与运行环境</h2>
-        <p class="pe-section-intro">既考虑到官网页面随时可能弹窗需要人工配合，也尽量把容错、依赖安装与历史归档全部打包妥当。</p>
+    <section class="work-section" id="sample" data-reading-anchor>
+      <h2>四条记录，下一次要复查哪几条？</h2>
+      <p>以四行虚构记录为例。表里分别列出查询页面可能返回的情况和整理人的处理方式。示例省略了所有身份信息。</p>
+      <div class="pe-table-wrap work-data">
+        <table class="pe-table" data-stack>
+          <thead><tr><th scope="col">原表行号</th><th scope="col">页面返回</th><th scope="col">这次怎样记录</th><th scope="col">下次怎么处理</th></tr></thead>
+          <tbody>
+            <tr><td><strong>12</strong></td><td>姓名一致，院校和专业齐全</td><td>院校、专业和批次写回第 12 行</td><td>已有结果，跳过</td></tr>
+            <tr><td><strong>13</strong></td><td>暂无结果</td><td>保留待查状态</td><td>稍后再查这一行</td></tr>
+            <tr><td><strong>14</strong></td><td>显示院校，专业为空</td><td>标明专业缺失</td><td>复核缺少的专业</td></tr>
+            <tr><td><strong>15</strong></td><td>姓名和名单不一致</td><td>标记不匹配，避免写错人</td><td>先由整理人核对原表</td></tr>
+          </tbody>
+        </table>
       </div>
-
-      <div class="pe-split">
-        <div class="pe-stack-list">
-          <div class="pe-stack-item">
-            <h3>名单自动续跑，中断也不用重来</h3>
-            <p>支持跳过已成功条目、从任意指定行号续跑，或者单独针对此前空白与失败的记录再跑一轮，大批名单也能分次从容查完。</p>
-          </div>
-          <div class="pe-stack-item">
-            <h3>可见浏览器协作，人工随时可接管</h3>
-            <p>保留有头 Chromium 界面而非盲目硬爬，一旦官方入口出现图形验证或临时弹窗，人工随手点过即可继续自动推进。</p>
-          </div>
-          <div class="pe-stack-item">
-            <h3>边查边存盘，运行前后双重备份</h3>
-            <p>启动前后自动留下即时备份与带时间戳的历史快照，查询过程中亦定期落盘保存，哪怕突然断网也不会丢失前功。</p>
-          </div>
-        </div>
-
-        <div class="pe-terminal">
-          <div class="pe-terminal-head">
-            <div class="pe-dots"><span></span><span></span><span></span></div>
-            <span class="pe-terminal-title">GaokaoQuery/ — 运行方式与目录</span>
-          </div>
-          <pre class="pe-terminal-body"><span class="pe-t-dim"># 历史运行环境初始化</span>
-$ python3 -m venv .venv &amp;&amp; source .venv/bin/activate
-$ python -m pip install -r requirements.txt
-$ python -m playwright install chromium
-$ python main.py
-
-<span class="pe-t-accent">GaokaoQuery/</span>
-├── main.py             <span class="pe-t-dim"># 依赖自检、交互菜单、查询与写回主控</span>
-├── output.xlsx         <span class="pe-t-dim"># 输入名单与结果回写主表</span>
-├── output.xlsx.bak     <span class="pe-t-dim"># 运行前后自动生成的即时备份</span>
-├── backups/            <span class="pe-t-dim"># 带时间戳的历史 Excel 快照</span>
-├── logs/               <span class="pe-t-dim"># 本机运行日志</span>
-└── debug/              <span class="pe-t-dim"># 异常页面调试截图</span></pre>
-        </div>
+      <div class="work-example">
+        <h3>“暂无结果”和“未录取”</h3>
+        <p>第 13 行只说明查询那一刻还没有看到记录，不能据此判断录取结果。把这类空白单独留下，下一批结果公布时就能只复查它们。第 15 行则要先核对名单，直接重复查询未必能解决问题。</p>
       </div>
     </section>
 
-    <aside class="pe-footnote">
-      说明：查询时需向官方查询站点提交考生信息，名单、结果表格、备份与日志均保存于本机。项目现已作为历史工具归档，源码中的页面选择器按当年站点结构编写，恢复使用前须先核对入口变化。
-    </aside>
+    <section class="work-section" id="features" data-reading-anchor>
+      <h2>查询记录与备份</h2>
+      <p>查询时，考生信息提交到当年的官方查询站点。名单、结果、备份和日志均保存在本机。工具会定期保存进度，并在运行前后分别留下一份带时间的备份。</p>
+      <p>中途关掉浏览器，重新打开工作簿时，先看最近一次保存到了哪一行。已经核对成功的可以跳过，剩下的按行继续。如果发现自己选错了工作表，还能对照运行前的备份和按时间保留的快照，查清这一轮改了哪些记录。</p>
+      <p>这页只展示当时的整理思路和虚构样例。查询需要在有权限使用名单的本机上进行，备份里同样会留下原表内容。</p>
+    </section>
+
+    <p class="work-note">这里记录的是当年使用的版本。查询入口和页面结构可能已发生变化。</p>
 
     <nav class="bottombar project-navigation" aria-label="浏览项目">
       <a class="story-neighbor" rel="prev" href="CommChain.html">

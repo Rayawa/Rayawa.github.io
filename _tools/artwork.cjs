@@ -34,7 +34,7 @@ const artwork = {
     YoloSecurityPlatform: ['security/dashboard.png', '监控平台的网页界面', 'Monitoring dashboard interface', 'Interface du tableau de bord de surveillance'],
     gene: leaves,
     idv: ['home/field/anchorage.webp', '蓝色海湾中的船只', 'Boats in a blue bay', 'Bateaux dans une baie bleue'],
-    xxh: ['home/field/first-light.webp', '清晨的雪山与渔村', 'Snowy peaks and a fishing village at dawn', 'Pics enneigés et village de pêcheurs à l’aube']
+    xxh: ['home/field/headland.webp', '俯瞰海湾与船只', 'Boats in the bay seen from the hillside', 'Vue sur la baie et les bateaux depuis la colline']
 };
 
 function coverFor(name, language) {

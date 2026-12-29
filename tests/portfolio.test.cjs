@@ -125,13 +125,15 @@ test('the complete profile and project controls are present in each language', (
         assert.deepEqual([...actions.matchAll(/href="([^"]+)"/g)].map(m => m[1]), ['#aboutTextBlock', '#projects', '#contact']);
         assert.equal(overview.match(/data-profile-step=/g)?.length, 4);
         assert.equal(overview.match(/class="home-metric"/g)?.length, 3);
-        assert.match(overview, /<a href="thanks.html" class="home-star-link"[^>]*>[^]*?<\/svg>\s*[^\s<]+\s*<\/a>/);
+        const portrait = overview.split('class="home-portrait-circle-wrap"')[1].split('<figcaption')[0];
+        assert.match(portrait, /<a href="thanks\.html" class="home-star-link"[^>]*aria-label="[^"]+"[^>]*>\s*<svg[^]*?<\/svg>\s*<\/a>/);
+        assert.match(portrait, /<span class="home-star-tooltip">[^<]+<\/span>/);
         assert.equal(html.match(/\sdata-focus-item>/g)?.length, 4);
         assert.equal(html.match(/class="home-timeline-date"/g)?.length, 4);
         assert.match(html, /<div class="home-experience" id="about-details-full">/);
         assert.doesNotMatch(html, /<details|<summary[ >]|project-descriptions|projects-show-all|briefing-mark/);
         assert.match(overview, /home-overview-actions[^]*home-metrics-strip[^]*<figure[^]*profile-steps/);
-        assert.deepEqual([...overview.matchAll(/class="home-metric-num">(\d+)</g)].map(m => m[1]), ['25', '4', '11']);
+        assert.deepEqual([...overview.matchAll(/class="home-metric-num">(\d+)</g)].map(m => m[1]), ['25', '4', '12']);
         const archive = html.split('class="home-archive-grid"')[1].split('</div>')[0];
         assert.equal(archive.match(/<h4><a href=/g)?.length, 8);
         assert.equal(archive.match(/class="home-project-stack"><span>/g)?.length, 11);
@@ -153,6 +155,31 @@ test('the complete profile and project controls are present in each language', (
         assert.equal(html.match(/\sdata-featured="true"/g)?.length, 6);
         assert.equal(html.match(/\sdata-project-tab="/g)?.length, 6);
         assert.deepEqual([...html.matchAll(/data-project-layout="(\w+)"/g)].map(m => m[1]), ['index', 'grid']);
+    }
+});
+
+test('the three home pages share one gallery of twelve photos reserved for this section', () => {
+    const strip = /<div class="gallery-track">[^]*?(?=<button type="button" class="gallery-expand")/;
+    const outside = [...documents].flatMap(([file, html]) => [
+        html.replace(strip, ''), pageInfo(file, html).cover.src
+    ]);
+    for (const dir of ['static/css', 'static/js']) {
+        for (const file of fs.readdirSync(path.join(root, dir))) outside.push(read(dir + '/' + file).toString());
+    }
+    const used = outside.join('\n').replace(/-880\.webp/g, '.webp');
+    let original;
+    for (const file of ['index.html', 'en/index.html', 'fr/index.html']) {
+        const html = documents.get(file);
+        assert.doesNotMatch(html, /data-collection=|gallery-collections/);
+        assert.match(html, /id="home-photo-count">01 \/ 12</);
+        const track = html.match(strip)[0];
+        const photos = [...track.matchAll(/<img src="(?:\.\.\/)?([^"]+)"[^>]*data-thumb="(?:\.\.\/)?([^"]+)"/g)];
+        const images = photos.map(([, source, thumb]) => [source, thumb]);
+        assert.equal(images.length, 12);
+        assert.equal(new Set(images.flat()).size, 24);
+        for (const [source] of images) assert.ok(!used.includes(source.split('resources/')[1]), source);
+        if (original) assert.deepEqual(images, original);
+        else original = images;
     }
 });
 
@@ -251,7 +278,7 @@ test('all local page, font, image and resource targets exist', () => {
         }
         if (file.endsWith('index.html')) {
             assert.equal(markup.match(/class="project-briefing"/g)?.length, 14);
-            assert.equal(markup.match(/data-thumb="/g)?.length, 15);
+            assert.equal(markup.match(/data-thumb="/g)?.length, 12);
             assert.ok(markup.includes('id="particles-js"'));
         }
     }

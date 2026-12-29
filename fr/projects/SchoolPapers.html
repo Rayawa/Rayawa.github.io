@@ -58,11 +58,10 @@
   <link rel="preload" as="font" href="/static/vendor/inter/inter-latin-wght-normal.woff2" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/static/css/icons.css">
   <link rel="stylesheet" href="/static/css/common.css">
-  <link rel="stylesheet" href="/static/css/subpage.css">
-  <link rel="stylesheet" href="/static/css/project-layout.css">
   <link rel="stylesheet" href="/static/css/portfolio.css">
+  <link rel="stylesheet" href="/static/css/project-stories.css">
 </head>
-<body class="portfolio page-schoolpapers">
+<body class="portfolio page-schoolpapers work-view">
   <!-- site-navigation -->
   <div id="site-navbar" tabindex="-1">
     <a class="home-skip" href="#main-content">Aller au contenu</a>
@@ -99,116 +98,155 @@
   </div>
   <!-- /site-navigation -->
   <div id="particles-js" aria-hidden="true"></div>
-  <main class="page project-page pe-page" id="main-content" tabindex="-1">
+
+  <main class="page project-page work" id="main-content" tabindex="-1">
     <nav class="story-trail" aria-label="Fil d’Ariane">
       <a href="../index.html#projects"><span aria-hidden="true">←</span> Projets</a><span class="folio-number" aria-hidden="true">15 / 25</span>
     </nav>
-
-    <header class="story-hero text-only" data-title="short">
+    <header class="story-hero with-media" data-size="mid">
       <div class="story-copy">
-      <h1>Travaux universitaires</h1>
-      <p>Mémoires de cours et rapports de laboratoire dans trois directions — ingénierie des communications, développement HarmonyOS et systèmes embarqués — regroupés par domaine, huit au total, retraçant le passage du cours à la pratique.</p>
-    </div>
+        <h1>Travaux universitaires</h1>
+        <p class="work-intro">Huit mémoires et comptes rendus de mes cours de télécommunications, de développement HarmonyOS et de systèmes embarqués OpenHarmony. De la télécommande de drone au carrefour miniature, en passant par le concours auquel j’ai présenté Dashboard, chaque travail est accompagné de son résumé intégral.</p>
+        <div class="work-links work-actions">
+          <a href="#comm-papers">Télécommunications</a>
+          <a href="#harmony-papers">Applications HarmonyOS</a>
+          <a href="#embedded-papers">Systèmes embarqués</a>
+          <a href="/static/resources/papers/abstracts.pdf#page=17" target="_blank" rel="noopener">Feuilleter les résumés · PDF<span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+      <figure class="work-image work-book">
+        <a href="/static/resources/papers/abstracts.pdf#page=17" target="_blank" rel="noopener"><img src="/static/resources/papers/abstracts-fr.webp" width="841" height="960" alt="Aperçu du recueil, à partir du rapport sur la télécommande de drone"></a>
+        <figcaption>Recueil de résumés · Huit pages par langue, en chinois, anglais et français.</figcaption>
+      </figure>
     </header>
 
-    <section class="thesis-archive" id="comm-papers" data-reading-anchor>
-      <div class="section-header">
-        <h2>Mémoires de cours professionnels</h2>
-        <p>Résumés de pratique et rapports de recherche du cours d'introduction à l'ingénierie des télécommunications.</p>
-      </div>
-      <div class="thesis-grid">
-        <article class="thesis-card thesis-published">
-          <div class="thesis-body">
-            <div class="thesis-header">
-              <span class="thesis-badge">Télécoms</span>
+    <section class="work-section" id="comm-papers" data-reading-anchor>
+      <h2>Mémoires de cours professionnels</h2>
+      <div class="work-papers">
+        <article class="thesis-card" id="paper-radio">
+          <div class="paper-context">
+            <h3>Introduction à l'ingénierie des télécommunications — Rapport de synthèse pratique</h3>
+            <p>Comment transmettre à un drone un geste fait sur la télécommande ? Le compte rendu suit la réalisation, des premières soudures à la liaison radio.</p>
+          </div>
+          <div class="paper-text">
+            <p class="paper-label">Résumé</p>
+            <p class="pe-pub-abstract thesis-abstract">Ce rapport documente l'ensemble du processus, depuis la soudure de base jusqu'à la programmation Arduino, puis l'intégration du module sans fil nRF24L01 pour réaliser un système de télécommande de drone. À travers la formation progressive « souder, programmer, contrôler », les compétences fondamentales du co-développement matériel-logiciel embarqué ont été maîtrisées, avec une première expérience pratique de la pensée systémique en ingénierie des télécommunications.</p>
+            <div class="work-links">
+              <a href="/static/resources/papers/abstracts.pdf#page=17" target="_blank" rel="noopener">Recueil · p. 17<span aria-hidden="true">↗</span></a>
             </div>
-            <h3 class="project-title">Introduction à l'ingénierie des télécommunications — Rapport de synthèse pratique</h3>
-            <p class="thesis-abstract">Ce rapport documente l'ensemble du processus, depuis la soudure de base jusqu'à la programmation Arduino, puis l'intégration du module sans fil nRF24L01 pour réaliser un système de télécommande de drone. À travers la formation progressive « souder, programmer, contrôler », les compétences fondamentales du co-développement matériel-logiciel embarqué ont été maîtrisées, avec une première expérience pratique de la pensée systémique en ingénierie des télécommunications.</p>
           </div>
         </article>
-        <article class="thesis-card thesis-published">
-          <div class="thesis-body">
-            <div class="thesis-header">
-              <span class="thesis-badge">Télécoms</span>
-            </div>
-            <h3 class="project-title">Introduction à l'ingénierie des télécommunications — Rapport de recherche</h3>
-            <p class="thesis-abstract">Cet article discute systématiquement du contenu disciplinaire et du système de formation en ingénierie des télécommunications, en mettant l'accent sur les avancées technologiques de pointe telles que l'AI-RAN et la 6G, ainsi que sur les tendances d'application interdisciplinaires. Combiné à la planification du développement personnel, il souligne la valeur centrale du travail d'équipe et de l'apprentissage tout au long de la vie pour la compétence professionnelle des futurs ingénieurs en télécommunications.</p>
+        <article class="thesis-card" id="paper-telecom">
+          <div class="paper-context">
+            <h3>Introduction à l'ingénierie des télécommunications — Rapport de recherche</h3>
+            <p>Quels débouchés après des études de télécommunications ? Je rapproche mes cours des évolutions du réseau mobile et réfléchis à mon orientation.</p>
           </div>
-        </article>
-      </div>
-    </section>
-
-    <section class="thesis-archive" id="harmony-papers" data-reading-anchor>
-      <div class="section-header">
-        <h2>Mémoires HarmonyOS — Cours et concours</h2>
-        <p>Rapports de conception de cours et documentation pour le projet de développement d'applications HarmonyOS.</p>
-      </div>
-      <div class="thesis-grid">
-        <article class="thesis-card thesis-published">
-          <div class="thesis-body">
-            <div class="thesis-header">
-              <span class="thesis-badge">HarmonyOS</span>
+          <div class="paper-text">
+            <p class="paper-label">Résumé</p>
+            <p class="pe-pub-abstract thesis-abstract">Cet article discute systématiquement du contenu disciplinaire et du système de formation en ingénierie des télécommunications, en mettant l'accent sur les avancées technologiques de pointe telles que l'AI-RAN et la 6G, ainsi que sur les tendances d'application interdisciplinaires. Combiné à la planification du développement personnel, il souligne la valeur centrale du travail d'équipe et de l'apprentissage tout au long de la vie pour la compétence professionnelle des futurs ingénieurs en télécommunications.</p>
+            <div class="work-links">
+              <a href="/static/resources/papers/abstracts.pdf#page=18" target="_blank" rel="noopener">Recueil · p. 18<span aria-hidden="true">↗</span></a>
             </div>
-            <h3 class="project-title">Document de présentation du Tableau de bord d'applications pour le concours OpenAtom</h3>
-            <p class="thesis-abstract">Ce document présente en détail le Tableau de bord d'applications — un outil de productivité HarmonyOS développé avec ArkTS. Le système intègre le lancement d'applications, la surveillance de l'état du système et des widgets personnalisés grâce à une disposition en cartes, utilisant LocalStorage pour la persistance des données, afin de fournir aux utilisateurs un poste de travail d'agrégation de bureau hautement personnalisable et pratique.</p>
-          </div>
-        </article>
-        <article class="thesis-card thesis-published">
-          <div class="thesis-body">
-            <div class="thesis-header">
-              <span class="thesis-badge">HarmonyOS</span>
-            </div>
-            <h3 class="project-title">Rapport de conception du cours « Développement de logiciels d'application HarmonyOS »</h3>
-            <p class="thesis-abstract">Ce rapport documente le processus de développement complet de l'application Tableau de bord d'applications. Le projet adopte l'architecture MVVM, implémentant la gestion des catégories d'applications, le rendu dynamique de l'interface utilisateur et les fonctionnalités interactives. À travers la recherche sur le modèle Stage et le développement déclaratif, il vérifie les avantages techniques et la valeur de pratique ingénierie de HarmonyOS en matière de flux inter-appareils et de planification efficace des ressources.</p>
           </div>
         </article>
       </div>
     </section>
 
-    <section class="thesis-archive" id="embedded-papers" data-reading-anchor>
-      <div class="section-header">
-        <h2>Mémoires sur le développement embarqué OpenHarmony</h2>
-        <p>Implémentations de terminaux de scénarios intelligents basées sur le contrôleur Hi3861, couvrant les transports, la maison, l'agriculture et la santé.</p>
-      </div>
-      <div class="thesis-grid">
-        <article class="thesis-card thesis-published">
-          <div class="thesis-body">
-            <div class="thesis-header">
-              <span class="thesis-badge">Embarqué · Trafic</span>
+    <section class="work-section" id="harmony-papers" data-reading-anchor>
+      <h2>Mémoires HarmonyOS — Cours et concours</h2>
+      <div class="work-papers">
+        <article class="thesis-card" id="paper-openatom">
+          <div class="paper-context">
+            <h3>Document de présentation du Tableau de bord d'applications pour le concours OpenAtom</h3>
+            <p>Quelles applications viennent de paraître sur HarmonyOS ? La présentation du concours montre les cartes qui rassemblent ces nouveautés sur mobile ou ordinateur.</p>
+          </div>
+          <div class="paper-text">
+            <p class="paper-label">Résumé</p>
+            <p class="pe-pub-abstract thesis-abstract">Ce document présente en détail le Tableau de bord d'applications — un outil de productivité HarmonyOS développé avec ArkTS. Le système intègre le lancement d'applications, la surveillance de l'état du système et des widgets personnalisés grâce à une disposition en cartes, utilisant LocalStorage pour la persistance des données, afin de fournir aux utilisateurs un poste de travail d'agrégation de bureau hautement personnalisable et pratique.</p>
+            <div class="work-links">
+              <a href="/static/resources/papers/abstracts.pdf#page=19" target="_blank" rel="noopener">Recueil · p. 19<span aria-hidden="true">↗</span></a>
+              <a href="Dashboard.html">Voir Dashboard</a>
             </div>
-            <h3 class="project-title">Terminal de transport intelligent embarqué basé sur Hi3861</h3>
-            <p class="thesis-abstract">Basé sur le contrôleur Hi3861 et la carte d'extension de feux de circulation, ce projet implémente la commutation logique des feux tricolores et la détection de klaxon interdit. Via le contrôle PWM de la durée des feux et l'intégration d'un buzzer pour simuler les alertes de violation de circulation, il vérifie la capacité de planification matérielle d'OpenHarmony dans les scénarios de gestion du trafic numérique et de surveillance en temps réel.</p>
           </div>
         </article>
-        <article class="thesis-card thesis-published">
-          <div class="thesis-body">
-            <div class="thesis-header">
-              <span class="thesis-badge">Embarqué · Maison</span>
-            </div>
-            <h3 class="project-title">Terminal de maison intelligente embarqué basé sur Hi3861</h3>
-            <p class="thesis-abstract">Cette expérience conçoit un système de contrôle de maison intelligente utilisant le Hi3861 connecté à des capteurs environnementaux et des actionneurs. Le système prend en charge l'affichage en temps réel de la température et de l'humidité intérieures via un écran OLED, et ajuste automatiquement l'éclairage et l'état du ventilateur en fonction des paramètres environnementaux, démontrant le potentiel d'application de l'écosystème HarmonyOS dans l'interconnexion des appareils intelligents pour toute la maison.</p>
+        <article class="thesis-card" id="paper-dashboard">
+          <div class="paper-context">
+            <h3>Rapport de conception du cours « Développement de logiciels d'application HarmonyOS »</h3>
+            <p>Comment retrouver le tableau de bord sur un autre appareil ? Le mémoire aborde le classement des applications, la mise à jour des cartes et la continuité entre appareils.</p>
           </div>
-        </article>
-        <article class="thesis-card thesis-published">
-          <div class="thesis-body">
-            <div class="thesis-header">
-              <span class="thesis-badge">Embarqué · Agriculture</span>
+          <div class="paper-text">
+            <p class="paper-label">Résumé</p>
+            <p class="pe-pub-abstract thesis-abstract">Ce rapport documente le processus de développement complet de l'application Tableau de bord d'applications. Le projet adopte l'architecture MVVM, implémentant la gestion des catégories d'applications, le rendu dynamique de l'interface utilisateur et les fonctionnalités interactives. À travers la recherche sur le modèle Stage et le développement déclaratif, il vérifie les avantages techniques et la valeur de pratique ingénierie de HarmonyOS en matière de flux inter-appareils et de planification efficace des ressources.</p>
+            <div class="work-links">
+              <a href="/static/resources/papers/abstracts.pdf#page=20" target="_blank" rel="noopener">Recueil · p. 20<span aria-hidden="true">↗</span></a>
+              <a href="Dashboard.html">Voir Dashboard</a>
             </div>
-            <h3 class="project-title">Terminal agricole intelligent embarqué basé sur Hi3861</h3>
-            <p class="thesis-abstract">Ce rapport explore l'application d'OpenHarmony dans l'agriculture de précision, collectant en temps réel les données d'humidité du sol et de luminosité ambiante via le Hi3861. Le système configure une logique d'irrigation automatique et d'éclairage d'appoint, utilisant la communication sans fil à faible consommation pour la surveillance à distance, fournissant une référence de prototype matériel pour la gestion intelligente et automatisée de la production agricole.</p>
-          </div>
-        </article>
-        <article class="thesis-card thesis-published">
-          <div class="thesis-body">
-            <div class="thesis-header">
-              <span class="thesis-badge">Embarqué · Santé</span>
-            </div>
-            <h3 class="project-title">Terminal de santé intelligent embarqué basé sur Hi3861</h3>
-            <p class="thesis-abstract">Centré sur la surveillance de santé sans contact, ce projet intègre des capteurs de détection de présence humaine et de simulation d'oxymétrie/fréquence cardiaque avec le Hi3861. Le système peut alerter en cas de signes vitaux anormaux et télécharger des données via Wi-Fi, démontrant les avantages de développement à haute fiabilité d'OpenHarmony dans les systèmes d'assurance de santé personnelle et d'assistance médicale à distance.</p>
           </div>
         </article>
       </div>
     </section>
+
+    <section class="work-section" id="embedded-papers" data-reading-anchor>
+      <h2>Mémoires sur le développement embarqué OpenHarmony</h2>
+      <div class="work-papers">
+        <article class="thesis-card" id="paper-traffic">
+          <div class="paper-context">
+            <h3>Terminal de transport intelligent embarqué basé sur Hi3861</h3>
+            <p>Comment signaler un coup de klaxon sans interrompre le cycle des feux ? Sur la maquette, les voyants figurent le carrefour et le buzzer émet l’alerte.</p>
+          </div>
+          <div class="paper-text">
+            <p class="paper-label">Résumé</p>
+            <p class="pe-pub-abstract thesis-abstract">Basé sur le contrôleur Hi3861 et la carte d'extension de feux de circulation, ce projet implémente la commutation logique des feux tricolores et la détection de klaxon interdit. Via le contrôle PWM de la durée des feux et l'intégration d'un buzzer pour simuler les alertes de violation de circulation, il vérifie la capacité de planification matérielle d'OpenHarmony dans les scénarios de gestion du trafic numérique et de surveillance en temps réel.</p>
+            <div class="work-links">
+              <a href="/static/resources/papers/abstracts.pdf#page=21" target="_blank" rel="noopener">Recueil · p. 21<span aria-hidden="true">↗</span></a>
+              <a href="Hi3861.html">TP associé · Feux de circulation</a>
+            </div>
+          </div>
+        </article>
+        <article class="thesis-card" id="paper-home">
+          <div class="paper-context">
+            <h3>Terminal de maison intelligente embarqué basé sur Hi3861</h3>
+            <p>Que se passe-t-il quand les conditions changent dans la pièce ? Un petit écran affiche la température et l’humidité. L’éclairage et le ventilateur réagissent aux réglages.</p>
+          </div>
+          <div class="paper-text">
+            <p class="paper-label">Résumé</p>
+            <p class="pe-pub-abstract thesis-abstract">Cette expérience conçoit un système de contrôle de maison intelligente utilisant le Hi3861 connecté à des capteurs environnementaux et des actionneurs. Le système prend en charge l'affichage en temps réel de la température et de l'humidité intérieures via un écran OLED, et ajuste automatiquement l'éclairage et l'état du ventilateur en fonction des paramètres environnementaux, démontrant le potentiel d'application de l'écosystème HarmonyOS dans l'interconnexion des appareils intelligents pour toute la maison.</p>
+            <div class="work-links">
+              <a href="/static/resources/papers/abstracts.pdf#page=22" target="_blank" rel="noopener">Recueil · p. 22<span aria-hidden="true">↗</span></a>
+              <a href="Hi3861.html">TP associé · Domotique</a>
+            </div>
+          </div>
+        </article>
+        <article class="thesis-card" id="paper-agriculture">
+          <div class="paper-context">
+            <h3>Terminal agricole intelligent embarqué basé sur Hi3861</h3>
+            <p>Un sol sec demande de l’eau, un manque de lumière un éclairage d’appoint. Le prototype associe chaque mesure à une action et transmet les données à distance.</p>
+          </div>
+          <div class="paper-text">
+            <p class="paper-label">Résumé</p>
+            <p class="pe-pub-abstract thesis-abstract">Ce rapport explore l'application d'OpenHarmony dans l'agriculture de précision, collectant en temps réel les données d'humidité du sol et de luminosité ambiante via le Hi3861. Le système configure une logique d'irrigation automatique et d'éclairage d'appoint, utilisant la communication sans fil à faible consommation pour la surveillance à distance, fournissant une référence de prototype matériel pour la gestion intelligente et automatisée de la production agricole.</p>
+            <div class="work-links">
+              <a href="/static/resources/papers/abstracts.pdf#page=23" target="_blank" rel="noopener">Recueil · p. 23<span aria-hidden="true">↗</span></a>
+              <a href="SmartShed.html">Projet associé · SmartShed</a>
+            </div>
+          </div>
+        </article>
+        <article class="thesis-card" id="paper-health">
+          <div class="paper-context">
+            <h3>Terminal de santé intelligent embarqué basé sur Hi3861</h3>
+            <p>Qui reçoit l’alerte en cas de valeur anormale ? Des mesures simulées de pouls et de saturation illustrent l’alerte locale et la transmission du relevé par Wi-Fi.</p>
+          </div>
+          <div class="paper-text">
+            <p class="paper-label">Résumé</p>
+            <p class="pe-pub-abstract thesis-abstract">Centré sur la surveillance de santé sans contact, ce projet intègre des capteurs de détection de présence humaine et de simulation d'oxymétrie/fréquence cardiaque avec le Hi3861. Le système peut alerter en cas de signes vitaux anormaux et télécharger des données via Wi-Fi, démontrant les avantages de développement à haute fiabilité d'OpenHarmony dans les systèmes d'assurance de santé personnelle et d'assistance médicale à distance.</p>
+            <div class="work-links">
+              <a href="/static/resources/papers/abstracts.pdf#page=24" target="_blank" rel="noopener">Recueil · p. 24<span aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
     <nav class="bottombar project-navigation" aria-label="Parcourir les projets">
       <a class="story-neighbor" rel="prev" href="YoloSecurityPlatform.html">
         <span>← Projet précédent</span>
@@ -221,7 +259,8 @@
       </a>
     </nav>
   </main>
-    <!-- site-directory -->
+
+  <!-- site-directory -->
   <footer class="footer" id="site-footer">
     <div class="container">
       <div class="footer-content">
@@ -274,7 +313,7 @@
     </div>
   </footer>
   <!-- /site-directory -->
-    <script src="/static/vendor/particles.js/particles.min.js"></script>
-<script src="/static/js/common.js?v=20261226"></script>
+  <script src="/static/vendor/particles.js/particles.min.js"></script>
+  <script src="/static/js/common.js?v=20261226"></script>
 </body>
 </html>

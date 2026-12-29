@@ -58,12 +58,10 @@
   <link rel="preload" as="font" href="/static/vendor/inter/inter-latin-wght-normal.woff2" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/static/css/icons.css">
   <link rel="stylesheet" href="/static/css/common.css">
-  <link rel="stylesheet" href="/static/css/subpage.css">
-  <link rel="stylesheet" href="/static/css/project-showcase.css">
-  <link rel="stylesheet" href="/static/css/project-layout.css">
   <link rel="stylesheet" href="/static/css/portfolio.css">
+  <link rel="stylesheet" href="/static/css/project-stories.css">
 </head>
-<body class="portfolio page-petsnap">
+<body class="portfolio page-petsnap work-view">
   <!-- site-navigation -->
   <div id="site-navbar" tabindex="-1">
     <a class="home-skip" href="#main-content">Skip to content</a>
@@ -100,37 +98,68 @@
   </div>
   <!-- /site-navigation -->
   <div id="particles-js" aria-hidden="true"></div>
-  <main class="page project-page pe-page" id="main-content" tabindex="-1">
+
+  <main class="page project-page work" id="main-content" tabindex="-1">
     <nav class="story-trail" aria-label="Breadcrumb">
       <a href="../index.html#projects"><span aria-hidden="true">←</span> Projects</a><span class="folio-number" aria-hidden="true">17 / 25</span>
     </nav>
-
-    <header class="story-hero with-media" data-title="mid">
+    <header class="story-hero with-media" data-size="long">
       <div class="story-copy">
-
-      <span class="project-category">HarmonyOS &amp; Ascend</span>
-      <h1>PetSnap · Cat &amp; Dog Classification</h1>
-      <p>PetSnap is a native HarmonyOS cat/dog classifier using MindSpore Lite: gallery or camera input, local MobileNetV2 CPU inference, and light / dark appearance.</p>
-      <div class="ps-actions"><a class="ps-button is-ghost" href="https://github.com/Rayawa/PetSnap" target="_blank" rel="noopener">HarmonyOS · GitHub repository <i class="fas fa-arrow-up-right-from-square"></i></a></div>
-    </div>
-      <figure class="story-visual"><img src="/static/resources/apps/petsnap-icon.png" alt="" decoding="async" width="512" height="512" srcset="/static/resources/responsive/petsnap-icon-256.webp 256w, /static/resources/responsive/petsnap-icon-512.webp 512w" sizes="(max-width: 760px) 34vw, 240px"></figure>
+        <h1>PetSnap · Cat &amp; Dog Classification</h1>
+        <p class="work-intro">PetSnap tells cats and dogs apart in photos on a HarmonyOS phone. Take a picture or choose one from the gallery to see the result and the model’s confidence. The whole process works offline, with no photo upload.</p>
+        <div class="work-links work-actions">
+          <a href="https://github.com/Rayawa/PetSnap" target="_blank" rel="noopener">HarmonyOS · GitHub repository<span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+      <figure class="work-image work-icon">
+        <img src="/static/resources/apps/petsnap-icon.png" alt="" decoding="async" width="512" height="512" srcset="/static/resources/responsive/petsnap-icon-256.webp 256w, /static/resources/responsive/petsnap-icon-512.webp 512w" sizes="(max-width: 760px) 34vw, 240px">
+      </figure>
     </header>
 
-    <section class="ps-section" id="ribbon" data-reading-anchor>
-      <div class="ps-section-head"><h2>From training to a native application</h2></div>
-      <div class="ps-grid-3">
-        <article class="ps-card"><h3>Model origins</h3><p>The MindSpore / MobileNetV2 experiment freezes the backbone and fine-tunes a classification head on Kaggle Cats vs Dogs. Its training and conversion notes are maintained separately from the current HarmonyOS client.</p></article>
-        <article class="ps-card"><h3>Local inference</h3><p>The app bundles an approximately 2 MB pet.ms model. Images are resized to 224×224 and run through the MindSpore Lite CPU path in FP32 without cloud classification.</p></article>
-        <article class="ps-card"><h3>Gallery and camera</h3><p>Choose a gallery photo or take a picture to see a cat/dog result. ArkUI and HdsNavigation provide a native interface with light and dark appearance.</p></article>
+    <section class="work-section" id="viewfinder" data-reading-anchor>
+      <h2>Using PetSnap</h2>
+      <p>Imagine two photos of the same pet. In one it is lying on a sofa across the room. In the other its face fills the frame. Choose the wider shot first and note the label and percentage, then choose the close-up and compare them. If you have no photo handy, open the camera from the app and take one.</p>
+      <p>An indicator at the bottom shows when the model is loading. While the phone is analysing a picture, the app prevents a second submission. A coloured bar appears with the prediction. Its length and colour reflect how strongly the model favours its answer. The interface follows the system’s light or dark appearance.</p>
+    </section>
+
+    <section class="work-section" id="confidence" data-reading-anchor>
+      <h2>The percentage beside the result</h2>
+      <p>The model was trained to distinguish two classes, cats and dogs. It gives each possibility a score for the picture at hand. PetSnap compares the higher score with 70%. Below that threshold, it suggests that the image may show neither a cat nor a dog.</p>
+      <div class="work-example">
+        <h3>How two sets of scores appear</h3>
+        <p>For example, suppose the scores are 86% cat and 14% dog. The higher score clears the threshold, so PetSnap displays Cat. In a second example the scores are 62% cat and 38% dog. Cat still leads, but 62% is below the threshold, so the app shows its uncertainty message.</p>
+        <p>These numbers illustrate the display rule. A confidence score belongs to one image. It does not tell you how many predictions the app would get right in a hundred photos.</p>
       </div>
     </section>
-    <section class="ps-section">
-      <div class="ps-section-head"><h2>Scope and use</h2></div>
-      <div class="ps-grid-2">
-        <article class="ps-card"><h3>A binary classifier</h3><p>The model distinguishes cats and dogs, not breeds. Below 70% confidence the interface labels an image as neither; this threshold does not reliably reject every other kind of object.</p></article>
-        <article class="ps-card"><h3>Development notes</h3><p>Training follows a MindSpore / MobileNetV2 cat-and-dog classification experiment. The public repository provides the HarmonyOS client, preprocessing and model-loading code.</p></article>
+
+    <section class="work-section" id="ribbon" data-reading-anchor>
+      <h2>From training to a native application</h2>
+      <p>PetSnap grew out of a classification experiment using the Kaggle Cats vs Dogs dataset. Training reused the visual features the lightweight MobileNetV2 model had already learned and focused on the final part that distinguishes the two animals. The resulting model is about 2 MB. It ships with the software needed to run it on the phone.</p>
+      <div class="work-rows">
+        <article>
+          <h3>1–2 · Read and resize</h3>
+          <p>The app reads the chosen picture, then crops and resizes the model input to 224×224 pixels. When the pet occupies a tiny corner of the original, fewer details survive at that size.</p>
+        </article>
+        <article>
+          <h3>3–4 · Prepare colours and load the model</h3>
+          <p>The phone reads red, green, blue and transparency for each pixel. Training images used blue, green and red in that order. The app drops transparency, rearranges the colours and scales the values as it did during training. The bundled model is loaded into memory.</p>
+        </article>
+        <article>
+          <h3>5–6 · Classify and display</h3>
+          <p>The phone’s processor calculates both scores from the small image. PetSnap uses them to choose the label and colour. With the network disconnected, every step still runs locally.</p>
+        </article>
       </div>
     </section>
+
+    <section class="work-section" id="scope" data-reading-anchor>
+      <span class="work-alias" id="code-detail"></span>
+      <h2>Scope and use</h2>
+      <p>Return to the two pictures from the start. The same pet may get different results in the wide shot and close-up. Try another angle with a clear outline and the animal filling more of the frame. Each picture gets its own prediction. PetSnap cannot tell whether the photos show the same individual or identify its breed.</p>
+      <p>A picture without a pet still goes through the same two-way comparison. A toy or piece of furniture can get a score over 70%. A blurred or partly hidden cat or dog can also trigger the low-confidence message.</p>
+    </section>
+
+    <p class="work-note">The public repository contains the HarmonyOS app. Training notes are maintained separately.</p>
+
     <nav class="bottombar project-navigation" aria-label="Browse projects">
       <a class="story-neighbor" rel="prev" href="Hi3861.html">
         <span>← Previous project</span>
@@ -143,6 +172,7 @@
       </a>
     </nav>
   </main>
+
   <!-- site-directory -->
   <footer class="footer" id="site-footer">
     <div class="container">
@@ -200,4 +230,3 @@
   <script src="/static/js/common.js?v=20261226"></script>
 </body>
 </html>
-

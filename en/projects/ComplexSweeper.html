@@ -58,13 +58,10 @@
   <link rel="preload" as="font" href="/static/vendor/inter/inter-latin-wght-normal.woff2" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/static/css/icons.css">
   <link rel="stylesheet" href="/static/css/common.css">
-  <link rel="stylesheet" href="/static/css/subpage.css">
-  <link rel="stylesheet" href="/static/css/project-showcase.css">
-  <link rel="stylesheet" href="/static/css/project-layout.css">
-  <link rel="stylesheet" href="/static/css/app-projects.css">
   <link rel="stylesheet" href="/static/css/portfolio.css">
+  <link rel="stylesheet" href="/static/css/project-stories.css">
 </head>
-<body class="project-showcase complexsweeper-project portfolio page-sweeper">
+<body class="portfolio page-sweeper work-view">
   <!-- site-navigation -->
   <div id="site-navbar" tabindex="-1">
     <a class="home-skip" href="#main-content">Skip to content</a>
@@ -101,35 +98,75 @@
   </div>
   <!-- /site-navigation -->
   <div id="particles-js" aria-hidden="true"></div>
-  <main class="page project-page pe-page" id="main-content" tabindex="-1">
+
+  <main class="page project-page work" id="main-content" tabindex="-1">
     <nav class="story-trail" aria-label="Breadcrumb">
       <a href="../index.html#projects"><span aria-hidden="true">←</span> Projects</a><span class="folio-number" aria-hidden="true">10 / 25</span>
     </nav>
-
-    <header class="story-hero with-media" data-title="mid">
-      <div class="ps-hero-copy story-copy">
-        <span class="project-category">Game port</span>
-        <span class="ps-eyebrow">Complex Mines · Native Ports</span>
+    <header class="story-hero with-media" data-size="long">
+      <div class="story-copy">
         <h1>ComplexSweeper · Complex Mines</h1>
-        <p>Native ports of Qingyuexiao’s complex Minesweeper with circular and Minkowski modes, colour / monochrome themes, and public HarmonyOS, Android and Apple sources in one repository.</p>
-        <div class="ps-actions"><a class="ps-button" href="https://github.com/Rayawa/ComplexSweeper" target="_blank" rel="noopener"><i class="fab fa-github"></i> GitHub repository</a><a class="ps-button is-ghost" href="#platforms">Three platforms, one set of rules</a></div>
+        <p class="work-intro">ComplexSweeper brings Qingyuexiao’s puzzle to phones, tablets and Mac. The goal is familiar from Minesweeper. Reveal every safe square without hitting a mine. Here mines come in four types, and two of them can cancel each other out, leaving a clue of 0.</p>
+        <div class="work-links work-actions">
+          <a href="https://github.com/Rayawa/ComplexSweeper/releases/tag/v1.2.0" target="_blank" rel="noopener">Release v1.2.0<span aria-hidden="true">↗</span></a>
+          <a href="https://github.com/Rayawa/ComplexSweeper" target="_blank" rel="noopener">GitHub repository<span aria-hidden="true">↗</span></a>
+          <a href="https://github.com/Yueqing-Chen/complexweeper-A-minesweeper-game" target="_blank" rel="noopener">Original game<span aria-hidden="true">↗</span></a>
+        </div>
       </div>
-      <div class="ps-hero-visual project-cover story-visual">
+      <figure class="work-image">
         <img src="/static/resources/main_page/complexsweeper.webp" alt="Minimal illustration of a puzzle board with four flag colours and complex-number clues" width="1024" height="576" fetchpriority="high" decoding="async">
-      </div>
+      </figure>
     </header>
-    <section class="ps-section" id="modes" data-reading-anchor>
-      <div class="ps-section-head"><h2>Two modes, two kinds of clues</h2></div>
-      <div class="ps-grid-3">
-        <article class="ps-card"><h3>Circular · 24 display values</h3><p>The four mines are +1, −1, +i and −i. A neighbourhood sum a+bi displays √(a²+b²); +1 and −i give √2. Expansion requires the correct flag count and the true real/imaginary ratio or its reciprocal.</p></article>
-        <article class="ps-card"><h3>Minkowski · 39 display values</h3><p>The hyperbolic unit satisfies j² = +1, with mines +1, −1, +j and −j. A sum a+bj displays √(a²−b²), using imaginary values for negative results. Strict expansion requires the correct count and matching absolute real and j components separately.</p></article>
-        <article class="ps-card"><h3>Zero is not empty</h3><p>Cancellation can produce 0 in either mode; +1 and +j also give 0 in Minkowski mode. Only genuinely empty neighbourhoods spread automatically. Reveal all non-mine cells to win.</p></article>
+
+    <section class="work-section" id="first-move" data-reading-anchor>
+      <h2>The first move and the first zero</h2>
+      <p>Start with the beginner board, a 9 by 9 grid hiding 10 mines. Your first square and its neighbours are safe. Follow the blank area that opens automatically to its edge. Each clue there describes only the mines immediately around it. Check the four sides and the four diagonals, up to eight neighbours in all.</p>
+      <p>In classic Minesweeper a 2 tells you there are two mines nearby. Here each mine has a direction. Think of +1 as a step to the right and −1 as a step to the left. Two +1 mines give 2. A +1 mine and a −1 mine bring you back to the starting point. There are still two mines, yet the clue reads 0.</p>
+      <div class="work-example">
+        <h3>When only two neighbours are covered</h3>
+        <p>Suppose six neighbours of a 0 are already open. A clue farther along the edge tells you one of the two covered neighbours is a mine. A single mine cannot give 0, so the other covered neighbour must be a mine too. Leave both covered and use nearby clues to work out their types. Automatic spreading happens only around genuinely mine-free squares.</p>
       </div>
-      <p class="ps-note">On touchscreens, tap to cycle flags and hold for 400 ms to clear that cell’s flag and reveal it; flood expansion still skips other flags. On macOS, left-click reveals and right-click flags or expands a number. The first cell and its eight neighbours are safe. Difficulties: 9×9 / 10, 16×16 / 40 and 30×16 / 99 mines.</p>
     </section>
-    <section class="ps-section" id="platforms" data-reading-anchor><div class="ps-section-head"><h2>Three platforms, one set of rules</h2></div><p class="ps-note">HarmonyOS, Android and Apple projects share one repository, using ArkTS / ArkUI, Kotlin / Compose and Swift / SwiftUI respectively. Integer rules and identical-seed fingerprints check consistency; each platform implements its own native interface, audio and haptics.</p><div class="ps-actions"><a class="ps-button is-ghost" href="https://github.com/Rayawa/ComplexSweeper/tree/main/HarmonyOS" target="_blank" rel="noopener">HarmonyOS <i class="fas fa-arrow-up-right-from-square"></i></a><a class="ps-button is-ghost" href="https://github.com/Rayawa/ComplexSweeper/tree/main/Android" target="_blank" rel="noopener">Android <i class="fas fa-arrow-up-right-from-square"></i></a><a class="ps-button is-ghost" href="https://github.com/Rayawa/ComplexSweeper/tree/main/Apple%20Platform" target="_blank" rel="noopener">Apple <i class="fas fa-arrow-up-right-from-square"></i></a></div></section>
-    <section class="ps-section"><div class="ps-section-head"><h2>Version & porting scope</h2></div><p class="ps-note">As of 18 October 2026, the port is version 1.2.0, aligned with upstream f6b80bb (source version 1.3.0). Both modes keep separate best times and win/loss records. Colour / monochrome switching preserves the game and saves the preference. Custom boards, specified mine proportions, a sound toggle and a separate records window remain unported.</p><a class="app-repo-link" href="https://github.com/Rayawa/ComplexSweeper/releases/tag/v1.2.0" target="_blank" rel="noopener">v1.2.0 <i class="fas fa-arrow-up-right-from-square"></i></a></section>
-    <section class="ps-section"><div class="ps-section-head"><h2>Qingyuexiao / Rayawa</h2></div><p class="ps-note">Qingyuexiao (Yueqing-Chen) created the Zig / Win32 original, rules, atlas and audio; Rayawa maintains the three native ports. Port code is GPL-3.0. Original classic Minesweeper images belong to Microsoft; additions and audio retain their upstream licences, documented in the repository.</p><a class="app-repo-link" href="https://github.com/Yueqing-Chen/complexweeper-A-minesweeper-game" target="_blank" rel="noopener">Complexweeper · Zig / Win32 <i class="fas fa-arrow-up-right-from-square"></i></a></section>
+
+    <section class="work-section" id="modes" data-reading-anchor>
+      <h2>Two modes, two kinds of clues</h2>
+      <p>Both modes keep the left and right directions and add a second pair of opposites. Cancel each +1 against a −1 and count how many are left. Do the same for the second pair. The modes differ in how they turn those two counts into a single clue.</p>
+      <div class="work-grid">
+        <article>
+          <h3>Circular · 24 display values</h3>
+          <p>The other two mines, +i and −i, are steps up and down. Square each count, add the squares and take the square root. One +1 and one +i take you a step right and a step up. The straight-line distance from the start is √2. Two +1 mines and one +i give √5.</p>
+        </article>
+        <article>
+          <h3>Minkowski · 39 display values</h3>
+          <p>The second pair becomes +j and −j. Subtract the second square from the first before taking the square root. A +1 mine and a +j mine leave one in each group. One minus one gives 0 again. A lone +j gives the square root of −1, shown on the board as i.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="work-section" id="flags" data-reading-anchor>
+      <h2>Flags and quick reveals</h2>
+      <p>Each mine type has its own flag. Mark a suspected mine with the type you have deduced. To reveal the remaining neighbours in one move, the game checks the total flag count and the two components. Getting the same displayed clue alone may still leave the neighbours covered.</p>
+      <p>Circular mode accepts the true ratio of the real and imaginary parts or its reciprocal. In the √5 example, swapping two steps along one axis and one along the other preserves the distance. Minkowski mode checks the absolute values of the real and j components separately.</p>
+    </section>
+
+    <section class="work-section" id="platforms" data-reading-anchor>
+      <span class="work-alias" id="screens"></span>
+      <h2>Three platforms, one set of rules</h2>
+      <p>HarmonyOS, Android and Apple editions share the rules. Tap to cycle flags. Hold for 400 ms to clear the current flag and reveal that square. Automatic spreading skips other flags. On Mac, left-click to reveal and right-click to flag or expand a clue.</p>
+      <p>After the beginner board, try 16×16 with 40 mines or 30×16 with 99. Each mode tracks best times, wins and losses separately. Version 1.2.0 lets you switch between colour and classic Win 3.1 monochrome graphics without interrupting play or the timer. Custom boards, mine proportions, the sound switch and a separate records window remain unported.</p>
+    </section>
+
+    <aside class="work-resources" id="resources">
+      <h2>Platform sources</h2>
+      <div class="work-links">
+        <a href="https://github.com/Rayawa/ComplexSweeper/tree/main/HarmonyOS" target="_blank" rel="noopener">HarmonyOS<span aria-hidden="true">↗</span></a>
+        <a href="https://github.com/Rayawa/ComplexSweeper/tree/main/Android" target="_blank" rel="noopener">Android<span aria-hidden="true">↗</span></a>
+        <a href="https://github.com/Rayawa/ComplexSweeper/tree/main/Apple%20Platform" target="_blank" rel="noopener">Apple<span aria-hidden="true">↗</span></a>
+      </div>
+    </aside>
+
+    <p class="work-note">Qingyuexiao (Yueqing-Chen) created the original game, rules, artwork and sounds. Rayawa maintains the three ports under GPL-3.0. Release 1.2.0 follows original version 1.3.0. Microsoft owns the classic Minesweeper images. The repository lists licences for the other artwork and audio.</p>
+
     <nav class="bottombar project-navigation" aria-label="Browse projects">
       <a class="story-neighbor" rel="prev" href="SPM.html">
         <span>← Previous project</span>
@@ -142,6 +179,7 @@
       </a>
     </nav>
   </main>
+
   <!-- site-directory -->
   <footer class="footer" id="site-footer">
     <div class="container">
@@ -199,4 +237,3 @@
   <script src="/static/js/common.js?v=20261226"></script>
 </body>
 </html>
-

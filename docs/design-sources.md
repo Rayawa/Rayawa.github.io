@@ -26,7 +26,7 @@
 
 ## 既有设计来源
 
-此前对照了 36 个下载包。以下 22 个示例影响了站点的布局或交互，14 个仅供对照。三语页面的可见署名位于[中文致谢](../thanks.html#design-credits)、[英文致谢](../en/thanks.html#design-credits)和[法文致谢](../fr/thanks.html#design-credits)。[下载包校验清单](design-archives.sha256)中的文件名为本次本地别名。仓库只保留本站实现、所需许可和校验值。
+此前对照了 36 个下载包。以下 22 个示例影响了站点的布局或交互，14 个仅供对照。模板署名、原作链接及适配说明集中在下表，许可见[许可与素材](#许可与素材)。[下载包校验清单](design-archives.sha256)中的文件名为本次本地别名。仓库只保留本站实现、所需许可和校验值。
 
 ## 取舍与适配
 
@@ -65,7 +65,7 @@
 |---|---|
 |amber · [TemplateMo Amber Folio](https://templatemo.com/tm-615-amber-folio)|`index.html`、`templatemo-amber-script.js` 的暖色作品展示与筛选，Ray 的冷色航拍更适合现有色板。|
 |bigpicture · [HTML5 UP Big Picture](https://html5up.net/big-picture)|整屏摄影分镜。在项目密度较高的页面保留自然文档高度。|
-|multiverse · [HTML5 UP Multiverse](https://html5up.net/multiverse)|满屏图墙与弹层。两套相册需要固定的选中态和图注。|
+|multiverse · [HTML5 UP Multiverse](https://html5up.net/multiverse)|满屏图墙与弹层。相册在放大和退出时保留当前照片与图注。|
 |forty · [HTML5 UP Forty](https://html5up.net/forty)|`landing.html` 的交替图文。技术长文更适合连续的同侧阅读轴线。|
 |read-only · [HTML5 UP Read Only](https://html5up.net/read-only)|常驻个人侧栏与长文。为宽表格和实拍图保留横向空间。|
 |prologue · [HTML5 UP Prologue](https://html5up.net/prologue)|`assets/js/main.js` 的导航追踪。比较纵向侧栏和现有顶栏所占空间。|
@@ -80,7 +80,7 @@
 
 ## 许可与素材
 
-- [StyleShout 模板许可](https://styleshout.com/template-license/)要求可见署名和站点链接。本站在三语致谢中保留对应链接。
+- [StyleShout 模板许可](https://styleshout.com/template-license/)要求可见署名和站点链接。Luther、Hudson、Monica 和 Waldo 均来自 [StyleShout](https://styleshout.com/)，各自的原作链接与适配说明见上表。
 - AJ 的 [HTML5 UP 许可](https://html5up.net/license)为 [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)。分栏、图片浏览和导航已为本站改编。
 - [TemplateMo 使用说明](https://templatemo.com/about)适用于上述三套模板。模板原包和样例图片不随站点分发。
 - Codrops 的 [示例许可说明](https://tympanus.net/codrops/licensing/)与 [MIT 文本](licenses/Codrops-MIT.txt)。Menu to Grid、Content Layout Transition 和 On-Scroll Animation and View Switch 下载包的 LICENSE 一致。Rapid Image Hover Menu Effects 另附 [2020 版 MIT 文本](licenses/Codrops-2020-MIT.txt)。Page Transitions 的 README 指向平台条款。
@@ -91,5 +91,6 @@
 - Tocbot 示例使用 [Tim Scanlin 的 MIT 许可](licenses/Tocbot-MIT.txt)。站内目录由本地 JavaScript 实现，无运行时框架依赖。
 - Shift 下载包的 README 标注 FreeHTML5.co 与第三方资源，未单列免费版完整许可。Pigra 下载包的 LICENSE.txt 标注 CC BY 4.0 和保留署名要求。两套均仅对照，未引入代码和素材。
 - 常规中文标题采用 [Noto Serif SC](https://github.com/google/fonts/tree/main/ofl/notoserifsc) 的 600 字重，正文与三张章节海报采用 [Noto Sans SC](https://github.com/google/fonts/tree/main/ofl/notosanssc) 可变字重。海报序号和英法文采用 [Archivo](https://github.com/google/fonts/tree/main/ofl/archivo) 2.001 的本地子集。[Archivo 许可](../static/vendor/archivo/OFL.txt)、[中文字体许可](../static/vendor/chinese-fonts/)与 [Inter](../static/vendor/inter/LICENSE)、[Font Awesome](../static/vendor/fontawesome/LICENSE.txt)、[Marked](../static/vendor/marked/LICENSE.md)、[Tailwind CSS](../static/vendor/tailwindcss/LICENSE) 和 [particles.js](../static/vendor/particles.js/LICENSE.md) 一同保留。
+- 致谢页的 Ray Chen 落款使用 [Ms Madi](https://github.com/google/fonts/tree/main/ofl/msmadi) 手写体，仅在本地保留姓名所需的字形和 [SIL OFL 许可](../static/vendor/ms-madi/OFL.txt)。
 - 摄影使用 Ray 提供的作品。新增照片使用中性文件名、WebP 网页副本与独立小图，导出时移除拍摄信息。原有照片的站内链接继续有效。
 - 智慧大棚插画和手机控制画面来自仓库中[智慧大棚演示文稿](../static/resources/openharmony/smartshed.pptx)的 `ppt/media/image4.png` 与 `image15.png`。网页使用去除元数据后的 WebP 副本。视频工作区的分享卡片采用站内样例的两帧静态画面。

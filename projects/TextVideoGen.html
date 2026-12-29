@@ -58,12 +58,10 @@
   <link rel="preload" as="font" href="/static/vendor/inter/inter-latin-wght-normal.woff2" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/static/css/icons.css">
   <link rel="stylesheet" href="/static/css/common.css">
-  <link rel="stylesheet" href="/static/css/subpage.css">
-  <link rel="stylesheet" href="/static/css/project-layout.css">
-  <link rel="stylesheet" href="/static/css/project-editorial.css">
   <link rel="stylesheet" href="/static/css/portfolio.css">
+  <link rel="stylesheet" href="/static/css/project-stories.css">
 </head>
-<body class="project-editorial portfolio page-video">
+<body class="portfolio page-video work-view">
   <!-- site-navigation -->
   <div id="site-navbar" tabindex="-1">
     <a class="home-skip" href="#main-content">跳到主要内容</a>
@@ -101,7 +99,7 @@
   <!-- /site-navigation -->
   <div id="particles-js" aria-hidden="true"></div>
 
-  <main class="page project-page pe-page" id="main-content" tabindex="-1">
+  <main class="page project-page work" id="main-content" tabindex="-1">
     <nav class="pe-breadcrumb story-trail" aria-label="面包屑导航">
       <a href="../index.html#projects">项目</a>
       <span>/</span>
@@ -109,173 +107,67 @@
       <span>/</span>
       <span>TextVideoGen 本地视频工作区</span>
     <span class="folio-number" aria-hidden="true">13 / 25</span></nav>
-
-    <header class="story-hero with-media" data-title="long">
-      <div class="pe-hero-main story-copy">
-        <span class="pe-category-label">AI 工作流 · 本地优先 · 可复现视频生产</span>
+    <header class="story-hero with-media" data-size="long">
+      <div class="story-copy">
         <h1>TextVideoGen 本地视频工作区</h1>
-        <p class="pe-lead">在 OpenCode 中运行的可复现本地视频制作工作区。把文稿、本地配音、分镜与素材按阶段落盘留档，用无头浏览器逐帧渲染 HTML/SVG 动画，再交给 FFmpeg 合成成片；后续返修文稿或单页视觉时，只需重算受影响的场景。</p>
-
-        <div class="pe-links-stack">
-          <div class="pe-actions">
-            <a class="pe-btn is-primary" href="https://github.com/Rayawa/TextVideoGen/releases" target="_blank" rel="noopener">v0.1.0 发行包 <i class="fas fa-arrow-up-right-from-square"></i></a>
-            <a class="pe-btn" href="#pipeline">浏览生产流程</a>
-          </div>
-          <div class="pe-repo-row">
-            <span class="pe-repo-label">GitHub 源码：</span>
-            <a class="pe-repo-link" href="https://github.com/Rayawa/TextVideoGen" target="_blank" rel="noopener"><i class="fab fa-github"></i> Rayawa/TextVideoGen</a>
-          </div>
+        <p class="work-intro">TextVideoGen 是我用来把一篇讲稿做成竖屏讲解视频的本地工具。在 OpenCode 里，我可以听配音、对字幕、逐幕调整画面。比如下面这条 18 幕的视频，改了其中一段，其他没有变化的镜头就能沿用上次的结果。</p>
+        <div class="work-links work-actions">
+          <a href="https://github.com/Rayawa/TextVideoGen/releases" target="_blank" rel="noopener">v0.1.0 发行包<span aria-hidden="true">↗</span></a>
+          <a href="#pipeline">浏览生产流程</a>
+          <a href="https://github.com/Rayawa/TextVideoGen" target="_blank" rel="noopener">GitHub 源码<span aria-hidden="true">↗</span></a>
         </div>
       </div>
-      <figure class="story-visual"><img src="/static/resources/main_page/textvideogen.webp" alt="" decoding="async" width="1080" height="1920"></figure>
+      <figure class="work-image work-portrait">
+        <img src="/static/resources/main_page/textvideogen.webp" width="1080" height="1920" alt="英语启蒙视频中的竖屏画面" decoding="async" fetchpriority="high">
+      </figure>
     </header>
 
-    <section class="pe-overview-bar" aria-label="技术栈与标签纵览">
-      <div class="pe-tag-list">
-        <span class="pe-tag is-key">OpenCode</span>
-        <span class="pe-tag is-key">TypeScript / Node.js</span>
-        <span class="pe-tag is-key">Python / uv</span>
-        <span class="pe-tag">Voicebox</span>
-        <span class="pe-tag">WhisperX</span>
-        <span class="pe-tag">Playwright</span>
-        <span class="pe-tag">HTML / SVG Motion</span>
-        <span class="pe-tag">FFmpeg</span>
-        <span class="pe-tag">JSON Schema</span>
-        <span class="pe-tag">H.264 + AAC</span>
-      </div>
-      <span class="pe-meta-summary">macOS Apple Silicon · v0.1.0</span>
-    </section>
-
-    <section class="pe-section" id="pipeline" data-reading-anchor>
-      <div class="pe-section-head">
-        <h2>十三阶段生产流水线</h2>
-        <p class="pe-section-intro">全流程拆分为 13 个有序阶段，由 OpenCode 中的 Agent 与 Skills 协作完成，默认由 GPT 负责创意、导演方案与返修，DeepSeek 负责素材梳理与初检。每一阶段均由 JSON Schema 与运行日志登记产物，修改文稿或单个镜头时即可据此精确重做相关场景。</p>
-      </div>
-
-      <div class="pe-pipeline">
-        <div class="pe-pipe-step">
-          <span class="pe-pipe-layer">01 — 02</span>
-          <span class="pe-pipe-name">Script + Voice</span>
-          <span class="pe-pipe-detail">文稿结构化拆段，并调用 Voicebox 在本地生成对应配音音频。</span>
-        </div>
-        <div class="pe-pipe-step">
-          <span class="pe-pipe-layer">03 — 04</span>
-          <span class="pe-pipe-name">Align + Creative</span>
-          <span class="pe-pipe-detail">使用 WhisperX 提取字词级时间轴对齐音频，Agent 据此生成整片创意方案。</span>
-        </div>
-        <div class="pe-pipe-step">
-          <span class="pe-pipe-layer">05 — 06</span>
-          <span class="pe-pipe-name">Director + Storyboard</span>
-          <span class="pe-pipe-detail">确立导演节奏规划与分镜表，把每个镜头与字幕片段、素材来源逐一绑定。</span>
-        </div>
-        <div class="pe-pipe-step">
-          <span class="pe-pipe-layer">07 — 08</span>
-          <span class="pe-pipe-name">Assets + Render</span>
-          <span class="pe-pipe-detail">登记全部场景资源清单与内容哈希，驱动浏览器按帧渲染每个独立场景。</span>
-        </div>
-        <div class="pe-pipe-step">
-          <span class="pe-pipe-layer">09 — 10</span>
-          <span class="pe-pipe-name">Compose + QA</span>
-          <span class="pe-pipe-detail">以单一 FFmpeg filter graph 重定时并合成音画，随后自动执行技术质检。</span>
-        </div>
-        <div class="pe-pipe-step">
-          <span class="pe-pipe-layer">11 — 13</span>
-          <span class="pe-pipe-name">Review + Revise + Deliver</span>
-          <span class="pe-pipe-detail">人工审核成片并定向返修受影响场景，通过哈希校验复用未改场景后导出交付版本。</span>
-        </div>
-      </div>
-    </section>
-
-    <section class="pe-section" id="rendering" data-reading-anchor>
-      <div class="pe-section-head">
-        <h2>从 HTML Motion 到最终视频</h2>
-        <p class="pe-section-intro">浏览器逐帧渲染与 FFmpeg 媒体管线分工协作，既保留前端排版与矢量动效的精细度，又严格锁定视频时序；共享渲染器默认按 30 fps 输出，需要高速平滑动效时可切换为 60 fps。</p>
-      </div>
-
-      <div class="pe-ribbon" aria-label="渲染与合成步骤">
-        <div class="pe-ribbon-node">01 · Scene<small>分镜绑定字幕与视觉签名</small></div>
-        <span class="pe-ribbon-arrow"><i class="fas fa-arrow-right"></i></span>
-        <div class="pe-ribbon-node">02 · Playwright<small>HTML / SVG 逐帧生成 JPEG 流</small></div>
-        <span class="pe-ribbon-arrow"><i class="fas fa-arrow-right"></i></span>
-        <div class="pe-ribbon-node">03 · FFmpeg<small>image2pipe 直编，免去海量临时帧</small></div>
-        <span class="pe-ribbon-arrow"><i class="fas fa-arrow-right"></i></span>
-        <div class="pe-ribbon-node">04 · Compose<small>单 filter graph 拼接并混入配音</small></div>
-        <span class="pe-ribbon-arrow"><i class="fas fa-arrow-right"></i></span>
-        <div class="pe-ribbon-node">05 · Verify<small>自动校验解码、黑帧、静音与时长</small></div>
-      </div>
-    </section>
-
-    <section class="pe-section" id="sample" data-reading-anchor>
-      <div class="pe-section-head">
-        <h2>历史样例输出</h2>
-        <p class="pe-section-intro">早期示例「英语启蒙四关通关总纲」采用 1080 × 1920 竖屏规格、30 fps，共 18 个场景。该示例生成产物已在打包整理时清理并回退至 script 阶段，下面保留归档成片帧与 QA 核验记录。</p>
-      </div>
-
-      <div class="pe-media-grid is-3">
-        <figure class="pe-figure">
-          <img src="../static/resources/textvideogen/first-screen.png" alt="英语启蒙视频首屏" width="1080" height="1920" decoding="async" loading="lazy" srcset="/static/resources/responsive/first-screen-540.webp 540w, /static/resources/responsive/first-screen-1080.webp 1080w" sizes="auto, (max-width: 760px) 90vw, 390px">
-          <figcaption>首屏建立信息层级、栏目编号与视觉母版。</figcaption>
+    <section class="work-section" id="sample" data-reading-anchor>
+      <h2>历史样例输出</h2>
+      <p>《英语启蒙四关通关总纲》是一条给家长看的竖屏讲解视频。开头从孩子看动画片练听力说起，接着把英语启蒙拆成四关。讲到“先输入，后输出”时，画面里出现两节写着“听力”和“阅读”的车厢。左侧的四个圆点一直留在原处，标出讲解进度。</p>
+      <p>这条视频一共 18 幕，画幅是 1080 × 1920，每秒 30 帧。整理源码发行包时，示例工程退回到了文稿阶段，成片和中间文件已经清理。页首是第 4 幕，下面三张图来自当时留下的成片截图。</p>
+      <div class="work-pictures">
+        <figure>
+          <a href="/static/resources/textvideogen/first-screen.png" target="_blank" rel="noopener"><img src="/static/resources/textvideogen/first-screen.png" alt="英语启蒙视频首屏" width="1080" height="1920" decoding="async" loading="lazy" srcset="/static/resources/responsive/first-screen-540.webp 540w, /static/resources/responsive/first-screen-1080.webp 1080w" sizes="auto, (max-width: 760px) 90vw, 390px"></a>
+          <figcaption>第 1 幕，用看动画片练听力的例子引出主题。</figcaption>
         </figure>
-        <figure class="pe-figure">
-          <img src="../static/resources/textvideogen/mid-scene.png" alt="英语启蒙视频中段场景" loading="lazy" width="1080" height="1920" decoding="async" srcset="/static/resources/responsive/mid-scene-540.webp 540w, /static/resources/responsive/mid-scene-1080.webp 1080w" sizes="auto, (max-width: 760px) 90vw, 390px">
-          <figcaption>中段用动态图形解释“输入 → 输出”的学习顺序。</figcaption>
+        <figure>
+          <a href="/static/resources/textvideogen/mid-scene.png" target="_blank" rel="noopener"><img src="/static/resources/textvideogen/mid-scene.png" alt="英语启蒙视频中段场景" loading="lazy" width="1080" height="1920" decoding="async" srcset="/static/resources/responsive/mid-scene-540.webp 540w, /static/resources/responsive/mid-scene-1080.webp 1080w" sizes="auto, (max-width: 760px) 90vw, 390px"></a>
+          <figcaption>第 7 幕，把听力和阅读画成两节车厢。</figcaption>
         </figure>
-        <figure class="pe-figure">
-          <img src="../static/resources/textvideogen/end-card.png" alt="英语启蒙视频结束卡" loading="lazy" width="1080" height="1920" decoding="async" srcset="/static/resources/responsive/end-card-540.webp 540w, /static/resources/responsive/end-card-1080.webp 1080w" sizes="auto, (max-width: 760px) 90vw, 390px">
-          <figcaption>稳定结束卡为审查与平台尾帧保留完整停留时间。</figcaption>
+        <figure>
+          <a href="/static/resources/textvideogen/end-card.png" target="_blank" rel="noopener"><img src="/static/resources/textvideogen/end-card.png" alt="英语启蒙视频结束卡" loading="lazy" width="1080" height="1920" decoding="async" srcset="/static/resources/responsive/end-card-540.webp 540w, /static/resources/responsive/end-card-1080.webp 1080w" sizes="auto, (max-width: 760px) 90vw, 390px"></a>
+          <figcaption>第 18 幕，四个关卡走到最后一关，结束卡停留在画面中央。</figcaption>
         </figure>
       </div>
-
-      <aside class="pe-footnote" style="margin-top:1.15rem;">
-        归档 QA 结果：18 个场景顺序完整；视频与音频时长差 0.011667 秒；全程无解码错误、黑帧或超过 0.8 秒的异常静音；某次局部返修仅重渲染受影响的 9 个场景，其余 9 个场景通过内容哈希验证直接复用。
-      </aside>
+      <p>第 7 幕有个很小的细节。画面上已经写出了“输入 → 输出”，底下的字幕却只说到“而且注意，”。上方的图解要让人有时间读完，可以在屏幕上多停一会儿。下方的字幕跟着说话的速度走。两者出现在同一幕里，却有各自的起止时间。</p>
     </section>
 
-    <section class="pe-section" id="cli" data-reading-anchor>
-      <div class="pe-section-head">
-        <h2>上手与常用指令</h2>
-        <p class="pe-section-intro">工作区入口统一收口于 <code>bin/</code> 目录，环境初始化、建项目、过程日志、校验与打包均设有独立脚本。</p>
-      </div>
-
-      <div class="pe-split">
-        <div class="pe-stack-list">
-          <div class="pe-stack-item">
-            <h3>准备与自检</h3>
-            <p><code>./bin/setup</code> 会将运行时、依赖、浏览器与本地模型集中装入隔离目录 <code>.videoenv</code>；日常确认环境健康度可随时执行无副作用的 <code>./bin/check-environment</code>，不做额外推理。</p>
-          </div>
-          <div class="pe-stack-item">
-            <h3>新建与协作制作</h3>
-            <p>先生成带阶段目录与 Schema 的工程骨架，再进入 OpenCode 启动视频 Agent 驱动整个分镜、配音与渲染周期。</p>
-          </div>
-          <div class="pe-stack-item">
-            <h3>记录与质量门禁</h3>
-            <p>阶段事件与返修结论通过 <code>./bin/video-log</code> 落盘，类型与隔离环境一致性则交由 <code>./bin/pnpm-video check</code> 统一巡检。</p>
-          </div>
-        </div>
-
-        <div class="pe-terminal">
-          <div class="pe-terminal-head">
-            <div class="pe-dots"><span></span><span></span><span></span></div>
-            <span class="pe-terminal-title">TextVideoGen / bin/ commands</span>
-          </div>
-          <pre class="pe-terminal-body"><span class="pe-t-dim"># 1. 安装运行时与隔离环境（含 Playwright / 模型）</span>
-./bin/setup
-./bin/check-environment
-
-<span class="pe-t-dim"># 2. 建立新项目并进入 Agent 制作流程</span>
-./bin/new-project my-video "标题"
-./bin/opencode-video
-
-<span class="pe-t-dim"># 3. 记录阶段事件与巡检环境/类型校验</span>
-./bin/video-log
-./bin/pnpm-video check</pre>
-        </div>
-      </div>
+    <section class="work-section" id="pipeline" data-reading-anchor>
+      <h2>十三阶段生产流水线</h2>
+      <p>制作从一篇文稿开始。先拆出适合朗读的段落，用 Voicebox 在本地生成配音。再由 WhisperX 听一遍录音，找出每个字词实际读到的时间。这样，旁白里的一次停顿、一句特别快的话，都会反映在字幕时间和镜头长短上。</p>
+      <p>有了这条时间线，才开始安排哪些话需要配图、哪些地方要换镜头。分镜表把一幕里的台词、字幕和用到的素材放在一起。比如第 4 幕划掉了“天赋”两个字，和第 7 幕的两节车厢一样，这些画面都有各自对应的讲解段落。</p>
+      <p>从拆稿、配音、分镜到合成、审片和交付，OpenCode 把工作分成 13 个阶段。默认由 GPT 参与创意和分镜设计，DeepSeek 帮忙整理素材、做初步检查。每一阶段都会把结果和修改记录留在本地，审片时发现问题，可以从对应的那一步接着做。</p>
     </section>
 
-    <aside class="pe-footnote">
-      当前状态：目前主要支持 macOS Apple Silicon，已发布 v0.1.0 源码发行包。制作流程仍需在 OpenCode 中交互驱动，独立的一键无人值守 API 尚未实现；源码包不包含私人项目产物、本地模型文件及完整运行环境。
-    </aside>
+    <section class="work-section" id="rendering" data-reading-anchor>
+      <h2>从 HTML Motion 到最终视频</h2>
+      <p>视频里的标题、字幕、车厢和进度标记，都可以像网页上的文字和图形一样单独排版。浏览器按分镜里的时间逐帧绘制 HTML 和 SVG 动画，算好一帧就交给 FFmpeg 编码，无需先在硬盘上攒下几千张图片。每一幕都能独立生成，最后再按顺序拼接，混入配音。</p>
+      <p>逐帧绘制的好处，在短动画里很容易看出来。假设给一节车厢留半秒钟进场，按默认的每秒 30 帧来算，就有 15 帧可以安排它的位置。换成每秒 60 帧，同样半秒钟可以画出 30 个位置，动作更连贯，旁白的节奏不用变。</p>
+    </section>
+
+    <section class="work-section" id="revision" data-reading-anchor>
+      <span class="work-alias" id="cli"></span>
+      <h2>一次局部返修</h2>
+      <div class="work-example">
+        <h3>以第 7 幕为例</h3>
+        <p>截图里，“输入 → 输出”和上方的“顺序关”挨得很近。如果只想把箭头和文字往下移一点，可以保留配音和字幕时间，重新画这一幕。如果把旁白也改长了一句，就要先重做那段配音，再核对字幕、车厢出现的时机和下一幕的衔接。</p>
+      </div>
+      <p>这条样片留有一次实际返修的记录。工作区对照每一幕的素材和画面设置，确认有 9 幕内容没变，就直接复用了上次的结果，另外 9 幕重新渲染。合成后，18 幕顺序完整，音轨和画面的总时长相差约 0.012 秒，检查中没有发现黑帧、解码错误或超过 0.8 秒的异常静音。</p>
+      <p>这些检查能发现成片里缺了哪一段，文字有没有挤在一起、一个图解是否停留得够久，仍然需要人从头看一遍再决定。</p>
+    </section>
+
+    <p class="work-note">v0.1.0 是面向搭载 Apple 芯片的 Mac 的源码发行版。制作时需要在 OpenCode 中交互操作，尚无独立的全自动接口。私人项目、本地模型和运行环境不在发行包内。</p>
 
     <nav class="bottombar project-navigation" aria-label="浏览项目">
       <a class="story-neighbor" rel="prev" href="RockPaperScissors.html">

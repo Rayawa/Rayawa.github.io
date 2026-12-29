@@ -60,12 +60,10 @@
   <link rel="preload" as="font" href="/static/vendor/inter/inter-latin-wght-normal.woff2" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/static/css/icons.css">
   <link rel="stylesheet" href="/static/css/common.css">
-  <link rel="stylesheet" href="/static/css/subpage.css">
-  <link rel="stylesheet" href="/static/css/signal.css">
-  <link rel="stylesheet" href="/static/css/project-layout.css">
   <link rel="stylesheet" href="/static/css/portfolio.css">
+  <link rel="stylesheet" href="/static/css/project-stories.css">
 </head>
-<body class="portfolio page-signal">
+<body class="portfolio page-signal work-view">
   <!-- site-navigation -->
   <div id="site-navbar" tabindex="-1">
     <a class="home-skip" href="#main-content">Skip to content</a>
@@ -103,479 +101,187 @@
   <!-- /site-navigation -->
   <div id="particles-js" aria-hidden="true"></div>
 
-  <main class="page project-page signal-page pe-page" id="main-content" tabindex="-1">
-
-    <!-- ==================== HERO ==================== -->
+  <main class="page project-page work" id="main-content" tabindex="-1">
     <nav class="story-trail" aria-label="Breadcrumb">
       <a href="../index.html#projects"><span aria-hidden="true">←</span> Projects</a><span class="folio-number" aria-hidden="true">03 / 25</span>
     </nav>
-
-    <header class="story-hero with-media" data-title="long" id="top">
+    <header class="story-hero with-media" data-size="xl" id="top">
       <div class="story-copy">
-      <div class="signal-hero-eyebrow">
-        <i class="fas fa-flask"></i> Communication Engineering · Physics Innovation Project
-      </div>
-      <h1>
+        <h1>
         Weak Electrical Signal Measurement<br>with <span class="highlight">Optical Lever Amplification</span>
         <small>Design &amp; Implementation Based on Electromagnetic-Mechanical-Optical Conversion</small>
       </h1>
-      <p class="signal-hero-desc">
-        Transforming hard-to-measure weak electrical signals through a multi-stage conversion chain — <strong>EM Induction → Mechanical Deflection → Optical Amplification → Digital Processing</strong> — achieving complete detection and quantitative analysis from physical quantity to digital output.
-      </p>
-      <div class="signal-hero-meta">
-        <span><i class="fas fa-users"></i> Zirui Chen · Xiaohe Xiao · Jinpeng Ren</span>
-        <span><i class="fas fa-building"></i> North China University of Technology</span>
-        <span><i class="far fa-calendar"></i> August 2026</span>
+        <p class="work-intro">This university physics experiment makes small changes in current visible as the movement of a laser spot. The current turns a coil and a tiny mirror through a fraction of a degree, moving the reflected spot far enough to measure and, after calibration, to estimate the current.</p>
+        <div class="work-links work-actions">
+          <a href="/static/resources/signal/doc.pdf" target="_blank" rel="noopener">Read the paper<span aria-hidden="true">↗</span></a>
+          <a href="#abstract">Abstract</a>
+          <a href="#files">Project files</a>
+        </div>
       </div>
-      <div class="signal-hero-actions">
-        <a class="sig-btn sig-btn-primary" href="../../static/resources/signal/doc.pdf" target="_blank" rel="noopener">
-          <i class="fas fa-book-open"></i> Read Full Paper
-        </a>
-        <a class="sig-btn sig-btn-outline" href="#files">
-          <i class="fas fa-download"></i> Download Project Files
-        </a>
-        <a class="sig-btn sig-btn-outline" href="../../static/resources/signal/equipment-list.xlsx" target="_blank" rel="noopener">
-          <i class="fas fa-table"></i> Equipment List
-        </a>
-      </div>
-    </div>
-      <figure class="story-visual"><img src="/static/resources/main_page/signal.webp" alt="" decoding="async" width="1000" height="779"></figure>
+      <figure class="work-image">
+        <a href="/static/resources/signal/spot.webp" target="_blank" rel="noopener"><img src="/static/resources/signal/spot.webp" width="1122" height="782" alt="The laser spot on the position sensor" decoding="async"></a>
+        <figcaption>The laser spot on the position sensor</figcaption>
+      </figure>
     </header>
 
-    <!-- ==================== QUICK NAV ==================== -->
-    <nav class="signal-nav pe-toc" id="signalNav" aria-label="Chapter navigation">
-      <div class="signal-nav-inner pe-toc-inner">
-        <a class="signal-nav-pill pe-toc-pill" href="#abstract">Abstract</a>
-        <a class="signal-nav-pill pe-toc-pill" href="#introduction">Introduction</a>
-        <a class="signal-nav-pill pe-toc-pill" href="#design">System Design</a>
-        <a class="signal-nav-pill pe-toc-pill" href="#generation">Generation</a>
-        <a class="signal-nav-pill pe-toc-pill" href="#reception">Reception</a>
-        <a class="signal-nav-pill pe-toc-pill" href="#deflection">Deflection</a>
-        <a class="signal-nav-pill pe-toc-pill" href="#processing">Processing</a>
-        <a class="signal-nav-pill pe-toc-pill" href="#calibration">Calibration</a>
-        <a class="signal-nav-pill pe-toc-pill" href="#error">Error Analysis</a>
-        <a class="signal-nav-pill pe-toc-pill" href="#applications">Applications</a>
-        <a class="signal-nav-pill pe-toc-pill" href="#conclusion">Conclusion</a>
-        <a class="signal-nav-pill pe-toc-pill" href="#files">Files</a>
+    <section class="work-section" id="design" data-reading-anchor>
+      <span class="work-alias" id="introduction"></span>
+      <h2>System Overall Design</h2>
+      <p>At a few microamperes or less, a signal can be hard to distinguish from noise. Turning up an electronic amplifier also amplifies the noise in its input circuit. We let the current turn a coil first, then use light to show how far it turns. Students can watch the motion and compare it with the readings on a computer.</p>
+      <p>On the left of the frame, two fine copper wires suspend the coil and mirror between permanent magnets. The laser and the sensor are both on the right. The beam travels across to the mirror and back, so both ends of the optical path are accessible from the same side.</p>
+      <div class="work-pictures">
+        <figure>
+          <a href="/static/resources/signal/laser.webp" target="_blank" rel="noopener"><img src="/static/resources/signal/laser.webp" width="898" height="704" alt="Laser mounted on the frame" decoding="async" loading="lazy"></a>
+          <figcaption>Laser mounted on the frame</figcaption>
+        </figure>
+        <figure>
+          <a href="/static/resources/signal/reflector.webp" target="_blank" rel="noopener"><img src="/static/resources/signal/reflector.webp" width="1280" height="1021" alt="Laser light on the suspended mirror" decoding="async" loading="lazy"></a>
+          <figcaption>Laser light on the suspended mirror</figcaption>
+        </figure>
       </div>
-    </nav>
-
-    <!-- ==================== Abstract ==================== -->
-    <section class="signal-abstract" id="abstract" data-reading-anchor>
-      <div class="signal-abstract-text">
-        <h2>Abstract</h2>
-        <p>To address the problems of low amplitude, noise susceptibility, and difficulty in direct measurement of weak electrical signals, this paper designs a weak electrical signal measurement system based on optical lever conversion and amplification. The system receives weak electromagnetic signals through a receiving coil and converts induced current variations into mechanical deflection responses through electromagnetic interaction. Combined with an optical lever structure and a PSD sensor, the system realizes optical amplification and detection of small angular displacements. Signal conditioning, analog-to-digital conversion, embedded data processing, and a calibration module are employed to establish the relationship between input current and PSD output. The system structure, operating principle, and error sources are analyzed, and an experimental verification scheme is proposed.</p>
-        <div class="signal-abstract-keywords">
-          <span class="kw-label">Keywords</span>
-          <span class="kw">Weak Electrical Signal</span>
-          <span class="kw">Optical Lever</span>
-          <span class="kw">Magnetoelectric Conversion</span>
-          <span class="kw">PSD Sensor</span>
-          <span class="kw">Embedded Data Processing</span>
-        </div>
-        <div class="signal-abstract-actions">
-          <a class="sig-btn sig-btn-primary" href="../../static/resources/signal/doc.pdf" target="_blank" rel="noopener">
-            <i class="fas fa-file-pdf"></i> Download Paper (PDF · 32 pages)
-          </a>
-        </div>
+      <div class="work-grid">
+        <article id="generation">
+          <h3>Weak Signal Generation Module</h3>
+          <p>To give the receiving coil a repeatable test source, a computer feeds a 100 Hz sine wave from its audio jack into a radio transmitter. The 100 Hz value describes the modulation at the transmitter. How fast the detector can respond depends on its suspension.</p>
+        </article>
+        <article id="reception">
+          <h3>Signal Receiving Module</h3>
+          <p>A changing magnetic field through the receiving coil induces a current in its closed circuit. We wound the receiving and moving coils from one continuous length of enamelled copper wire. The current flows straight into the moving coil without the extra resistance of a solder joint.</p>
+        </article>
       </div>
-      <a class="signal-paper-preview" href="../../static/resources/signal/doc.pdf" target="_blank" rel="noopener" title="Click to view paper">
-        <i class="fas fa-file-pdf"></i>
-        <span>Full Paper PDF</span>
-        <span style="font-size:0.7rem; margin-top:0.15rem;">32 pages · Click to preview</span>
-      </a>
     </section>
 
-    <!-- ==================== §1 Introduction ==================== -->
-    <section class="signal-section" id="introduction" data-reading-anchor>
-      <div class="signal-section-header"><div class="signal-section-num">1</div><div><h2>Introduction</h2><p>Using physical amplification to overcome front-end noise in weak-signal measurement</p></div></div>
-      <div class="signal-card"><p>Electrical signals at microampere level and below are easily obscured by environmental noise; increasing electronic gain alone amplifies front-end noise as well. This system performs electromagnetic, mechanical, and optical conversion before precision digital acquisition. It does not directly amplify the electrical signal: it converts current-driven deflection into an easier-to-measure spot displacement.</p><p>The paper then presents the overall structure, module implementations, calibration and linearity verification, error analysis, applications, limitations, and future work in order.</p></div>
+    <section class="work-section" id="deflection" data-reading-anchor>
+      <h2>Deflection Module</h2>
+      <p>When current flows, the magnetic field turns the moving coil, twisting the suspension wires. The mirror settles at a new angle when the magnetic and restoring forces balance. More current generally produces a larger turn. When the current stops, the wires pull the mirror back towards its starting position.</p>
+      <div class="work-example">
+        <h3>A mirror tilt of 0.1°</h3>
+        <p>By the law of reflection, turning the mirror by 0.1° changes the direction of the reflected ray by 0.2°. At a hypothetical distance of one metre the spot would move about 3.5 mm. At two metres it would move about 7 mm. This geometric example illustrates the optical lever. Actual travel depends on the length of the beam path.</p>
+      </div>
+      <h3 id="processing">Data Processing Module</h3>
+      <p>The spot falls on a one-dimensional position-sensitive detector, or PSD. As it moves towards one end, the signal at that end grows. The program subtracts the ambient light reading, then divides the difference between the two signals by their sum. A slight change in laser brightness has little effect on the result if the spot stays put.</p>
+      <p>Each reading averages the last 16 positions to smooth out small fluctuations. The computer displays both the displacement in millimetres and the estimated current. For slow, repeating movements, the program also estimates the frequency by timing successive crossings of the zero position in the same direction.</p>
     </section>
 
-    <!-- ==================== §2 System Overall Design ==================== -->
-    <section class="signal-section" id="design" data-reading-anchor>
-      <div class="signal-section-header">
-        <div class="signal-section-num">2</div>
+    <section class="work-section" id="calibration" data-reading-anchor>
+      <h2>System Calibration &amp; Quantitative Model</h2>
+      <p>What one millimetre of travel means in terms of current changes with the suspension and the distance to the sensor. We put a 220-ohm resistor in series with the moving coil. Measuring the voltage across it gives an independent current reading to pair with the position of the spot at that instant.</p>
+      <p>The calibration program measures the background with the coil switched off, then increases the current in six steps. At each step it waits three seconds for the coil to settle before recording readings. After 100 pairs it fits a straight line and reports the conversion factor, the zero offset and how well the line fits the data. The measurement program can use those values with the wiring unchanged.</p>
+    </section>
+
+    <section class="work-section" id="applications" data-reading-anchor>
+      <h2>Application Cases &amp; Effect Analysis</h2>
+      <p>The paper proposes three experiments. In the photoelectric effect experiment, light falling on a photocell produces a small current. Connecting the cell directly to the moving coil lets students compare those currents by watching the spot. Two beams have separate jobs here. Light on the photocell creates the current, and the laser on the mirror measures its effect.</p>
+      <p>First cover the cell and record how much the spot moves around zero. Keep the frequency of the incident light fixed, change its brightness in steps and wait for the spot to settle each time. Pair each light level with the corresponding current to see how the two vary together. Keeping the light level fixed and swapping photosensitive materials would allow a comparison under identical illumination.</p>
+      <p>The third experiment would dim the source until the motion became difficult to distinguish from fluctuations with the cell covered. That would indicate the detection limit under the conditions of the test. The paper describes the procedure but reports no measured minimum current.</p>
+    </section>
+
+    <section class="work-section" id="conclusion" data-reading-anchor>
+      <span class="work-alias" id="error"></span>
+      <h2>Conclusion, Limitations &amp; Outlook</h2>
+      <p>The optical lever also magnifies the effects of draughts, table vibration and mirror misalignment. Moving the apparatus means realigning the beam and checking zero. A longer path makes a small tilt easier to see but makes it easier for the spot to miss the sensor. Softer wires make the coil more sensitive and slower to settle.</p>
+      <p>The prototype is therefore best suited to slowly changing currents. Planned improvements include a transparent draught shield and lighter moving parts, with zero drift and settling time as useful measures for comparison.</p>
+    </section>
+
+    <section class="work-section" id="abstract" data-reading-anchor>
+      <h2>Abstract</h2>
+      <div class="work-paper-view">
         <div>
-          <h2>System Overall Design</h2>
-          <p>Modular architecture and multi-stage conversion chain</p>
+          <p>To address the problems of low amplitude, noise susceptibility, and difficulty in direct measurement of weak electrical signals, this paper designs a weak electrical signal measurement system based on optical lever conversion and amplification. The system receives weak electromagnetic signals through a receiving coil and converts induced current variations into mechanical deflection responses through electromagnetic interaction. Combined with an optical lever structure and a PSD sensor, the system realizes optical amplification and detection of small angular displacements. Signal conditioning, analog-to-digital conversion, embedded data processing, and a calibration module are employed to establish the relationship between input current and PSD output. The system structure, operating principle, and error sources are analyzed, and an experimental verification scheme is proposed.</p>
+          <p><strong>Keywords</strong>　Weak Electrical Signal · Optical Lever · Magnetoelectric Conversion · PSD Sensor · Embedded Data Processing</p>
+          <div class="work-links">
+            <a href="/static/resources/signal/doc.pdf#page=2" target="_blank" rel="noopener">Read from this page<span aria-hidden="true">↗</span></a>
+          </div>
         </div>
-      </div>
-      <div class="signal-card">
-        <p>The system uses a rectangular frame as mechanical support with a <strong>modular design</strong> dividing the apparatus into four functional modules. The left side houses the suspended deflection structure; the right side accommodates laser emission, spot detection, and data processing circuits. The receiving and deflection modules employ an <strong>integrated coil structure</strong> wound from a single continuous copper wire, reducing connection losses. The entire apparatus incorporates electromagnetic shielding, with the data processing section isolated in a metal enclosure.</p>
-      </div>
-
-      <div class="signal-grid-2" style="margin-top:1rem;">
-        <figure class="signal-img-card"><img src="../../static/resources/signal/system-architecture.png" width="1692" height="1620" alt="System architecture diagram" loading="lazy" decoding="async"><figcaption>Figure 1. System architecture</figcaption></figure>
-        <figure class="signal-img-card"><img src="../../static/resources/signal/system-flow.png" width="1272" height="1378" alt="System flow diagram" loading="lazy" decoding="async"><figcaption>Figure 2. System flow</figcaption></figure>
-      </div>
-      <div class="signal-features" style="margin-top:1rem;">
-        <div class="signal-feature">
-          <i class="fas fa-broadcast-tower"></i>
-          <strong>Signal Generation</strong>
-          <span>Si4713 RF transmitter<br>Computer audio modulation</span>
-        </div>
-        <div class="signal-feature">
-          <i class="fas fa-satellite-dish"></i>
-          <strong>Signal Reception</strong>
-          <span>Multi-turn receiving coil<br>Faraday EM induction</span>
-        </div>
-        <div class="signal-feature">
-          <i class="fas fa-compass"></i>
-          <strong>Deflection Module</strong>
-          <span>Suspended coil + reflector<br>Optical lever amplification</span>
-        </div>
-        <div class="signal-feature">
-          <i class="fas fa-microchip"></i>
-          <strong>Data Processing</strong>
-          <span>PSD + AD8628 + ADS1115<br>Arduino digital acquisition</span>
-        </div>
-      </div>
-      <div class="signal-flow-wrap">
-        <div class="signal-subhead"><i class="fas fa-arrow-right"></i><h3>Signal Conversion Chain</h3></div>
-        <div class="signal-flow">
-          <div class="signal-flow-step"><div class="step-icon"><i class="fas fa-wave-square"></i></div><span class="step-label">Signal<br>Generation</span></div>
-          <span class="signal-flow-arrow">▸</span>
-          <div class="signal-flow-step"><div class="step-icon"><i class="fas fa-magnet"></i></div><span class="step-label">EM<br>Induction</span></div>
-          <span class="signal-flow-arrow">▸</span>
-          <div class="signal-flow-step"><div class="step-icon"><i class="fas fa-exchange-alt"></i></div><span class="step-label">Magneto-electric<br>Conversion</span></div>
-          <span class="signal-flow-arrow">▸</span>
-          <div class="signal-flow-step"><div class="step-icon"><i class="fas fa-undo-alt"></i></div><span class="step-label">Mechanical<br>Deflection</span></div>
-          <span class="signal-flow-arrow">▸</span>
-          <div class="signal-flow-step"><div class="step-icon"><i class="fas fa-lightbulb"></i></div><span class="step-label">Optical<br>Detection</span></div>
-          <span class="signal-flow-arrow">▸</span>
-          <div class="signal-flow-step"><div class="step-icon"><i class="fas fa-calculator"></i></div><span class="step-label">Data<br>Processing</span></div>
-        </div>
-        <div class="signal-flow-caption">Electrical → Mechanical → Optical → Digital</div>
+        <figure>
+          <a href="/static/resources/signal/doc.pdf#page=2" target="_blank" rel="noopener"><img src="/static/resources/signal/abstract.webp" width="1104" height="1560" loading="lazy" decoding="async" alt="Original paper with Chinese and English abstracts and keywords"></a>
+          <figcaption>Original PDF · Page 2 of 35</figcaption>
+        </figure>
       </div>
     </section>
 
-    <!-- ==================== §3 Signal Generation Module ==================== -->
-    <section class="signal-section" id="generation" data-reading-anchor>
-      <div class="signal-section-header">
-        <div class="signal-section-num">3</div>
-        <div>
-          <h2>Weak Signal Generation Module</h2>
-          <p>Stable & controllable test signal source — Computer audio + Si4713 RF</p>
-        </div>
+    <section class="work-section" id="files" data-reading-anchor>
+      <h2>Project Files</h2>
+      <div class="work-links">
+        <a href="/static/resources/signal/doc.pdf" target="_blank" rel="noopener">Full paper · PDF<span aria-hidden="true">↗</span></a>
+        <a href="/static/resources/signal/demo.pptx" download>Presentation · PPTX<span aria-hidden="true">↓</span></a>
+        <a href="/static/resources/signal/equipment-list.xlsx" download>Equipment list · XLSX<span aria-hidden="true">↓</span></a>
       </div>
-      <div class="signal-card">
-        <div class="signal-subhead"><i class="fas fa-microchip"></i><h3>Circuit Design & Implementation</h3></div>
-        <p>The generation module consists of a <strong>computer audio output</strong>, an <strong>Arduino control unit</strong>, and a <strong>Si4713 RF transmitter chip</strong>. The computer generates low-frequency modulation signals with controllable amplitude and frequency, fed into the Si4713's LIN and RIN inputs via a 3.5mm audio jack. The Arduino initializes and configures the Si4713 through I2C. The Si4713 integrates frequency synthesis, modulation control, and RF output — modulating the audio signal onto a specified RF carrier and transmitting via antenna.</p>
-        <div class="signal-grid-2" style="margin-top:1rem;">
-          <figure class="signal-img-card">
-            <img src="../../static/resources/signal/generator-wiring-diagram.png" width="1429" height="1097" alt="Generation module wiring diagram" loading="lazy" decoding="async">
-            <figcaption>Generation Module Wiring Diagram</figcaption>
-          </figure>
-          <figure class="signal-img-card">
-            <img src="../../static/resources/signal/generator-schematic.png" width="1260" height="727" alt="Generation module circuit schematic" loading="lazy" decoding="async">
-            <figcaption>Generation Module Circuit Schematic</figcaption>
-          </figure>
-        </div>
-      </div>
-      <div class="signal-card" style="margin-top:1rem;">
-        <div class="signal-subhead"><i class="fas fa-code"></i><h3>Program Design & Implementation</h3></div>
-        <p>The low-frequency modulation signal is generated by a Python script (100Hz sine wave via sounddevice). The Arduino handles Si4713 communication control. Compared to traditional digital waveform generation, this approach leverages computer audio output for high-stability modulation, improving frequency and amplitude control precision.</p>
-        <div class="signal-grid-2" style="margin-top:0.9rem;">
-          <a class="signal-file" href="../../static/resources/signal/script.py" target="_blank" rel="noopener">
-            <div class="signal-file-icon py"><i class="fab fa-python"></i></div>
-            <div class="signal-file-body"><h4>100Hz Sine Wave Generator</h4><span class="signal-file-ext">script.py</span><p>Python script using sounddevice to generate 100Hz modulation</p></div>
-            <div class="signal-file-dl"><i class="fas fa-download"></i></div>
-          </a>
-          <a class="signal-file" href="../../static/resources/signal/signal.ino" target="_blank" rel="noopener">
-            <div class="signal-file-icon ino"><i class="fas fa-microchip"></i></div>
-            <div class="signal-file-body"><h4>Generation Module Program</h4><span class="signal-file-ext">signal.ino</span><p>Si4713 init, configuration, error handling & serial status reporting</p></div>
-            <div class="signal-file-dl"><i class="fas fa-download"></i></div>
-          </a>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== §4 Signal Receiving Module ==================== -->
-    <section class="signal-section" id="reception" data-reading-anchor>
-      <div class="signal-section-header">
-        <div class="signal-section-num">4</div>
-        <div>
-          <h2>Signal Receiving Module</h2>
-          <p>Field signal → Current signal — The first conversion</p>
-        </div>
-      </div>
-      <div class="signal-card">
-        <p>The receiving module adopts a <strong>lightweight, movable structural design</strong>, consisting of a multi-turn receiving coil with NdFeB magnets arranged on both sides with opposing poles. This creates a directionally stable magnetic field in the coil region. When an external weak alternating current signal propagates through space creating a changing magnetic field, the flux through the coil varies with time. According to <strong>Faraday's law</strong>, an induced EMF and current are generated, transmitted through a closed loop to the deflection coil.</p>
-        <p>The receiving and deflection coils use an <strong>integrated coil structure</strong> (one continuous copper wire), directly connected. This eliminates contact resistance and connection stability issues inherent in traditional separated connections, significantly improving system sensitivity.</p>
-      </div>
-    </section>
-
-    <!-- ==================== §5 Deflection Module ==================== -->
-    <section class="signal-section" id="deflection" data-reading-anchor>
-      <div class="signal-section-header">
-        <div class="signal-section-num">5</div>
-        <div>
-          <h2>Deflection Module</h2>
-          <p>Core of physical signal amplification — Ampere force + optical lever</p>
-        </div>
-      </div>
-      <div class="signal-card">
-        <p>The deflection module consists of a <strong>suspended deflection coil</strong>, permanent magnets, a reflector, and mechanical support. The coil is suspended by two fine copper wires; the reflector is fixed to the coil and rotates synchronously. A collimated laser beam from the right strikes the reflector and is reflected back onto a one-dimensional PSD.</p>
-        <p>When induced current <em>I</em> flows through the coil, the current-carrying coil experiences an Ampere force in the constant magnetic field <em>B</em>, generating a rotational torque. The suspension wire simultaneously produces a restoring torque. At equilibrium, the reflector deflects by θ, the reflected laser deflects by 2θ, traveling distance <em>D</em> to the PSD. Under small-angle conditions (θ ≤ 5°), spot position <em>x</em> and current <em>I</em> satisfy an approximately linear relationship:</p>
-        <div class="signal-formula-block">I = (2kD / NB) · x &emsp; → &emsp; x ∝ I</div>
-        <p>Where <em>k</em> is the wire's equivalent torsional stiffness and <em>N</em> the coil turns. The deflection module converts weak current into observable optical position signals.</p>
-      </div>
-    </section>
-
-    <!-- ==================== §6 Data Processing Module ==================== -->
-    <section class="signal-section" id="processing" data-reading-anchor>
-      <div class="signal-section-header">
-        <div class="signal-section-num">6</div>
-        <div>
-          <h2>Data Processing Module</h2>
-          <p>Optical signal detection · Data conversion · Measurement output</p>
-        </div>
-      </div>
-      <div class="signal-card">
-        <div class="signal-subhead"><i class="fas fa-calculator"></i><h3>Calculation Principles</h3></div>
-        <p><strong>Normalized Position Operator P</strong> — The PSD outputs I<sub>a</sub>, I<sub>b</sub> from its two terminals. To eliminate laser power fluctuations and ambient light effects:</p>
-        <div class="signal-formula-block">P = (I<sub>b</sub> − I<sub>a</sub>) / (I<sub>a</sub> + I<sub>b</sub>)&emsp;&emsp;−1 ≤ P ≤ 1</div>
-        <p>Within the operating range, P and induced current I satisfy a linear relationship (C from calibration):</p>
-        <div class="signal-formula-block">I = C · P + b</div>
-        <p style="margin-top:0.8rem;"><strong>Signal Frequency f</strong> — Continuous PSD acquisition with zero-crossing detection:</p>
-        <div class="signal-formula-block">f = 1 / T = 1 / (t<sub>2</sub> − t<sub>1</sub>)</div>
-        <p style="margin-top:0.8rem;"><strong>EMF Amplitude U</strong> — Receiving and deflection coils in series, impedance measured via LCR bridge:</p>
-        <div class="signal-formula-block">U = I · |Z| = I · √(R² + (2πfL)²)</div>
-      </div>
-      <div class="signal-card" style="margin-top:1rem;">
-        <div class="signal-subhead"><i class="fas fa-microchip"></i><h3>Circuit Design & Implementation</h3></div>
-        <p>The data processing module comprises a <strong>PSD sensor</strong>, <strong>AD8628 low-noise conditioning circuit</strong>, <strong>ADS1115 16-bit ADC</strong>, and <strong>Arduino</strong>. The PSD uses the lateral photoelectric effect to produce differential photocurrents. The AD8628 forms a transimpedance amplifier for I-V conversion (low input bias current, low offset voltage). The ADS1115 communicates via I2C with the Arduino for high-precision digital sampling.</p>
-        <div class="signal-grid-2" style="margin-top:1rem;">
-          <figure class="signal-img-card">
-            <img src="../../static/resources/signal/data-converter-wiring-diagram.png" width="1852" height="1773" alt="Data conversion module wiring diagram" loading="lazy" decoding="async">
-            <figcaption>Data Conversion Module Wiring Diagram</figcaption>
-          </figure>
-          <figure class="signal-img-card">
-            <img src="../../static/resources/signal/data-converter-schematic.png" width="1609" height="1142" alt="Data conversion module circuit schematic" loading="lazy" decoding="async">
-            <figcaption>Data Conversion Module Circuit Schematic</figcaption>
-          </figure>
-        </div>
-      </div>
-      <div class="signal-card" style="margin-top:1rem;">
-        <div class="signal-subhead"><i class="fas fa-code"></i><h3>Program Design & Implementation</h3></div>
-        <p>The program uses <strong>modular design</strong>: ambient light compensation reduces background interference, a moving average filter (window N=16) suppresses random noise, and zero-crossing detection computes signal frequency. Filtered data is used for comprehensive computation of spot position, current, voltage, and frequency — output via serial.</p>
-        <a class="signal-file" href="../../static/resources/signal/measure.ino" target="_blank" rel="noopener" style="margin-top:0.8rem;">
-          <div class="signal-file-icon ino"><i class="fas fa-microchip"></i></div>
-          <div class="signal-file-body"><h4>Measurement Module Program</h4><span class="signal-file-ext">measure.ino</span><p>PSD dual-channel acquisition, ambient compensation, moving average filter, zero-crossing frequency detection & parameter output</p></div>
-          <div class="signal-file-dl"><i class="fas fa-download"></i></div>
-        </a>
+      <div class="work-grid diagram-index">
+        <article>
+          <h3>System design</h3>
+          <div class="diagram-pair">
+            <figure>
+              <a href="/static/resources/signal/system-architecture.png" target="_blank" rel="noopener"><img src="/static/resources/signal/system-architecture.png" width="1692" height="1620" alt="System architecture diagram" loading="lazy" decoding="async"></a>
+              <figcaption>System architecture</figcaption>
+            </figure>
+            <figure>
+              <a href="/static/resources/signal/system-flow.png" target="_blank" rel="noopener"><img src="/static/resources/signal/system-flow.png" width="1272" height="1378" alt="System flow diagram" loading="lazy" decoding="async"></a>
+              <figcaption>Signal flow</figcaption>
+            </figure>
+          </div>
+          <div class="work-links">
+            <a href="/static/resources/signal/system-architecture.xmind" download>Architecture · XMind<span aria-hidden="true">↓</span></a>
+            <a href="/static/resources/signal/system-flow.xmind" download>Flow · XMind<span aria-hidden="true">↓</span></a>
+          </div>
+        </article>
+        <article>
+          <h3>Signal generation</h3>
+          <div class="diagram-pair">
+            <figure>
+              <a href="/static/resources/signal/generator-wiring-diagram.png" target="_blank" rel="noopener"><img src="/static/resources/signal/generator-wiring-diagram.png" width="1429" height="1097" alt="Generation module wiring diagram" loading="lazy" decoding="async"></a>
+              <figcaption>Wiring</figcaption>
+            </figure>
+            <figure>
+              <a href="/static/resources/signal/generator-schematic.png" target="_blank" rel="noopener"><img src="/static/resources/signal/generator-schematic.png" width="1260" height="727" alt="Generation module circuit schematic" loading="lazy" decoding="async"></a>
+              <figcaption>Schematic</figcaption>
+            </figure>
+          </div>
+          <div class="work-links">
+            <a href="/static/resources/signal/generator-circuit.fzz" download>Fritzing project<span aria-hidden="true">↓</span></a>
+            <a href="/static/resources/signal/script.py" download>Signal script<span aria-hidden="true">↓</span></a>
+            <a href="/static/resources/signal/signal.ino" download>Generator firmware<span aria-hidden="true">↓</span></a>
+          </div>
+        </article>
+        <article>
+          <h3>Data conversion</h3>
+          <div class="diagram-pair">
+            <figure>
+              <a href="/static/resources/signal/data-converter-wiring-diagram.png" target="_blank" rel="noopener"><img src="/static/resources/signal/data-converter-wiring-diagram.png" width="1852" height="1773" alt="Data conversion module wiring diagram" loading="lazy" decoding="async"></a>
+              <figcaption>Wiring</figcaption>
+            </figure>
+            <figure>
+              <a href="/static/resources/signal/data-converter-schematic.png" target="_blank" rel="noopener"><img src="/static/resources/signal/data-converter-schematic.png" width="1609" height="1142" alt="Data conversion module circuit schematic" loading="lazy" decoding="async"></a>
+              <figcaption>Schematic</figcaption>
+            </figure>
+          </div>
+          <div class="work-links">
+            <a href="/static/resources/signal/data-converter-circuit.fzz" download>Fritzing project<span aria-hidden="true">↓</span></a>
+            <a href="/static/resources/signal/measure.ino" download>Measurement firmware<span aria-hidden="true">↓</span></a>
+          </div>
+        </article>
+        <article>
+          <h3>Calibration</h3>
+          <div class="diagram-pair">
+            <figure>
+              <a href="/static/resources/signal/calibration-wiring-diagram.png" target="_blank" rel="noopener"><img src="/static/resources/signal/calibration-wiring-diagram.png" width="1782" height="961" alt="Calibration module wiring diagram" loading="lazy" decoding="async"></a>
+              <figcaption>Wiring</figcaption>
+            </figure>
+            <figure>
+              <a href="/static/resources/signal/calibration-schematic.png" target="_blank" rel="noopener"><img src="/static/resources/signal/calibration-schematic.png" width="1144" height="674" alt="Calibration module circuit schematic" loading="lazy" decoding="async"></a>
+              <figcaption>Schematic</figcaption>
+            </figure>
+          </div>
+          <div class="work-links">
+            <a href="/static/resources/signal/calibration-circuit.fzz" download>Fritzing project<span aria-hidden="true">↓</span></a>
+            <a href="/static/resources/signal/current.ino" download>Current source firmware<span aria-hidden="true">↓</span></a>
+            <a href="/static/resources/signal/calibrate.ino" download>Calibration firmware<span aria-hidden="true">↓</span></a>
+          </div>
+        </article>
       </div>
     </section>
 
-    <!-- ==================== §7 System Calibration ==================== -->
-    <section class="signal-section" id="calibration" data-reading-anchor>
-      <div class="signal-section-header">
-        <div class="signal-section-num">7</div>
-        <div>
-          <h2>System Calibration & Quantitative Model</h2>
-          <p>Establishing quantitative conversion between input current and PSD output</p>
-        </div>
-      </div>
-      <div class="signal-card">
-        <div class="signal-subhead"><i class="fas fa-balance-scale"></i><h3>Calibration Principle</h3></div>
-        <p>A <strong>precision sense resistor</strong> R<sub>s</sub> = 220Ω is connected in series with the deflection coil loop. The actual coil current is obtained via I = V<sub>R</sub> / R<sub>s</sub>. The Arduino outputs PWM drive signals at different duty cycles across 6 levels, collecting 17 (I<sub>i</sub>, P<sub>i</sub>) pairs per level. After accumulating 100 data pairs, <strong>least-squares fitting</strong> yields conversion coefficient C, zero-offset b, and R² correlation coefficient.</p>
-      </div>
-      <div class="signal-card" style="margin-top:1rem;">
-        <div class="signal-subhead"><i class="fas fa-microchip"></i><h3>Calibration Module Circuit</h3></div>
-        <p>The calibration module consists of a <strong>current output section</strong> (PWM drive + sense resistor) and a <strong>coefficient computation section</strong> (reusing data processing hardware). Calibration <strong>requires no hardware changes</strong> — merely switching the Arduino program toggles between calibration and measurement modes, ensuring identical signal paths and avoiding errors from additional measurement equipment.</p>
-        <div class="signal-grid-2" style="margin-top:1rem;">
-          <figure class="signal-img-card">
-            <img src="../../static/resources/signal/calibration-wiring-diagram.png" width="1782" height="961" alt="Calibration module wiring diagram" loading="lazy" decoding="async">
-            <figcaption>Calibration Module Wiring Diagram</figcaption>
-          </figure>
-          <figure class="signal-img-card">
-            <img src="../../static/resources/signal/calibration-schematic.png" width="1144" height="674" alt="Calibration module circuit schematic" loading="lazy" decoding="async">
-            <figcaption>Calibration Module Circuit Schematic</figcaption>
-          </figure>
-        </div>
-        <div class="signal-grid-2" style="margin-top:0.8rem;">
-          <a class="signal-file" href="../../static/resources/signal/current.ino" target="_blank" rel="noopener">
-            <div class="signal-file-icon ino"><i class="fas fa-microchip"></i></div>
-            <div class="signal-file-body"><h4>Current Output Program</h4><span class="signal-file-ext">current.ino</span><p>7-level PWM brightness control, pushbutton gear switching, sense resistor current measurement</p></div>
-            <div class="signal-file-dl"><i class="fas fa-download"></i></div>
-          </a>
-          <a class="signal-file" href="../../static/resources/signal/calibrate.ino" target="_blank" rel="noopener">
-            <div class="signal-file-icon ino"><i class="fas fa-microchip"></i></div>
-            <div class="signal-file-body"><h4>Coefficient Computation Program</h4><span class="signal-file-ext">calibrate.ino</span><p>ADS1115 dual-channel acquisition, stepped calibration, least-squares fitting with auto output</p></div>
-            <div class="signal-file-dl"><i class="fas fa-download"></i></div>
-          </a>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== §8 Error Analysis ==================== -->
-    <section class="signal-section" id="error" data-reading-anchor>
-      <div class="signal-section-header">
-        <div class="signal-section-num">8</div>
-        <div>
-          <h2>Error Analysis</h2>
-          <p>Error sources · Uncertainty evaluation · Accuracy improvement strategies</p>
-        </div>
-      </div>
-      <div class="signal-grid-2">
-        <div class="signal-card">
-          <h3 style="font-size:1rem; margin:0 0 0.8rem;"><i class="fas fa-exclamation-triangle"></i> Error Sources</h3>
-          <p style="font-size:0.88rem;"><strong>Magnetic field non-uniformity</strong> — non-ideal spatial distribution affects Ampere force vs. deflection angle<br>
-          <strong>Mechanical structure errors</strong> — wire properties and reflector angle variations are optically amplified<br>
-          <strong>Analog circuit errors</strong> — op-amp offset voltage, bias current, temperature drift; feedback component variations<br>
-          <strong>ADC quantization error</strong> — reference voltage fluctuations and sampling noise limit resolution<br>
-          <strong>Environmental interference</strong> — external EMI coupling, temperature-induced long-term drift</p>
-        </div>
-        <div class="signal-card">
-          <h3 style="font-size:1rem; margin:0 0 0.8rem;"><i class="fas fa-chart-line"></i> Uncertainty Evaluation</h3>
-          <p style="font-size:0.88rem;"><strong>Type A</strong> — statistical analysis of repeated measurements; captures air turbulence, mechanical vibration, circuit random noise<br>
-          <strong>Type B</strong> — based on instrument precision and calibration parameter errors (ADC accuracy, amplifier parameters, conversion coefficient uncertainty)<br>
-          <strong>Combined standard uncertainty</strong> — synthesis of independent components per error propagation law<br>
-          <strong>Expanded uncertainty</strong> — coverage factor × combined uncertainty for a given confidence level</p>
-        </div>
-      </div>
-      <div class="signal-card" style="margin-top:0.8rem;">
-        <h3 style="font-size:1rem; margin:0 0 0.6rem;"><i class="fas fa-shield-alt"></i> Accuracy Improvement Strategies</h3>
-        <p style="font-size:0.88rem;"><strong>Hardware:</strong> wind shielding, optimized support, shortened analog signal paths, enhanced shielding. <strong>Software:</strong> moving average filtering, outlier removal, appropriate sampling parameters. <strong>Procedures:</strong> optical alignment and zero-point calibration before experiments, periodic baseline verification during long measurements.</p>
-      </div>
-    </section>
-
-    <!-- ==================== §9 Application Cases ==================== -->
-    <section class="signal-section" id="applications" data-reading-anchor>
-      <div class="signal-section-header">
-        <div class="signal-section-num">9</div>
-        <div>
-          <h2>Application Cases & Effect Analysis</h2>
-          <p>Verifying system detection capability through typical experimental scenarios</p>
-        </div>
-      </div>
-      <div class="signal-grid-3">
-        <div class="signal-card">
-          <i class="fas fa-sun" style="font-size:1.6rem; display:block; margin-bottom:0.6rem;"></i>
-          <h3 style="font-size:1rem; margin:0 0 0.5rem;">Photoelectric Effect Experiment</h3>
-          <p style="font-size:0.88rem;">The photocell output connects to the system input, allowing weak photocurrent to flow through the receiving and deflection structure. Maintaining constant incident light frequency while varying intensity, spot position changes are recorded to verify photocurrent detection capability. Compared to traditional galvanometer methods, the optical lever structure enhances the observability of minute displacements.</p>
-        </div>
-        <div class="signal-card">
-          <i class="fas fa-search" style="font-size:1.6rem; display:block; margin-bottom:0.6rem;"></i>
-          <h3 style="font-size:1rem; margin:0 0 0.5rem;">Weak Photoelectric Signal Detection</h3>
-          <p style="font-size:0.88rem;">Using an adjustable light source to progressively reduce input signal intensity, PSD output changes are recorded to determine the effective detection limit. Long-duration zero-input data acquisition analyzes zero-point drift and background noise levels, providing a basis for structural parameter optimization.</p>
-        </div>
-        <div class="signal-card">
-          <i class="fas fa-flask" style="font-size:1.6rem; display:block; margin-bottom:0.6rem;"></i>
-          <h3 style="font-size:1rem; margin:0 0 0.5rem;">Material Photoelectric Property Testing</h3>
-          <p style="font-size:0.88rem;">Materials under test are placed beneath a stable light source to generate photocurrent fed into the system. By detecting spot position changes, quantitative comparison of output currents from different materials enables analysis of response intensity, stability, and variation patterns.</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== §10-11 Limitations & Outlook ==================== -->
-    <section class="signal-section" id="conclusion" data-reading-anchor>
-      <div class="signal-section-header">
-        <div class="signal-section-num">10</div>
-        <div>
-          <h2>Conclusion, Limitations &amp; Outlook</h2>
-          <p>System boundary awareness and future optimization directions</p>
-        </div>
-      </div>
-      <div class="signal-card" style="margin-bottom:0.8rem;"><p>The system combines receiving and deflection coils, an optical lever, and a PSD into a complete electrical-mechanical-optical-digital measurement chain. Calibration maps input current to PSD output, while modular hardware and digital filtering make the work a reproducible platform for weak-signal and physics experiments.</p></div>
-      <div class="signal-grid-2">
-        <div class="signal-card">
-          <h3 style="font-size:1rem; margin:0 0 0.6rem;"><i class="fas fa-exclamation-circle"></i> System Limitations</h3>
-          <p style="font-size:0.88rem;">
-            <strong>Sensitivity vs. speed trade-off</strong> — lower stiffness improves sensitivity but compromises dynamic response<br>
-            <strong>Limited linear range</strong> — excessive input causes spot to exceed PSD effective area<br>
-            <strong>Frequency response constraints</strong> — mechanical inertia limits to low-frequency or quasi-static signals<br>
-            <strong>Environmental sensitivity</strong> — relies on controlled lab conditions; air currents, vibration, temperature all cause perturbations<br>
-            <strong>Optical realignment needed</strong> — device relocation requires optical path recalibration
-          </p>
-        </div>
-        <div class="signal-card">
-          <h3 style="font-size:1rem; margin:0 0 0.6rem;"><i class="fas fa-rocket"></i> Future Outlook</h3>
-          <p style="font-size:0.88rem;">
-            <strong>Structural optimization</strong> — improved suspension wire materials, reduced moving-part mass, refined damping<br>
-            <strong>Magnetic field optimization</strong> — better field uniformity for improved current-response linearity<br>
-            <strong>Processing upgrade</strong> — higher-performance embedded platforms, advanced digital filtering and auto-calibration<br>
-            <strong>Front-end optimization</strong> — lower-noise components, more stable references, temperature compensation<br>
-            <strong>Application expansion</strong> — multi-channel reception, low-light detection, weak EM environment analysis
-          </p>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== Project Files ==================== -->
-    <section class="signal-files-section" id="files" data-reading-anchor>
-      <div class="signal-files-header">
-        <div class="signal-files-badge"><i class="fas fa-folder-open"></i></div>
-        <div>
-          <h2>Project Files</h2>
-          <p>All design documents, circuit projects, program code, and experimental resources</p>
-        </div>
-      </div>
-      <div class="signal-files-grid">
-        <a class="signal-file" href="../../static/resources/signal/doc.pdf" target="_blank" rel="noopener">
-          <div class="signal-file-icon pdf"><i class="fas fa-file-pdf"></i></div>
-          <div class="signal-file-body"><h4>Complete Paper</h4><span class="signal-file-ext">doc.pdf · 1.5 MB</span><p>32-page full paper</p></div>
-          <div class="signal-file-dl"><i class="fas fa-download"></i></div>
-        </a>
-        <a class="signal-file" href="../../static/resources/signal/generator-circuit.fzz" target="_blank" rel="noopener">
-          <div class="signal-file-icon fzz"><i class="fas fa-project-diagram"></i></div>
-          <div class="signal-file-body"><h4>Generation Module Circuit</h4><span class="signal-file-ext">generator-circuit.fzz</span><p>Si4713 RF transmitter Fritzing project</p></div>
-          <div class="signal-file-dl"><i class="fas fa-download"></i></div>
-        </a>
-        <a class="signal-file" href="../../static/resources/signal/data-converter-circuit.fzz" target="_blank" rel="noopener">
-          <div class="signal-file-icon fzz"><i class="fas fa-project-diagram"></i></div>
-          <div class="signal-file-body"><h4>Data Conversion Module Circuit</h4><span class="signal-file-ext">data-converter-circuit.fzz</span><p>PSD + AD8628 + ADS1115 Fritzing project</p></div>
-          <div class="signal-file-dl"><i class="fas fa-download"></i></div>
-        </a>
-        <a class="signal-file" href="../../static/resources/signal/calibration-circuit.fzz" target="_blank" rel="noopener">
-          <div class="signal-file-icon fzz"><i class="fas fa-project-diagram"></i></div>
-          <div class="signal-file-body"><h4>Calibration Module Circuit</h4><span class="signal-file-ext">calibration-circuit.fzz</span><p>PWM drive + sense resistor Fritzing project</p></div>
-          <div class="signal-file-dl"><i class="fas fa-download"></i></div>
-        </a>
-        <a class="signal-file" href="../../static/resources/signal/signal.ino" target="_blank" rel="noopener">
-          <div class="signal-file-icon ino"><i class="fas fa-microchip"></i></div>
-          <div class="signal-file-body"><h4>Generation Module Program</h4><span class="signal-file-ext">signal.ino</span><p>Si4713 init, configuration & RF transmission control</p></div>
-          <div class="signal-file-dl"><i class="fas fa-download"></i></div>
-        </a>
-        <a class="signal-file" href="../../static/resources/signal/measure.ino" target="_blank" rel="noopener">
-          <div class="signal-file-icon ino"><i class="fas fa-microchip"></i></div>
-          <div class="signal-file-body"><h4>Measurement Module Program</h4><span class="signal-file-ext">measure.ino</span><p>PSD acquisition, compensation, filtering & parameter computation</p></div>
-          <div class="signal-file-dl"><i class="fas fa-download"></i></div>
-        </a>
-        <a class="signal-file" href="../../static/resources/signal/current.ino" target="_blank" rel="noopener">
-          <div class="signal-file-icon ino"><i class="fas fa-microchip"></i></div>
-          <div class="signal-file-body"><h4>Current Source Program</h4><span class="signal-file-ext">current.ino</span><p>7-level PWM brightness control & current measurement</p></div>
-          <div class="signal-file-dl"><i class="fas fa-download"></i></div>
-        </a>
-        <a class="signal-file" href="../../static/resources/signal/calibrate.ino" target="_blank" rel="noopener">
-          <div class="signal-file-icon ino"><i class="fas fa-microchip"></i></div>
-          <div class="signal-file-body"><h4>Calibration Module Program</h4><span class="signal-file-ext">calibrate.ino</span><p>Stepped calibration sampling & least-squares fitting auto output</p></div>
-          <div class="signal-file-dl"><i class="fas fa-download"></i></div>
-        </a>
-        <a class="signal-file" href="../../static/resources/signal/script.py" target="_blank" rel="noopener">
-          <div class="signal-file-icon py"><i class="fab fa-python"></i></div>
-          <div class="signal-file-body"><h4>Signal Generation Script</h4><span class="signal-file-ext">script.py</span><p>Python sounddevice 100Hz sine wave generator</p></div>
-          <div class="signal-file-dl"><i class="fas fa-download"></i></div>
-        </a>
-        <a class="signal-file" href="../../static/resources/signal/equipment-list.xlsx" target="_blank" rel="noopener">
-          <div class="signal-file-icon xlsx"><i class="fas fa-table"></i></div>
-          <div class="signal-file-body"><h4>Equipment List</h4><span class="signal-file-ext">equipment-list.xlsx</span><p>Complete inventory with specifications & parameters</p></div>
-          <div class="signal-file-dl"><i class="fas fa-download"></i></div>
-        </a>
-        <a class="signal-file" href="../../static/resources/signal/demo.pptx" download><div class="signal-file-icon"><i class="fas fa-file-powerpoint"></i></div><div class="signal-file-body"><h4>Project presentation</h4><span class="signal-file-ext">demo.pptx</span><p>Presentation and demonstration material</p></div><div class="signal-file-dl"><i class="fas fa-download"></i></div></a>
-        <a class="signal-file" href="../../static/resources/signal/system-architecture.png" download><div class="signal-file-icon"><i class="fas fa-image"></i></div><div class="signal-file-body"><h4>System architecture diagram</h4><span class="signal-file-ext">system-architecture.png</span><p>Source image for Figure 1</p></div><div class="signal-file-dl"><i class="fas fa-download"></i></div></a>
-        <a class="signal-file" href="../../static/resources/signal/system-flow.png" download><div class="signal-file-icon"><i class="fas fa-image"></i></div><div class="signal-file-body"><h4>System flow diagram</h4><span class="signal-file-ext">system-flow.png</span><p>Source image for Figure 2</p></div><div class="signal-file-dl"><i class="fas fa-download"></i></div></a>
-        <a class="signal-file" href="../../static/resources/signal/system-architecture.xmind" download><div class="signal-file-icon"><i class="fas fa-sitemap"></i></div><div class="signal-file-body"><h4>System architecture mind map</h4><span class="signal-file-ext">system-architecture.xmind</span><p>Editable XMind source file</p></div><div class="signal-file-dl"><i class="fas fa-download"></i></div></a>
-        <a class="signal-file" href="../../static/resources/signal/system-flow.xmind" download><div class="signal-file-icon"><i class="fas fa-sitemap"></i></div><div class="signal-file-body"><h4>System flow mind map</h4><span class="signal-file-ext">system-flow.xmind</span><p>Editable XMind source file</p></div><div class="signal-file-dl"><i class="fas fa-download"></i></div></a>
-        <a class="signal-file" href="../../static/resources/signal/generator-wiring-diagram.png" download><div class="signal-file-icon"><i class="fas fa-image"></i></div><div class="signal-file-body"><h4>Generator wiring diagram</h4><span class="signal-file-ext">generator-wiring-diagram.png</span><p>Source image</p></div><div class="signal-file-dl"><i class="fas fa-download"></i></div></a>
-        <a class="signal-file" href="../../static/resources/signal/generator-schematic.png" download><div class="signal-file-icon"><i class="fas fa-image"></i></div><div class="signal-file-body"><h4>Generator schematic</h4><span class="signal-file-ext">generator-schematic.png</span><p>Source image</p></div><div class="signal-file-dl"><i class="fas fa-download"></i></div></a>
-        <a class="signal-file" href="../../static/resources/signal/data-converter-wiring-diagram.png" download><div class="signal-file-icon"><i class="fas fa-image"></i></div><div class="signal-file-body"><h4>Data converter wiring diagram</h4><span class="signal-file-ext">data-converter-wiring-diagram.png</span><p>Source image</p></div><div class="signal-file-dl"><i class="fas fa-download"></i></div></a>
-        <a class="signal-file" href="../../static/resources/signal/data-converter-schematic.png" download><div class="signal-file-icon"><i class="fas fa-image"></i></div><div class="signal-file-body"><h4>Data converter schematic</h4><span class="signal-file-ext">data-converter-schematic.png</span><p>Source image</p></div><div class="signal-file-dl"><i class="fas fa-download"></i></div></a>
-        <a class="signal-file" href="../../static/resources/signal/calibration-wiring-diagram.png" download><div class="signal-file-icon"><i class="fas fa-image"></i></div><div class="signal-file-body"><h4>Calibration wiring diagram</h4><span class="signal-file-ext">calibration-wiring-diagram.png</span><p>Source image</p></div><div class="signal-file-dl"><i class="fas fa-download"></i></div></a>
-        <a class="signal-file" href="../../static/resources/signal/calibration-schematic.png" download><div class="signal-file-icon"><i class="fas fa-image"></i></div><div class="signal-file-body"><h4>Calibration schematic</h4><span class="signal-file-ext">calibration-schematic.png</span><p>Source image</p></div><div class="signal-file-dl"><i class="fas fa-download"></i></div></a>
-      </div>
-    </section>
+    <p class="work-note">Zirui Chen · Xiaohe Xiao · Jinpeng Ren · North China University of Technology · August 2026</p>
 
     <nav class="bottombar project-navigation" aria-label="Browse projects">
       <a class="story-neighbor" rel="prev" href="AstraPlusCar.html">
@@ -645,8 +351,5 @@
   <!-- /site-directory -->
   <script src="/static/vendor/particles.js/particles.min.js"></script>
   <script src="/static/js/common.js?v=20261226"></script>
-  <script src="/static/js/chapters.js"></script>
-  <script src="/static/js/signal-lightbox.js"></script>
-  <script src="/static/js/project-editorial.js"></script>
 </body>
 </html>

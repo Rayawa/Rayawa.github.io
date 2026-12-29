@@ -58,13 +58,10 @@
   <link rel="preload" as="font" href="/static/vendor/inter/inter-latin-wght-normal.woff2" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/static/css/icons.css">
   <link rel="stylesheet" href="/static/css/common.css">
-  <link rel="stylesheet" href="/static/css/subpage.css">
-  <link rel="stylesheet" href="/static/css/project-showcase.css">
-  <link rel="stylesheet" href="/static/css/project-layout.css">
-  <link rel="stylesheet" href="/static/css/app-projects.css">
   <link rel="stylesheet" href="/static/css/portfolio.css">
+  <link rel="stylesheet" href="/static/css/project-stories.css">
 </head>
-<body class="project-showcase elvacos-project portfolio page-elvacos">
+<body class="portfolio page-elvacos work-view">
   <!-- site-navigation -->
   <div id="site-navbar" tabindex="-1">
     <a class="home-skip" href="#main-content">Aller au contenu</a>
@@ -101,47 +98,75 @@
   </div>
   <!-- /site-navigation -->
   <div id="particles-js" aria-hidden="true"></div>
-  <main class="page project-page pe-page" id="main-content" tabindex="-1">
+
+  <main class="page project-page work" id="main-content" tabindex="-1">
     <nav class="story-trail" aria-label="Fil d’Ariane">
       <a href="../index.html#projects"><span aria-hidden="true">←</span> Projets</a><span class="folio-number" aria-hidden="true">04 / 25</span>
     </nav>
-
-    <header class="story-hero with-media" data-title="mid">
-      <div class="ps-hero-copy story-copy">
-        <span class="project-category">HarmonyOS</span>
-        <span class="ps-eyebrow">Cosplay · Offline · HarmonyOS</span>
+    <header class="story-hero with-media" data-size="long">
+      <div class="story-copy">
         <h1>ElvaCos · Organisation cosplay</h1>
-        <p>Une application personnelle HarmonyOS pour les cosplayers. Regrouper tâches, costumes, accessoires, dates d’événements, références et dépenses pour chaque projet. Les données sont conservées sur l’appareil.</p>
-        <div class="ps-actions"><a class="ps-button" href="https://github.com/Rayawa/ElvaCos" target="_blank" rel="noopener"><i class="fab fa-github"></i> Dépôt GitHub</a></div>
+        <p class="work-intro">ElvaCos aide les cosplayers à préparer conventions et séances photo sur HarmonyOS. Un projet rassemble les retouches du costume, les accessoires, les dates, les références et les paiements pour une tenue. La liste des affaires reste consultable même sans réseau au salon.</p>
+        <div class="work-links work-actions">
+          <a href="https://github.com/Rayawa/ElvaCos" target="_blank" rel="noopener">Dépôt GitHub<span aria-hidden="true">↗</span></a>
+        </div>
       </div>
-      <div class="ps-hero-visual project-cover story-visual">
-        <img src="/static/resources/main_page/elvacos.webp" alt="Illustration épurée d’un costume cosplay rose et d’une liste de préparation" width="1024" height="576" fetchpriority="high" decoding="async">
-      </div>
+      <figure class="work-image work-portrait">
+        <a id="lookbook" href="/static/resources/apps/elvacos-expenses.png"><img src="/static/resources/apps/elvacos-expenses.png" alt="Statistiques des dépenses dans ElvaCos avec paiements, budget et tendances mensuelles" width="1316" height="2832" fetchpriority="high" decoding="async"></a>
+        <figcaption>Dépenses · Données de démonstration de la bêta</figcaption>
+      </figure>
     </header>
-    <section class="ps-section" id="features" data-reading-anchor>
-      <div class="ps-section-head"><h2>Préparer un cosplay</h2></div>
-      <div class="ps-grid-2">
-        <article class="ps-card"><h3>Personnages et projets</h3><p>Créer des projets pour les variantes d’un personnage, avec tâches et échéances. Tâches terminées, matériel disponible et bagages prêts ont des états distincts.</p></article>
-        <article class="ps-card"><h3>Garde-robe et événements</h3><p>Réutiliser costumes et accessoires entre projets. Les événements disposent d’une liste et d’un calendrier, se lient aux projets et peuvent être ajoutés au calendrier système.</p></article>
-        <article class="ps-card"><h3>Photos et références</h3><p>Choisir des images avec le sélecteur système, classer références et photos finales, filtrer, sélectionner plusieurs images et marquer leur état de traitement.</p></article>
-        <article class="ps-card"><h3>Dépenses et budget</h3><p>Saisir les paiements et consulter les dépenses par projet ou catégorie et les tendances sur six mois. Le prix d’un costume ne devient pas automatiquement une dépense.</p></article>
+
+    <section class="work-section" id="features" data-reading-anchor>
+      <h2>Préparer un cosplay</h2>
+      <p>La tenue de ville et la tenue de scène d’un même personnage peuvent partager une perruque mais demander des chaussures et des coiffes différentes. Pour porter la tenue de scène au prochain salon, créez un projet dédié. Rassemblez les dessins et les photos de détail dans l’album. À partir de ces références, listez le travail à faire et fixez une échéance pour les pièces à recevoir à l’avance.</p>
+      <p>Depuis la garde-robe, associez au projet costumes, perruques, lentilles et accessoires déjà disponibles. Une même fiche peut servir lors d’une prochaine sortie. Reliez le salon au projet dans la liste des événements. La vue mensuelle permet de vérifier les dates voisines et d’ajouter le salon au calendrier du système.</p>
+    </section>
+
+    <section class="work-section" id="packing" data-reading-anchor>
+      <h2>Des préparatifs au départ</h2>
+      <p>Une pièce livrée peut encore demander des retouches. Une fois prête, elle peut rester sur la table. ElvaCos distingue les tâches terminées, le matériel disponible et les objets rangés. La semaine avant le salon et dix minutes avant le départ, on a besoin de vérifier des choses différentes.</p>
+      <div class="work-grid">
+        <article>
+          <h3>Tâches</h3>
+          <p>Ajouter une pince à la coiffe. Cochez la tâche une fois la pince fixée et la coiffe essayée.</p>
+        </article>
+        <article>
+          <h3>Matériel</h3>
+          <p>Associez perruque et chaussures depuis la garde-robe, confirmez la réception de la coiffe et repérez les pièces manquantes.</p>
+        </article>
+        <article>
+          <h3>Bagages</h3>
+          <p>Rangez la coiffe dans sa boîte puis dans le sac avant de la cocher. Même prête, elle reste à vérifier tant qu’elle n’est pas dans les bagages.</p>
+        </article>
       </div>
     </section>
-    <section class="ps-section" id="craft" data-reading-anchor>
-      <div class="ps-section-head"><h2>Données et apparence</h2></div><p class="ps-note">Cinq onglets : Accueil, Cos, Événements, Garde-robe et Profil, avec cinq palettes et les modes clair et sombre. Les textes sont dans une base chiffrée et les images dans le stockage privé de l’application. Le JSON de sauvegarde des métadonnées ne contient pas les photos.</p>
-    </section>
-    <section class="ps-section">
-      <div class="ps-section-head"><h2>Version actuelle</h2></div><p class="ps-note">1.0.0-beta.1 est une version de test, sans publication officielle en magasin. Les fonctions principales sont hors ligne. La connexion Huawei n’a pas encore été validée ; la synchronisation cloud n’est pas implémentée et les informations d’équipe restent locales.</p>
-    </section>
-    <figure class="app-screenshot">
-      <img src="/static/resources/apps/elvacos-expenses.png" alt="Statistiques des dépenses · Données de démonstration bêta : paiements réels, budget et tendances mensuelles." loading="lazy" width="1316" height="2832" decoding="async">
-      <figcaption>Statistiques des dépenses · Données de démonstration bêta : paiements réels, budget et tendances mensuelles.</figcaption>
-    </figure>
-    <section class="ps-section">
 
-      <div class="ps-section-head"><h2>Technologies</h2></div>
-      <div class="ps-stack"><span class="ps-tag">HarmonyOS</span><span class="ps-tag">ArkTS</span><span class="ps-tag">ArkUI</span><span class="ps-tag">RDB</span><span class="ps-tag">PhotoPicker</span><span class="ps-tag">Share Kit</span><span class="ps-tag">BackupExtension</span></div>
+    <section class="work-section" id="expenses" data-reading-anchor>
+      <h2>Budget, paiements et matériel réutilisé</h2>
+      <p>Commencez par estimer le coût de la tenue complète. Le prix d’origine de la perruque peut rester dans la garde-robe sans créer une nouvelle dépense. Pour un costume sur mesure, enregistrez l’acompte au paiement puis le solde à la livraison. Faites de même pour la séance photo, au rythme des paiements réels.</p>
+      <div class="work-example">
+        <h3>Lire le bilan des dépenses</h3>
+        <p>La capture utilise les données de démonstration de la bêta. Pour l’ensemble des projets, le budget prévu est de 47 050 yuans et les paiements atteignent 30 984 yuans. Les costumes représentent 10 128 yuans, soit 32,7 % des montants versés. Ouvrez la catégorie pour retrouver le détail des opérations.</p>
+        <p>Choisissez un projet pour isoler son coût. La courbe des six derniers mois regroupe les paiements par mois. Ici, juillet affiche zéro opération et zéro yuan. Cela signifie qu’aucun paiement n’a été saisi en juillet. Le bilan dépend des dépenses effectivement enregistrées.</p>
+      </div>
     </section>
+
+    <section class="work-section" id="photos" data-reading-anchor>
+      <h2>Au retour du salon</h2>
+      <p>Après le salon, les photos arrivent souvent en plusieurs fois. Choisissez-les dans la photothèque et rangez-les avec le personnage et le projet, en distinguant les références des photos finales. Marquez ensemble l’état de plusieurs retouches, puis filtrez les images pour reprendre le tri plus tard. Les photos terminées serviront de repères pour une prochaine sortie.</p>
+    </section>
+
+    <section class="work-section" id="craft" data-reading-anchor>
+      <h2>Données et apparence</h2>
+      <p>Les textes et les dépenses sont chiffrés sur l’appareil. Les photos restent dans l’espace privé de l’application. Même sans réseau sur le salon, vous pouvez consulter votre liste de bagages.</p>
+      <p>Les données peuvent être exportées et restaurées au format JSON. Cette sauvegarde ne contient pas les photos.</p>
+      <p>Cinq palettes sont proposées en mode clair ou sombre. Vous pouvez régler les vibrations et adapter les commandes à la main gauche ou droite.</p>
+      <p>Lors d’un changement de téléphone, conservez les originaux des références et des photos finales à part. Le fichier JSON permet de restaurer les projets et les paiements, mais ne suffit pas à récupérer les images.</p>
+    </section>
+
+    <p class="work-note">La version 1.0.0-beta.1 est en phase de test et n’est pas encore publiée en boutique. La connexion Huawei et la synchronisation en ligne restent indisponibles. Les données d’équipe restent sur l’appareil.</p>
+
     <nav class="bottombar project-navigation" aria-label="Parcourir les projets">
       <a class="story-neighbor" rel="prev" href="WeakSignal.html">
         <span>← Projet précédent</span>
@@ -154,6 +179,7 @@
       </a>
     </nav>
   </main>
+
   <!-- site-directory -->
   <footer class="footer" id="site-footer">
     <div class="container">

@@ -36,14 +36,18 @@ async function check(browser) {
         assert.equal(await expanded(), 'true');
         // WebKit's default tab cycle can skip links. Down also reaches the first link.
         await page.keyboard.press(browser.browserType().name() === 'webkit' ? 'ArrowDown' : 'Tab');
-        assert.equal(await page.evaluate(() => document.activeElement.hash), '#about');
+        assert.equal(await page.evaluate(() => document.activeElement.hash), '#home');
         await page.keyboard.press('Escape');
         assert.equal(await expanded(), 'false');
         assert.equal(await current(), 'home-menu-button');
-        await menu.click();
-        await page.click('.home-nav-links a[href="#projects"]');
-        await page.waitForFunction(() => Math.abs(document.getElementById('projects').getBoundingClientRect().top) < 2);
-        assert.equal(await expanded(), 'false');
+        for (const id of ['pillars', 'bridge-projects', 'home', 'bridge-gallery']) {
+            await menu.click();
+            await page.click(`.home-nav-links a[href="#${id}"]`);
+            await page.waitForFunction(id => location.hash === '#' + id &&
+                document.querySelector('.home-nav-links [aria-current]')?.hash === location.hash &&
+                (id === 'home' ? scrollY === 0 : Math.abs(document.getElementById(id).getBoundingClientRect().top) < 2), id);
+            assert.equal(await expanded(), 'false');
+        }
         await menu.click();
         await page.click('#homeBackTop');
         await page.waitForFunction(() => scrollY === 0);
@@ -168,7 +172,7 @@ async function returnToSource(browser) {
                 await link.evaluate(a => a.scrollIntoView({block: 'center', behavior: 'instant'}));
                 const before = await link.boundingBox();
                 const url = await link.evaluate(a => a.href);
-                // Check that tapping the label beside the star works as well.
+                // At 20 px from the centre, the tap is just outside the visible star.
                 const dx = selector === '.home-star-link' ? 20 : 0;
                 await page.touchscreen.tap(before.x + before.width / 2 + dx, before.y + before.height / 2);
                 await page.waitForURL(url);

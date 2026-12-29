@@ -58,13 +58,10 @@
   <link rel="preload" as="font" href="/static/vendor/inter/inter-latin-wght-normal.woff2" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/static/css/icons.css">
   <link rel="stylesheet" href="/static/css/common.css">
-  <link rel="stylesheet" href="/static/css/subpage.css">
-  <link rel="stylesheet" href="/static/css/project-showcase.css">
-  <link rel="stylesheet" href="/static/css/project-layout.css">
-  <link rel="stylesheet" href="/static/css/app-projects.css">
   <link rel="stylesheet" href="/static/css/portfolio.css">
+  <link rel="stylesheet" href="/static/css/project-stories.css">
 </head>
-<body class="project-showcase dashboard-project portfolio page-dashboard">
+<body class="portfolio page-dashboard work-view">
   <!-- site-navigation -->
   <div id="site-navbar" tabindex="-1">
     <a class="home-skip" href="#main-content">Skip to content</a>
@@ -101,39 +98,97 @@
   </div>
   <!-- /site-navigation -->
   <div id="particles-js" aria-hidden="true"></div>
-  <main class="page project-page pe-page" id="main-content" tabindex="-1">
+
+  <main class="page project-page work" id="main-content" tabindex="-1">
     <nav class="story-trail" aria-label="Breadcrumb">
       <a href="../index.html#projects"><span aria-hidden="true">←</span> Projects</a><span class="folio-number" aria-hidden="true">01 / 25</span>
     </nav>
-
-    <header class="story-hero with-media" data-title="short">
-      <div class="ps-hero-copy story-copy"><span class="project-category">HarmonyOS · Apple · Android</span><span class="ps-eyebrow">Dashboard · Native Clients</span><h1>Dashboard · App Market</h1><p>A HarmonyOS market-data project in collaboration with Shenjack, with native browsing, filters, charts, app details and system sharing for public app and atomic-service information.</p><div class="ps-actions"><a class="ps-button is-ghost" href="https://dashboard.rayawa.top" target="_blank" rel="noopener">Dashboard <i class="fas fa-arrow-up-right-from-square"></i></a><a class="ps-button is-ghost" href="https://github.com/Rayawa/dashboard" target="_blank" rel="noopener">HarmonyOS <i class="fas fa-arrow-up-right-from-square"></i></a><a class="ps-button is-ghost" href="https://github.com/Rayawa/dashboard_apple" target="_blank" rel="noopener">Apple <i class="fas fa-arrow-up-right-from-square"></i></a><a class="ps-button is-ghost" href="https://github.com/Rayawa/dashboard_android" target="_blank" rel="noopener">Android <i class="fas fa-arrow-up-right-from-square"></i></a></div></div>
-      <div class="ps-hero-visual dashboard-icon story-visual"><img src="/static/resources/dashboard/app_icon.png" alt="Dashboard" width="256" height="256" fetchpriority="high" decoding="async" srcset="/static/resources/responsive/app_icon-256.webp 256w, /static/resources/responsive/app_icon-512.webp 512w" sizes="(max-width: 760px) 34vw, 240px"></div>
+    <header class="story-hero with-media" data-size="mid">
+      <div class="story-copy">
+        <h1>Dashboard · App Market</h1>
+        <p class="work-intro">Shenjack and I built Dashboard to track apps and atomic services in the HarmonyOS market. Start with a shared link to see how an app’s versions, downloads and reviews have changed, or browse the rankings to see what’s gaining attention.</p>
+        <div class="work-links work-actions">
+          <a href="https://dashboard.rayawa.top" target="_blank" rel="noopener">Official website<span aria-hidden="true">↗</span></a>
+          <a href="https://shenjack.top:10003/dashboard" target="_blank" rel="noopener">Web preview<span aria-hidden="true">↗</span></a>
+          <a href="https://appgallery.huawei.com/apptest/6jFjJQD5dZa" target="_blank" rel="noopener">HarmonyOS beta<span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+      <figure class="work-image work-icon">
+        <img src="/static/resources/dashboard/app_icon.png" alt="Dashboard" width="256" height="256" fetchpriority="high" decoding="async" srcset="/static/resources/responsive/app_icon-256.webp 256w, /static/resources/responsive/app_icon-512.webp 512w" sizes="(max-width: 760px) 34vw, 240px">
+      </figure>
     </header>
-    <section class="ps-section" id="showcase" data-reading-anchor>
-      <div class="ps-section-head"><h2>From market overview to an individual app</h2></div>
-      <div class="ps-grid-3">
-        <article class="ps-card"><h3>Market changes</h3><p>Browse app and atomic-service counts, SDK and rating distributions, API history and rankings enabled by the backend. Visible data depends on server configuration.</p></article>
-        <article class="ps-card"><h3>Search and compare</h3><p>Find apps by name, package, App ID or shared link; browse filtered, sorted and paginated lists, details, screenshots and trends. Exact fields and features depend on the client.</p></article>
-        <article class="ps-card"><h3>Native pages and web access</h3><p>Business browsing uses native platform pages; S Station and external documents keep web entry points. HarmonyOS, Apple and Android adapt navigation, windows and system capabilities separately.</p></article>
+
+    <section class="work-section" id="showcase" data-reading-anchor>
+      <h2>From market overview to an individual app</h2>
+      <p>A friend sends you an app that was just updated and says it seems to be getting popular. Paste the shared link into Dashboard to open its details. If you only know the name, search the catalogue, then filter and sort the results. A package name or an App ID helps distinguish apps with similar names.</p>
+      <p>Check the screenshots and version information to make sure you have the right app. Follow the download curve back past the release date. A sudden jump on one day looks different from a steady rise over several weeks. Keep that period in mind when you return to the rankings to see which other apps were growing.</p>
+    </section>
+
+    <section class="work-section" id="rankings" data-reading-anchor>
+      <h2>Rankings and trends</h2>
+      <div class="work-rows">
+        <article>
+          <h3>Total downloads</h3>
+          <p>Cumulative downloads show how much an app has been downloaded over its lifetime. A long-established app can rank highly even in a quiet week.</p>
+        </article>
+        <article>
+          <h3>Download growth</h3>
+          <p>See new downloads over 1, 7 or 30 days. For an update released yesterday, start with the daily view. Then use the weekly and monthly views to put the change in context.</p>
+        </article>
+        <article>
+          <h3>Review rankings</h3>
+          <p>Choose the review period, set a minimum number of reviews and sort the results. A new app may have only a handful of ratings. The minimum lets you focus on apps with more feedback.</p>
+        </article>
+      </div>
+      <div class="work-example">
+        <h3>Three ways to read one release</h3>
+        <p>A new app can appear among the day’s fastest growers while remaining far down the all-time list. If it is missing from the review rankings, check the period and minimum count. More downloads, more reviews and higher ratings are three different observations. A spike on release day alone cannot tell you which change attracted users.</p>
       </div>
     </section>
-    <section class="ps-section" id="clients" data-reading-anchor>
-      <div class="ps-section-head"><h2>Client progress</h2></div>
-      <div class="ps-grid-3">
-        <article class="ps-card"><h3>HarmonyOS · 3.2.0</h3><p>ArkTS / ArkUI client, targeting API 26 with API 20 minimum. Version 3.2.0 adds review rankings with report windows, sample thresholds and sorting, and improves details, charts, paged search and caching. System sharing and cross-device continuation remain available.</p></article>
-        <article class="ps-card"><h3>Apple · 3.1.0</h3><p>SwiftUI / Swift Charts for iPhone, iPad and macOS. Native lists, combined search, details and charts use the shared API, NavigationSplitView, system sharing and offline caching.</p></article>
-        <article class="ps-card"><h3>Android · In development</h3><p>A Kotlin / Jetpack Compose client with home, app lists, search and details. Requires Android 12 (API 31) or later; still in development.</p></article>
-      </div>
+
+    <section class="work-section" id="overview" data-reading-anchor>
+      <h2>The HarmonyOS market at a glance</h2>
+      <p>The home page widens the view to the whole HarmonyOS market. It counts apps, atomic services, developers and curated collections separately. An atomic service is a lightweight service you can open directly. Separate counts help show whether recent additions are full applications or these smaller services.</p>
+      <p>The SDK chart compares the versions of the development kit used by apps. The API history shows how adoption of system interface versions has changed over time. These views complement the rating distribution and rankings, giving a picture of both developer adoption and public reception.</p>
     </section>
-    <section class="ps-section">
-      <div class="ps-section-head"><h2>Data and collaboration</h2></div>
-      <div class="ps-grid-2">
-        <article class="ps-card"><h3>Shared backend</h3><p>Clients use harmony_get_market /api/v0. Shenjack’s contribution to data collection and backend collaboration remains credited; this page focuses on Rayawa’s native client work.</p></article>
-        <article class="ps-card"><h3>Cache and freshness</h3><p>HarmonyOS and Apple can fall back to older cache on network failure and show its time. Public market information is for reference and may be incomplete, outdated or inaccurate; each client has its own privacy policy.</p></article>
+
+    <section class="work-section" id="clients" data-reading-anchor>
+      <h2>Client progress</h2>
+      <div class="work-grid">
+        <article>
+          <h3>HarmonyOS · 3.2.0</h3>
+          <p>Browse on phones, tablets and 2-in-1 devices. Pinch to zoom in on a trend, share an app or continue browsing on another device. Version 3.2.0 adds review rankings.</p>
+        </article>
+        <article>
+          <h3>Apple · 3.1.0</h3>
+          <p>Drag across a chart to read a value on a particular date. On iPad and Mac, see the list and app details side by side. The app is also available for iPhone.</p>
+        </article>
+        <article>
+          <h3>Android · In development</h3>
+          <p>The home page, app lists, search and details work on Android 12 and later. Rankings and charts are still in development.</p>
+        </article>
       </div>
+      <p>On compatible HarmonyOS devices, you can continue a search started on your phone on a second device. On iPad or Mac the list stays beside the details, so you can move from one app to the next without repeating the search. The web preview is available from a browser.</p>
     </section>
-    <p class="ps-note">Updated 29 October 2026.</p>
+
+    <section class="work-section" id="data" data-reading-anchor>
+      <h2>Data and collaboration</h2>
+      <p>Shenjack collects public market data and maintains the shared service. Rayawa develops the native apps. Available data varies with the service settings and may be incomplete or out of date. When offline, the HarmonyOS and Apple apps can show saved data with its timestamp.</p>
+      <p>Before interpreting a curve, check the date of the last successful update. The public data may be delayed or incomplete, and an offline snapshot reflects the last successful fetch. Fields and features vary by platform, and each client has its own privacy policy.</p>
+    </section>
+
+    <aside class="work-resources" id="resources">
+      <h2>Project resources</h2>
+      <div class="work-links">
+        <a href="https://github.com/Rayawa/dashboard" target="_blank" rel="noopener">HarmonyOS<span aria-hidden="true">↗</span></a>
+        <a href="https://github.com/Rayawa/dashboard_apple" target="_blank" rel="noopener">Apple<span aria-hidden="true">↗</span></a>
+        <a href="https://github.com/Rayawa/dashboard_android" target="_blank" rel="noopener">Android<span aria-hidden="true">↗</span></a>
+        <a href="https://competition.openatom.tech/competitionInfo?id=b8259a23b45fe3f76caffd970a3a962b#heading-5-0" target="_blank" rel="noopener">OpenAtom competition results<span aria-hidden="true">↗</span></a>
+      </div>
+    </aside>
+
+    <p class="work-note">Updated 29 October 2026.</p>
+
     <nav class="bottombar project-navigation" aria-label="Browse projects">
       <a class="story-neighbor" rel="prev" href="xxh.html">
         <span>← Previous project</span>
@@ -146,6 +201,7 @@
       </a>
     </nav>
   </main>
+
   <!-- site-directory -->
   <footer class="footer" id="site-footer">
     <div class="container">
@@ -203,4 +259,3 @@
   <script src="/static/js/common.js?v=20261226"></script>
 </body>
 </html>
-

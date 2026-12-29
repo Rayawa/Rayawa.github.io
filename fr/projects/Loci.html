@@ -58,13 +58,10 @@
   <link rel="preload" as="font" href="/static/vendor/inter/inter-latin-wght-normal.woff2" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/static/css/icons.css">
   <link rel="stylesheet" href="/static/css/common.css">
-  <link rel="stylesheet" href="/static/css/subpage.css">
-  <link rel="stylesheet" href="/static/css/project-showcase.css">
-  <link rel="stylesheet" href="/static/css/project-layout.css">
-  <link rel="stylesheet" href="/static/css/app-projects.css">
   <link rel="stylesheet" href="/static/css/portfolio.css">
+  <link rel="stylesheet" href="/static/css/project-stories.css">
 </head>
-<body class="project-showcase loci-project portfolio page-loci">
+<body class="portfolio page-loci work-view">
   <!-- site-navigation -->
   <div id="site-navbar" tabindex="-1">
     <a class="home-skip" href="#main-content">Aller au contenu</a>
@@ -101,33 +98,81 @@
   </div>
   <!-- /site-navigation -->
   <div id="particles-js" aria-hidden="true"></div>
-  <main class="page project-page pe-page" id="main-content" tabindex="-1">
+
+  <main class="page project-page work" id="main-content" tabindex="-1">
     <nav class="story-trail" aria-label="Fil d’Ariane">
       <a href="../index.html#projects"><span aria-hidden="true">←</span> Projets</a><span class="folio-number" aria-hidden="true">07 / 25</span>
     </nav>
-
-    <header class="story-hero with-media" data-title="short">
-      <div class="ps-hero-copy story-copy"><span class="project-category">HarmonyOS</span><span class="ps-eyebrow">Loci · Daily Journal</span><h1>Shiji · Loci</h1><p>Un journal du temps quotidien pour HarmonyOS. Noter les activités et leurs horaires, revoir une journée ou une semaine et consulter le temps par catégorie. Les lieux et les visites sont conservés.</p><div class="ps-actions"><a class="ps-button" href="https://github.com/Rayawa/Loci" target="_blank" rel="noopener"><i class="fab fa-github"></i> Dépôt GitHub</a></div></div>
-      <div class="ps-hero-visual loci-icon story-visual"><img src="/static/resources/apps/loci-foreground.png" alt="Shiji · Loci" width="1024" height="1024" fetchpriority="high" decoding="async" srcset="/static/resources/responsive/loci-foreground-256.webp 256w, /static/resources/responsive/loci-foreground-512.webp 512w" sizes="(max-width: 760px) 34vw, 240px"></div>
+    <header class="story-hero with-media" data-size="short">
+      <div class="story-copy">
+        <h1>Shiji · Loci</h1>
+        <p class="work-intro">Loci est un journal pour HarmonyOS qui transforme quelques lignes de notes en une chronologie. Indiquez l’heure du cours, le début du travail et l’heure du coucher. Vous pouvez ensuite relire la journée en détail ou revenir sur la semaine pour voir comment votre temps se répartit.</p>
+        <div class="work-links work-actions">
+          <a href="https://github.com/Rayawa/Loci" target="_blank" rel="noopener">Dépôt GitHub<span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+      <figure class="work-image work-icon">
+        <img src="/static/resources/apps/loci-foreground.png" alt="Shiji · Loci" width="1024" height="1024" fetchpriority="high" decoding="async" srcset="/static/resources/responsive/loci-foreground-256.webp 256w, /static/resources/responsive/loci-foreground-512.webp 512w" sizes="(max-width: 760px) 34vw, 240px">
+      </figure>
     </header>
-    <section class="ps-section" id="stream" data-reading-anchor>
-      <div class="ps-section-head"><h2>Garder une trace de sa journée</h2></div>
-      <div class="ps-grid-2">
-        <article class="ps-card"><h3>Horaires et activités</h3><p>Saisir ou coller plusieurs lignes horaires et activités, ou utiliser le sélecteur d’heure. Catégories, notes, passages à minuit, créneaux superposés et instants isolés sont pris en charge.</p></article>
-        <article class="ps-card"><h3>Vue quotidienne et hebdomadaire</h3><p>Le journal s’ouvre sur aujourd’hui. Balayer les dates ou utiliser le calendrier, revoir les entrées de la plus récente à la plus ancienne et définir le lever et le coucher.</p></article>
-        <article class="ps-card"><h3>Statistiques de temps</h3><p>Un graphique circulaire présente les catégories. Des barres hebdomadaires comparent une activité selon les jours, à partir de la date sélectionnée.</p></article>
-        <article class="ps-card"><h3>Lieux et visites</h3><p>Un onglet dédié conserve la carte et la liste des lieux. Chaque lieu peut regrouper plusieurs visites avec leurs propres notes, humeurs et dates.</p></article>
+
+    <section class="work-section" id="parser-demo" data-reading-anchor>
+      <h2>De quelques lignes à une chronologie</h2>
+      <p>Notez une heure et une activité au fil de la journée, puis collez le tout dans Loci le soir. Un tiret sépare le début et la fin d’une activité. Une seule heure suffit pour marquer un moment. Le sélecteur d’heure permet de corriger une entrée par la suite.</p>
+      <div class="pe-table-wrap work-data">
+        <table class="pe-table" data-stack>
+          <caption>Six lignes de la même journée, dans leur ordre de saisie.</caption>
+          <thead><tr><th scope="col">Note de départ</th><th scope="col">Sur la chronologie</th><th scope="col">Durée</th></tr></thead>
+          <tbody>
+            <tr><td><strong>7:25 Lever</strong></td><td>Début de la journée</td><td>—</td></tr>
+            <tr><td><strong>8:00-9:30 Mathématiques</strong></td><td>Cours</td><td>1 h 30</td></tr>
+            <tr><td><strong>12:10 Déjeuner</strong></td><td>Repère ponctuel</td><td>0 min</td></tr>
+            <tr><td><strong>14:30-17:10 Migration de la base de données ArkTS</strong></td><td>Séance de développement</td><td>2 h 40</td></tr>
+            <tr><td><strong>23:30-3:00 Développer la vue hebdomadaire de Loci</strong></td><td>Fin à 3 h le lendemain</td><td>3 h 30</td></tr>
+            <tr><td><strong>3:00 Coucher</strong></td><td>Fin de la journée</td><td>—</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Le journal affiche d’abord les entrées les plus récentes. Le coucher à 3 h apparaît à côté du travail qui vient de se terminer. En remontant le fil, on retrouve la migration de la base de données, le déjeuner puis le lever.</p>
+    </section>
+
+    <section class="work-section" id="overnight" data-reading-anchor>
+      <h2>Une journée qui dépasse minuit</h2>
+      <p>Chaque journée a ses propres heures de lever et de coucher. Celle-ci commence à 7 h 25. Les 3 h de la dernière ligne correspondent donc au lendemain matin. Les trente minutes avant minuit et les trois heures suivantes forment une seule séance de trois heures et demie, rattachée au jour où elle a commencé.</p>
+      <div class="work-example">
+        <h3>Le décompte de la journée</h3>
+        <p>Classez le cours dans « Études » et les deux séances de travail dans « Développement ». Les études représentent 1 h 30 et le développement 6 h 10. Ces trois périodes totalisent 7 h 40.</p>
+        <p>Le déjeuner à 12 h 10 n’a pas d’heure de fin et reste donc un simple repère. Le lever et le coucher délimitent la journée. Les intervalles sans activité saisie restent libres.</p>
       </div>
     </section>
-    <section class="ps-section" id="design-decisions" data-reading-anchor>
-      <div class="ps-section-head"><h2>Données sur l’appareil</h2></div><p class="ps-note">ArkData conserve localement horaires et lieux. Les migrations préservent les anciens lieux et visites. Les quatre onglets sont Journal, Lieux, Statistiques et Profil.</p>
+
+    <section class="work-section" id="stream" data-reading-anchor>
+      <h2>Garder une trace de sa journée</h2>
+      <div class="work-rows">
+        <article>
+          <h3>Horaires et activités</h3>
+          <p>Le journal s’ouvre sur la journée en cours. Ajoutez une note à une entrée si nécessaire. Une discussion avec votre encadrant à 10 h 30 peut coexister avec des travaux pratiques de 9 h à 11 h sans scinder la séance.</p>
+        </article>
+        <article>
+          <h3>Vue quotidienne et hebdomadaire</h3>
+          <p>Balayez les dates ou choisissez un jour dans le calendrier. La grille sur sept jours permet de comparer les matinées de cours chargées et de repérer les soirées qui se sont prolongées jusque tard dans la nuit.</p>
+        </article>
+        <article>
+          <h3>Statistiques de temps</h3>
+          <p>Le diagramme circulaire indique la part du développement dans la journée prise en exemple. Choisissez une activité pour comparer sa durée jour par jour avec les barres de la semaine. Les graphiques suivent la date sélectionnée.</p>
+        </article>
+        <article>
+          <h3>Lieux et visites</h3>
+          <p>Dans « Lieux », une seule fiche suffit pour un café. Une séance de révisions puis une rencontre entre amis ont chacune leur date, leur humeur et leurs notes. La fiche du café réunit les souvenirs des deux visites.</p>
+        </article>
+      </div>
     </section>
-    <section class="ps-section">
-      <div class="ps-section-head"><h2>En développement</h2></div><p class="ps-note">La saisie du temps, les routines et la nouvelle navigation sont implémentées. Carte et localisation nécessitent encore la configuration des services et des essais sur appareil. Les pages de compte Huawei existent ; connexion réelle et synchronisation cloud restent à terminer.</p>
+
+    <section class="work-section" id="design-decisions" data-reading-anchor>
+      <h2>Données sur l’appareil</h2>
+      <p>Le journal, les horaires et les lieux restent sur l’appareil et sont disponibles hors ligne. Les mises à jour conservent les lieux et les visites. Les cartes en ligne et la localisation restent à configurer et à tester sur appareil. La connexion Huawei et la synchronisation en ligne sont encore indisponibles.</p>
     </section>
-    <section class="ps-section">
-      <div class="ps-section-head"><h2>Technologies</h2></div><div class="ps-stack"><span class="ps-tag">HarmonyOS</span><span class="ps-tag">ArkTS</span><span class="ps-tag">ArkUI V2</span><span class="ps-tag">ArkData</span><span class="ps-tag">Map Kit</span></div>
-    </section>
+
     <nav class="bottombar project-navigation" aria-label="Parcourir les projets">
       <a class="story-neighbor" rel="prev" href="SmartShed.html">
         <span>← Projet précédent</span>
@@ -140,6 +185,7 @@
       </a>
     </nav>
   </main>
+
   <!-- site-directory -->
   <footer class="footer" id="site-footer">
     <div class="container">

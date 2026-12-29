@@ -31,9 +31,8 @@ class Text(HTMLParser):
         classes = set(dict(attrs).get("class", "").split())
         if classes & POSTER_TITLES:
             self.poster_tag = tag
-        # Match the serif selectors in home.css and portfolio.css. Only the
-        # credits page uses that typeface for its level-two headings.
-        title = tag == "h1" or (self.thanks and tag == "h2")
+        # The credits use the title face for both the dedication and group headings.
+        title = tag == "h1" or (self.thanks and (tag == "h2" or "thanks-opening" in classes))
         if (self.home and classes & HOME_TITLES) or (not self.home and (
             title or classes & {"piano-section-label", "books-column-header"}
         )):

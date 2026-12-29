@@ -45,8 +45,8 @@
         if (!link || link.origin !== location.origin || link.pathname === location.pathname ||
             link.target || event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
         if (link.hreflang) {
-            const { tab, layout, album, slide, automatic } = view;
-            const state = { tab, layout, album, slide, automatic };
+            const { tab, layout, slide, automatic } = view;
+            const state = { tab, layout, slide, automatic };
             try {
                 sessionStorage.setItem(languageKey, JSON.stringify({ url: link.href, time: Date.now(), state }));
             } catch (_) { /* Optional. */ }
@@ -150,11 +150,8 @@
 
     function initSectionLinks(selector, chapter = false) {
         const links = Array.from(document.querySelectorAll(selector));
-        const sections = links.map(link => byId(link.hash.slice(1)));
-        // Each photograph is the opening of the chapter that follows it.
-        const starts = sections.map(section => chapter
-            ? byId(`bridge-${section.id}`) || (section.id === 'about' ? byId('pillars') : section) : section);
         if (!links.length) return;
+        const starts = links.map(link => byId(link.hash.slice(1)));
         const group = links[0].closest('nav');
         let current, pending = -1, frame, idle;
         function select(index) {
@@ -169,9 +166,8 @@
         function update() {
             frame = 0;
             if (pending >= 0) return;
-            // Both indexes start after the cover. Reading offscreen
-            // headings here would lay out the archive in the fallback font.
-            if (scrollY <= 0) return select(-1);
+            // Highlight Home without measuring offscreen chapters during font loading.
+            if (scrollY <= 0) return select(chapter ? 0 : -1);
             const line = Math.max(byId('navbar').offsetHeight + 18, innerHeight * (chapter ? .42 : .32));
             let index = -1;
             for (const [i, start] of starts.entries()) {
@@ -218,13 +214,10 @@
         if (!stops.length) return;
         const menu = byId('home-nav-links');
         const viewer = document.querySelector('.gallery-lightbox');
-        const threshold = 48;
         let ranges, turn, gesture, touch, timer;
 
         function nativeInput(e) {
-            return document.hidden || window.visualViewport?.scale > 1 ||
-                viewer?.open || menu?.classList.contains('is-open') || e.defaultPrevented ||
-                e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.('input, textarea, select, [contenteditable], dialog');
+            return viewer?.open || sectionInput.nativeInput(e);
         }
         function measure() {
             const y = scrollY;
@@ -265,7 +258,7 @@
                 turn = null;
                 return;
             }
-            const duration = Math.min(460, 170 + 300 * Math.abs(distance) / innerHeight);
+            const duration = Math.min(sectionInput.turnMs, 170 + 300 * Math.abs(distance) / innerHeight);
             const time = performance.now();
             let last = start;
             turn = { from, to };
@@ -278,7 +271,7 @@
                 if (Math.abs(to - last) <= 1) {
                     last = to;
                     turn = null;
-                    if (gesture?.continued && gesture.sign === Math.sign(distance)) gesture.restUntil = now + 140;
+                    if (gesture?.continued && gesture.sign === Math.sign(distance)) gesture.restUntil = now + sectionInput.restMs;
                 } else turn.frame = requestAnimationFrame(step);
                 scrollTo({ top: last, behavior: 'instant' });
             }
@@ -289,8 +282,8 @@
         // overshoot into the next one, even if the browser coalesces wheel events.
         addEventListener('wheel', e => {
             touch = null;
-            if (!e.cancelable || nativeInput(e) || e.shiftKey || Math.abs(e.deltaX) >= Math.abs(e.deltaY)) return;
-            let dy = e.deltaY * (e.deltaMode === 1 ? 24 : e.deltaMode === 2 ? innerHeight : 1);
+            let dy = sectionInput.wheelPixels(e);
+            if (!dy || nativeInput(e)) return;
             const sign = Math.sign(dy);
             const y = scrollY;
             let project = !turn && projectBrowser?.route(y, sign, dy);
@@ -309,38 +302,12 @@
             // Contact and footer are native. Only catch a return across their top.
             if (path.free && (sign > 0 || y + dy >= path.limit)) return;
             e.preventDefault();
-            const amount = Math.abs(dy);
             const advancing = turn && sign === Math.sign(turn.to - turn.from);
-            // A busy renderer can batch trailing samples for a whole transition.
-            // Keep the direction and decay history while that turn is in flight.
-            const tail = gesture?.spent && gesture.decaying && (amount < gesture.last || amount < threshold);
-            const expired = e.timeStamp - gesture?.time > (tail ? 600 : 200);
-            if (gesture?.sign !== sign || (expired && !advancing && !settling)) {
-                gesture = { sign, charge: 0, remainder: 0 };
-            }
-            const fading = amount < gesture.last;
-            if (fading) gesture.decaying = true;
-            gesture.last = amount;
-            gesture.time = e.timeStamp;
-            if (advancing || settling) {
-                gesture.continued = true;
-                gesture.spent = true;
-                gesture.charge = 0;
-                return;
-            }
-            // A light brush or the decaying tail of a flick must not turn a
-            // second page. Continuing deliberately or reversing can turn again.
-            if (path.to !== undefined || gesture.spent) {
-                // A merged pair of decreasing samples can look like a new
-                // acceleration. Require sustained input once the tail begins.
-                const damped = gesture.spent && gesture.decaying;
-                const step = damped ? Math.min(amount, threshold / 4) : amount;
-                gesture.charge = damped && fading ? 0 : gesture.charge + step;
-                if (gesture.charge < threshold) return;
-                gesture.charge = 0;
-                gesture.spent = path.to !== undefined;
-                if (gesture.spent) return move(path.from, path.to);
-            }
+            gesture = sectionInput.chargeWheel(gesture, dy, e.timeStamp, {
+                blocked: advancing || settling, atEdge: path.to !== undefined
+            });
+            if (!gesture.ready) return;
+            if (gesture.spent) return move(path.from, path.to);
             // At the last project rows the same gesture keeps moving the
             // selection. Only chapter boundaries consume the rest of a flick.
             const travel = dy + gesture.remainder;
@@ -360,12 +327,9 @@
 
         addEventListener('keydown', e => {
             gesture = touch = null;
-            const space = e.key === ' ';
-            if (nativeInput(e) || (e.shiftKey && !space)) return cancel();
-            if (space && e.target.closest?.('button, a, [role="button"]')) return cancel();
+            const sign = sectionInput.keyDirection(e);
+            if (!sign || nativeInput(e) || (e.key === ' ' && e.target.closest?.('a'))) return cancel();
             const arrow = e.key === 'ArrowDown' || e.key === 'ArrowUp';
-            if (!space && !arrow && e.key !== 'PageDown' && e.key !== 'PageUp') return cancel();
-            const sign = e.shiftKey || e.key === 'PageUp' || e.key === 'ArrowUp' ? -1 : 1;
             const project = !turn && projectBrowser?.route(scrollY, sign);
             if (project?.step) {
                 e.preventDefault();
@@ -424,7 +388,7 @@
                 const { start, sign } = touch;
                 touch = null;
                 const distance = (scrollY - start) * sign;
-                if (distance < 72 || window.visualViewport?.scale > 1) return;
+                if (distance < sectionInput.swipeDistance || window.visualViewport?.scale > 1) return;
                 const path = route(scrollY, sign);
                 const gap = (path.to ?? path.limit) - scrollY;
                 if (!path.free && gap * sign > 1 && gap * sign <= Math.min(48, innerHeight * .06, distance / 3)) {
@@ -473,14 +437,29 @@
         document.querySelectorAll('.home-scroll-cue').forEach(cue => observer.observe(cue));
     }
 
-    // Both collections and the larger viewer share one accessible stage.
+    // Wait for the star to settle in view so a jump past the overview doesn't use up the hint.
+    function initStarHint() {
+        const badge = byId('heroStar');
+        if (!badge || !window.IntersectionObserver) return;
+        let pending;
+        const observer = new IntersectionObserver(([entry]) => {
+            clearTimeout(pending);
+            if (entry.intersectionRatio < .9) return;
+            pending = setTimeout(() => {
+                observer.disconnect();
+                badge.classList.add('is-hinting');
+                setTimeout(() => badge.classList.remove('is-hinting'), 2500);
+            }, 350);
+        }, { threshold: .9, rootMargin: '-112px 0px 0px' });
+        observer.observe(badge);
+    }
+
+    // The page and the larger viewer share one sequence of photographs.
     function initGallery() {
         const carousel = byId('galleryCarousel');
         const track = carousel.querySelector('.gallery-track');
-        const library = [...track.querySelectorAll('.gallery-slide')];
-        const collections = document.querySelectorAll('.gallery-collections button');
-        let slides = [];
-        let buttons = [];
+        const slides = [...track.querySelectorAll('.gallery-slide')];
+        const buttons = slides.map(thumbnail);
         const count = byId('home-photo-count');
         const caption = byId('home-photo-caption');
         const dialog = document.querySelector('.gallery-lightbox');
@@ -498,7 +477,7 @@
         let pendingPhoto = 0;
 
         // Hold the previous photograph until the next one is decoded, even on a slow connection.
-        // Only the most recent selection may paint after rapid key presses or a collection change.
+        // Only the most recent selection may paint after rapid key presses.
         function displayPhoto(next, image) {
             const ticket = ++pendingPhoto;
             function paint() {
@@ -552,7 +531,7 @@
                 button.setAttribute('aria-pressed', String(i === current));
             });
             count.textContent = `${format(current + 1)} / ${format(slides.length)}`;
-            caption.textContent = image.dataset.caption || image.alt;
+            caption.textContent = image.alt;
             if (manual) schedule();
         }
 
@@ -562,7 +541,7 @@
             button.type = 'button';
             button.className = 'gallery-dot';
             const label = language === 'zh' ? `第 ${i + 1} 张` : `Photo ${i + 1}`;
-            button.setAttribute('aria-label', `${label} · ${img.dataset.caption || img.alt}`);
+            button.setAttribute('aria-label', `${label} · ${img.alt}`);
             const thumb = new Image();
             thumb.alt = '';
             thumb.loading = 'lazy';
@@ -573,44 +552,13 @@
             return button;
         }
 
-        function selectCollection(collection, manual) {
-            view.album = collection;
-            for (const button of collections) {
-                button.setAttribute('aria-pressed', String(button.dataset.collection === collection));
-            }
-            library.forEach(slide => {
-                if (slide === displayed) return;
-                slide.hidden = true;
-                slide.inert = true;
-                slide.classList.remove('active');
-            });
-            slides = library.filter(slide => (slide.dataset.collection || 'selected') === collection);
-            buttons = slides.map(thumbnail);
-            dots.dataset.collection = collection;
-            dots.replaceChildren(...buttons);
-            show(manual ? 0 : saved?.slide || 0, manual);
-        }
-        collections.forEach(button => button.addEventListener('click', () => {
-            if (button.getAttribute('aria-pressed') !== 'true') selectCollection(button.dataset.collection, true);
-        }));
-
         carousel.querySelector('.prev').addEventListener('click', () => show(current - 1, true));
         carousel.querySelector('.next').addEventListener('click', () => show(current + 1, true));
-        // The first thumbnail spans two cells. Use the rendered rows so the
-        // same controls work across the contact sheet and the mobile strip.
+        // Read the rendered column count after any change in viewport size.
         function adjacentRow(index, direction) {
-            const {left, width, top} = buttons[index].getBoundingClientRect();
-            const x = left + width / 2;
-            let best = index, gap = Infinity;
-            for (let i = index + direction; buttons[i]; i += direction) {
-                const box = buttons[i].getBoundingClientRect();
-                if (box.top === top) continue;
-                const distance = Math.abs(box.left + box.width / 2 - x);
-                if (distance >= gap) break;
-                best = i;
-                gap = distance;
-            }
-            return best;
+            const columns = buttons.findIndex(button => button.offsetTop !== buttons[0].offsetTop);
+            const next = index + direction * columns;
+            return columns > 0 && buttons[next] ? next : index;
         }
         carousel.addEventListener('keydown', event => {
             if (event.altKey || event.ctrlKey || event.metaKey) return;
@@ -708,7 +656,13 @@
                 schedule();
             }).observe(carousel);
         } else visible = true;
-        selectCollection(saved?.album === 'journeys' ? 'journeys' : 'selected', false);
+        for (const slide of slides) {
+            slide.hidden = true;
+            slide.inert = true;
+            slide.classList.remove('active');
+        }
+        dots.replaceChildren(...buttons);
+        show(saved?.slide);
         schedule();
     }
 
@@ -716,6 +670,7 @@
         prepareFirstView,
         initSectionScroll,
         initScrollCues,
+        initStarHint,
         () => { projectBrowser = initProjectBrowser({ byId, language, motion, view }); },
         initGallery,
         () => initSectionLinks('.home-nav-links a', true),

@@ -58,12 +58,10 @@
   <link rel="preload" as="font" href="/static/vendor/inter/inter-latin-wght-normal.woff2" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/static/css/icons.css">
   <link rel="stylesheet" href="/static/css/common.css">
-  <link rel="stylesheet" href="/static/css/subpage.css">
-  <link rel="stylesheet" href="/static/css/project-layout.css">
-  <link rel="stylesheet" href="/static/css/project-editorial.css">
   <link rel="stylesheet" href="/static/css/portfolio.css">
+  <link rel="stylesheet" href="/static/css/project-stories.css">
 </head>
-<body class="project-editorial portfolio page-sweeper">
+<body class="portfolio page-sweeper work-view">
   <!-- site-navigation -->
   <div id="site-navbar" tabindex="-1">
     <a class="home-skip" href="#main-content">跳到主要内容</a>
@@ -101,7 +99,7 @@
   <!-- /site-navigation -->
   <div id="particles-js" aria-hidden="true"></div>
 
-  <main class="page project-page pe-page" id="main-content" tabindex="-1">
+  <main class="page project-page work" id="main-content" tabindex="-1">
     <nav class="pe-breadcrumb story-trail" aria-label="面包屑导航">
       <a href="../index.html#projects">项目</a>
       <span>/</span>
@@ -109,164 +107,69 @@
       <span>/</span>
       <span>复扫雷 ComplexSweeper</span>
     <span class="folio-number" aria-hidden="true">10 / 25</span></nav>
-
-    <header class="story-hero with-media" data-title="long">
-      <div class="pe-hero-main story-copy">
-        <span class="pe-category-label">三端原生游戏移植 · GPL-3.0</span>
+    <header class="story-hero with-media" data-size="mid">
+      <div class="story-copy">
         <h1>复扫雷 ComplexSweeper</h1>
-        <p class="pe-lead">当经典扫雷遇上复数数学，推理的乐趣翻倍升级。把青月晓的 Zig / Win32 复数扫雷原作带到了手机、平板与 Mac 桌面——地雷有了方向和虚实之分，连看起来平静的“0”也可能暗藏杀机。</p>
-
-        <div class="pe-links-stack">
-          <div class="pe-actions">
-            <a class="pe-btn is-primary" href="https://github.com/Rayawa/ComplexSweeper/releases/tag/v1.2.0" target="_blank" rel="noopener">v1.2.0 发行版 <i class="fas fa-arrow-up-right-from-square"></i></a>
-            <a class="pe-btn" href="https://github.com/Yueqing-Chen/complexweeper-A-minesweeper-game" target="_blank" rel="noopener">原作仓库 <i class="fas fa-arrow-up-right-from-square"></i></a>
-          </div>
-          <div class="pe-repo-row">
-            <span class="pe-repo-label">GitHub 移植源码：</span>
-            <a class="pe-repo-link" href="https://github.com/Rayawa/ComplexSweeper" target="_blank" rel="noopener"><i class="fab fa-github"></i> 主仓库</a>
-            <a class="pe-repo-link" href="https://github.com/Rayawa/ComplexSweeper/tree/main/HarmonyOS" target="_blank" rel="noopener">HarmonyOS</a>
-            <a class="pe-repo-link" href="https://github.com/Rayawa/ComplexSweeper/tree/main/Android" target="_blank" rel="noopener">Android</a>
-            <a class="pe-repo-link" href="https://github.com/Rayawa/ComplexSweeper/tree/main/Apple%20Platform" target="_blank" rel="noopener">Apple</a>
-          </div>
+        <p class="work-intro">复扫雷把青月晓的复数扫雷带到了手机、平板和 Mac 上。目标和经典扫雷一样，避开地雷，翻开所有安全格。变化在于地雷分成四种，两颗雷的提示可能互相抵消，连看起来平静的“0”也可能暗藏杀机。</p>
+        <div class="work-links work-actions">
+          <a href="https://github.com/Rayawa/ComplexSweeper/releases/tag/v1.2.0" target="_blank" rel="noopener">v1.2.0 发行版<span aria-hidden="true">↗</span></a>
+          <a href="https://github.com/Rayawa/ComplexSweeper" target="_blank" rel="noopener">主仓库<span aria-hidden="true">↗</span></a>
+          <a href="https://github.com/Yueqing-Chen/complexweeper-A-minesweeper-game" target="_blank" rel="noopener">原作仓库<span aria-hidden="true">↗</span></a>
         </div>
       </div>
-      <div class="pe-hero-lab story-visual" id="sweeper-lab">
-        <div class="pe-tabs" style="justify-content:center; margin-bottom:0.85rem;">
-          <button type="button" class="pe-tab is-active" data-sweeper-mode="circle">圆复数 √(a²+b²)</button>
-          <button type="button" class="pe-tab" data-sweeper-mode="minkowski">闵可夫斯基 √(a²−b²)</button>
-        </div>
-        <div class="pe-lab-board" aria-label="交互式 3x3 复数扫雷计算棋盘">
-          <button type="button" class="pe-cell" data-idx="0" title="点击切换雷型"></button>
-          <button type="button" class="pe-cell" data-idx="1" title="点击切换雷型"></button>
-          <button type="button" class="pe-cell" data-idx="2" title="点击切换雷型"></button>
-          <button type="button" class="pe-cell" data-idx="3" title="点击切换雷型"></button>
-          <div class="pe-cell is-center" aria-live="polite">√2</div>
-          <button type="button" class="pe-cell" data-idx="5" title="点击切换雷型"></button>
-          <button type="button" class="pe-cell" data-idx="6" title="点击切换雷型"></button>
-          <button type="button" class="pe-cell" data-idx="7" title="点击切换雷型"></button>
-          <button type="button" class="pe-cell" data-idx="8" title="点击切换雷型"></button>
-        </div>
-        <div class="pe-lab-readout" style="margin-top:0.85rem;">
-          <div><span class="pe-t-dim">邻域复数和：</span><span id="sweeper-sum">1 + 1i</span></div>
-          <div><span class="pe-t-dim">模长换算式：</span><span id="sweeper-formula">√((1)² + (1)²) = √2</span></div>
-        </div>
-        <p id="sweeper-note" style="margin:0.65rem 0 0; font-size:0.82rem; line-height:1.55; text-align:center;"></p>
-      </div>
+      <figure class="work-image">
+        <img src="/static/resources/main_page/complexsweeper.webp" alt="复扫雷插画，棋盘上的四种旗帜和复数提示" width="1024" height="576" fetchpriority="high" decoding="async">
+      </figure>
     </header>
 
-    <section class="pe-overview-bar" aria-label="技术栈与标签纵览">
-      <div class="pe-tag-list">
-        <span class="pe-tag is-key">ArkTS / ArkUI</span>
-        <span class="pe-tag is-key">Kotlin / Compose</span>
-        <span class="pe-tag is-key">Swift / SwiftUI</span>
-        <span class="pe-tag">圆复数模式</span>
-        <span class="pe-tag">闵可夫斯基模式</span>
-        <span class="pe-tag">彩色 / 黑白外观</span>
+    <section class="work-section" id="first-move" data-reading-anchor>
+      <h2>第一步与第一个“0”</h2>
+      <p>第一次玩可以选初级，棋盘有 9 行 9 列，藏着 10 颗雷。第一格和它周围的格子一定安全。沿着自动展开的空白区域看向边缘，每个露出的提示都只和这个格子周围的雷有关。上下左右加四个斜角，最多要检查八个邻格。</p>
+      <p>在经典扫雷里，看到 2 就知道附近有两颗雷。复扫雷给每颗雷加上了方向。先只看 +1 和 −1 两种，把它们想成往右走一步和往左走一步。两颗 +1 加起来是 2，一颗 +1 和一颗 −1 却回到了原点。附近明明都藏着两颗雷，后一个格子显示的却是 0。</p>
+      <div class="work-example">
+        <h3>只剩两个格子没翻开时</h3>
+        <p>假设一个 0 周围已有六格翻开，另两格还盖着。从旁边的提示可以确定其中一格有雷。单独一颗雷无法给出 0，剩下那一格也必须有雷。把这两格都留下来，再借其他提示判断各自的雷型。只有周围真的一颗雷也没有时，空白区域才会自动扩散。</p>
       </div>
-      <span class="pe-meta-summary">移植版 v1.2.0 · 对齐原作 v1.3.0 (f6b80bb)</span>
     </section>
 
-    <section class="pe-section" id="modes" data-reading-anchor>
-      <div class="pe-section-head">
-        <h2>两种复数规则，双倍烧脑乐趣</h2>
-        <p class="pe-section-intro">地雷拆成四个方向分量后，数字不再只是“数个数”——连周围有 +1 和 −1 抵消的“0”，也得靠全局推理才能排掉。</p>
-      </div>
-
-      <div class="pe-contrast-pair">
-        <article class="pe-contrast-box">
-          <span class="pe-math-formula">z = a + bi &nbsp;→&nbsp; |z| = √(a² + b²)</span>
+    <section class="work-section" id="modes" data-reading-anchor>
+      <h2>两种复数规则，双倍烧脑乐趣</h2>
+      <p>两种模式都保留了左右两个方向，再加上另一对相反的方向。把 +1 和 −1 抵消后剩下的数量叫作第一组，把另外两种雷相互抵消后剩下的数量叫作第二组。两种模式的区别，就在于怎样把这两组数合成一个提示。</p>
+      <div class="work-grid">
+        <article>
           <h3>圆复数模式（24 种显示值）</h3>
-          <p>四种地雷对应 +1、−1、+i、−i。盘面会直接出现 √2、√5 等无理线索。想双击展开数字格，需要标旗数匹配且实虚比例与真实比例相同或互为倒数，推演感极强。</p>
+          <p>另外两种雷是 +i 和 −i，可以想成向上或向下走。两组数各自平方，相加再开方。遇到一颗 +1 和一颗 +i，就像向右一步再向上一步，起点到终点的直线距离是 √2。两颗 +1 配一颗 +i，提示就变成 √5。</p>
         </article>
-        <article class="pe-contrast-box">
-          <span class="pe-math-formula">j² = +1 &nbsp;→&nbsp; √(a² − b²)</span>
+        <article>
           <h3>闵可夫斯基模式（39 种显示值）</h3>
-          <p>引入双曲单位 j² = +1 后，当 |a| &lt; |b| 时格子里甚至会冒出 i、√3i 这样的虚数提示；而且只要 +1 撞上 +j，模长立刻归零！展开要求实部与 j 部的绝对值分别相等。</p>
+          <p>第二组换成 +j 和 −j。计算时用第一组的平方减去第二组的平方，再开方。一颗 +1 遇到一颗 +j，两组各剩一颗，1 减 1 又得到了 0。如果周围只有一颗 +j，根号里就是 −1，盘面会用 i 表示这个结果。</p>
         </article>
       </div>
-
-      <div class="pe-ledger" style="margin-top:1.5rem;">
-        <div class="pe-ledger-row">
-          <span class="pe-ledger-num">01</span>
-          <span class="pe-ledger-title">顺手的触屏与桌面操作</span>
-          <span class="pe-ledger-desc">手机端轻点即可轮换四种雷旗，长按 400 ms 直接翻开并清掉标错的旗帜；macOS 桌面端完美承袭左键翻开、右键标旗与快速展开数字的经典习惯。</span>
-        </div>
-        <div class="pe-ledger-row">
-          <span class="pe-ledger-num">02</span>
-          <span class="pe-ledger-title">三档经典难度与独立战绩</span>
-          <span class="pe-ledger-desc">涵盖初级 9×9（10 雷）、中级 16×16（40 雷）与高级 30×16（99 雷），首击九宫格保证安全；圆复数与闵可夫斯基各自记录最快用时与胜负场次。</span>
-        </div>
-      </div>
     </section>
 
-    <section class="pe-section" id="screens">
-      <div class="pe-section-head">
-        <h2>实机画面（预留截图位）</h2>
-        <p class="pe-section-intro">1.2.0 起支持在局中随时切换现代彩色与复古 Win 3.1 黑白点阵皮肤而不中断计时，下方已预留无状态栏净图占位。</p>
-      </div>
-
-      <div class="pe-offset-pair">
-        <div class="pe-shot-slot">
-          <div class="pe-placeholder is-phone">
-            <i class="fas fa-palette"></i>
-            <span class="pe-placeholder-title">彩色外观（预留截图）</span>
-            <span class="pe-placeholder-hint">建议提供 9:19 竖屏游戏截图，建议隐藏顶部系统状态栏</span>
-            <code class="pe-placeholder-path">static/resources/complexsweeper/shot-color.png</code>
-          </div>
-          <span class="pe-shot-caption">彩色主题 · 四色计数器与 √2、√5 线索</span>
-        </div>
-
-        <div class="pe-shot-slot">
-          <div class="pe-placeholder is-phone">
-            <i class="fas fa-chess-board"></i>
-            <span class="pe-placeholder-title">经典黑白外观（预留截图）</span>
-            <span class="pe-placeholder-hint">建议提供 9:19 竖屏黑白主题截图，建议隐藏顶部系统状态栏</span>
-            <code class="pe-placeholder-path">static/resources/complexsweeper/shot-bw.png</code>
-          </div>
-          <span class="pe-shot-caption">复古 Win 3.1 点阵黑白外观</span>
-        </div>
-      </div>
+    <section class="work-section" id="flags" data-reading-anchor>
+      <h2>标旗和快速展开</h2>
+      <p>四种雷各有一种旗。判断出某格有雷后，先用旗记下推断的类型。想一次展开一个数字格周围的其他格子，第一步要核对旗帜总数，接着还要看两组分量。只凑出相同的提示值，有时仍然无法展开。</p>
+      <p>圆复数模式下，两组分量的比例可以和实际相同，也可以互为倒数。比如前面的 √5，两个方向分别走 2 步和 1 步，换成 1 步和 2 步，距离依旧相同。闵可夫斯基模式要逐组核对，抵消后每一组剩下的数量都要分别吻合。</p>
     </section>
 
-    <section class="pe-section" id="platforms" data-reading-anchor>
-      <div class="pe-section-head">
-        <h2>多端原生支持</h2>
-        <p class="pe-section-intro">HarmonyOS、Android 与 Apple 三端源码已整合进同一仓库，采用统一整数规则与同种子交叉验证，保证各地雷生成与判定完全一致。</p>
-      </div>
-
-      <div class="pe-table-wrap">
-        <table class="pe-table" data-stack>
-          <thead>
-            <tr>
-              <th>平台目录</th>
-              <th>开发语言与 UI</th>
-              <th>覆盖设备与特性</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td><a href="https://github.com/Rayawa/ComplexSweeper/tree/main/HarmonyOS" target="_blank" rel="noopener" style="text-decoration:none;"><strong>HarmonyOS ↗</strong></a></td>
-              <td>ArkTS / ArkUI</td>
-              <td>原生触控标旗、长按清旗、独立战绩记录与触感/音效反馈。</td>
-            </tr>
-            <tr>
-              <td><a href="https://github.com/Rayawa/ComplexSweeper/tree/main/Android" target="_blank" rel="noopener" style="text-decoration:none;"><strong>Android ↗</strong></a></td>
-              <td>Kotlin / Jetpack Compose</td>
-              <td>三档棋盘自适应与本地最快纪录存储。</td>
-            </tr>
-            <tr>
-              <td><a href="https://github.com/Rayawa/ComplexSweeper/tree/main/Apple%20Platform" target="_blank" rel="noopener" style="text-decoration:none;"><strong>Apple ↗</strong></a></td>
-              <td>Swift / SwiftUI</td>
-              <td>覆盖 iPhone、iPad 与 macOS（Mac 端支持鼠标左右键经典操控）。</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+    <section class="work-section" id="platforms" data-reading-anchor>
+      <span class="work-alias" id="screens"></span>
+      <h2>多端原生支持</h2>
+      <p>HarmonyOS、Android 和 Apple 版共用同一套规则。手机上轻点轮换旗帜，长按 400 毫秒会清掉当前格的旗并翻开。自动扩散会绕过其他已经标旗的格子。Mac 上用鼠标左键翻开，右键标旗或快速展开数字格。</p>
+      <p>熟悉初级后，还有中级 16×16（40 雷）和高级 30×16（99 雷）。两种模式分别保存最快用时和胜负场次。1.2.0 版可以在游戏中切换现代彩色和复古 Win 3.1 黑白点阵外观，进度和计时都会保留。原作的自定义雷区、雷型配比、音效开关和独立纪录窗口尚未移植。</p>
     </section>
 
-    <aside class="pe-footnote">
-      说明：原作由青月晓（Yueqing-Chen）以 Zig / Win32 开发并提供规则、图集与音效；自定义雷区、指定雷型配比、音效开关与独立纪录窗口尚未移植。移植源码按 GPL-3.0 协议发布。
+    <aside class="work-resources" id="resources">
+      <h2>各平台源码</h2>
+      <div class="work-links">
+        <a href="https://github.com/Rayawa/ComplexSweeper/tree/main/HarmonyOS" target="_blank" rel="noopener">HarmonyOS<span aria-hidden="true">↗</span></a>
+        <a href="https://github.com/Rayawa/ComplexSweeper/tree/main/Android" target="_blank" rel="noopener">Android<span aria-hidden="true">↗</span></a>
+        <a href="https://github.com/Rayawa/ComplexSweeper/tree/main/Apple%20Platform" target="_blank" rel="noopener">Apple<span aria-hidden="true">↗</span></a>
+      </div>
     </aside>
+
+    <p class="work-note">青月晓（Yueqing-Chen）创作了原版游戏、规则、图集与音效。Rayawa 维护三个平台的移植版，v1.2.0 对齐原作 v1.3.0。移植源码按 GPL-3.0 发布。经典扫雷原图归 Microsoft 所有，其余素材与音效的许可见仓库。</p>
 
     <nav class="bottombar project-navigation" aria-label="浏览项目">
       <a class="story-neighbor" rel="prev" href="SPM.html">
@@ -336,6 +239,5 @@
   <!-- /site-directory -->
   <script src="/static/vendor/particles.js/particles.min.js"></script>
   <script src="/static/js/common.js?v=20261226"></script>
-  <script src="/static/js/project-editorial.js"></script>
 </body>
 </html>

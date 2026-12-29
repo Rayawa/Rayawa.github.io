@@ -58,12 +58,10 @@
   <link rel="preload" as="font" href="/static/vendor/inter/inter-latin-wght-normal.woff2" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/static/css/icons.css">
   <link rel="stylesheet" href="/static/css/common.css">
-  <link rel="stylesheet" href="/static/css/subpage.css">
-  <link rel="stylesheet" href="/static/css/project-layout.css">
-  <link rel="stylesheet" href="/static/css/project-editorial.css">
   <link rel="stylesheet" href="/static/css/portfolio.css">
+  <link rel="stylesheet" href="/static/css/project-stories.css">
 </head>
-<body class="project-editorial portfolio page-petsnap">
+<body class="portfolio page-petsnap work-view">
   <!-- site-navigation -->
   <div id="site-navbar" tabindex="-1">
     <a class="home-skip" href="#main-content">跳到主要内容</a>
@@ -101,7 +99,7 @@
   <!-- /site-navigation -->
   <div id="particles-js" aria-hidden="true"></div>
 
-  <main class="page project-page pe-page" id="main-content" tabindex="-1">
+  <main class="page project-page work" id="main-content" tabindex="-1">
     <nav class="pe-breadcrumb story-trail" aria-label="面包屑导航">
       <a href="../index.html#projects">项目</a>
       <span>/</span>
@@ -109,149 +107,62 @@
       <span>/</span>
       <span>PetSnap</span>
     <span class="folio-number" aria-hidden="true">17 / 25</span></nav>
-
-    <header class="story-hero with-media" data-title="mid">
-      <div class="pe-hero-main story-copy">
-        <span class="pe-category-label">端侧 AI 应用 · MindSpore Lite</span>
+    <header class="story-hero with-media" data-size="short">
+      <div class="story-copy">
         <h1>PetSnap · 猫狗分类</h1>
-        <p class="pe-lead">一拍即识，装进口袋里的轻量离线 AI。无需把照片传往任何服务器，PetSnap 凭借内置的约 2 MB 轻量化视觉模型，在手机本地片刻辨出猫狗并展示把握度，随时随地离线可用。</p>
-
-        <div class="pe-links-stack">
-          <div class="pe-actions">
-            <a class="pe-btn is-primary" href="#viewfinder">查看识别画面</a>
-            <a class="pe-btn" href="https://github.com/Rayawa/PetSnap" target="_blank" rel="noopener"><i class="fab fa-github"></i> HarmonyOS 客户端仓库</a>
-          </div>
+        <p class="work-intro">PetSnap 是一款在鸿蒙手机上区分猫狗的离线应用。拍张照片，或从相册里选一张，手机就会给出识别结果和模型有多大把握。整个过程在本机完成，照片无需上传。</p>
+        <div class="work-links work-actions">
+          <a href="https://github.com/Rayawa/PetSnap" target="_blank" rel="noopener">HarmonyOS 客户端仓库<span aria-hidden="true">↗</span></a>
         </div>
       </div>
-      <div class="pe-hero-side story-visual">
-        <img class="pe-app-badge" src="/static/resources/apps/petsnap-icon.png" alt="PetSnap 应用图标" width="256" height="256" fetchpriority="high" decoding="async" srcset="/static/resources/responsive/petsnap-icon-256.webp 256w, /static/resources/responsive/petsnap-icon-512.webp 512w" sizes="(max-width: 760px) 34vw, 240px">
-      </div>
+      <figure class="work-image work-icon">
+        <img src="/static/resources/apps/petsnap-icon.png" alt="PetSnap 应用图标" width="256" height="256" fetchpriority="high" decoding="async" srcset="/static/resources/responsive/petsnap-icon-256.webp 256w, /static/resources/responsive/petsnap-icon-512.webp 512w" sizes="(max-width: 760px) 34vw, 240px">
+      </figure>
     </header>
 
-    <section class="pe-overview-bar" aria-label="技术栈与标签纵览">
-      <div class="pe-tag-list">
-        <span class="pe-tag is-key">HarmonyOS (API 21)</span>
-        <span class="pe-tag is-key">MindSpore Lite</span>
-        <span class="pe-tag is-key">MobileNetV2</span>
-        <span class="pe-tag">ArkTS / HdsNavigation</span>
-        <span class="pe-tag">离线推理</span>
-        <span class="pe-tag">深浅色自适应</span>
-      </div>
-      <span class="pe-meta-summary">模型文件 pet.ms (~2 MB) · 224×224 输入</span>
+    <section class="work-section" id="viewfinder" data-reading-anchor>
+      <h2>取景器内的轻量 AI 体验</h2>
+      <p>相册里有两张同一只宠物的照片。一张是趴在沙发上的远景，另一张是凑近镜头的正脸。想知道手机能不能从这两张照片里认出猫狗，可以先选远景，记下结果和下方的百分比，再选近照对照。没有现成照片时，直接在应用里打开相机拍摄也可以。</p>
+      <p>底部的指示灯显示模型加载状态。识别期间，界面会暂时挡住重复提交的操作。结果出来后，除了猫或狗的判断，还能看到一条带颜色的渐变进度条。条的长短和颜色随把握度变化，换一张照片就能重新看一次。界面会跟随系统在浅色和深色之间切换。</p>
     </section>
 
-    <section class="pe-section" id="viewfinder">
-      <div class="pe-section-head">
-        <h2>取景器内的轻量 AI 体验</h2>
-        <p class="pe-section-intro">把深度学习模型塞进日常顺手的小工具里：左边是产品带来的直观体验，右边取景器框内预留了浅色/深色双主题真机截图位。</p>
-      </div>
-
-      <div class="pe-split">
-        <div class="pe-stack-list">
-          <div class="pe-stack-item">
-            <h3>随拍随选，片刻出结果</h3>
-            <p>打开应用即可顺手拍照或从相册挑一张萌宠照片，系统自动完成裁剪缩放与本地推理，几毫秒后直观呈现识别结论。</p>
-          </div>
-          <div class="pe-stack-item">
-            <h3>纯本地离线，守护照片隐私</h3>
-            <p>推理引擎与 MobileNetV2 模型全部内置在应用安装包中，全程不依赖云端算力或网络连接，你的相册照片始终只留在手机本地。</p>
-          </div>
-          <div class="pe-stack-item">
-            <h3>直觉化的把握度反馈</h3>
-            <p>用渐变进度条动效与分档色彩展示模型信心值；遇到明显不是猫或狗的照片（最高把握度低于 70%），还会贴心提示非猫狗图像。</p>
-          </div>
-          <div class="pe-stack-item">
-            <h3>融入系统的深浅色外观</h3>
-            <p>沉浸式模糊导航栏配合自动深浅色切换，不论白天户外还是夜晚室内浏览，界面始终柔和协调。</p>
-          </div>
-        </div>
-
-        <div class="pe-viewfinder">
-          <div class="pe-shot-grid is-2">
-            <div class="pe-shot-slot">
-              <div class="pe-placeholder is-phone">
-                <i class="fas fa-sun"></i>
-                <span class="pe-placeholder-title">浅色模式（预留截图）</span>
-                <span class="pe-placeholder-hint">建议提供 9:19 竖屏真机截图，建议隐藏顶部系统状态栏</span>
-                <code class="pe-placeholder-path">static/resources/apps/petsnap-light.png</code>
-              </div>
-              <span class="pe-shot-caption">浅色外观 · 识别结果与进度条</span>
-            </div>
-
-            <div class="pe-shot-slot">
-              <div class="pe-placeholder is-phone">
-                <i class="fas fa-moon"></i>
-                <span class="pe-placeholder-title">深色模式（预留截图）</span>
-                <span class="pe-placeholder-hint">建议提供 9:19 竖屏深色主题截图，建议隐藏顶部系统状态栏</span>
-                <code class="pe-placeholder-path">static/resources/apps/petsnap-dark.png</code>
-              </div>
-              <span class="pe-shot-caption">深色外观 · 自适应暗黑模式</span>
-            </div>
-          </div>
-        </div>
+    <section class="work-section" id="confidence" data-reading-anchor>
+      <h2>结果旁边的百分比</h2>
+      <p>模型只学过区分猫和狗。每次看到一张新照片，它都会给这两种可能各打一个分。应用取其中较高的分数，与 70% 比较。低于这个门槛时，界面会提示照片可能既不是猫也不是狗。</p>
+      <div class="work-example">
+        <h3>用两组分数读懂提示</h3>
+        <p>举个例子，假如一张照片的猫得分是 86%，狗是 14%，86% 超过门槛，应用会给出“猫”。换一张照片，如果猫是 62%，狗是 38%，猫的分数依旧更高，但 62% 落在门槛以下，这时出现的就是非猫狗提示。</p>
+        <p>这两组数字只用来解释显示规则。真实照片上的百分比取决于这一张图，不能据此推算应用每识别一百张照片会猜对多少张。</p>
       </div>
     </section>
 
-    <section class="pe-section" id="ribbon" data-reading-anchor>
-      <div class="pe-section-head">
-        <h2>一张照片在端侧经历的六步</h2>
-        <p class="pe-section-intro">从指尖按下快门到屏幕上弹出结果，每一步都在手机内存里无缝接力。</p>
-      </div>
-
-      <div class="pe-ribbon" aria-label="端侧推理流水线">
-        <div class="pe-ribbon-node">拍照 / 相册<small>读取原图</small></div>
-        <span class="pe-ribbon-arrow">→</span>
-        <div class="pe-ribbon-node">224×224 裁剪<small>PixelMap 解码</small></div>
-        <span class="pe-ribbon-arrow">→</span>
-        <div class="pe-ribbon-node">RGBA → BGR<small>对齐训练通道</small></div>
-        <span class="pe-ribbon-arrow">→</span>
-        <div class="pe-ribbon-node">pet.ms (~2 MB)<small>内存加载</small></div>
-        <span class="pe-ribbon-arrow">→</span>
-        <div class="pe-ribbon-node">本地 FP32 推理<small>CPU 单线程</small></div>
-        <span class="pe-ribbon-arrow">→</span>
-        <div class="pe-ribbon-node">70% 门槛提示<small>区分非猫狗图</small></div>
+    <section class="work-section" id="ribbon" data-reading-anchor>
+      <h2>一张照片在端侧经历的六步</h2>
+      <p>PetSnap 从一个用猫狗照片训练分类模型的实验起步。训练时用的是 Kaggle Cats vs Dogs 数据集，保留轻量视觉模型 MobileNetV2 已经学到的图像特征，集中训练最后负责区分猫狗的部分。移到手机上以后，约 2 MB 的模型和运行它所需的组件都随应用一起安装。</p>
+      <div class="work-rows">
+        <article>
+          <h3>1–2 · 读取和裁剪</h3>
+          <p>应用先读取选中的照片，再把送去识别的画面裁剪、缩放到 224×224 像素。远景里宠物只占一个小角落时，缩小后能保留下来的细节也会更少。</p>
+        </article>
+        <article>
+          <h3>3–4 · 整理颜色和加载模型</h3>
+          <p>手机读出的每个像素依次带有红、绿、蓝和透明度四项信息，训练用的图片却按蓝、绿、红来读。应用会去掉透明度、调换颜色顺序，再按训练时的方式调整各通道的数值，并把内置模型加载到内存。</p>
+        </article>
+        <article>
+          <h3>5–6 · 本机识别和结果提示</h3>
+          <p>手机处理器用这张小图算出两项得分，应用据此选择标签和颜色。照片不必发给远端服务器，断开网络也能把这几步做完。</p>
+        </article>
       </div>
     </section>
 
-    <section class="pe-section" id="code-detail">
-      <div class="pe-section-head">
-        <h2>端侧精准还原训练表现的秘密</h2>
-        <p class="pe-section-intro">模型训练基于 MindSpore 2.0.0 冻结主干微调分类头。为了保证迁移到手机后不掉精度，端侧代码严格对齐了像素通道与归一化参数。</p>
-      </div>
-
-      <div class="pe-split">
-        <div class="pe-prose">
-          <h3>像素通道顺序对齐</h3>
-          <p>HarmonyOS 的 PixelMap 读出的是 RGBA 四字节数组，而训练阶段使用 OpenCV 按 BGR 三通道读图并应用 ImageNet 均值与方差。预处理阶段先剥离 Alpha 通道并反序填入 BGR，再送入模型推理。</p>
-          <h3>状态指示与防误触</h3>
-          <p>底部指示灯实时反馈模型加载状态，推理期间叠加轻柔遮罩避免重复提交。</p>
-        </div>
-
-        <div class="pe-terminal">
-          <div class="pe-terminal-head">
-            <div class="pe-dots"><span></span><span></span><span></span></div>
-            <span class="pe-terminal-title">ets/pages/ModelPredictor.ets</span>
-          </div>
-          <pre class="pe-terminal-body"><span class="pe-t-dim">// 与训练时 config.py 对齐的通道重排与标准化</span>
-<span class="pe-t-accent">const</span> MEANS = [0.485, 0.456, 0.406];
-<span class="pe-t-accent">const</span> STDS  = [0.229, 0.224, 0.225];
-
-<span class="pe-t-accent">let</span> index = 0;
-<span class="pe-t-accent">for</span> (<span class="pe-t-accent">let</span> i = 0; i &lt; pixels.length; i += 4) {
-  <span class="pe-t-accent">if</span> (index &gt;= float32Data.length) <span class="pe-t-accent">break</span>;
-  <span class="pe-t-dim">// pixels = [R, G, B, A] → 模型输入要求 BGR</span>
-  float32Data[index]     = (pixels[i + 2] / 255.0 - MEANS[2]) / STDS[2];
-  float32Data[index + 1] = (pixels[i + 1] / 255.0 - MEANS[1]) / STDS[1];
-  float32Data[index + 2] = (pixels[i]     / 255.0 - MEANS[0]) / STDS[0];
-  index += 3;
-}</pre>
-        </div>
-      </div>
+    <section class="work-section" id="scope" data-reading-anchor>
+      <span class="work-alias" id="code-detail"></span>
+      <h2>识别范围</h2>
+      <p>回到开头那两张照片，远景和近照即使拍的是同一只宠物，结果也可能不同。可以换个角度拍一张轮廓清楚、主体占画面较大的照片，再看看把握度怎么变。两张照片会分别得到一次判断，应用不会认出它们是不是同一只宠物，也不会告诉你品种。</p>
+      <p>拿一张没有宠物的照片来试，模型仍然只会比较猫和狗。即使画面里是玩具或家具，某一项得分也可能超过 70%。反过来，真实的猫狗也可能因为画面模糊或被遮挡而触发低分提示。</p>
     </section>
 
-    <aside class="pe-footnote">
-      说明：二分类实验应用，只区分猫和狗，不支持品种细分；70% 门槛属于基础的置信度提示策略，不能保证排除所有其他对象。桌面训练实验记录与当前公开的 HarmonyOS 客户端仓库分开维护。
-    </aside>
+    <p class="work-note">公开仓库提供 HarmonyOS 客户端，桌面训练实验记录单独维护。</p>
 
     <nav class="bottombar project-navigation" aria-label="浏览项目">
       <a class="story-neighbor" rel="prev" href="Hi3861.html">

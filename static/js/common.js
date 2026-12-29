@@ -543,6 +543,8 @@ function initAnchorMotion() {
 // chapters behind after a reader has scrolled past a link destination.
 function initLanguageSwitchPosition() {
     const home = document.body.classList.contains('is-homepage');
+    const board = document.getElementById('books-board');
+    const collection = document.querySelector('.life-heading');
     const targets = home
         ? 'main > section[id], .home-about-block[id], main [data-reading-anchor][id], #galleryCarousel, #life'
         : 'main [data-reading-anchor][id]';
@@ -550,9 +552,25 @@ function initLanguageSwitchPosition() {
     function update(event) {
         const link = event.target.closest?.('.home-languages a[hreflang], .home-footer-langs a[hreflang]');
         if (!link || event.defaultPrevented) return;
+        if (collection && !scrollY && !board?.scrollLeft && !location.hash) {
+            link.hash = '';
+            return;
+        }
         const landmarks = document.querySelectorAll(targets);
         if (!landmarks.length) {
             link.hash = document.getElementById(location.hash.slice(1)) ? location.hash : '';
+            return;
+        }
+        // All book categories share a top edge. Keep the linked category if
+        // it is still visible, otherwise follow the first column in view.
+        if (board) {
+            const { left, right } = board.getBoundingClientRect();
+            const visible = [...landmarks].filter(column => {
+                const rect = column.getBoundingClientRect();
+                return rect.left >= left - 1 && rect.right <= right + 1;
+            });
+            const target = visible.find(column => column.matches(':target'));
+            link.hash = (target || visible[0])?.id || '';
             return;
         }
         const header = document.getElementById('navbar')?.offsetHeight || 0;
@@ -658,6 +676,31 @@ function initArticleScrolling() {
     document.fonts.ready.then(() => blocks.forEach(sync));
 }
 
+function initBooksBoard() {
+    const board = document.getElementById('books-board');
+    if (!board) return;
+    const controls = document.querySelector('.books-controls');
+    const [previous, next] = controls.children;
+    function sync() {
+        const end = board.scrollWidth - board.clientWidth;
+        controls.hidden = end <= 1;
+        previous.disabled = board.scrollLeft <= 1;
+        next.disabled = board.scrollLeft >= end - 1;
+    }
+    function move(direction) {
+        const [first, second] = board.children;
+        const step = second.offsetLeft - first.offsetLeft;
+        board.scrollBy({ left: direction * step, behavior: prefersReducedMotion() ? 'instant' : 'smooth' });
+    }
+    previous.addEventListener('click', () => move(-1));
+    next.addEventListener('click', () => move(1));
+    board.addEventListener('scroll', sync, { passive: true });
+    // Showing the controls can change the header's height in the same frame.
+    if (window.ResizeObserver) new ResizeObserver(() => requestAnimationFrame(sync)).observe(board);
+    else window.addEventListener('resize', sync);
+    sync();
+}
+
 function initSite() {
     initLanguageSwitchPosition();
     initNavbarScroll();
@@ -669,6 +712,7 @@ function initSite() {
     const lang = document.documentElement.lang.split('-')[0];
     try { localStorage.setItem('rayawa_locale', lang); } catch (_) { /* Optional preference. */ }
     if (document.body.classList.contains('is-homepage')) return;
+    initBooksBoard();
     initProjectTables();
     initArticleScrolling();
     initParticleMotion();

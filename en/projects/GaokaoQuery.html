@@ -58,12 +58,10 @@
   <link rel="preload" as="font" href="/static/vendor/inter/inter-latin-wght-normal.woff2" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/static/css/icons.css">
   <link rel="stylesheet" href="/static/css/common.css">
-  <link rel="stylesheet" href="/static/css/subpage.css">
-  <link rel="stylesheet" href="/static/css/project-showcase.css">
-  <link rel="stylesheet" href="/static/css/project-layout.css">
   <link rel="stylesheet" href="/static/css/portfolio.css">
+  <link rel="stylesheet" href="/static/css/project-stories.css">
 </head>
-<body class="portfolio page-gaokaoquery">
+<body class="portfolio page-gaokaoquery work-view">
   <!-- site-navigation -->
   <div id="site-navbar" tabindex="-1">
     <a class="home-skip" href="#main-content">Skip to content</a>
@@ -100,22 +98,65 @@
   </div>
   <!-- /site-navigation -->
   <div id="particles-js" aria-hidden="true"></div>
-  <main class="page project-page pe-page" id="main-content" tabindex="-1">
+
+  <main class="page project-page work" id="main-content" tabindex="-1">
     <nav class="story-trail" aria-label="Breadcrumb">
       <a href="../index.html#projects"><span aria-hidden="true">←</span> Projects</a><span class="folio-number" aria-hidden="true">23 / 25</span>
     </nav>
-
-    <header class="story-hero text-only" data-title="mid">
+    <header class="story-hero text-only" data-size="long">
       <div class="story-copy">
-
-      <span class="project-category">Python</span>
-      <h1>College Admission Result Query Tool</h1>
-      <p>An earlier script for checking college admission results. It reads an Excel list, uses Playwright to query results, and writes institutions, majors, admission rounds and query status back to the sheet. The project is now archived.</p>
-    </div>
+        <h1>College Admission Result Query Tool</h1>
+        <p class="work-intro">An earlier script for checking college admission results. It reads an Excel list, uses Playwright to query results, and writes institutions, majors, admission rounds and query status back to the sheet. The project is now archived.</p>
+      </div>
     </header>
 
-    <section class="ps-section" id="dataflow" data-reading-anchor><div class="ps-section-head"><h2>Workflow</h2></div><div class="ps-grid-2"><article class="ps-card"><h3>Read the list</h3><p>Read query records from Excel, skip existing results, continue from a selected row or retry unsuccessful entries.</p></article><article class="ps-card"><h3>Query and compare</h3><p>Use a browser to query admission results, compare names and record missing results, empty majors or mismatched information.</p></article><article class="ps-card"><h3>Save and back up</h3><p>Write institutions, majors, rounds and query status to Excel, with periodic saves and backups before and after a run.</p></article><article class="ps-card"><h3>Where data is used</h3><p>Queries send the required candidate information to the official query site. Lists, result sheets and logs are stored locally.</p></article></div></section>
-    <section class="ps-section"><div class="ps-section-head"><h2>Archive status</h2></div><p class="ps-note">This is a historical tool. The endpoint and page selectors have not been revalidated. They need checking before reuse; this page describes the earlier implementation.</p></section>
+    <section class="work-section" id="dataflow" data-reading-anchor>
+      <h2>From a list of names to an admissions record</h2>
+      <p>A list can contain students with complete offers, students still waiting and students whose university is listed but whose major is missing. Without a record of the difference, the next check starts from the top. I built the tool to keep that progress in the workbook alongside the results.</p>
+      <div class="work-grid">
+        <article>
+          <h3>Read the list</h3>
+          <p>Read records from the workbook, skip completed rows, resume at a specific row or check outstanding entries again.</p>
+        </article>
+        <article>
+          <h3>Check the result</h3>
+          <p>Queries run in a visible browser so the user can respond to a verification prompt. The name on the result is then checked against the list.</p>
+        </article>
+        <article>
+          <h3>Update the workbook</h3>
+          <p>When the names agree, the institution, major and admission round go back into the same row. Missing results, mismatched names and missing majors are marked for review.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="work-section" id="sample" data-reading-anchor>
+      <h2>Which rows still need attention?</h2>
+      <p>These four fictional rows show how to interpret different responses from the admissions site. They contain no identifying data.</p>
+      <div class="pe-table-wrap work-data">
+        <table class="pe-table" data-stack>
+          <thead><tr><th scope="col">Row</th><th scope="col">Site response</th><th scope="col">Record</th><th scope="col">Next review</th></tr></thead>
+          <tbody>
+            <tr><td><strong>12</strong></td><td>Name matches, school and major present</td><td>Write school, major and round to row 12</td><td>Complete, skip it</td></tr>
+            <tr><td><strong>13</strong></td><td>No result yet</td><td>Keep pending</td><td>Check this row later</td></tr>
+            <tr><td><strong>14</strong></td><td>School only, no major</td><td>Flag the missing field</td><td>Revisit the missing major</td></tr>
+            <tr><td><strong>15</strong></td><td>Name differs</td><td>Flag the mismatch, withhold the result</td><td>Check the source row first</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="work-example">
+        <h3>A result that has yet to appear</h3>
+        <p>Row 13 means the site had nothing to show at that moment. It says nothing about the admission decision. Those rows can be checked again after the next release. Row 15 calls for a look at the original list before any new query.</p>
+      </div>
+    </section>
+
+    <section class="work-section" id="features" data-reading-anchor>
+      <h2>Records and backups</h2>
+      <p>The original tool submitted candidate information to the official admissions site. Lists, results, backups and logs stayed on the computer. The program saved progress regularly and kept a dated copy before and after a run.</p>
+      <p>After an interruption, the last saved workbook shows how far the run reached. Skip confirmed results and resume from the first unfinished row. If the wrong worksheet was selected, compare the earlier backup with the dated copies to see which entries changed.</p>
+      <p>This page documents the archived tool with fictional examples. The original workflow ran on an authorised local machine. Backup copies also contain the workbook data.</p>
+    </section>
+
+    <p class="work-note">The archived version reflects the admissions website at the time. Its address and layout may have changed.</p>
 
     <nav class="bottombar project-navigation" aria-label="Browse projects">
       <a class="story-neighbor" rel="prev" href="CommChain.html">
@@ -129,6 +170,7 @@
       </a>
     </nav>
   </main>
+
   <!-- site-directory -->
   <footer class="footer" id="site-footer">
     <div class="container">

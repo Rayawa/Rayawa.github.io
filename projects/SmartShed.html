@@ -60,12 +60,10 @@
   <link rel="preload" as="font" href="/static/vendor/inter/inter-latin-wght-normal.woff2" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/static/css/icons.css">
   <link rel="stylesheet" href="/static/css/common.css">
-  <link rel="stylesheet" href="/static/css/subpage.css">
-  <link rel="stylesheet" href="/static/css/project-layout.css">
-  <link rel="stylesheet" href="/static/css/project-editorial.css">
   <link rel="stylesheet" href="/static/css/portfolio.css">
+  <link rel="stylesheet" href="/static/css/project-stories.css">
 </head>
-<body class="project-editorial portfolio page-shed">
+<body class="portfolio page-shed work-view">
   <!-- site-navigation -->
   <div id="site-navbar" tabindex="-1">
     <a class="home-skip" href="#main-content">跳到主要内容</a>
@@ -103,7 +101,7 @@
   <!-- /site-navigation -->
   <div id="particles-js" aria-hidden="true"></div>
 
-  <main class="page project-page pe-page" id="main-content" tabindex="-1">
+  <main class="page project-page work" id="main-content" tabindex="-1">
     <nav class="pe-breadcrumb story-trail" aria-label="面包屑导航">
       <a href="../index.html#projects">项目</a>
       <span>/</span>
@@ -111,447 +109,119 @@
       <span>/</span>
       <span>基于 Hi3861 的智慧大棚系统</span>
     <span class="folio-number" aria-hidden="true">06 / 25</span></nav>
-
-    <header class="story-hero with-media" data-title="mid">
-      <div class="pe-hero-main story-copy">
-        <span class="pe-category-label">OpenHarmony · HarmonyOS NEXT · 智慧农业物联网</span>
+    <header class="story-hero with-media" data-size="long">
+      <div class="story-copy">
         <h1>基于 Hi3861 的智慧大棚系统</h1>
-        <p class="pe-hero-sub">开源鸿蒙赋能智慧农业 · 2025-2026 学年第二学期课程设计报告</p>
-        <p class="pe-lead">从温室传感器采集到手机端实时控制的完整物联网系统：两块运行 OpenHarmony LiteOS-M 的 Hi3861 开发板分别承担感知与执行任务，借助 EMQX 的 MQTT 服务中转状态与控制指令；HarmonyOS 应用以自研零依赖 MQTT 客户端与 HDS 视觉体系提供实时监控及手动 / 智能双模式控制。</p>
-
-        <div class="pe-links-stack">
-          <div class="pe-actions">
-            <a class="pe-btn is-primary" href="/static/resources/openharmony/smartshed.pdf" target="_blank" rel="noopener"><i class="fas fa-file-pdf"></i> 课设报告 (PDF)</a>
-            <a class="pe-btn" href="/static/resources/openharmony/smartshed.pptx" target="_blank" rel="noopener"><i class="fas fa-file-powerpoint"></i> 课设报告 (PPTX)</a>
-          </div>
-          <div class="pe-repo-row">
-            <span class="pe-repo-label">GitHub 源码：</span>
-            <a class="pe-repo-link" href="https://github.com/Rayawa/SmartShed-Hi3861" target="_blank" rel="noopener"><i class="fab fa-github"></i> 嵌入式端 (Hi3861)</a>
-            <a class="pe-repo-link" href="https://github.com/Rayawa/SmartShed-HarmonyOS" target="_blank" rel="noopener"><i class="fab fa-github"></i> 应用端 (HarmonyOS)</a>
-          </div>
+        <p class="work-intro">Smart Shed 是一套可以用手机查看棚内环境、控制通风、浇水和补光的课程设计原型。我把两块 Hi3861 开发板接上温湿度传感器、土壤探头、风扇和水泵，再用鸿蒙应用把读数和控制放到同一个界面里。</p>
+        <div class="work-links work-actions">
+          <a href="https://github.com/Rayawa/SmartShed-Hi3861" target="_blank" rel="noopener">嵌入式端源码<span aria-hidden="true">↗</span></a>
+          <a href="https://github.com/Rayawa/SmartShed-HarmonyOS" target="_blank" rel="noopener">应用端源码<span aria-hidden="true">↗</span></a>
         </div>
       </div>
-      <figure class="story-visual shed-pair">
-        <img class="shed-icon" src="/static/resources/openharmony/smartshed.webp" alt="智慧大棚项目的温室插画" width="800" height="800" decoding="async">
-        <img class="shed-app" src="/static/resources/openharmony/controller.webp" alt="智慧大棚控制终端的传感器读数与手动控制界面" width="449" height="923" decoding="async">
-        <img class="shed-logo" src="/static/resources/main_page/openharmony.png" alt="OpenHarmony" decoding="async" width="367" height="207">
+      <figure class="work-image work-portrait">
+        <a href="/static/resources/openharmony/shed-boards.webp" target="_blank" rel="noopener"><img src="/static/resources/openharmony/shed-boards.webp" width="1200" height="1600" alt="Hi3861 实物原型。上方是风扇和水泵，下方是两块开发板。" decoding="async"></a>
+        <figcaption>Hi3861 实物原型。上方是风扇和水泵，下方是两块开发板。</figcaption>
       </figure>
     </header>
 
-    <section class="pe-overview-bar" aria-label="技术栈与标签纵览">
-      <div class="pe-tag-list">
-        <span class="pe-tag is-key">OpenHarmony 1.0 / LiteOS-M</span>
-        <span class="pe-tag is-key">Hi3861 × 2</span>
-        <span class="pe-tag is-key">MQTT 5.0 / EMQX</span>
-        <span class="pe-tag is-key">HarmonyOS 6.1 (API23)</span>
-        <span class="pe-tag">ArkTS / Stage 模型</span>
-        <span class="pe-tag">HDS / Glass 形态</span>
-        <span class="pe-tag">Paho / 自研 TCP Socket MQTT</span>
-      </div>
-      <span class="pe-meta-summary">汇报人：陈梓睿（Ray Chen）· 开发周期约 6 周</span>
-    </section>
-
     <nav class="pe-toc" aria-label="章节导航">
       <div class="pe-toc-inner">
-        <a class="pe-toc-pill" href="#ch-overview">01 总览与架构</a>
-        <a class="pe-toc-pill" href="#ch-mqtt">02 MQTT 通信</a>
-        <a class="pe-toc-pill" href="#ch-embedded">03 Hi3861 嵌入式</a>
-        <a class="pe-toc-pill" href="#ch-app">04 HarmonyOS 应用</a>
-        <a class="pe-toc-pill" href="#ch-faq">05 问答与总结</a>
+        <a class="pe-toc-pill" href="#ch-overview"><b>01</b> 系统总览</a>
+        <a class="pe-toc-pill" href="#ch-mqtt"><b>02</b> 消息传递</a>
+        <a class="pe-toc-pill" href="#ch-embedded"><b>03</b> 开发板</a>
+        <a class="pe-toc-pill" href="#ch-app"><b>04</b> 鸿蒙应用</a>
+        <a class="pe-toc-pill" href="#ch-faq"><b>05</b> 开发记录</a>
+        <a class="pe-toc-pill" href="#ch-report"><b>06</b> 报告摘要</a>
       </div>
     </nav>
 
-    <!-- ========== 01 总览与架构 ========== -->
-    <section class="pe-section" id="ch-overview" data-reading-anchor>
-      <div class="pe-section-head">
-        <h2>01 · 系统架构与总览</h2>
-        <p class="pe-section-intro">Smart Shed（智慧大棚）贯穿嵌入式硬件感知、MQTT 公网消息路由以及 HarmonyOS 多形态终端：两块板卡在硬件隔离与逻辑解耦的前提下，围绕温湿度、光照和土壤水分实现持续监测与自动调控。</p>
-      </div>
-
-      <div class="pe-dataflow" style="margin-bottom:2rem;">
-        <div class="pe-flow-card">
-          <div>
-            <span class="pe-story-num">DEVICE · 嵌入式端</span>
-            <h3>OpenHarmony 1.0 Release</h3>
-            <p>运行 <code>Rayawa/rgb</code> 与 <code>Rayawa/soi</code> 两套 HiSilicon Hi3861 节点：前者统筹空气温湿度与光照感知和补光，后者负责土壤湿度采集与水泵/风扇 PWM/GPIO 执行。</p>
-          </div>
-          <div class="pe-flow-fields">
-            <span class="pe-tag">C</span>
-            <span class="pe-tag">LiteOS-M</span>
-            <span class="pe-tag">OLED 128×64</span>
-          </div>
-        </div>
-
-        <div class="pe-flow-arrow"><i class="fas fa-arrows-left-right"></i></div>
-
-        <div class="pe-flow-card">
-          <div>
-            <span class="pe-story-num">BROKER · 服务端</span>
-            <h3>MQTT 5.0 WebSocket</h3>
-            <p>接入公网 Broker（<code>wss://broker.emqx.io:8084</code>，搭配 MQTTX 联调监控），通过约定 Topic 隔离上行遥测数据与下行控制指令。</p>
-          </div>
-          <div class="pe-flow-fields">
-            <span class="pe-tag is-key">EMQX Broker</span>
-            <span class="pe-tag">Pub / Sub</span>
-            <span class="pe-tag">JSON 负载</span>
-          </div>
-        </div>
-
-        <div class="pe-flow-arrow"><i class="fas fa-arrows-left-right"></i></div>
-
-        <div class="pe-flow-card">
-          <div>
-            <span class="pe-story-num">CLIENT · 应用端</span>
-            <h3>HarmonyOS 6.1.0 (API23)</h3>
-            <p>适配 Mate 70 Pro+ 手机、MatePad Pro 12.2 平板及手表 Glass 形态；支持传感器实时数据展示及手动 / 智能双控制模式。</p>
-          </div>
-          <div class="pe-flow-fields">
-            <span class="pe-tag is-key">ArkTS / Stage</span>
-            <span class="pe-tag">HDS</span>
-            <span class="pe-tag">UIDesignKit</span>
-          </div>
-        </div>
-      </div>
-
-      <h3 style="margin:0 0 0.85rem; font-size:1.08rem;">工程实践中遇到的核心难点</h3>
-      <div class="pe-ledger" style="margin-bottom:2rem;">
-        <div class="pe-ledger-row">
-          <span class="pe-ledger-num">难点 1</span>
-          <span class="pe-ledger-title">嵌入式端协调</span>
-          <span class="pe-ledger-desc">驱动接口随版本演化存在兼容性差异；AHT20 与 OLED 共享同一条 I²C 总线时的并发冲突排查耗时长；LiteOS-M 多线程栈大小与优先级需要反复调优。</span>
-        </div>
-        <div class="pe-ledger-row">
-          <span class="pe-ledger-num">难点 2</span>
-          <span class="pe-ledger-title">应用端现代化重构</span>
-          <span class="pe-ledger-desc">旧版文档基于早已过时的 API7 JavaUI，且旧代码硬编码适配特定型号平板导致换机即布局错乱；原本扩展板“一板一外设却设四套体系”造成较大规模的重构工作量。</span>
-        </div>
-        <div class="pe-ledger-row">
-          <span class="pe-ledger-num">难点 3</span>
-          <span class="pe-ledger-title">通信链路稳定性</span>
-          <span class="pe-ledger-desc">实际联调过程中暴露出 MQTT 报错不透明、Hi3861 老化 Wi-Fi 模块高负载稳定性下降，以及旧版应用侧收发逻辑缺少错误处理、调试全靠猜的问题。</span>
-        </div>
-      </div>
-
-      <h3 style="margin:0 0 0.85rem; font-size:1.08rem;">方案创新点</h3>
-      <div class="pe-features" style="margin-bottom:2rem;">
-        <div class="pe-feature">
-          <h3>双板分离架构</h3>
-          <p>环境感知板（RGB）与土壤执行板（SOI）实现物理隔离与职责解耦，各自专注对应外设并在云端协同工作。</p>
-        </div>
-        <div class="pe-feature">
-          <h3>零依赖 MQTT 客户端</h3>
-          <p>HarmonyOS 端彻底摒弃第三方 MQTT 封装库，直接从 TCP Socket 底层字节流手写实现完整报文解析与连接保活。</p>
-        </div>
-        <div class="pe-feature">
-          <h3>HDS 高级视觉体系</h3>
-          <p>引入鸿蒙官方 Design System 组件体系，集成沉浸式导航、按压引力动效及流动光场背景。</p>
-        </div>
-        <div class="pe-feature">
-          <h3>手动 / 智能双模式</h3>
-          <p>手动模式允许随时拖拽调节各执行器挡位；智能模式则由常驻后台线程依据四维阈值自动触发设备调控。</p>
-        </div>
-        <div class="pe-feature">
-          <h3>Glass 手表形态适配</h3>
-          <p>额外扩展手表端 Glass 形态界面，融合沉浸式材质与轻盈气态过渡动效。</p>
-        </div>
-        <div class="pe-feature">
-          <h3>多层级可靠性保障</h3>
-          <p>建立 5 秒离线超时自动探测、断线指数退避重连及 GlobalLogBus 全局事件日志总线进行全链路兜底。</p>
-        </div>
-      </div>
-
-      <div class="pe-table-wrap">
-        <table class="pe-table" data-stack>
-          <thead>
-            <tr>
-              <th>系统层级</th>
-              <th>核心平台 / 协议</th>
-              <th>完整技术要素</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td><strong>嵌入式端</strong></td>
-              <td>Hi3861 / OpenHarmony 1.0</td>
-              <td>HiSilicon · LiteOS-M · CMSIS-RTOS · C · GPIO · PWM · I2C · ADC · AHT20 · SSD1306 · Paho MQTT · lwIP · Wi-Fi STA</td>
-            </tr>
-            <tr>
-              <td><strong>通信服务端</strong></td>
-              <td>EMQX 公网 Broker</td>
-              <td>MQTT 5.0 · WebSocket Secure (WSS) · TCP Socket · JSON · Pub/Sub · Topic 路由分发</td>
-            </tr>
-            <tr>
-              <td><strong>移动应用端</strong></td>
-              <td>HarmonyOS 6.1.0 (API23)</td>
-              <td>ArkTS · ArkUI · Stage 模型 · @StorageLink · @ObjectLink · HDS · UIDesignKit · Glass 形态</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+    <section class="work-section" id="ch-overview" data-reading-anchor>
+      <span class="work-alias" id="architecture"></span>
+      <h2>系统架构与总览</h2>
+      <p>打开“智慧大棚控制终端”，最先看到的是两块板各自的连接状态。往下是四项读数，分别对应空气温度、空气湿度、光照强度和土壤湿度。查看温度时，可以直接在下方调节风扇转速。需要浇水时，也可以从同一个页面开启水泵。</p>
+      <p>这次课程设计把大棚里几件日常要做的事缩小到了实验桌上。照片里的风扇和水泵是可以实际驱动的，补光则用板上的三色灯来模拟。两块开发板都运行开源鸿蒙系统，各自通过 Wi-Fi 联网，操作端是运行在手机或平板上的 HarmonyOS 应用。</p>
     </section>
 
-    <!-- ========== 02 MQTT 通信 ========== -->
-    <section class="pe-section" id="ch-mqtt" data-reading-anchor>
-      <div class="pe-section-head">
-        <h2>02 · MQTT 发布订阅与数据流</h2>
-        <p class="pe-section-intro">选用面向低带宽物联网环境设计的轻量级 MQTT Pub/Sub 协议，解耦硬件节点与移动端之间的直接网络依赖。</p>
-      </div>
-
-      <div class="pe-dataflow" style="margin-bottom:1.5rem;">
-        <div class="pe-flow-card">
-          <div>
-            <span class="pe-story-num">PUBLISHER</span>
-            <h3>发布者（Hi3861 节点）</h3>
-            <p>嵌入式端定时将采集得到的环境与土壤参数封装成标准 JSON 消息，发布至约定的上报 Topic。</p>
-          </div>
-        </div>
-        <div class="pe-flow-arrow"><i class="fas fa-arrow-right"></i></div>
-        <div class="pe-flow-card">
-          <div>
-            <span class="pe-story-num">BROKER</span>
-            <h3>EMQX 消息中转站</h3>
-            <p>EMQX 接收各方报文后，严格依照主题层级与路由策略完成高效分发转发。</p>
-          </div>
-        </div>
-        <div class="pe-flow-arrow"><i class="fas fa-arrow-right"></i></div>
-        <div class="pe-flow-card">
-          <div>
-            <span class="pe-story-num">SUBSCRIBER</span>
-            <h3>订阅者（HarmonyOS App）</h3>
-            <p>手机应用订阅遥测 Topic 获取实时状态曲线，并在用户或规则触发时逆向推送控制命令。</p>
-          </div>
-        </div>
-      </div>
-
-      <div class="pe-contrast-pair">
-        <div class="pe-contrast-box">
-          <h3>上行链路：传感器数据 → 手机显示</h3>
-          <ol class="pe-list">
-            <li><strong>传感器采样</strong>：ADC 读取光照与土壤湿度，I²C 读取 AHT20 空气温湿度。</li>
-            <li><strong>JSON 打包发送</strong>：Hi3861 序列化数据，经 MQTT <code>PUBLISH</code> 报文送往 EMQX Broker。</li>
-            <li><strong>Topic 路由分发</strong>：EMQX 将消息推送给所有已订阅对应通道的移动客户端。</li>
-            <li><strong>界面响应式刷新</strong>：应用解析载荷并更新 <code>@StorageLink</code> 状态，驱动界面数字刷新与智能模式阈值比对。</li>
-          </ol>
-        </div>
-
-        <div class="pe-contrast-box">
-          <h3>下行链路：控制操作 → 硬件执行</h3>
-          <ol class="pe-list">
-            <li><strong>操作或自动触发</strong>：用户在手动模式调节挡位滑块，或智能模式因参数越界自动产出调控指令。</li>
-            <li><strong>报文下发中转</strong>：HarmonyOS 客户端将控制指令拼装为 MQTT 报文经由 EMQX 分发。</li>
-            <li><strong>板端解析执行</strong>：Hi3861 接收后解析主题与内容，写入目标变量驱动 GPIO / PWM，动作风扇、水泵或补光灯。</li>
-          </ol>
-        </div>
-      </div>
+    <section class="work-section" id="ch-mqtt" data-reading-anchor>
+      <h2>MQTT 发布订阅与数据流</h2>
+      <p>拿通风举例，测温度的传感器和控制风扇的电路分别接在两块板上。要让它们配合，测温板得先把温度告诉应用，应用还要能把调速指令准确送到接着风扇的那块板。</p>
+      <p>中间负责传话的是 EMQX 提供的消息服务。它使用 MQTT 协议，按“主题”转发消息。开发板定期把新读数发到约定的主题，手机订阅这个主题后就能收到更新。反过来，手机把风扇挡位发到控制主题，订阅它的开发板收到后就去调速。两类消息分开传送，手机可以同时看两块板的数据。</p>
+      <p>联调时，我可以在电脑上用 MQTTX 同时看这两类消息。遇到风扇没按预期动作，就先看手机有没有收到温度、有没有发出命令，再对照开发板上的状态记录，定位问题出在哪一步。</p>
     </section>
 
-    <!-- ========== 03 Hi3861 嵌入式端 ========== -->
-    <section class="pe-section" id="ch-embedded" data-reading-anchor>
-      <div class="pe-section-head">
-        <h2>03 · Hi3861 嵌入式端实现</h2>
-        <p class="pe-section-intro">纯 C 语言基于 OpenHarmony LiteOS-M 与 CMSIS-RTOS 多线程架构开发，目录分为公共支撑层 <code>common/</code>、业务外设层 <code>modules/</code> 与按板条件编译构建层 <code>boards/</code>。</p>
-      </div>
-
-      <div class="pe-contrast-pair" style="margin-bottom:1.5rem;">
-        <div class="pe-contrast-box">
+    <section class="work-section" id="ch-embedded" data-reading-anchor>
+      <h2>Hi3861 嵌入式端实现</h2>
+      <div class="work-grid">
+        <article>
           <h3>RGB 板（环境感知与补光）</h3>
-          <p style="margin-bottom:0.6rem;">负责“观测量环境参数”与“本地补光状态显示”：</p>
-          <ul class="pe-list">
-            <li><strong>传感器</strong>：AHT20（I²C 读取空气温湿度）、光敏电阻（ADC 读取光照强度 0~4095）。</li>
-            <li><strong>执行与显示</strong>：RGB 三色灯（<code>GPIO10/11/12 =&gt; PWM1/2/3</code> 无级调光），SSD1306 OLED（128×64）实时刷新读数。</li>
-          </ul>
-        </div>
-
-        <div class="pe-contrast-box">
+          <p>温湿度传感器负责测空气的温度和湿度，光敏电阻随周围光线明暗改变读数。板载小屏幕把这几项数值显示出来，方便和手机对照。拖动补光滑块时，板子改变三色灯的亮度，可以直接观察调光效果。</p>
+        </article>
+        <article>
           <h3>SOI 板（土壤监测与执行器）</h3>
-          <p style="margin-bottom:0.6rem;">负责“土壤水分监测”与“机械执行器控制”：</p>
-          <ul class="pe-list">
-            <li><strong>传感器</strong>：土壤湿度探头（替换安装于扩展板，经 ADC 采样土壤水分变化）。</li>
-            <li><strong>执行与显示</strong>：PWM 风扇调速、GPIO 水泵开关控制，配合板载 OLED 实时打印状态日志。</li>
-          </ul>
-        </div>
+          <p>外接探头用来观察土壤水分的变化。风扇和水泵也接在这块板上。风扇可以调速，水泵由硬件引脚控制开关。板上另有一块小屏幕，用来显示运行状态，方便在桌边检查命令是否传到了这里。</p>
+        </article>
       </div>
+      <p>两块板上的传感器采样、屏幕刷新和网络收发都要重复进行，而且各有自己的节奏。把这些工作分成独立任务，等网络消息的同时也能继续采集读数。后来排查温湿度异常时才发现，几个任务各自运行，还得安排好它们共用同一条线路的时间。</p>
+    </section>
 
-      <div class="pe-ledger" style="margin-bottom:1.5rem;">
-        <div class="pe-ledger-row">
-          <span class="pe-ledger-num">DIR 1</span>
-          <span class="pe-ledger-title">common/ 公共层</span>
-          <span class="pe-ledger-desc">集中放置 Wi-Fi 连网、MQTT 通信封装、OLED 驱动以及用于防并发抢占的 I²C 总线互斥锁。</span>
-        </div>
-        <div class="pe-ledger-row">
-          <span class="pe-ledger-num">DIR 2</span>
-          <span class="pe-ledger-title">modules/ 业务层</span>
-          <span class="pe-ledger-desc">细分为 <code>sensors/</code>（AHT20、光强、土壤湿度源码）与 <code>actuators/</code>（风扇、补光灯、水泵控制模块）。</span>
-        </div>
-        <div class="pe-ledger-row">
-          <span class="pe-ledger-num">DIR 3</span>
-          <span class="pe-ledger-title">boards/ 构建层</span>
-          <span class="pe-ledger-desc">统一管理两块板卡的 <code>.gn</code> 构建描述文件，条件编译按需激活模块，扩展新节点只需新增对应 gn 配置。</span>
-        </div>
+    <section class="work-section" id="ch-app" data-reading-anchor>
+      <h2>HarmonyOS 移动应用端（Smart Shed App）</h2>
+      <p>手机端从上到下依次排列连接状态、读数和控制滑块。平板横过来时，左边放传感器读数，右边放设备控制，两边可以对照着看。旧版应用把布局尺寸写死在一款平板上，换了设备容易错位。这次重写时，我按可用宽度调整栏数，也为手表的小屏幕做了一版界面。</p>
+      <div class="work-pictures">
+        <figure>
+          <a href="/static/resources/openharmony/controller.webp" target="_blank" rel="noopener"><img src="/static/resources/openharmony/controller.webp" alt="智慧大棚控制终端的传感器读数与手动控制界面" width="449" height="923" decoding="async"></a>
+          <figcaption>鸿蒙手机上的手动控制界面</figcaption>
+        </figure>
+        <figure>
+          <a href="/static/resources/openharmony/shed-tablet.webp" target="_blank" rel="noopener"><img src="/static/resources/openharmony/shed-tablet.webp" width="1600" height="1055" alt="平板模拟器上的双栏布局" decoding="async" loading="lazy"></a>
+          <figcaption>平板模拟器上的双栏布局</figcaption>
+        </figure>
       </div>
-
-      <div class="pe-card-box" style="margin-bottom:1.5rem;">
-        <h3>多线程调度：smart_shed_all.c（SYS_RUN 主入口 · 8KB 栈）与六子线程</h3>
-        <p style="margin:0 0 1rem; font-size:0.9rem; line-height:1.7;">主线程依据条件编译配置拉起以下六个独立任务，各子线程具备 4KB~8KB 独立栈空间与优先级，彼此并行互不阻塞；针对 AHT20 与 SSD1306 共用 <code>I2C0（GPIO13 &amp; GPIO14）</code> 的并发错乱问题，引入 <code>i2c0_lock / unlock</code> 互斥锁保障同一时刻仅单个外设占用总线。</p>
-        <div class="pe-storyboard is-3">
-          <div class="pe-story-step"><span class="pe-story-num">THREAD 01</span><h3>空气温湿度采集</h3><p>AHT20 / I²C 周期读取与互斥锁保护</p></div>
-          <div class="pe-story-step"><span class="pe-story-num">THREAD 02</span><h3>光照检测</h3><p>ADC_CH4 光敏电阻连续采样</p></div>
-          <div class="pe-story-step"><span class="pe-story-num">THREAD 03</span><h3>土壤湿度读取</h3><p>ADC 采样外接土壤水分探头</p></div>
-          <div class="pe-story-step"><span class="pe-story-num">THREAD 04</span><h3>风扇 / LED / 水泵</h3><p>轮询控制变量驱动 GPIO 与 PWM 输出</p></div>
-          <div class="pe-story-step"><span class="pe-story-num">THREAD 05</span><h3>OLED 显示刷新</h3><p>SSD1306 128×64 状态屏刷新</p></div>
-          <div class="pe-story-step"><span class="pe-story-num">THREAD 06</span><h3>MQTT 网络通信</h3><p>基于 Paho 编解码与 TCP Socket 保活收发</p></div>
-        </div>
-      </div>
-
-      <div class="pe-table-wrap" style="margin-bottom:1.5rem;">
-        <table class="pe-table" data-stack>
-          <thead>
-            <tr>
-              <th>节点板卡</th>
-              <th>外设模块</th>
-              <th>硬件引脚 / 接口</th>
-              <th>对应源码任务文件</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr><td><span class="pe-status-pill is-muted">SOI 板</span></td><td><strong>OLED</strong>（状态打印）</td><td><code>I2C0-0x78 · GPIO13&amp;14</code></td><td><code>oled_ssd1306.c</code></td></tr>
-            <tr><td><span class="pe-status-pill is-muted">SOI 板</span></td><td><strong>土壤湿度探头</strong></td><td><code>ADC_CH4</code></td><td><code>soil_moisture_task.c</code></td></tr>
-            <tr><td><span class="pe-status-pill is-muted">SOI 板</span></td><td><strong>外接水泵</strong></td><td><code>P06</code></td><td><code>water_pump_task.c</code></td></tr>
-            <tr><td><span class="pe-status-pill is-muted">SOI 板</span></td><td><strong>外接风扇</strong></td><td><code>P08</code></td><td><code>fan_task.c</code></td></tr>
-            <tr><td><span class="pe-status-pill">RGB 板</span></td><td><strong>OLED</strong>（状态打印）</td><td><code>I2C0-0x78 · GPIO13&amp;14</code></td><td><code>oled_ssd1306.c</code></td></tr>
-            <tr><td><span class="pe-status-pill">RGB 板</span></td><td><strong>AHT20 温湿度</strong></td><td><code>I2C0-0x44</code></td><td><code>temp_and_hum_task.c</code></td></tr>
-            <tr><td><span class="pe-status-pill">RGB 板</span></td><td><strong>光敏电阻</strong></td><td><code>ADC_CH4</code></td><td><code>light_intensity_task.c</code></td></tr>
-            <tr><td><span class="pe-status-pill">RGB 板</span></td><td><strong>三色灯 RGB 补光</strong></td><td><code>GPIO10/11/12 =&gt; PWM1/2/3</code></td><td><code>led_task.c</code></td></tr>
-          </tbody>
-        </table>
-      </div>
-
-      <div class="pe-pipeline">
-        <div class="pe-pipe-step"><span class="pe-pipe-layer">01 · Wi-Fi</span><span class="pe-pipe-name">连入局域网</span><span class="pe-pipe-detail">连接 SSID <code>"Rayawa"</code>，完成 DHCP 地址分配后进入 lwIP TCP 协议栈通信。</span></div>
-        <div class="pe-pipe-step"><span class="pe-pipe-layer">02 · Socket</span><span class="pe-pipe-name">MQTT 编解码</span><span class="pe-pipe-detail">Paho 库仅负责底层报文序列化与反序列化，完整 TCP Socket 生命周期均由工程自行管理维护。</span></div>
-        <div class="pe-pipe-step"><span class="pe-pipe-layer">03 · Uplink</span><span class="pe-pipe-name">上报遥测 JSON</span><span class="pe-pipe-detail">将实时采集的温湿度、光照及土壤数据格式化为 JSON 发布至 EMQX Broker。</span></div>
-        <div class="pe-pipe-step"><span class="pe-pipe-layer">04 · Actuate</span><span class="pe-pipe-name">解析并执行命令</span><span class="pe-pipe-detail">收到 PUBLISH 报文后调用 <code>MQTTDeserialize_publish()</code> 解析主题与负载，并经 <code>mqtt_apply_command()</code> 刷新控制变量驱动执行器。</span></div>
+      <p>手机截图记录了一次手动调试。空气温度显示 34 °C，风扇在 2 档，补光亮度为 34%。底部选中的是“自定义模式”。风扇和水泵的滑块都可以从 0 拖到 3，补光灯从 0% 调到 100%。水泵滑块上的数字是应用发出的挡位指令，实际板端控制的是泵的开关。</p>
+      <p>两张截图中的土壤湿度分别显示 202% 和 190%。当时探头还没有完成标定，界面已经加上了百分号。这些数值只能用来检查探头读数有没有传到界面，不能当作土壤的实际含水率。</p>
+      <div class="work-example">
+        <h3>智能模式下的一次通风控制</h3>
+        <p>以手机上的 34 °C 为例。假设切到“智能模式”，把温度上限设为 30 °C。下一次收到 34 °C 的读数时，应用就会发现温度越过上限，向控制风扇的板子发送调节指令。之后手机继续接收新读数，可以观察棚内温度的变化。这里的 30 °C 只用来说明规则。</p>
+        <p>空气湿度、光照和土壤湿度也各有上下限。判断是否越界的程序运行在应用里，离开控制页面时会停止。使用这套原型演示自动调控，需要保持控制页面运行，并让手机和两块板都在线。</p>
       </div>
     </section>
 
-    <!-- ========== 04 HarmonyOS 应用端 ========== -->
-    <section class="pe-section" id="ch-app" data-reading-anchor>
-      <div class="pe-section-head">
-        <h2>04 · HarmonyOS 移动应用端（Smart Shed App）</h2>
-        <p class="pe-section-intro">采用 HarmonyOS 6.1.0 (API23) Stage 模型与 ArkTS 开发，全面适配 Mate 70 Pro+ 手机（单栏流式卡片）与 MatePad Pro 平板（自适应双栏布局）及手表 Glass 形态。</p>
-      </div>
+    <section class="work-section" id="ch-faq" data-reading-anchor>
+      <h2>常见问题与项目总结</h2>
+      <h3>六周的开发和联调</h3>
+      <p>项目从动手到答辩大约用了六周。前两周主要写开发板上的程序，接下来的三周重写鸿蒙应用，最后一周用来联调和写报告。耗时最多的是把旧应用从早期的 Java 界面迁到 ArkTS，同时重写消息收发和断线重连。</p>
+      <p>联调时，温湿度读数一度完全错乱。我用 USB 逻辑分析仪抓了近两天的通信波形，才找到原因。温湿度传感器和小屏幕共用一条叫 I²C 的通信线路，采集任务读到一半，显示任务有时就开始往这条线上写数据。给线路加上互斥锁，让一个任务用完、另一个再接手，读数就恢复了正常。</p>
+      <h3>掉线和实际部署</h3>
+      <p>针对测试时遇到的断线，应用加入了 5 秒离线检测。重连失败后会逐步拉长重试间隔，避免不停地发起连接。手机右上角的调试面板能查看消息收发、手动操作和报错，离开电脑也能查到刚才发生了什么。</p>
+      <p>目前智能模式的阈值只保存在内存里，重启后要重新设置。换一个 Wi-Fi 网络还需要修改程序。要把这套课设原型长期放进大棚，还需要加上配网界面和设备认证，保存用户设置，逐一标定传感器，并给电路和接头做好防护。</p>
+    </section>
 
-      <div class="pe-features" style="margin-bottom:1.5rem;">
-        <div class="pe-feature">
-          <h3>手动精准调控</h3>
-          <p>支持拖拽滑块调节风扇（0–3 档）、水泵（0–3 档）及补光灯（0–100%），进入页面自动向开发板同步状态并配合触觉反馈。</p>
+    <section class="work-section" id="ch-report" data-reading-anchor>
+      <h2>课程设计报告摘要</h2>
+      <div class="work-paper-view">
+        <div>
+          <p>本课程设计面向现代农业温室环境监测与智能控制需求，设计并实现了一套基于开源鸿蒙生态的智慧大棚物联网控制系统 Smart Shed。系统采用 HiSilicon Hi3861 开发板作为底层感知与执行核心，基于 OpenHarmony LiteOS-M 实现温湿度、光照强度、土壤湿度等环境参数采集，以及补光灯、风扇、水泵等执行设备控制；同时结合 HarmonyOS 移动终端，基于 ArkTS、ArkUI 与 HDS Design System 构建可视化控制应用，实现数据展示、远程控制、智能调节与通信日志监测。</p>
+          <p>系统整体采用“嵌入式端—通信服务端—移动应用端”的三层架构，通过 MQTT 发布/订阅机制实现设备与应用之间的双向通信。嵌入式端采用双 Hi3861 开发板设计，分别承担环境感知与设备控制任务；通信服务端利用 EMQX Broker 完成消息转发与主题管理；移动应用端通过自研 MQTT 客户端、状态管理机制、心跳检测、自动重连以及设备在线监测功能，提高系统通信稳定性与可维护性。</p>
+          <p>针对智慧农业场景中的多设备协同、人机交互和系统展示需求，本项目进一步设计了响应式布局、日志可视化控制台以及基于 HDS Design 的沉浸式交互界面，使系统同时具备功能验证能力与良好的交互体验。测试结果表明，该系统能够实现温室环境实时监测、远程设备控制以及基于阈值的自动调节，验证了开源鸿蒙生态在物联网智能控制场景中的应用价值。</p>
+          <p><strong>关键词</strong>　智慧农业 · OpenHarmony · Hi3861 · HarmonyOS · MQTT · ArkUI · 物联网控制</p>
+          <div class="work-links">
+            <a href="/static/resources/openharmony/smartshed.pdf#page=3" target="_blank" rel="noopener">从这一页读全文<span aria-hidden="true">↗</span></a>
+          </div>
         </div>
-        <div class="pe-feature">
-          <h3>智能模式与自动决策</h3>
-          <p>预设温度、湿度、光照与土壤湿度上下限阈值，后台常驻轮询线程在数值越界时自动触发控制指令，退出页面时安全销毁防内存泄漏。</p>
-        </div>
-        <div class="pe-feature">
-          <h3>实时数据监控</h3>
-          <p>MQTT 异步回调收到新消息后，通过 <code>@StorageLink</code> 状态绑定驱动 ArkUI 界面自动无感刷新。</p>
-        </div>
-        <div class="pe-feature">
-          <h3>GlobalLogBus 调试面板</h3>
-          <p>内置事件总线完整采集通信收发状态、用户控制行为与异常报错，便于直接在移动端排查现场问题。</p>
-        </div>
-      </div>
-
-      <div class="pe-ledger" style="margin-bottom:1.5rem;">
-        <div class="pe-ledger-row"><span class="pe-ledger-num">Stage 1</span><span class="pe-ledger-title">AppScope/</span><span class="pe-ledger-desc">应用级全局配置资源与 Hvigor 构建管理入口。</span></div>
-        <div class="pe-ledger-row"><span class="pe-ledger-num">Stage 2</span><span class="pe-ledger-title">view/ &amp; pages/</span><span class="pe-ledger-desc">基于 ArkTS 与 HDS（<code>HdsNav</code> 沉浸导航、<code>PressShadow</code> 引力按压、<code>SpringMotion</code> 弹簧曲线、流光光场与引力转场）构建的响应式 UI 层。</span></div>
-        <div class="pe-ledger-row"><span class="pe-ledger-num">Stage 3</span><span class="pe-ledger-title">service/</span><span class="pe-ledger-desc">封装自研 <code>MqttReceiverClient.ts</code>，基于原生 TCP Socket 手写 MQTT 报文编解码实现可靠双向通信。</span></div>
-        <div class="pe-ledger-row"><span class="pe-ledger-num">Stage 4</span><span class="pe-ledger-title">viewmodel/</span><span class="pe-ledger-desc">集中管理设备控制挡位（<code>@StorageLink</code> / <code>@ObjectLink</code>）与跨页面共享状态模型。</span></div>
-      </div>
-
-      <div class="pe-contrast-pair" style="margin-bottom:1.5rem;">
-        <div class="pe-contrast-box">
-          <h3>MqttReceiverClient.ts · 协议层自主掌控</h3>
-          <ul class="pe-list">
-            <li>直接由 TCP Socket 手工拼接 Fixed Header + Variable Header + Payload</li>
-            <li>自主实现 <code>CONNECT</code> / <code>PUBLISH</code> / <code>SUBSCRIBE</code> / <code>PINGREQ</code> 核心报文</li>
-            <li>内置 60 秒 KeepAlive 心跳保活，通过 MQTT 5.0 over WSS 直连 EMQX 公网 Broker</li>
-          </ul>
-        </div>
-
-        <div class="pe-contrast-box">
-          <h3>可靠性保障与生命周期管理</h3>
-          <ul class="pe-list">
-            <li>支持断线自动重连与指数退避重试，避免频繁无效建连拖垮资源</li>
-            <li>单条 TCP 链路支持多 Topic 订阅路由分发并与 ArkUI 表现层解耦</li>
-            <li>进页面建连、退页面主动销毁定时线程与句柄，结合 <code>GlobalLogBus</code> 杜绝泄漏与排查盲区</li>
-          </ul>
-        </div>
-      </div>
-
-      <div class="pe-contrast-pair">
-        <div class="pe-contrast-box">
-          <h3>Smart Shed Glass（手表形态）</h3>
-          <p>围绕小尺寸表盘构建了沉浸式玻璃质感材质与轻盈气态动效，保留双边缘流光与引力转场视觉语言。</p>
-        </div>
-        <div class="pe-contrast-box">
-          <h3>HdsButtons 自定义交互控件</h3>
-          <p>遵循 HDS 设计规范封装不同尺寸及默认 / 按压 / 禁用态样式的自定义按钮族，保证小屏表盘上清晰可读、精准可点。</p>
-        </div>
+        <figure>
+          <a href="/static/resources/openharmony/smartshed.pdf#page=3" target="_blank" rel="noopener"><img src="/static/resources/openharmony/shed-abstract-zh.webp" width="1104" height="1560" loading="lazy" decoding="async" alt="智慧大棚课程设计报告中文摘要原页"></a>
+          <figcaption>原文预览 · PDF 第 3 页，共 21 页</figcaption>
+        </figure>
       </div>
     </section>
 
-    <!-- ========== 05 问答与总结 ========== -->
-    <section class="pe-section" id="ch-faq" data-reading-anchor>
-      <div class="pe-section-head">
-        <h2>05 · 常见问题与项目总结</h2>
-        <p class="pe-section-intro">工程技术选型反思、六周开发复盘以及作为完整课程原型落地边界的坦诚整理。</p>
+    <aside class="work-resources" id="resources">
+      <h2>项目资料</h2>
+      <div class="work-links">
+        <a href="/static/resources/openharmony/smartshed.pdf" target="_blank" rel="noopener">课设报告 · PDF<span aria-hidden="true">↗</span></a>
+        <a href="/static/resources/openharmony/smartshed.pptx" download>演示文稿 · PPTX<span aria-hidden="true">↓</span></a>
       </div>
-
-      <div class="pe-faq" style="margin-bottom:1.75rem;">
-        <details class="pe-faq-item" open>
-          <summary>为什么选择 OpenHarmony，而不是 Arduino / ESP32？</summary>
-          <div class="pe-faq-body">
-            <p>OpenHarmony 提供真正的 RTOS（LiteOS-M），具有抢占式调度、原生多线程管理与完善的硬件生态。Arduino / ESP32 适合快速原型验证，而这个项目重点实践多任务并发、I²C 互斥锁、可配置任务栈和条件编译；直接与一套完整嵌入式操作系统打交道，在系统思维上收获更大。</p>
-          </div>
-        </details>
-        <details class="pe-faq-item">
-          <summary>开发一共用了多长时间？</summary>
-          <div class="pe-faq-body">
-            <p>总计约 6 周：约 2 周聚焦嵌入式端（驱动适配、多线程与 MQTT），约 3 周负责 HarmonyOS 应用（从旧版 JavaUI API7 彻底重写至 ArkTS API23、从零实现 MQTT 客户端并接入 HDS 视觉），最后 1 周用于全链路联调测试与撰写报告；其中旧代码彻底迁移重写耗费了最多时间。</p>
-          </div>
-        </details>
-        <details class="pe-faq-item">
-          <summary>最大的技术挑战是什么？</summary>
-          <div class="pe-faq-body">
-            <p>最棘手的是 I²C 总线冲突：AHT20 和 SSD1306 共用同一条 I2C0，温湿度采集线程与显示刷新线程同时抢占读写时导致数据彻底错乱，靠 USB 逻辑分析仪抓取波形花了近两天才定位出根因，随后通过加互斥锁解决。其次则是用 ArkTS 从零手写完整 MQTT 客户端及断线重连与线程生命周期管理。</p>
-          </div>
-        </details>
-        <details class="pe-faq-item">
-          <summary>使用了哪些调试工具？</summary>
-          <div class="pe-faq-body">
-            <p>嵌入式侧主要依赖 USB 逻辑分析仪抓取 I²C 通信波形、UART0 串口打印日志以及 MQTTX 实时观察消息收发；HarmonyOS 侧主要结合 DevEco Studio 调试器、HiLog 系统日志与自研内置的 GlobalLogBus 面板，能实时观测 Broker 动向的 MQTTX 显著加快了联调速度。</p>
-          </div>
-        </details>
-        <details class="pe-faq-item">
-          <summary>这套项目能直接作为生产环境部署吗？</summary>
-          <div class="pe-faq-body">
-            <p>作为课程设计原型它已相当完整，但要真正用于农业生产落地还缺少几项生产特性：MQTT 鉴权密码机制、智能模式阈值的非易失持久化存储（当前存于内存），以及配网界面（当前 Wi-Fi SSID 与密码写死在代码中）；硬件方面 Hi3861 不具备工业级防护与传感器精细标定。但整体分层与协议架构是扎实的。</p>
-          </div>
-        </details>
-        <details class="pe-faq-item">
-          <summary>通过这个项目收获了什么？</summary>
-          <div class="pe-faq-body">
-            <p>收获远超单一语言本身：技术上串联了嵌入式驱动、RTOS、IoT 协议与移动应用前端；工程方法上深刻体会到“复杂度必须依靠分层架构管理”，从早期把逻辑塞入单文件陷入泥潭，到彻底按 <code>common / modules / boards</code> 与 Stage 模型拆分后变得清晰可预期；更重要的则是面对硬件玄学 bug 时的排查耐心。</p>
-          </div>
-        </details>
-      </div>
-
-      <div class="pe-card-box pe-prose">
-        <h3>一个从零到一的完整历程</h3>
-        <p>从写下第一行代码到最终课程答辩，SmartShed 是一次横跨 OpenHarmony 与 HarmonyOS 生态的全链路实践，几乎触达了物联网系统的每一层：外设驱动、实时内核、网络通信、跨形态客户端以及 GN / Ninja 构建工程。</p>
-        <p>如果只挑一条最重要的工程体会，那就是<strong>系统复杂度要依靠清晰架构来化解</strong>——前期把逻辑堆砌在一起曾带来难以维护的困境，直到嵌入式拆出 <code>common / modules / boards</code> 且应用侧完全切换为分层 Stage 模型之后，每次迭代和联调才变得从容且可预期。</p>
-        <p>所有嵌入式固件与 HarmonyOS 客户端代码均已开源在 GitHub，欢迎查阅交流。</p>
-      </div>
-    </section>
+    </aside>
 
     <nav class="bottombar project-navigation" aria-label="浏览项目">
       <a class="story-neighbor" rel="prev" href="QiZhi01.html">
@@ -622,6 +292,5 @@
   <script src="/static/vendor/particles.js/particles.min.js"></script>
   <script src="/static/js/common.js?v=20261226"></script>
   <script src="/static/js/chapters.js"></script>
-  <script src="/static/js/project-editorial.js"></script>
 </body>
 </html>

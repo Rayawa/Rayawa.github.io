@@ -149,12 +149,14 @@ async function touch(browser) {
     await drag(160, 780, 0, -(gap - 24 + (300 - offset)));
     await page.waitForFunction(() => Math.abs(document.getElementById('overview').getBoundingClientRect().top) < 2);
     await page.tap('.home-menu-button');
-    await page.tap('.home-nav-links [href="#gallery"]');
+    await page.tap('.home-nav-links [href="#bridge-gallery"]');
+    await page.waitForFunction(() => Math.abs(document.querySelector('#bridge-gallery').getBoundingClientRect().top) < 2);
+    await page.tap('#bridge-gallery .home-scroll-cue');
     await page.waitForFunction(() => Math.abs(document.querySelector('#gallery').getBoundingClientRect().top) < 2);
-    await page.tap('[data-collection=journeys][type=button]');
+    assert.equal(await page.locator('.gallery-dot').count(), 12);
     const track = await page.locator('.gallery-track').boundingBox();
     await drag(315, track.y + 85, -230, 3);
-    assert.equal(await page.innerText('#home-photo-count'), '02 / 04');
+    assert.equal(await page.innerText('#home-photo-count'), '02 / 12');
     await page.tap('.gallery-expand');
     await page.waitForSelector('dialog[open]');
     await page.tap('.gallery-expand');

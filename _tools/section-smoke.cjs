@@ -204,7 +204,9 @@ async function check(browser) {
 
         // A changed project list invalidates old geometry. A keyboard page
         // also stops at the last lines before entering the next photograph.
-        await page.click('.home-nav-links a[href="#projects"]');
+        await page.click('.home-nav-links a[href="#bridge-projects"]');
+        await at(edges['bridge-projects'].top, 'projects poster');
+        await page.click('#bridge-projects .home-scroll-cue');
         await at(edges.projects.top, 'anchor');
         // Click its visible coordinates. An automated scrollIntoView while
         // Firefox is finishing the fragment scroll can move the page again.

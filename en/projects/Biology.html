@@ -58,12 +58,10 @@
   <link rel="preload" as="font" href="/static/vendor/inter/inter-latin-wght-normal.woff2" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/static/css/icons.css">
   <link rel="stylesheet" href="/static/css/common.css">
-  <link rel="stylesheet" href="/static/css/subpage.css">
-  <link rel="stylesheet" href="/static/css/project-layout.css">
   <link rel="stylesheet" href="/static/css/portfolio.css">
+  <link rel="stylesheet" href="/static/css/project-stories.css">
 </head>
-<body class="portfolio page-biology">
-  <!-- 导航栏组件 -->
+<body class="portfolio page-biology work-view">
   <!-- site-navigation -->
   <div id="site-navbar" tabindex="-1">
     <a class="home-skip" href="#main-content">Skip to content</a>
@@ -100,149 +98,92 @@
   </div>
   <!-- /site-navigation -->
   <div id="particles-js" aria-hidden="true"></div>
-  <main class="page project-page pe-page" id="main-content" tabindex="-1">
+
+  <main class="page project-page work" id="main-content" tabindex="-1">
     <nav class="story-trail" aria-label="Breadcrumb">
       <a href="../index.html#projects"><span aria-hidden="true">←</span> Projects</a><span class="folio-number" aria-hidden="true">08 / 25</span>
     </nav>
-
-    <header class="story-hero with-media" data-title="short">
+    <header class="story-hero with-media" data-size="short">
       <div class="story-copy">
-      <h1>Biology Projects</h1>
-      <p>Three kinds of biology work live here: a PCR classroom experiment with a complete written record, three research papers, and an interactive web lab that turns Agrobacterium transformation into a drag-and-drop exercise. They run experiment → papers → interactive, and each one opens its source document.</p>
-    </div>
-      <figure class="story-visual"><img src="/static/resources/main_page/bio.webp" alt="" decoding="async" width="1000" height="498"></figure>
+        <h1>Biology Projects</h1>
+        <p class="work-intro">These notes began in my high school biology class. A plate unexpectedly turning orange led to one observation journal. Other questions came from textbook diagrams. A single arrow can stand for photosynthesis, but how does carbon from the air end up in a sugar molecule? I kept the reports, essays and a classroom illustration together here.</p>
+        <div class="work-links work-actions">
+          <a href="#papers">Thesis Archive</a>
+          <a href="gene.html">Interactive lesson</a>
+        </div>
+      </div>
+      <figure class="work-image work-notebook">
+        <img src="/static/resources/bio/saccharomyces.jpg" alt="Four Petri dishes with handwritten numbers and dates" width="1000" height="1000" decoding="async">
+        <figcaption>From my biology notes, March 2024.</figcaption>
+      </figure>
     </header>
 
-    <section class="pcr-lab">
-      <div class="section-header">
-        <h2>PCR Laboratory</h2>
-        <p>Pioneering the first PCR experiment in high school, bringing advanced biology experiments into the classroom.<br>Exploring optimal reagent dosages for classroom experiments through pre-experiments and template quantity experiments.</p>
+    <section class="work-section" id="pcr" data-reading-anchor>
+      <h2>PCR Laboratory</h2>
+      <p>These are two assignments from our school’s first PCR class. In the textbook, “amplification” is one word for making enough copies of a short DNA segment to be observed. The documents capture two moments, before the class and after it.</p>
+      <p>The first document sets out the question and expectations. The second contains observations, images and interpretations. Reading them together shows which ideas were expectations and which were supported by the class record.</p>
+      <div class="work-links">
+        <a href="/static/resources/bio/pcr_design.pdf" target="_blank" rel="noopener">Experimental Design · PDF<span aria-hidden="true">↗</span></a>
+        <a href="/static/resources/bio/pcr_report.pdf" target="_blank" rel="noopener">Final Lab Report · PDF<span aria-hidden="true">↗</span></a>
       </div>
-      <div class="pcr-content">
-        <div class="pcr-result">
-          <div class="gel-display">
-            <div class="display-frame">
-              <img src="../../static/resources/bio/pcr.jpg" alt="PCR gel electrophoresis results" loading="lazy" width="1000" height="669" decoding="async">
-            </div>
-            <div class="gel-caption">Gel electrophoresis shows clear bands, confirming successful target gene amplification.<br>Compared with the standard marker, the length is approximately 600bp, matching experimental expectations.</div>
+    </section>
+
+    <section class="work-section" id="papers" data-reading-anchor>
+      <h2>Thesis Archive</h2>
+      <p>The first essay explores a conjecture. The other two pieces are drafts. The previews show pages from the original Chinese documents.</p>
+      <div class="work-paper-view biology-text" id="prion">
+        <div>
+          <h3>On the Conjecture of Proteins as Genetic Material in Extremely, Extremely Special Organisms</h3>
+          <p class="study-date">Essay · 2024.06.23</p>
+          <p>A textbook diagram maps the relationships between DNA, RNA and proteins. Reading about protein shapes led a classmate and me to ask how passing on a shape differs from transmitting genetic information. That question became our essay.</p>
+          <p>We considered what would qualify as hereditary material and left the open questions in the text. The title expresses a hypothesis from our school days. It remains speculative.</p>
+          <div class="work-links">
+            <a href="/static/resources/bio/prion.pdf" target="_blank" rel="noopener">Read the original · PDF<span aria-hidden="true">↗</span></a>
           </div>
         </div>
-        <div class="pcr-docs">
-          <div class="doc-card">
-            <div class="doc-icon">
-              <i class="fas fa-drafting-compass"></i>
-            </div>
-            <div class="doc-content">
-              <h3>Experimental Design</h3>
-              <p>Detailed PCR experimental design including primer design, thermal cycling parameters, and reaction system optimization. Practical for high school biology classrooms, providing reference for future experiments.</p>
-              <div class="single-action">
-                <a class="button button-outline" href="../../static/resources/bio/pcr_design.pdf" target="_blank" rel="noopener">Experiment Design</a>
-              </div>
-            </div>
+        <figure>
+          <a href="/static/resources/bio/prion.pdf#page=1" target="_blank" rel="noopener"><img src="/static/resources/bio/essay-abstract.webp" loading="lazy" width="951" height="1092" decoding="async" alt="Original abstract · PDF page 1"></a>
+          <figcaption>Original abstract · PDF page 1</figcaption>
+        </figure>
+      </div>
+      <div class="work-paper-view biology-text" id="c3">
+        <div>
+          <h3>Molecular Biology Research on the Calvin Cycle in C3 Plants</h3>
+          <p class="study-date">Draft · 2024.06.08</p>
+          <p>If the diagram always returns to its starting point, where does the carbon for sugar leave the cycle? For this school paper I enlarged several arrows and drew the molecules on either side.</p>
+          <p>Some carbon compounds remain in the cycle to make another turn possible. Others leave and contribute to sugar formation. The paper pairs an overview with molecular drawings so both destinations can be followed.</p>
+          <figure class="study-figure"><img src="/static/resources/bio/c3.png" alt="C3 plant photosynthesis paper" loading="lazy" width="856" height="288" decoding="async"><figcaption>Detail from the draft · Changes in sugar structure</figcaption>
+          </figure>
+          <div class="work-links">
+            <a href="/static/resources/bio/c3.pdf" target="_blank" rel="noopener">Read the original · PDF<span aria-hidden="true">↗</span></a>
           </div>
-          <div class="doc-card">
-            <div class="doc-icon">
-              <i class="fas fa-clipboard-check"></i>
-            </div>
-            <div class="doc-content">
-              <h3>Final Lab Report</h3>
-              <p>Complete experimental records, data analysis, and conclusions validating the effectiveness of the experimental design.</p>
-              <div class="single-action">
-                <a class="button" href="../../static/resources/bio/pcr_report.pdf" target="_blank" rel="noopener">Lab Report</a>
-              </div>
-            </div>
+        </div>
+        <figure>
+          <a href="/static/resources/bio/c3.pdf#page=2" target="_blank" rel="noopener"><img src="/static/resources/bio/calvin-abstract.webp" loading="lazy" width="951" height="1344" decoding="async" alt="Original abstract · PDF page 2"></a>
+          <figcaption>Original abstract · PDF page 2</figcaption>
+        </figure>
+      </div>
+      <div class="biology-text study-observation" id="saccharomyces">
+        <div>
+          <h3>Analysis and Verification of Orange Plate Discoloration in Yeast Experiments</h3>
+          <p class="study-date">Draft · 2026.03.08</p>
+          <p>The dated and numbered plates in the opening photograph belong to these notes. Colour was the first thing I noticed. A photo can preserve the orange I saw, but on its own it cannot explain the colour or identify its source.</p>
+          <p>I separated what I saw from what I thought it meant. The date here belongs to the draft and differs from the dates on the photograph. Some questions remain open.</p>
+          <div class="work-links">
+            <a href="/static/resources/bio/saccharomyces.pdf" target="_blank" rel="noopener">Read the original · PDF<span aria-hidden="true">↗</span></a>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="thesis-archive">
-      <div class="section-header">
-        <h2>Thesis Archive</h2>
-        <p>Records of research and reflection, including completed papers and works in progress.</p>
-      </div>
-      <div class="thesis-featured">
-        <article class="thesis-card thesis-published thesis-with-image">
-          <div class="thesis-image-wrap">
-            <img src="../../static/resources/bio/prion.jpeg" alt="Prion protein paper" loading="lazy" width="259" height="195" decoding="async">
-          </div>
-          <div class="thesis-body">
-            <div class="thesis-header">
-              <span class="thesis-badge">Completed</span>
-              <span class="thesis-date">2024.6.23</span>
-            </div>
-            <h3>On the Conjecture of Proteins as Genetic Material in Extremely, Extremely Special Organisms</h3>
-            <p class="thesis-abstract">Explores whether proteins can act as primitive genetic carriers, working from prion self-replication and reverse transcription, and treats the limits of the central dogma as the question at stake.</p>
-            <dl class="thesis-facts">
-              <div><dt>Question</dt><dd>Can proteins serve as genetic material in extremely unusual organisms, the way DNA and RNA do?</dd></div>
-              <div><dt>Method</dt><dd>Theoretical analysis. Tests whether the four classic approaches to identifying genetic material — isotope labelling, centrifugation, the subtraction principle and sequencing — still hold for retroviruses, and brings in hypotheses about the origins of proteins and viruses.</dd></div>
-              <div><dt>Conclusion</dt><dd>Proposes that reverse transcriptase acts as the genetic material of retroviruses only together with RNA, and suggests proteins may have played a genetic-material-like role during the transition from non-living to living systems. The author notes the question is still debated.</dd></div>
-            </dl>
-            <div class="thesis-actions">
-              <a class="button" href="../../static/resources/bio/prion.pdf" target="_blank" rel="noopener">Read Paper</a>
-            </div>
-          </div>
-        </article>
-      </div>
-      <div class="thesis-grid">
-        <article class="thesis-card thesis-draft thesis-with-image">
-          <div class="thesis-image-wrap">
-            <img src="../../static/resources/bio/c3.png" alt="C3 plant photosynthesis paper" loading="lazy" width="856" height="288" decoding="async">
-          </div>
-          <div class="thesis-body">
-            <div class="thesis-header">
-              <span class="thesis-badge">Draft</span>
-              <span class="thesis-date">2024.6.8</span>
-            </div>
-            <h3>Molecular Biology Research on the Calvin Cycle in C3 Plants</h3>
-            <p class="thesis-abstract">Walks through the Calvin cycle, the core carbon-fixation pathway, from a molecular-biology angle: the reaction sequence is broken down step by step, key reactions are shown as molecular structures, and the route to sugar is analysed.</p>
-            <dl class="thesis-facts">
-              <div><dt>Question</dt><dd>How does each step of the Calvin cycle actually work, and where does the sugar come from?</dd></div>
-              <div><dt>Method</dt><dd>Literature review plus molecular structure diagrams. Reconstructs carbon assimilation in reaction order, draws the structural changes at each key step, then analyses how sugar is formed.</dd></div>
-              <div><dt>Output</dt><dd>Turns a complex assimilation pathway into a clear, referenceable sequence for later molecular-biology work. The manuscript is still being revised.</dd></div>
-            </dl>
-            <div class="thesis-actions">
-              <a class="button button-outline" href="../../static/resources/bio/c3.pdf" target="_blank" rel="noopener">View Draft</a>
-            </div>
-          </div>
-        </article>
-        <article class="thesis-card thesis-draft thesis-with-image">
-          <div class="thesis-image-wrap">
-            <img src="../../static/resources/bio/saccharomyces.jpg" alt="Saccharomyces cerevisiae orange plate experiment paper" loading="lazy" width="1000" height="1000" decoding="async">
-          </div>
-          <div class="thesis-body">
-            <div class="thesis-header">
-              <span class="thesis-badge">Draft</span>
-              <span class="thesis-date">2026.03.08</span>
-            </div>
-            <h3>Analysis and Verification of Orange Plate Discoloration in Yeast Experiments</h3>
-            <p class="thesis-abstract">Investigates why culture plates occasionally turn orange during yeast cultivation, ruling out colour sources one by one through controlled-variable experiments, and uses the case to set out an approach to error analysis and lab quality control.</p>
-            <dl class="thesis-facts">
-              <div><dt>Observation</dt><dd>In a class experiment the yeast first grew normal milky-white colonies. Some time later the colonies were covered in orange until the whole plate had turned orange.</dd></div>
-              <div><dt>Method</dt><dd>First analyses and rules out four possible causes (changed growth conditions, mutation, metabolites and exudates, contamination by other microbes), then designs controlled-variable experiments: swapping yeast strains, separate dilution batches, large flask versus small beaker, sealed versus unsealed, streak plate versus spread plate.</dd></div>
-              <div><dt>Status</dt><dd>Colouring caused by the yeast's own metabolites has been ruled out — concentrations are too low and complexation cannot colour a whole plate. The contamination line of enquiry is still running and the manuscript is unfinished.</dd></div>
-            </dl>
-            <div class="thesis-actions">
-              <a class="button button-outline" href="../../static/resources/bio/saccharomyces.pdf" target="_blank" rel="noopener">View Draft</a>
-            </div>
-          </div>
-        </article>
+    <section class="work-section" id="interactive" data-reading-anchor>
+      <h2>Exploring Biological Processes Through Interactive Development</h2>
+      <p>The last piece is an illustration for the classroom. A textbook page puts many shapes and relationships side by side. I made individual elements draggable so a presenter can pause on one view and discuss what the change in the drawing represents.</p>
+      <div class="work-links">
+        <a href="gene.html">Open the interactive lesson</a>
       </div>
     </section>
 
-    <section class="hero-interactive">
-      <div class="interactive-content">
-        <div class="interactive-image">
-          <img src="../../static/resources/bio/agrobacterium.jpg" alt="Agrobacterium transformation diagram" loading="lazy" width="551" height="407" decoding="async">
-          <div class="image-frame"></div>
-        </div>
-        <div class="interactive-text">
-          <h2>Exploring Biological Processes Through Interactive Development</h2>
-          <p class="interactive-desc">Transforming complex genetic engineering workflows into intuitive web interactions, making learning vivid and engaging. The Agrobacterium transformation web app demonstrates how to build biology teaching tools with code.</p>
-          <a class="button button-large" href="gene.html">Launch Simulation</a>
-        </div>
-      </div>
-    </section>
     <nav class="bottombar project-navigation" aria-label="Browse projects">
       <a class="story-neighbor" rel="prev" href="Loci.html">
         <span>← Previous project</span>
@@ -255,7 +196,8 @@
       </a>
     </nav>
   </main>
-    <!-- site-directory -->
+
+  <!-- site-directory -->
   <footer class="footer" id="site-footer">
     <div class="container">
       <div class="footer-content">
@@ -308,7 +250,7 @@
     </div>
   </footer>
   <!-- /site-directory -->
-    <script src="/static/vendor/particles.js/particles.min.js"></script>
-<script src="/static/js/common.js?v=20261226"></script>
+  <script src="/static/vendor/particles.js/particles.min.js"></script>
+  <script src="/static/js/common.js?v=20261226"></script>
 </body>
 </html>

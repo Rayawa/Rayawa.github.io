@@ -55,6 +55,7 @@ export PLAYWRIGHT_BROWSERS_PATH="$TOOLS_DIR/browsers"
 node _tools/browser-smoke.cjs
 node _tools/input-smoke.cjs
 node _tools/section-smoke.cjs
+node _tools/thanks-smoke.cjs
 node _tools/poster-smoke.cjs
 node _tools/reading-smoke.cjs
 node _tools/sharing-smoke.cjs
@@ -102,7 +103,7 @@ node _tools/render-social.cjs projects/AstraPlusCar.html en/projects/AstraPlusCa
 
 页面插图或应用图标改动后，使用 Node 与 `sharp@0.35.6` 执行 `node _tools/images.cjs`。脚本补充固有尺寸，为选定的大图生成 [WebP 副本](../static/resources/responsive/)，同时保留原有 `src`。若替换了宽高比不同的图片，还应修改已声明的尺寸。相册原图和电路图保持原有分辨率。测试会核对副本的实际宽度、引用及元数据。
 
-新增摄影作品先在副本上处理方向及色彩空间，再导出无拍摄信息的 WebP 和缩略图。相册主图与缩略图通过 `data-thumb` 配对。检查原件、网页副本和分享图时要分开核对。仓库内的旧照片仍使用历史文件名，此次没有改写 Git 历史。
+首页相册收录 12 张照片，三种语言的顺序一致。替换照片时，核对首页封面、章节海报、其他页面及分享卡片的用图，同一画面的裁切版和不同格式也算重复。先在副本上处理方向及色彩空间，再导出无拍摄信息的 WebP 和缩略图。主图与缩略图通过 `data-thumb` 配对。
 
 首页的 11 张项目和生活封面使用同名 WebP，文件合计从 6,994,258 字节降到 521,140 字节，减少约 92.5%。原始 PNG 继续留在 `static/resources/main_page/`，供分享图渲染和旧链接使用。这个比例只统计这 11 张封面。
 

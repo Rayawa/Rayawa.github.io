@@ -1,52 +1,112 @@
-/* A shelf per original category. Reading order stays top-to-bottom within a shelf. */
+/* One lane per subject, with the original book board's colour order. */
+.col-novel      { --subject: 240 98 106; }
+.col-efficiency { --subject: 62 201 152; }
+.col-science    { --subject: 239 180 64; }
+.col-stem       { --subject: 90 155 244; }
+.col-code       { --subject: 155 175 200; }
+.col-social     { --subject: 242 139 78; }
+.col-bio        { --subject: 178 126 245; }
+
+.books-total {
+    color: var(--home-muted);
+    font-size: .95rem;
+    font-variant-numeric: tabular-nums;
+}
+.books-controls {
+    display: flex;
+    margin-left: auto;
+    gap: .4rem;
+}
+.books-controls button {
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 50%;
+    border: 1px solid var(--home-line-strong);
+    background: var(--home-surface);
+    color: var(--home-white);
+    font-size: 1.15rem;
+}
+.books-controls button:enabled:hover { border-color: var(--home-white); }
+.books-controls button:disabled { opacity: .35; }
+
 .books-board {
-    columns: 3 19rem;
-    column-gap: clamp(2rem,5vw,5rem);
-    margin-top: 1.5rem;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(9.5rem, 1fr);
+    grid-template-rows: auto auto;
+    column-gap: clamp(.6rem, .9vw, .875rem);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    scrollbar-width: thin;
+    scrollbar-color: var(--home-muted) transparent;
+    padding-bottom: .75rem;
 }
 .books-column {
-    display: inline-block;
-    vertical-align: top;
-    width: 100%;
-    break-inside: avoid;
-    margin-bottom: 3.25rem;
-    border-top: 1px solid var(--home-line-strong);
+    display: grid;
+    grid-row: 1 / -1;
+    grid-template-rows: subgrid;
+    scroll-snap-align: start;
 }
-.books-column-header {
+/* Keep the heading and column controls visible on a translated deep link. */
+.page .books-board .books-column[id] { scroll-margin-top: 9rem; }
+.page .books-column-header {
     display: flex;
-    align-items: baseline;
+    align-items: center;
     justify-content: space-between;
-    gap: 1rem;
-    margin-block: 1.25rem;
-    color: var(--home-white);
-    font-size: 1.5rem;
+    gap: .4rem;
+    padding: .75rem;
+    background: rgb(var(--subject) / 18%);
+    border: 1px solid rgb(var(--subject) / 16%);
+    border-bottom: 0;
+    border-radius: 10px 10px 0 0;
+    font-size: .9rem;
     font-weight: 600;
-    letter-spacing: -.03em;
-    line-height: 1.35;
+    letter-spacing: -.015em;
+    line-height: 1.4;
 }
 .col-count {
-    color: #b6ddfa;
-    font: italic 1.85rem/1 var(--display-serif);
+    flex: none;
+    white-space: nowrap;
+    font: 500 .8rem/1.4 var(--font-sans);
+    font-variant-numeric: tabular-nums;
+    color: rgb(var(--subject));
 }
-.books-column-body { counter-reset: book; }
-.book-item {
+.books-column-body {
     display: grid;
-    grid-template-columns: 2rem minmax(0,1fr);
-    align-items: baseline;
-    color: var(--home-ink-body);
-    font-size: 1rem;
-    line-height: 1.75;
-    padding-block: .9rem;
-    border-top: 1px solid var(--home-line);
+    align-self: start;
+    gap: .45rem;
+    padding: .5rem;
+    border: 1px solid var(--home-line);
+    border-top: 0;
+    border-radius: 0 0 10px 10px;
+    background: rgb(255 255 255 / 3%);
+}
+.book-item {
+    border-radius: 6px;
+    padding: .65rem .6rem;
+    background: rgb(var(--subject) / 9%);
+    color: #e5e7e9;
+    font-weight: 500;
+    font-size: .88rem;
+    line-height: 1.5;
     overflow-wrap: anywhere;
-    counter-increment: book;
+    text-wrap: pretty;
 }
-.book-item::before {
-    content: counter(book, decimal-leading-zero);
-    color: var(--home-muted);
-    font: .75rem/1.4 var(--label-mono);
+@media (hover: hover) {
+    .book-item:hover { background: rgb(var(--subject) / 17%); }
 }
-@media (max-width: 720px) {
-    .books-board { columns: 1; margin: 0; }
-    .books-column:last-child { margin-bottom: 0; }
+@media (max-width: 48rem) {
+    .books-board { grid-auto-columns: clamp(9.5rem, 43vw, 12rem); }
+    .page .books-column-header { padding: .7rem .6rem; }
+    .books-column-body { padding: .4rem; gap: .4rem; }
+}
+@media (max-width: 27rem) {
+    .page-books:not(:lang(zh)) .life-heading {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: .25rem .5rem;
+    }
+    .page-books .life-heading h1 { font-size: 2rem; }
+    .books-controls { grid-area: 1 / 2 / 3; }
 }

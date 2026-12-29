@@ -58,12 +58,10 @@
   <link rel="preload" as="font" href="/static/vendor/inter/inter-latin-wght-normal.woff2" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/static/css/icons.css">
   <link rel="stylesheet" href="/static/css/common.css">
-  <link rel="stylesheet" href="/static/css/subpage.css">
-  <link rel="stylesheet" href="/static/css/project-showcase.css">
-  <link rel="stylesheet" href="/static/css/project-layout.css">
   <link rel="stylesheet" href="/static/css/portfolio.css">
+  <link rel="stylesheet" href="/static/css/project-stories.css">
 </head>
-<body class="portfolio page-carrent">
+<body class="portfolio page-carrent work-view">
   <!-- site-navigation -->
   <div id="site-navbar" tabindex="-1">
     <a class="home-skip" href="#main-content">Aller au contenu</a>
@@ -100,51 +98,78 @@
   </div>
   <!-- /site-navigation -->
   <div id="particles-js" aria-hidden="true"></div>
-  <main class="page project-page pe-page" id="main-content" tabindex="-1">
+
+  <main class="page project-page work" id="main-content" tabindex="-1">
     <nav class="story-trail" aria-label="Fil d’Ariane">
       <a href="../index.html#projects"><span aria-hidden="true">←</span> Projets</a><span class="folio-number" aria-hidden="true">21 / 25</span>
     </nav>
-
-    <header class="story-hero text-only" data-title="long">
+    <header class="story-hero text-only" data-size="xl">
       <div class="story-copy">
-
-      <span class="project-category">Projet scolaire</span>
-      <h1>Système de gestion de location de voitures par liste chaînée</h1>
-      <p>Un projet de cours de structures de données en C++11. Gestion en console des véhicules, clients et locations, avec listes simplement chaînées écrites à la main, fichiers binaires, graphiques textuels et journal d’opérations.</p>
-    </div>
+        <h1>Système de gestion de location de voitures par liste chaînée</h1>
+        <p class="work-intro">Ce programme pour une agence de location fonctionne dans un terminal. On y trouve les véhicules disponibles, on imprime le bon de location et on règle au retour le loyer et la caution. Le même outil présente le parc par marque et les périodes les plus chargées.</p>
+      </div>
     </header>
 
-    <section class="ps-section" id="features" data-reading-anchor>
-      <div class="ps-section-head">
-        <h2>Sept modules fonctionnels</h2>
-        <p>De la maintenance des données aux transactions métier, en passant par les statistiques et l'administration, les modules sont reliés par des données de liste partagées.</p>
-      </div>
-      <div class="ps-grid-3">
-        <article class="ps-card"><span class="ps-card-icon"><i class="fas fa-car"></i></span><h3>Gestion des véhicules</h3><p>Créer, modifier, supprimer et consulter les fiches de véhicules, en tenant à jour les données de base des voitures louables.</p></article>
-        <article class="ps-card"><span class="ps-card-icon"><i class="fas fa-user"></i></span><h3>Gestion des clients</h3><p>Tenir à jour les informations des locataires, auxquelles les opérations de location et de retour se réfèrent ensuite.</p></article>
-        <article class="ps-card"><span class="ps-card-icon"><i class="fas fa-file-signature"></i></span><h3>Location et retour</h3><p>Traiter les opérations de location et de retour, en validant l'état du véhicule et en mettant à jour les deux côtés de l'enregistrement.</p></article>
-        <article class="ps-card"><span class="ps-card-icon"><i class="fas fa-magnifying-glass"></i></span><h3>Recherche d'informations</h3><p>Les requêtes catégorielles et la recherche floue localisent rapidement les enregistrements par véhicule, client ou critère de transaction.</p></article>
-        <article class="ps-card"><span class="ps-card-icon"><i class="fas fa-chart-column"></i></span><h3>Synthèses statistiques</h3><p>Grouper et synthétiser par dimension, restitué en histogrammes ASCII pour que la distribution des données saute aux yeux.</p></article>
-        <article class="ps-card"><span class="ps-card-icon"><i class="fas fa-gear"></i></span><h3>Paramètres système</h3><p>Gestion du mot de passe et de la connexion, export de rapports, journal des opérations et effacement des données complètent l'administration.</p></article>
-      </div>
-    </section>
-
-    <section class="ps-section" id="architecture" data-reading-anchor>
-      <div class="ps-section-head">
-        <h2>Deux choix d'implémentation assumés</h2>
-        <p>Le projet fait des compromis réfléchis sur les structures de données et la persistance.</p>
-      </div>
-      <div class="ps-grid-3">
-        <article class="ps-card"><span class="ps-card-icon"><i class="fas fa-link"></i></span><h3>Listes simplement chaînées de bout en bout</h3><p>Chaque nœud est alloué avec new et libéré avec delete ; l'insertion, la suppression et le parcours sont écrits à la main, ce qui constitue un exercice complet sur les listes et les pointeurs.</p></article>
-        <article class="ps-card"><span class="ps-card-icon"><i class="fas fa-hard-drive"></i></span><h3>Persistance en fichier binaire</h3><p>Les données sont écrites dans un agencement binaire personnalisé et restaurées selon le même agencement à la lecture, ce qui évite le coût et l'ambiguïté de l'analyse textuelle.</p></article>
-        <article class="ps-card"><span class="ps-card-icon"><i class="fas fa-shield-halved"></i></span><h3>Validation des entrées et tolérance aux erreurs</h3><p>Les dates, identifiants et enregistrements en double sont vérifiés, afin qu'une saisie invalide ne puisse corrompre la structure de liste ni les statistiques.</p></article>
-        <article class="ps-card"><span class="ps-card-icon"><i class="fas fa-file-code"></i></span><h3>Unité de traduction unique</h3><p>La logique centrale tient dans un seul fichier cpp, les sous-modules étant inclus par #include, ce qui facilite une lecture ligne à ligne lors de l'évaluation du cours.</p></article>
-        <article class="ps-card"><span class="ps-card-icon"><i class="fas fa-chart-simple"></i></span><h3>Visualisation en ASCII</h3><p>Les histogrammes sont dessinés avec de simples caractères plutôt qu'avec une bibliothèque graphique, si bien que les statistiques s'affichent même en environnement purement textuel.</p></article>
-        <article class="ps-card"><span class="ps-card-icon"><i class="fas fa-clock-rotate-left"></i></span><h3>Journal des opérations</h3><p>Les actions clés laissent une trace, ce qui facilite la traçabilité des modifications de données.</p></article>
+    <section class="work-section" id="features" data-reading-anchor>
+      <h2>Gestion d’une agence de location</h2>
+      <p>Un client veut connaître les véhicules disponibles et le prix pour trois jours. Au comptoir, on filtre par marque, modèle et couleur avant de retenir les voitures libres. Le véhicule choisi fournit le tarif et la caution. Au retour, on reprend la même location pour le règlement.</p>
+      <div class="work-rows">
+        <article>
+          <h3>Véhicules et clients</h3>
+          <p>Les fiches regroupent immatriculation, marque, modèle, tarif, caution et coordonnées du client. Le programme signale les doublons à la saisie.</p>
+        </article>
+        <article>
+          <h3>Location et retour</h3>
+          <p>On choisit une voiture disponible et on imprime le bon de location. Au retour, le programme calcule le montant à partir de la date réelle et actualise le dossier et la disponibilité du véhicule.</p>
+        </article>
+        <article>
+          <h3>Recherche et statistiques</h3>
+          <p>La recherche se fait par mot-clé, marque, modèle, couleur, état ou période. Des graphiques en caractères présentent le parc automobile, l’ancienneté des permis et les tendances mensuelles. Les rapports sont exportables.</p>
+        </article>
       </div>
     </section>
 
-    <section class="ps-section"><div class="ps-section-head"><h2>Projet de cours</h2></div><p class="ps-note">Un projet console local avec stockage dans des fichiers, sans accès concurrent ni utilisation en ligne à plusieurs.</p></section>
+    <section class="work-section" id="terminal-demo" data-reading-anchor>
+      <h2>Exemple de facture au retour</h2>
+      <div class="rental-example">
+        <p>Pour la location 1019, la voiture est partie le 10 juillet et a été rendue le 15 au lieu du 13. Les trois premiers jours ont coûté 320 ¥ chacun. Les deux jours de retard ont été facturés au double du tarif journalier. La caution a été restituée séparément.</p>
+        <table><tbody>
+            <tr><th scope="row">Location prévue</th><td>3 jours × 320 ¥</td><td>960 ¥</td></tr>
+            <tr><th scope="row">Retard</th><td>2 jours × 640 ¥</td><td>1 280 ¥</td></tr>
+            <tr><th scope="row">Caution</th><td>Restituée en totalité</td><td>2 000 ¥</td></tr>
+            <tr><th scope="row">Total du loyer</th><td></td><td>2 240 ¥</td></tr>
+          </tbody></table>
+      </div>
+      <div class="work-example">
+        <h3>Et pour un retour le 13 ?</h3>
+        <p>Un retour à la date prévue aurait coûté 960 ¥. Les deux jours de retard ajoutent 1 280 ¥ et portent le total à 2 240 ¥. La caution versée séparément au départ est restituée intégralement. Elle ne modifie pas le total de la location.</p>
+      </div>
+    </section>
+
+    <section class="work-section" id="fleet" data-reading-anchor>
+      <h2>Le parc en un coup d’œil</h2>
+      <div class="rental-example"><div><p>Dans l’exemple, l’agence possède 12 voitures, huit clients et 19 contrats, dont quatre en cours. L’effectif du parc et le nombre de véhicules disponibles aujourd’hui apparaissent séparément. On peut ainsi répondre sans ouvrir chaque dossier.</p>
+          <p>Dans le terminal, des dièses dessinent les barres. La marque la plus présente occupe 30 caractères. Les deux Toyota prennent ainsi la moitié de la place des quatre BYD. La même représentation par mois fait ressortir les périodes chargées.</p></div>
+        <figure class="work-fleet">
+          <figcaption>Parc fictif par marque · 12 véhicules</figcaption>
+          <ul>
+            <li><span>BYD</span><meter min="0" max="4" value="4" aria-label="BYD">4</meter><span>4</span></li>
+            <li><span>Porsche</span><meter min="0" max="4" value="3" aria-label="Porsche">3</meter><span>3</span></li>
+            <li><span>Mercedes</span><meter min="0" max="4" value="3" aria-label="Mercedes">3</meter><span>3</span></li>
+            <li><span>Toyota</span><meter min="0" max="4" value="2" aria-label="Toyota">2</meter><span>2</span></li>
+          </ul>
+        </figure>
+      </div>
+    </section>
+
+    <section class="work-section" id="architecture" data-reading-anchor>
+      <h2>Une voiture, plusieurs locations</h2>
+      <p>C’est la question qui a guidé mon exercice sur les listes chaînées. Les clients reviennent et les véhicules repartent. Écraser le contrat précédent effacerait les données du bilan mensuel. Le programme garde trois listes distinctes pour les voitures, les clients et les locations.</p>
+      <p>Après le règlement du contrat 1019, la voiture redevient disponible. Les dates et le montant restent dans le dossier. Au lancement suivant, les trois listes sont relues depuis les fichiers locaux. Le journal du 15 juillet conserve aussi l’heure du retour, le numéro du contrat et la somme encaissée.</p>
+    </section>
+
+    <p class="work-note">Les fiches des clients, des véhicules et des locations restent sur un seul poste. Le dépôt du projet est privé.</p>
+
     <nav class="bottombar project-navigation" aria-label="Parcourir les projets">
       <a class="story-neighbor" rel="prev" href="PetSnap.html">
         <span>← Projet précédent</span>
@@ -157,6 +182,7 @@
       </a>
     </nav>
   </main>
+
   <!-- site-directory -->
   <footer class="footer" id="site-footer">
     <div class="container">

@@ -58,12 +58,10 @@
   <link rel="preload" as="font" href="/static/vendor/inter/inter-latin-wght-normal.woff2" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/static/css/icons.css">
   <link rel="stylesheet" href="/static/css/common.css">
-  <link rel="stylesheet" href="/static/css/subpage.css">
-  <link rel="stylesheet" href="/static/css/project-showcase.css">
-  <link rel="stylesheet" href="/static/css/project-layout.css">
   <link rel="stylesheet" href="/static/css/portfolio.css">
+  <link rel="stylesheet" href="/static/css/project-stories.css">
 </head>
-<body class="portfolio page-commchain">
+<body class="portfolio page-commchain work-view">
   <!-- site-navigation -->
   <div id="site-navbar" tabindex="-1">
     <a class="home-skip" href="#main-content">Skip to content</a>
@@ -100,48 +98,98 @@
   </div>
   <!-- /site-navigation -->
   <div id="particles-js" aria-hidden="true"></div>
-  <main class="page project-page pe-page" id="main-content" tabindex="-1">
+
+  <main class="page project-page work" id="main-content" tabindex="-1">
     <nav class="story-trail" aria-label="Breadcrumb">
       <a href="../index.html#projects"><span aria-hidden="true">←</span> Projects</a><span class="folio-number" aria-hidden="true">22 / 25</span>
     </nav>
-
-    <header class="story-hero text-only" data-title="long">
+    <header class="story-hero text-only" data-size="xl">
       <div class="story-copy">
-
-      <span class="project-category">School Project</span>
-      <h1>Digital Communication System Simulator in C#</h1>
-      <p>A C# programming course project. A console menu demonstrates text coding, modulation, channel transfer and demodulation, either individually or together from input text to the recovered result.</p>
-    </div>
+        <h1>Digital Communication System Simulator in C#</h1>
+        <p class="work-intro">Type a sentence, add a little noise and see what arrives. This digital communications simulator runs both ends on one computer. It shows the route, how many bits changed along the way and which errors the receiver could correct.</p>
+      </div>
     </header>
 
-    <section class="ps-section" id="pipeline" data-reading-anchor>
-      <div class="ps-section-head">
-        <h2>Stages covered</h2>
-        <p>Each link runs on its own so its input and output can be examined.</p>
-      </div>
-      <div class="ps-grid-3">
-        <article class="ps-card"><span class="ps-card-icon"><i class="fas fa-file-zipper"></i></span><h3>Source coding</h3><p>Implements Huffman coding: character frequencies are counted, a prefix code table is built, the compression ratio is computed, and decoding is verified to restore the original text.</p></article>
-        <article class="ps-card"><span class="ps-card-icon"><i class="fas fa-link"></i></span><h3>Custom data structures</h3><p>A hand-written linked-list queue, with enqueue and dequeue traced alongside the changing count, plus exception handling verified for dequeuing an empty queue.</p></article>
-        <article class="ps-card"><span class="ps-card-icon"><i class="fas fa-wave-square"></i></span><h3>Signal modulation</h3><p>Maps a binary sequence onto a transmittable signal form, the core stage of the whole chain.</p></article>
-        <article class="ps-card"><span class="ps-card-icon"><i class="fas fa-tower-broadcast"></i></span><h3>Channel simulation</h3><p>Models how the signal travels through the channel, bridging modulation and demodulation.</p></article>
-        <article class="ps-card"><span class="ps-card-icon"><i class="fas fa-arrow-rotate-left"></i></span><h3>Demodulation and recovery</h3><p>Recovers the binary sequence from the received signal and turns it back into text, checked against the original input.</p></article>
-        <article class="ps-card"><span class="ps-card-icon"><i class="fas fa-flask-vial"></i></span><h3>Reproducible tests</h3><p>Tests use fixed random seeds to compare inputs and outputs across the communication steps.</p></article>
-      </div>
-    </section>
-
-    <section class="ps-section">
-      <div class="ps-section-head">
-        <h2>Why the plain base class library</h2>
-        <p>The project deliberately limits its dependencies so that every stage stays visible in the code rather than hidden behind a framework.</p>
-      </div>
-      <div class="ps-grid-3">
-        <article class="ps-card"><span class="ps-card-icon"><i class="fas fa-cubes"></i></span><h3>Zero third-party dependencies</h3><p>No NuGet package is pulled in beyond xUnit for the test project, so cloning the repository and installing the .NET SDK is enough to run it.</p></article>
-        <article class="ps-card"><span class="ps-card-icon"><i class="fas fa-book-open"></i></span><h3>Principles in plain sight</h3><p>Encoding, modulation and demodulation are all implemented inside the project and can be read alongside the course notes.</p></article>
-        <article class="ps-card"><span class="ps-card-icon"><i class="fas fa-terminal"></i></span><h3>Console interaction</h3><p>Demo entries are chosen by menu number, with no graphical interface needed and identical behaviour on macOS, Windows and Linux.</p></article>
+    <section class="work-section" id="pipeline" data-reading-anchor>
+      <h2>Stages covered</h2>
+      <p>The sender wants a short message. The receiver needs extra clues to tell if it was damaged. Why would the program shrink a sequence of bits, then immediately add more? Following the same message through the simulator makes the trade-off visible.</p>
+      <p>Each stage can run separately so you can inspect its input and output, or you can send a message through the entire chain.</p>
+      <div class="work-grid">
+        <article>
+          <h3>Source coding</h3>
+          <p>The program counts characters, builds a Huffman code table and compares the number of bits before and after compression.</p>
+        </article>
+        <article>
+          <h3>Routing and modulation</h3>
+          <p>It finds a shortest route and turns the bit stream into a signal. The console shows changes in amplitude and frequency.</p>
+        </article>
+        <article>
+          <h3>Recovery</h3>
+          <p>Change a bit during transmission to see the receiver locate and correct the error, then compare the decoded message with the original.</p>
+        </article>
       </div>
     </section>
 
-    <section class="ps-section"><div class="ps-section-head"><h2>Course demonstration</h2></div><p class="ps-note">Implemented with the C# / .NET 10 base libraries, with xUnit for tests. Demonstrates communication steps without connecting real transmitting or receiving hardware.</p></section>
+    <section class="work-section" id="message" data-reading-anchor>
+      <h2>Six letters through the encoder</h2>
+      <p>Take AAAABC as a small example. For the first step, count just the message itself, leaving headers and the code table aside.</p>
+      <div class="work-rows">
+        <article>
+          <h3>Shorten the text</h3>
+          <p>A appears four times, B and C once each. Assign 0 to A and 10 and 11 to B and C. The message AAAABC becomes 00001011, just eight bits for the text.</p>
+        </article>
+        <article>
+          <h3>Send the key to reading it</h3>
+          <p>The bits alone do not tell the receiver which letter 0 means. A separate frame carries the code table and the exact length. Including that overhead, a short message can take more room than the original.</p>
+        </article>
+        <article>
+          <h3>Add a little redundancy</h3>
+          <p>Noise might turn a 0 into a 1. Here three check bits accompany every four data bits. Those clues locate an isolated error in that group of seven. The eight bits above would now travel as two groups, 14 bits in all.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="work-section" id="workbench" data-reading-anchor>
+      <h2>Three noise levels</h2>
+      <p>These results come from three complete runs of the simulator.</p>
+      <div class="work-rows">
+        <article>
+          <h3>Level 0 · No errors</h3>
+          <p>No bit errors were detected. The recovered text matched the input exactly.</p>
+        </article>
+        <article>
+          <h3>Level 1 · Mild noise</h3>
+          <p>Hamming correction repaired six single-bit errors. All frames passed verification and the original text was recovered.</p>
+        </article>
+        <article>
+          <h3>Level 2 · Heavy noise</h3>
+          <p>Multiple errors in the same block exceeded the code’s correction capacity. The receiver detected and discarded two damaged frames.</p>
+        </article>
+      </div>
+      <div class="work-example">
+        <h3>Why six errors can be easier than two</h3>
+        <p>Location matters. One bad bit in each of six different groups can be corrected group by group. Two in the same group leave too few clues. A further check covers each whole frame. In the third run it flagged and discarded two frames. A frame can contain many groups of bits.</p>
+      </div>
+    </section>
+
+    <section class="work-section" id="run" data-reading-anchor>
+      <h2>Reading the rest of a run</h2>
+      <p>These figures come from the program’s recorded error-free run, separate from the six-letter illustration.</p>
+      <div class="pe-table-wrap work-data">
+        <table class="pe-table" data-stack>
+          <thead><tr><th scope="col">Output</th><th scope="col">Meaning</th></tr></thead>
+          <tbody>
+            <tr><td><strong>61.4%</strong></td><td>The reported Huffman compression ratio describes only the coding stage. Framing and correction add bits later.</td></tr>
+            <tr><td><strong>META × 1 · DATA × 3</strong></td><td>One frame carries the code table and length. Three carry text. The receiver needs both kinds to recover the message.</td></tr>
+            <tr><td><strong>0 → 2 → 5 → 7</strong></td><td>The message leaves node 0, passes through 2 and 5 and reaches 7. The total cost of 11 is the lowest among the available routes.</td></tr>
+            <tr><td><strong>BER = 0.0000</strong></td><td>No bits flipped in this run. Four unrelated packets were filtered out. The final text matched the input character by character.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <p class="work-note">The entire demonstration runs in software on one computer.</p>
+
     <nav class="bottombar project-navigation" aria-label="Browse projects">
       <a class="story-neighbor" rel="prev" href="CarRent.html">
         <span>← Previous project</span>
@@ -154,6 +202,7 @@
       </a>
     </nav>
   </main>
+
   <!-- site-directory -->
   <footer class="footer" id="site-footer">
     <div class="container">
