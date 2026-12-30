@@ -311,6 +311,19 @@ function initParticleMotion(startFollow, regions) {
     }
 }
 
+function scrollToTop() {
+    const button = document.getElementById('home-menu-button');
+    const links = document.getElementById('home-nav-links');
+    const overlay = document.getElementById('home-menu-overlay');
+    if (links?.classList.contains('is-open')) {
+        button?.setAttribute('aria-expanded', 'false');
+        links.classList.remove('is-open');
+        overlay?.classList.remove('is-visible');
+    }
+    document.querySelector('main')?.focus({ preventScroll: true });
+    window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'instant' : 'smooth' });
+}
+
 function initNavbarScroll() {
     const nav = document.getElementById('navbar');
     if (!nav) return;
@@ -333,6 +346,7 @@ function initNavbarScroll() {
         last ??= y;
         const progress = end ? y / end : 0;
         nav.classList.toggle('scrolled', y > 50);
+        nav.classList.toggle('can-top', y > 0);
         line.style.transform = `scaleX(${progress})`;
         if (top) {
             const hidden = y <= (home ? innerHeight * .75 : 260);
@@ -368,6 +382,13 @@ function initNavbarScroll() {
     });
     addEventListener('scroll', schedule, { passive: true });
     nav.addEventListener('focusin', () => nav.classList.remove('is-reading'));
+    nav.addEventListener('click', event => {
+        if (event.defaultPrevented || event.button || event.metaKey ||
+            event.ctrlKey || event.shiftKey || event.altKey) return;
+        if (scrollY <= 0) return;
+        if (event.target.closest('a, button, input, select, textarea, [role="button"], #home-nav-links.is-open, .home-languages')) return;
+        scrollToTop();
+    });
 }
 
 function initMobileMenu() {
@@ -429,10 +450,7 @@ function initMobileMenu() {
 function initReadingTools() {
     const top = document.getElementById('homeBackTop');
     if (!top) return;
-    top.addEventListener('click', () => {
-        document.querySelector('main')?.focus({ preventScroll: true });
-        window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'instant' : 'smooth' });
-    });
+    top.addEventListener('click', scrollToTop);
     document.querySelector('.fab-refresh')?.addEventListener('click', () => {
         // A running questionnaire may cancel the refresh to protect unsaved answers.
         const check = new Event('xxh-refresh-check', { cancelable: true });

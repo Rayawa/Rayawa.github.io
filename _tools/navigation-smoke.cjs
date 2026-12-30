@@ -49,13 +49,54 @@ async function check(browser) {
             assert.equal(await expanded(), 'false');
         }
         await menu.click();
+        const mobileToolsLayout = await page.evaluate(() => {
+            const contact = document.querySelector('.home-nav-contact').getBoundingClientRect();
+            const toolsRow = document.querySelector('.mobile-tools').getBoundingClientRect();
+            const tipStyle = getComputedStyle(document.querySelector('#homeBackTop .fab-tooltip'));
+            return {
+                gap: toolsRow.top - contact.bottom,
+                borderTopWidth: tipStyle.borderTopWidth,
+                borderRadius: tipStyle.borderRadius
+            };
+        });
+        assert.ok(mobileToolsLayout.gap >= 10, 'contact pill gap before mobile-tools: ' + JSON.stringify(mobileToolsLayout));
+        assert.equal(mobileToolsLayout.borderTopWidth, '0px');
+        assert.equal(mobileToolsLayout.borderRadius, '0px');
         await page.click('#homeBackTop');
         await page.waitForFunction(() => scrollY === 0);
         assert.equal(await current(), 'main-content');
+        // Clicking the non-button area of the navbar scrolls back to top (closed & open menu).
+        await menu.click();
+        await page.click('.home-nav-links a[href="#bridge-gallery"]');
+        await page.waitForFunction(() => scrollY > 100);
+        const navBlank = await page.evaluate(() => {
+            const wordmark = document.querySelector('.home-wordmark').getBoundingClientRect();
+            const langs = document.querySelector('.home-languages').getBoundingClientRect();
+            return { x: (wordmark.right + langs.left) / 2, y: (wordmark.top + wordmark.bottom) / 2 };
+        });
+        await page.mouse.click(navBlank.x, navBlank.y);
+        await page.waitForFunction(() => scrollY === 0);
+        await menu.click();
+        await page.click('.home-nav-links a[href="#bridge-projects"]');
+        await page.waitForFunction(() => scrollY > 100);
+        await menu.click();
+        assert.equal(await expanded(), 'true');
+        await page.mouse.click(navBlank.x, navBlank.y);
+        await page.waitForFunction(() => scrollY === 0);
+        assert.equal(await expanded(), 'false');
         await menu.click();
         await page.setViewportSize({ width: 844, height: 390 });
         await page.waitForSelector('body > .fab-tools', { state: 'attached' });
         assert.equal(await expanded(), 'false');
+        await page.click('.home-nav-links a[href="#bridge-projects"]');
+        await page.waitForFunction(() => scrollY > 100);
+        const desktopBlank = await page.evaluate(() => {
+            const wordmark = document.querySelector('.home-wordmark').getBoundingClientRect();
+            const navLinks = document.querySelector('#home-nav-links').getBoundingClientRect();
+            return { x: (wordmark.right + navLinks.left) / 2, y: (wordmark.top + wordmark.bottom) / 2 };
+        });
+        await page.mouse.click(desktopBlank.x, desktopBlank.y);
+        await page.waitForFunction(() => scrollY === 0);
         await page.setViewportSize({ width: 568, height: 320 });
         await menu.click();
         const panel = page.locator('#home-nav-links');

@@ -410,11 +410,6 @@ html:has(.ray-home) {
 
 /* The full-bleed scenes include their own space for the fixed masthead. */
 .ray-home main > :is(.home-page, .home-photo-bridge) { scroll-margin-top: calc(-1 * var(--home-nav-height)); }
-/* Touch screens use native proximity snapping so momentum, zoom and URL bar resizing stay intact. */
-@media (prefers-reduced-motion: no-preference) and (hover: none) and (pointer: coarse) {
-    html:has(.ray-home) { scroll-snap-type: y proximity; }
-    .ray-home main > :is(.home-page, .home-photo-bridge) { scroll-snap-align: start; }
-}
 .ray-home :where(#about-focus, #galleryCarousel) {
     scroll-margin-top: 1.75rem;
 }

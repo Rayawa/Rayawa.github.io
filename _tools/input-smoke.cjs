@@ -139,24 +139,29 @@ async function touch(browser) {
     }
     await page.goto(site);
     await page.evaluate(() => document.fonts.ready);
-    assert.ok(await page.evaluate(() => getComputedStyle(document.documentElement).scrollSnapType.includes('y')),
-        'touch screens enable native vertical proximity scroll-snap');
-    await drag(160, 630, 0, -300);
-    const offset = await page.evaluate(() => scrollY);
-    assert.ok(offset > 200 && offset < 350, 'touch scroll is proportional');
-    await drag(160, 300, 0, 155);
-    assert.ok(await page.evaluate(() => scrollY) < offset - 75);
-    // Stop well within the native proximity range of #overview, then slightly
-    // overshoot #pillars to confirm bidirectional native snapping.
-    const gap = await page.locator('#overview').evaluate(el => el.getBoundingClientRect().top);
-    await drag(160, 780, 0, -(gap - 120 + (300 - offset)));
+    assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).scrollSnapType), 'none');
+    // Small nudge on a full-screen poster settles back; a deliberate swipe completes the turn.
+    await drag(160, 600, 0, -80);
+    await page.waitForFunction(() => scrollY < 2);
+    await drag(160, 650, 0, -260);
     await page.waitForFunction(() => Math.abs(document.getElementById('overview').getBoundingClientRect().top) < 2);
+    await drag(160, 260, 0, 260);
+    await page.waitForFunction(() => scrollY < 2);
+    // Slight overshoot past #pillars settles back to #pillars rather than skipping it.
     await page.evaluate(() => {
         document.getElementById('pillars').scrollIntoView({behavior: 'instant'});
         scrollBy({top: -180, behavior: 'instant'});
     });
     await drag(160, 600, 0, -260);
     await page.waitForFunction(() => Math.abs(document.getElementById('pillars').getBoundingClientRect().top) < 2);
+    // Long chapters stay proportional and free-scrolling in both directions.
+    await page.evaluate(() => document.getElementById('bio-06').scrollIntoView({behavior: 'instant'}));
+    const bioBefore = await page.evaluate(() => scrollY);
+    await drag(160, 620, 0, -280);
+    const bioAfter = await page.evaluate(() => scrollY);
+    assert.ok(bioAfter - bioBefore > 200 && bioAfter - bioBefore < 320, 'touch scroll is proportional in long chapters');
+    await drag(160, 300, 0, 150);
+    assert.ok(await page.evaluate(() => scrollY) < bioAfter - 75);
     await page.tap('.home-menu-button');
     await page.tap('.home-nav-links [href="#bridge-gallery"]');
     await page.waitForFunction(() => Math.abs(document.querySelector('#bridge-gallery').getBoundingClientRect().top) < 2);

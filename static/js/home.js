@@ -364,15 +364,49 @@
             move(scrollY, scrollY + sign * Math.min(step, Math.abs(path.limit - scrollY)));
         });
 
-        // Touch keeps native panning and momentum. On touch-only screens CSS
-        // proximity snapping handles alignment; otherwise close a short gap.
+        // Touch keeps native panning, momentum and zoom. Once scrolling comes
+        // to rest across a chapter transition gap, smoothly finish or settle it.
         const passive = { passive: true };
-        const cssSnap = () => getComputedStyle(document.documentElement).scrollSnapType.includes('y');
+        const coarseTouch = matchMedia('(hover: none) and (pointer: coarse)');
+        const hasScrollEnd = 'onscrollend' in window;
+        let lastScrollTime = 0;
+
+        function snapTouch() {
+            clearTimeout(timer);
+            const state = touch;
+            touch = null;
+            if (!state?.ended || !state.sign || motion.matches || window.visualViewport?.scale > 1 ||
+                viewer?.open || menu?.classList.contains('is-open') ||
+                document.activeElement?.matches('input, select, textarea, [contenteditable]')) return;
+            const y = scrollY;
+            const { start, sign } = state;
+            if ((y - start) * sign < 4) return;
+            measure();
+            const gap = ranges.find(({ end, next }) => y > end + 2 && y < next - 2);
+            if (!gap) return;
+            const span = gap.next - gap.end;
+            const threshold = Math.min(120, span * .18);
+            const into = sign > 0 ? y - gap.end : gap.next - y;
+            const target = into >= threshold
+                ? (sign > 0 ? gap.next : gap.end)
+                : (sign > 0 ? gap.end : gap.next);
+            if (Math.abs(target - y) > 1) scrollTo({ top: target, behavior: 'smooth' });
+        }
+
+        function settle(fromScroll = false) {
+            if (!touch?.ended) return;
+            clearTimeout(timer);
+            const delay = hasScrollEnd
+                ? (!fromScroll && performance.now() - lastScrollTime > 80 ? 60 : 220)
+                : 160;
+            timer = setTimeout(snapTouch, delay);
+        }
+
         addEventListener('touchstart', e => {
             cancel();
             touching = true;
-            if (motion.matches || nativeInput(e) || cssSnap() || e.touches.length !== 1 || e.target.closest?.('.gallery-track')) return;
-            touch = { y: e.touches[0].clientY, start: scrollY };
+            if (motion.matches || nativeInput(e) || e.touches.length !== 1 || e.target.closest?.('.gallery-track')) return;
+            touch = { y: e.touches[0].clientY, start: scrollY, sign: 0 };
         }, passive);
         addEventListener('touchmove', e => {
             if (!touch || e.touches.length !== 1) return;
@@ -383,36 +417,29 @@
             touch.sign = sign;
             touch.y = y;
         }, passive);
-        function settle() {
-            if (!touch?.ended) return;
-            clearTimeout(timer);
-            timer = setTimeout(() => {
-                if (!touch) return;
-                const { start, sign } = touch;
-                touch = null;
-                const distance = (scrollY - start) * sign;
-                if (distance < sectionInput.swipeDistance || window.visualViewport?.scale > 1) return;
-                const path = route(scrollY, sign);
-                const gap = (path.to ?? path.limit) - scrollY;
-                if (!path.free && gap * sign > 1 && gap * sign <= Math.min(48, innerHeight * .06, distance / 3)) {
-                    scrollBy({ top: gap, behavior: 'smooth' });
-                }
-            }, 180);
-        }
         addEventListener('touchend', e => {
             touching = e.touches.length > 0;
-            if (touch?.sign) touch.ended = true;
-            settle();
+            if (touch?.sign) {
+                touch.ended = true;
+                settle();
+            } else {
+                touch = null;
+            }
         }, passive);
         // WebKit can adjust scrollY for the new viewport before firing resize.
         // Compare the previous chapter boundaries with the last scroll event.
         let lastScrollY = scrollY;
         addEventListener('scroll', () => {
             lastScrollY = scrollY;
-            settle();
+            lastScrollTime = performance.now();
+            settle(true);
+        }, passive);
+        addEventListener('scrollend', () => {
+            if (touch?.ended) snapTouch();
         }, passive);
         // A resized full-height photograph changes every subsequent offset.
-        // Preserve an aligned edge only, never pull a reader out of mid-page.
+        // Preserve an aligned edge on fine-pointer viewports; mobile toolbars
+        // resize height during normal touch scrolling and must not pull scrollY.
         addEventListener('resize', () => {
             if (!ranges) return; // No previous edge to preserve on the initial resize.
             const old = ranges;
@@ -426,13 +453,16 @@
                 clearTimeout(timer);
             }
             measure();
-            if (busy || cssSnap()) return;
+            if (busy || coarseTouch.matches) return;
             const index = old.findIndex(({ start, end }) => Math.abs(y - start) <= 1 || Math.abs(y - end) <= 1);
             if (index < 0) return;
             const edge = Math.abs(y - old[index].start) <= 1 ? 'start' : 'end';
             scrollTo({ top: ranges[index][edge], behavior: 'instant' });
         });
-        for (const type of ['pointerdown', 'touchcancel', 'hashchange', 'popstate', 'pagehide']) {
+        addEventListener('pointerdown', e => {
+            if (e.pointerType !== 'touch') cancel();
+        }, passive);
+        for (const type of ['touchcancel', 'hashchange', 'popstate', 'pagehide']) {
             addEventListener(type, cancel, passive);
         }
         motion.addEventListener('change', cancel);
