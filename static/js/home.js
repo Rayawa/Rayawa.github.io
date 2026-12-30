@@ -214,7 +214,7 @@
         if (!stops.length) return;
         const menu = byId('home-nav-links');
         const viewer = document.querySelector('.gallery-lightbox');
-        let ranges, turn, gesture, touch, timer;
+        let ranges, turn, gesture, touch, timer, touching = false;
 
         function nativeInput(e) {
             return viewer?.open || sectionInput.nativeInput(e);
@@ -248,6 +248,7 @@
         function cancel() {
             if (turn) cancelAnimationFrame(turn.frame);
             turn = gesture = touch = null;
+            touching = false;
             clearTimeout(timer);
         }
         function move(from, to) {
@@ -363,12 +364,14 @@
             move(scrollY, scrollY + sign * Math.min(step, Math.abs(path.limit - scrollY)));
         });
 
-        // Touch keeps native panning and momentum. After the finger lifts,
-        // close only a short remaining gap in the direction of the last drag.
+        // Touch keeps native panning and momentum. On touch-only screens CSS
+        // proximity snapping handles alignment; otherwise close a short gap.
         const passive = { passive: true };
+        const cssSnap = () => getComputedStyle(document.documentElement).scrollSnapType.includes('y');
         addEventListener('touchstart', e => {
             cancel();
-            if (motion.matches || nativeInput(e) || e.touches.length !== 1 || e.target.closest?.('.gallery-track')) return;
+            touching = true;
+            if (motion.matches || nativeInput(e) || cssSnap() || e.touches.length !== 1 || e.target.closest?.('.gallery-track')) return;
             touch = { y: e.touches[0].clientY, start: scrollY };
         }, passive);
         addEventListener('touchmove', e => {
@@ -396,7 +399,8 @@
                 }
             }, 180);
         }
-        addEventListener('touchend', () => {
+        addEventListener('touchend', e => {
+            touching = e.touches.length > 0;
             if (touch?.sign) touch.ended = true;
             settle();
         }, passive);
@@ -413,11 +417,16 @@
             if (!ranges) return; // No previous edge to preserve on the initial resize.
             const old = ranges;
             const y = lastScrollY;
-            const busy = turn || touch?.sign || viewer?.open || menu?.classList.contains('is-open') ||
+            const busy = turn || touching || touch?.sign || viewer?.open || menu?.classList.contains('is-open') ||
                 window.visualViewport?.scale > 1 || document.activeElement?.matches('input, select, textarea, [contenteditable]');
-            cancel();
+            if (turn) cancelAnimationFrame(turn.frame);
+            turn = gesture = null;
+            if (!touching && !touch?.ended) {
+                touch = null;
+                clearTimeout(timer);
+            }
             measure();
-            if (busy) return;
+            if (busy || cssSnap()) return;
             const index = old.findIndex(({ start, end }) => Math.abs(y - start) <= 1 || Math.abs(y - end) <= 1);
             if (index < 0) return;
             const edge = Math.abs(y - old[index].start) <= 1 ? 'start' : 'end';

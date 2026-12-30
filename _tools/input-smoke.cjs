@@ -9,6 +9,7 @@ async function keyboard(browser) {
     page.on('pageerror', e => errors.push(e.message));
     await page.goto(site);
     await page.evaluate(() => document.fonts.ready);
+    assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).scrollSnapType), 'none');
     const y = () => page.evaluate(() => scrollY);
     async function press(key, direction) {
         const before = await y();
@@ -138,16 +139,24 @@ async function touch(browser) {
     }
     await page.goto(site);
     await page.evaluate(() => document.fonts.ready);
+    assert.ok(await page.evaluate(() => getComputedStyle(document.documentElement).scrollSnapType.includes('y')),
+        'touch screens enable native vertical proximity scroll-snap');
     await drag(160, 630, 0, -300);
     const offset = await page.evaluate(() => scrollY);
     assert.ok(offset > 200 && offset < 350, 'touch scroll is proportional');
     await drag(160, 300, 0, 155);
     assert.ok(await page.evaluate(() => scrollY) < offset - 75);
-    // Reuse the measured touch slop from the first drag. Stop just short of
-    // the spread and let native momentum finish before the small correction.
+    // Stop well within the native proximity range of #overview, then slightly
+    // overshoot #pillars to confirm bidirectional native snapping.
     const gap = await page.locator('#overview').evaluate(el => el.getBoundingClientRect().top);
-    await drag(160, 780, 0, -(gap - 24 + (300 - offset)));
+    await drag(160, 780, 0, -(gap - 120 + (300 - offset)));
     await page.waitForFunction(() => Math.abs(document.getElementById('overview').getBoundingClientRect().top) < 2);
+    await page.evaluate(() => {
+        document.getElementById('pillars').scrollIntoView({behavior: 'instant'});
+        scrollBy({top: -180, behavior: 'instant'});
+    });
+    await drag(160, 600, 0, -260);
+    await page.waitForFunction(() => Math.abs(document.getElementById('pillars').getBoundingClientRect().top) < 2);
     await page.tap('.home-menu-button');
     await page.tap('.home-nav-links [href="#bridge-gallery"]');
     await page.waitForFunction(() => Math.abs(document.querySelector('#bridge-gallery').getBoundingClientRect().top) < 2);
