@@ -138,7 +138,6 @@ function footer({name, lang}, links) {
       <div class="share-result" role="status"></div>
       <div class="copyright">
         <p>© 2026 Ray Chen. ${t.copyright}</p>
-        <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener" class="icp-link">京ICP备2025153453号</a>
       </div>
     </div>
   </footer>`;
