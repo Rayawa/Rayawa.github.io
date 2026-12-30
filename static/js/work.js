@@ -54,8 +54,11 @@ function initProjectBrowser({ byId, language, motion, view }) {
             return showing.find(item => item.card === target) || null;
         }
         function lockPointerForScroll() {
-            scrollLockUntil = performance.now() + 220;
-            scrollAnchor = lastPointer ? { ...lastPointer } : null;
+            const now = performance.now();
+            if (now >= scrollLockUntil) {
+                scrollAnchor = lastPointer ? { ...lastPointer } : null;
+            }
+            scrollLockUntil = now + 220;
         }
         function distanceToStop(rect) {
             const distance = Math.round(rect.bottom + bottomGap - innerHeight);
@@ -259,18 +262,19 @@ function initProjectBrowser({ byId, language, motion, view }) {
             selectRow(target);
         }
         main.addEventListener('pointermove', event => {
+            if (event.pointerType === 'touch') return;
             if (event.isTrusted) {
                 const insideList = list.contains(event.target);
                 pointerHovering = insideList;
                 const moved = !lastPointer || event.clientX !== lastPointer.x || event.clientY !== lastPointer.y;
                 if (!moved) return;
-                lastPointer = { x: event.clientX, y: event.clientY };
                 if (performance.now() < scrollLockUntil) {
-                    if (!scrollAnchor) scrollAnchor = { ...lastPointer };
+                    if (!scrollAnchor) scrollAnchor = { x: event.clientX, y: event.clientY };
                     if (Math.hypot(event.clientX - scrollAnchor.x, event.clientY - scrollAnchor.y) < 12) return;
                     scrollLockUntil = 0;
                     scrollAnchor = null;
                 }
+                lastPointer = { x: event.clientX, y: event.clientY };
                 list.classList.remove('is-wheel-stepping');
                 if (!insideList) return;
             }

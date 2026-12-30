@@ -46,8 +46,8 @@ async function inspect() {
             for (const card of shown) {
                 const paired = card.closest('.has-exhibit');
                 for (const el of card.querySelectorAll('h4, h4 a, p')) {
-                    if (paired && el.closest('.project-briefing')) {
-                        check(!visible(el), 'duplicated brief beside preview');
+                    if ((paired && el.closest('.project-briefing')) || (!paired && el.matches('.home-project-summary'))) {
+                        check(!visible(el), 'duplicated brief ' + el.className);
                         continue;
                     }
                     check(visible(el) && el.scrollWidth <= el.clientWidth + 2, 'clipped ' + el.innerText.slice(0, 55));

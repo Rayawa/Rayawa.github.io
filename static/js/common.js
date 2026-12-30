@@ -493,7 +493,7 @@ function prefersReducedMotion() {
 function revealSections() {
     if (prefersReducedMotion() || !window.IntersectionObserver || !Element.prototype.animate) return;
     const targets = document.querySelectorAll(
-        '[data-reveal], .home-projects-header, .home-gallery-header, .home-about-block > .home-subblock-head, ' +
+        '[data-reveal], .home-projects-header, .home-gallery-header, ' +
         '.page > .pe-section, .page > .ps-section, .page > .astra-section, ' +
         '.piano-section, .books-column, .thanks-group'
     );
@@ -546,7 +546,7 @@ function initLanguageSwitchPosition() {
     const board = document.getElementById('books-board');
     const collection = document.querySelector('.life-heading');
     const targets = home
-        ? 'main > section[id], .home-about-block[id], main [data-reading-anchor][id], #galleryCarousel, #life'
+        ? 'main > section[id], .home-about-focus[id], main [data-reading-anchor][id], #galleryCarousel, #life'
         : 'main [data-reading-anchor][id]';
 
     function update(event) {

@@ -109,4 +109,4 @@ node _tools/render-social.cjs projects/AstraPlusCar.html en/projects/AstraPlusCa
 
 ## 验证与交接
 
-阅读交互、同尺寸截图和本地检查范围见[本轮验收记录](verification.md)。上述脚本不会向外部网站发送表单或调用真实的系统分享面板。浏览器模拟不能替代真实设备和社交应用的验收。
+结构重点、脚本同步与本地检查范围见[本轮验收记录](verification.md)。上述脚本不会向外部网站发送表单或调用真实的系统分享面板。浏览器模拟不能替代真实设备和社交应用的验收。

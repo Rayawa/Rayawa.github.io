@@ -18,7 +18,7 @@ async function inspect() {
     const box = el => el.getBoundingClientRect();
     const nav = box(document.querySelector('#navbar'));
     check(document.documentElement.scrollWidth <= innerWidth + 1, 'document overflows');
-    const essay = document.getElementById('aboutTextBlock');
+    const essay = document.querySelector('#aboutTextBlock .home-bio-block');
     const padding = parseFloat(getComputedStyle(essay).paddingLeft);
     for (const element of essay.querySelectorAll('.home-bio-prose')) {
         check(Math.abs(box(element).left - box(essay).left - padding) < 1 &&
@@ -107,15 +107,19 @@ async function inspect() {
     }
     const metrics = [...document.querySelectorAll('.home-metric')].map(box);
     check(metrics.every(r => Math.abs(r.top - metrics[0].top) < 1), 'metrics not in one row');
-    check(metrics[0].top >= box(document.querySelector('.home-overview-actions')).bottom, 'metrics cover links');
+    check(metrics[0].top >= box(document.querySelector('.home-overview-lead')).bottom, 'metrics cover lead');
     check(metrics[0].bottom < box(document.querySelector('.profile-steps')).top, 'metrics below interests');
     if (innerWidth > 740) check(metrics[2].right <= box(document.querySelector('.home-portrait')).left, 'metrics outside left column');
-    if (innerWidth > 560) {
+    if (innerWidth >= 960) {
         const cards = [...document.querySelectorAll('[data-focus-item]')].map(box);
-        check(cards[0].top === cards[1].top && cards[2].top === cards[3].top &&
-            cards[0].left === cards[2].left && cards[0].bottom < cards[2].top, 'focus grid');
+        check(cards.every(c => Math.abs(c.top - cards[0].top) < 1) &&
+            cards[0].right < cards[1].left && cards[1].right < cards[2].left && cards[2].right < cards[3].left, 'focus row');
+    } else if (innerWidth > 359) {
+        const cards = [...document.querySelectorAll('[data-focus-item]')].map(box);
+        check(Math.abs(cards[0].top - cards[1].top) < 1 && Math.abs(cards[2].top - cards[3].top) < 1 &&
+            Math.abs(cards[0].left - cards[2].left) < 1 && cards[0].bottom < cards[2].top, 'focus grid');
     }
-    const components = '.profile-step, .home-metric, .home-overview-actions, .home-star-link, .home-portrait';
+    const components = '.profile-step, .home-metric, .home-overview-lead, .home-star-link, .home-portrait';
     for (const el of document.getElementById('overview').querySelectorAll(components)) {
         check(box(el).bottom <= profile.bottom + 1 && el.scrollWidth <= el.clientWidth + 2, 'profile clipping ' + el.className);
     }

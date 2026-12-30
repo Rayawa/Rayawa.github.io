@@ -3,8 +3,8 @@
 const assert = require('node:assert/strict');
 const { site, localContext, runChecks } = require('./browser-site.cjs');
 
-const order = ['home', 'overview', 'pillars', 'about', 'bridge-projects', 'projects', 'bridge-gallery', 'gallery', 'contact'];
-const chapters = ['about', 'projects', 'gallery'];
+const order = ['home', 'overview', 'pillars', 'about', 'aboutTextBlock', 'bridge-projects', 'projects', 'bridge-gallery', 'gallery', 'contact'];
+const chapters = ['aboutTextBlock', 'projects', 'gallery'];
 
 async function check(browser) {
     const context = await localContext(browser, { viewport: { width: 1440, height: 900 } });
@@ -122,14 +122,16 @@ async function check(browser) {
                 assert.equal(step.current, index, 'preview should follow row travel');
                 assert.ok(step.visible, 'missing or covered image ' + step.current);
             }
-            // Each taper travels two rows in roughly 200 ms. Counting only
-            // fresh wheel gestures drops nearly the entire decaying swipe.
-            const taper = [24, 22, 20, 18, 16, 14, 12, 10, 8, 6, 4, 2];
+            // Each taper travels two rows in roughly 200 ms. Scale the decaying
+            // curve to the rendered row height so two rows are always traversed.
+            const scale = pinned.height / 78;
+            const taper = [24, 22, 20, 18, 16, 14, 12, 10, 8, 6, 4, 2].map(n => Math.max(1, Math.round(n * scale)));
             const rows = Math.round(taper.reduce((a, b) => a + b) / pinned.height);
             assert.equal(rows, 2);
             await burst(taper.map(n => sign * n));
             await expectRow(pinned.current + sign * rows);
-            await burst([12, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1].map(n => -sign * n));
+            const reverse = [12, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1].map(n => Math.max(1, Math.round(n * scale)));
+            await burst(reverse.map(n => -sign * n));
             await expectRow(pinned.current + sign);
             for (let i = pinned.current + sign; i !== last - sign; i += sign) {
                 await wheel(120 * sign);

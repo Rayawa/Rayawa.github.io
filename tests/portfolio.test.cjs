@@ -127,8 +127,7 @@ test('the complete profile and project controls are present in each language', (
         assert.equal(overview.match(/data-profile-step=/g)?.length, 4);
         assert.equal(overview.match(/class="home-metric"/g)?.length, 3);
         const portrait = overview.split('<figure class="home-portrait"')[1].split('</figure>')[0];
-        assert.match(portrait, /<a href="thanks\.html" class="home-star-link"[^>]*aria-label="[^"]+"[^>]*>\s*<svg[^]*?<\/svg>\s*<\/a>/);
-        assert.match(portrait, /<span class="home-star-tooltip">[^<]+<\/span>/);
+        assert.match(portrait, /<a href="thanks\.html" class="home-star-link" aria-label="[^"]+">\s*<svg[^]*?<\/svg>\s*<span class="home-star-tooltip" aria-hidden="true">[^<]+<\/span>\s*<\/a>/);
         assert.equal(html.match(/\sdata-focus-item>/g)?.length, 4);
         assert.match(html, /class="home-about-top"[^]*<div class="home-experience" id="about-details-full">[^]*id="about-focus"/);
         assert.match(html, /<section class="home-page home-chapter home-chapter-bio" id="aboutTextBlock"/);
