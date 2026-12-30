@@ -13,41 +13,6 @@
   <meta name="application-name" content="Portfolio de Ray Chen">
   <meta name="theme-color" content="#090a0b">
   <meta name="color-scheme" content="dark">
-  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
-  <script>addEventListener('pagereveal', function revealRoute(event) {
-    const transition = event.viewTransition;
-    if (!transition) return;
-    const motion = matchMedia('(prefers-reduced-motion: reduce)');
-    const page = url => new URL(url).pathname.replace(/^\/(en|fr)\//, '/').replace(/\/index\.html$/, '/');
-    const to = page(location.href);
-    function skip() {
-        // Skipping before the snapshot intentionally rejects ready, not finished.
-        transition.ready.catch(error => {
-            if (error.name !== 'AbortError') throw error;
-        });
-        transition.skipTransition();
-    }
-    // A deep article link can still be positioning its sticky chapter bar.
-    // Let the browser expose the actual target and its controls immediately.
-    if (motion.matches || (location.hash && to !== '/')) {
-        skip();
-        return;
-    }
-    const activation = window.navigation?.activation;
-    if (!activation?.from?.url) return;
-    const from = page(activation.from.url);
-    const root = document.documentElement;
-    if (from === to) root.dataset.route = 'translate';
-    else if (to === '/') root.dataset.route = 'return';
-    else if (from === '/') root.dataset.route = 'enter';
-    else root.dataset.route = activation.from.index > activation.entry.index ? 'previous' : 'next';
-    const update = () => { if (motion.matches) skip(); };
-    motion.addEventListener('change', update);
-    transition.finished.then(() => {
-        motion.removeEventListener('change', update);
-        delete root.dataset.route;
-    });
-});</script>
 
   <link rel="canonical" href="https://rayawa.top/fr/projects/QiZhi01.html">
   <link rel="alternate" hreflang="zh-CN" href="https://rayawa.top/projects/QiZhi01.html">
@@ -82,6 +47,10 @@
   <meta name="twitter:description" content="Le projet Qizhi01 documente le portage d’OpenHarmony sur Ascend 310B, le déploiement du modèle et un prototype d’analyse locale de radiographies thoraciques.">
   <meta name="twitter:image" content="https://rayawa.top/static/resources/social/fr/QiZhi01.jpg">
   <meta name="twitter:image:alt" content="Qizhi01 · OpenHarmony et analyse de radiographies — Illustration de poumons et d’un processeur">
+  <link rel="image_src" href="https://rayawa.top/static/resources/social/fr/QiZhi01.jpg">
+  <meta name="thumbnail" content="https://rayawa.top/static/resources/social/fr/QiZhi01.jpg">
+  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+  <script src="/static/js/route.js" async blocking="render"></script>
 
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"WebPage","@id":"https://rayawa.top/fr/projects/QiZhi01.html#webpage","url":"https://rayawa.top/fr/projects/QiZhi01.html","name":"Qizhi01 · OpenHarmony et analyse de radiographies | Ray Chen","description":"Le projet Qizhi01 documente le portage d’OpenHarmony sur Ascend 310B, le déploiement du modèle et un prototype d’analyse locale de radiographies thoraciques.","inLanguage":"fr","isPartOf":{"@type":"WebSite","@id":"https://rayawa.top/#website","name":"Ray Chen's Website","url":"https://rayawa.top/"},"author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://rayawa.top/static/resources/social/fr/QiZhi01.jpg","width":1200,"height":630,"encodingFormat":"image/jpeg","caption":"Qizhi01 · OpenHarmony et analyse de radiographies — Illustration de poumons et d’un processeur"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Accueil","item":"https://rayawa.top/fr/"},{"@type":"ListItem","position":2,"name":"Qizhi01 · OpenHarmony et analyse de radiographies","item":"https://rayawa.top/fr/projects/QiZhi01.html"}]},"mainEntity":{"@type":"TechArticle","headline":"Qizhi01 · OpenHarmony et analyse de radiographies","image":"https://rayawa.top/static/resources/social/fr/QiZhi01.jpg","description":"Le projet Qizhi01 documente le portage d’OpenHarmony sur Ascend 310B, le déploiement du modèle et un prototype d’analyse locale de radiographies thoraciques.","author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"inLanguage":"fr","mainEntityOfPage":"https://rayawa.top/fr/projects/QiZhi01.html"}}
@@ -89,286 +58,115 @@
   <!-- /site-meta -->
 
   <link rel="preload" as="font" href="/static/vendor/inter/inter-latin-wght-normal.woff2" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/static/vendor/fontawesome/css/all.min.css">
+  <link rel="stylesheet" href="/static/css/icons.css">
   <link rel="stylesheet" href="/static/css/common.css">
-  <link rel="stylesheet" href="/static/css/subpage.css">
-  <link rel="stylesheet" href="/static/css/ascend310.css">
-  <link rel="stylesheet" href="/static/css/project-layout.css">
   <link rel="stylesheet" href="/static/css/portfolio.css">
+  <link rel="stylesheet" href="/static/css/project-stories.css">
 </head>
-<body class="portfolio page-qizhi">
-  <div id="site-navbar"></div>
-  <script src="/static/js/navbar.js"></script>
-
+<body class="portfolio page-qizhi work-view">
+  <!-- site-navigation -->
+  <div id="site-navbar" tabindex="-1">
+    <a class="home-skip" href="#main-content">Aller au contenu</a>
+    <nav class="navbar is-visible home-nav" id="navbar" aria-label="Navigation principale">
+      <div class="home-nav-inner">
+        <a class="home-wordmark" href="/fr/index.html">Ray Chen<span aria-hidden="true">.</span></a>
+        <button class="home-menu-button" id="home-menu-button" type="button" aria-label="Menu" aria-expanded="false" aria-controls="home-nav-links">
+          <span class="home-menu-icon" aria-hidden="true"></span>
+        </button>
+        <ul class="home-nav-links" id="home-nav-links">
+          <li><a href="/fr/index.html">Accueil</a></li>
+          <li><a href="/fr/index.html#about">À propos de moi</a></li>
+          <li><a href="/fr/index.html#projects" class="is-active" aria-current="location">Projets</a></li>
+          <li><a href="/fr/index.html#gallery">Galerie et vie</a></li>
+          <li><a href="/fr/index.html#contact" class="home-nav-contact">Me contacter</a></li>
+          <li class="mobile-tools" hidden>
+            <div class="fab-tools">
+              <button type="button" class="fab-btn fab-refresh"><i class="fas fa-rotate-right" aria-hidden="true"></i><span class="fab-tooltip">Actualiser la page</span></button>
+              <button type="button" class="fab-btn fab-top is-hidden" id="homeBackTop" inert>
+                <i class="fas fa-arrow-up" aria-hidden="true"></i><span class="fab-tooltip">Retour en haut</span>
+                <svg class="fab-progress" viewBox="0 0 36 36" aria-hidden="true"><circle class="fab-progress-bar" cx="18" cy="18" r="16" pathLength="100"/></svg>
+              </button>
+            </div>
+          </li>
+        </ul>
+        <div class="home-languages" role="group" aria-label="Langue">
+          <a href="/projects/QiZhi01.html" lang="zh-CN" hreflang="zh-CN" aria-label="中文">中文</a>
+          <a href="/en/projects/QiZhi01.html" lang="en" hreflang="en" aria-label="EN · English">EN</a>
+          <a href="/fr/projects/QiZhi01.html" lang="fr" hreflang="fr" aria-label="FR · Français" aria-current="page">FR</a>
+        </div>
+      </div>
+    </nav>
+    <div class="home-menu-scrim" id="home-menu-overlay" aria-hidden="true"></div>
+  </div>
+  <!-- /site-navigation -->
   <div id="particles-js" aria-hidden="true"></div>
 
-  <main class="page project-page pe-page">
+  <main class="page project-page work" id="main-content" tabindex="-1">
     <nav class="story-trail" aria-label="Fil d’Ariane">
       <a href="../index.html#projects"><span aria-hidden="true">←</span> Projets</a><span class="folio-number" aria-hidden="true">05 / 25</span>
     </nav>
-
-    <header class="story-hero with-media" data-title="mid">
+    <header class="story-hero with-media" data-size="long">
       <div class="story-copy">
-      <span class="hero-badge">Ascend AI Full-Stack</span>
-      <h1>Qizhi01 · Ascend AI Full-Stack<br><small>—— OpenHarmony sur Ascend 310B, et une app de radios propulsée par NPU</small></h1>
-      <p>Un portage d’OpenHarmony 5.0.3 sur le kit QiZhi01 Ascend 310B, avec une interface ArkTS d’analyse de radiographies thoraciques. Adaptation du noyau, des pilotes et des outils de compilation ; inférence CPU MindSpore Lite et NPU CANN ACL côté application.</p>
-      <div class="single-action">
-        <a class="button" href="https://github.com/Rayawa/QiZhi01-HarmonyOS" target="_blank" rel="noopener"><i class="fab fa-github"></i> Code de l’application</a>
-        <a class="button" href="https://github.com/Rayawa/QiZhi01-OpenHarmony" target="_blank" rel="noopener"><i class="fab fa-github"></i> Code du portage système</a>
+        <h1>Qizhi01 · Ascend AI Full-Stack<br><small>—— OpenHarmony sur Ascend 310B, et une app de radios propulsée par NPU</small></h1>
+        <p class="work-intro">Sur la carte QiZhi01 du laboratoire, il suffit d’ouvrir Ascend X-Ray Expert et de choisir une radiographie thoracique de démonstration dans la galerie. L’application affiche les zones repérées par le modèle, des graphiques et l’historique, le tout hors ligne grâce au portage d’OpenHarmony 5.0.3 et à l’accélérateur de l’Ascend 310B.</p>
+        <div class="work-links work-actions">
+          <a href="https://github.com/Rayawa/QiZhi01-HarmonyOS" target="_blank" rel="noopener">Code de l’application<span aria-hidden="true">↗</span></a>
+          <a href="https://github.com/Rayawa/QiZhi01-OpenHarmony" target="_blank" rel="noopener">Code du portage système<span aria-hidden="true">↗</span></a>
+        </div>
       </div>
-    </div>
-      <figure class="story-visual"><img src="/static/resources/main_page/ascend310.webp" alt="" decoding="async"></figure>
+      <figure class="work-image">
+        <img src="/static/resources/main_page/ascend310.webp" alt="Illustration du projet d’analyse de radiographies sur Ascend 310B" decoding="async" width="1024" height="1024">
+        <figcaption>Illustration du projet. Ce prototype pédagogique montre comment exécuter un modèle sur la carte et ne permet pas de poser un diagnostic médical.</figcaption>
+      </figure>
     </header>
-    <nav class="pe-toc" aria-label="Navigation par chapitre">
-      <div class="pe-toc-inner">
-        <a class="pe-toc-pill" href="#background"><b>01</b> Contexte</a>
-        <a class="pe-toc-pill" href="#porting"><b>02</b> Portage</a>
-        <a class="pe-toc-pill" href="#xray-app"><b>03</b> Application</a>
-        <a class="pe-toc-pill" href="#summary"><b>04</b> Points clés</a>
+
+    <section class="work-section" id="background" data-reading-anchor>
+      <h2>Contexte</h2>
+      <p>Le kit QiZhi01 était livré avec un environnement de développement Linux. Outre le processeur généraliste (CPU) et le processeur graphique (GPU), la carte possède un processeur spécialisé dans les calculs des réseaux de neurones, le NPU. Je voulais vérifier si une application de ma conception pouvait l’utiliser une fois OpenHarmony installé.</p>
+      <p>J’ai choisi une tâche dont le résultat se voit à l’écran. À partir d’une image, le modèle de détection YOLOv5s renvoie des rectangles, des étiquettes et des scores. On appelle inférence ce calcul effectué sur une nouvelle image par un modèle déjà entraîné. Le choix d’une radiographie illustre aussi l’intérêt du calcul local. Le traitement ne nécessite aucun envoi de l’image vers un serveur.</p>
+      <p>Quatre couches interviennent dès la sélection d’une image. L’application utilise les interfaces standard d’OpenHarmony, notamment pour l’affichage. En dessous, les pilotes du noyau communiquent avec le matériel. Afficher le bureau constituait une première étape. Il fallait encore transmettre l’image à l’accélérateur et utiliser les coordonnées renvoyées pour tracer les cadres au bon endroit.</p>
+    </section>
+
+    <section class="work-section" id="xray-app" data-reading-anchor>
+      <h2>Ascend X-Ray Expert</h2>
+      <p>Le sélecteur du système ouvre une image locale. Le modèle attend une image de 640 × 640 pixels, alors que le cliché peut être rectangulaire. Pour en préserver les proportions, je ramène le grand côté à 640 pixels, j’ajoute des bandes noires sur le petit côté et j’adapte les valeurs des pixels à la plage attendue par le modèle.</p>
+      <div class="work-example">
+        <h3>Replacer un cadre sur le cliché d’origine</h3>
+        <p>Prenons une image horizontale au format 4∶3. Après réduction, elle occupe 640 × 480 pixels, les bandes du haut et du bas totalisant 160 pixels. Le modèle donne ses coordonnées dans le carré complet. Pour replacer le cadre sur le cliché, il faut déduire la hauteur de la bande supérieure puis rétablir l’échelle d’origine. Sans cette correction, le cadre serait décalé.</p>
       </div>
-    </nav>
+      <p>Plusieurs cadres peuvent couvrir une même zone. L’application élimine les scores trop faibles, évalue le recouvrement des cadres restants et privilégie le meilleur score si deux cadres se superposent fortement. Les cinq étiquettes de la démonstration sont « pneumonie bactérienne », « pneumonie virale », « autre affection », « sain » et « tuberculose ». Le score indique la confiance que le modèle accorde à sa prédiction.</p>
+      <p>L’écran de résultats se divise en trois colonnes. À gauche, les cadres retenus apparaissent sur l’original pour que l’on puisse vérifier leur position. Les graphiques du centre résument les résultats. À droite, l’historique permet de revoir les essais précédents pendant l’examen d’une série d’images de démonstration.</p>
+    </section>
 
-    <div class="as-chapter-wrap" id="background" data-reading-anchor>
-      <section class="as-panel">
-        <div class="as-panel-head">
-          <h2><i class="fas fa-info-circle" style="margin-right:0.5rem;"></i>Contexte</h2>
-        </div>
-        <div class="as-card">
-          <p style="line-height:1.8; margin-bottom:1rem;">
-            Notre laboratoire possède un <strong>kit développeur Qizhi01</strong> équipé d'un NPU Huawei <strong>Ascend 310B</strong>. D'origine, il ne disposait que d'un SDK Linux — j'ai voulu y faire tourner <strong>OpenHarmony</strong> et utiliser ce NPU pour des tâches concrètes. Le projet s'est naturellement articulé en deux couches : en bas, le portage système d'OpenHarmony 5.0.3, et en haut, <strong>Ascend X-Ray Expert</strong> — une application HarmonyOS en ArkTS qui utilise l'inférence YOLOv5s pour détecter des pathologies comme la pneumonie et la tuberculose sur des radiographies thoraciques. Deux chemins d'inférence ont été implémentés : MindSpore Lite sur CPU et CANN ACL sur NPU, tous deux vérifiés et fonctionnels.
-          </p>
-        </div>
-      </section>
-    </div>
+    <section class="work-section" id="engines" data-reading-anchor>
+      <h2>Double moteur d’inférence</h2>
+      <p>J’ai réalisé deux versions du même traitement. Toutes deux reçoivent une image préparée et renvoient des prédictions à afficher. Elles diffèrent par le processeur qui effectue le calcul et par la façon dont l’application y accède.</p>
+      <div class="work-grid">
+        <article>
+          <h3>Processeur généraliste CPU</h3>
+          <p>Le moteur intégré MindSpore Lite charge le modèle et le fait tourner sur deux fils d’exécution du CPU. J’ai écrit le redimensionnement, la conversion des pixels et le filtrage des cadres en ArkTS, le langage de l’interface. Je pouvais ainsi vérifier toute la séquence, de la sélection du fichier à l’affichage, indépendamment de l’accélérateur.</p>
+        </article>
+        <article>
+          <h3>NPU de l’Ascend 310B</h3>
+          <p>Cette voie utilise l’environnement d’exécution CANN d’Ascend. J’ai écrit un module C++ qui prépare l’accélérateur, charge le modèle hors ligne converti pour cette puce et lance le calcul. L’interface dispose de deux appels, l’un pour initialiser le moteur et l’autre pour obtenir les prédictions sur l’image choisie.</p>
+        </article>
+      </div>
+      <p>Les deux versions ont renvoyé des résultats sur la QiZhi01. Lors des essais, le délai entre le lancement du calcul et le retour des résultats était sensiblement plus court sur le NPU. Cette comparaison porte uniquement sur le temps de réponse et ne mesure pas la précision clinique du modèle.</p>
+    </section>
 
-    <div class="as-chapter-wrap" id="porting" data-reading-anchor>
-      <section class="as-panel">
-        <div class="as-panel-head">
-          <h2><i class="fas fa-microchip" style="margin-right:0.5rem;"></i>Portage Système OpenHarmony</h2>
-          <p>Le chipset Ascend 310B diffère de toutes les cartes officiellement supportées par OpenHarmony, nécessitant une adaptation depuis la base</p>
-        </div>
-        <div class="as-card">
-          <h3><i class="fas fa-list-check"></i> Éléments adaptés</h3>
-          <div class="as-grid-2" style="margin-top:0.8rem;">
-            <div style="padding:0.9rem; border-left:3px solid #34d399;">
-              <strong style="font-size:0.88rem;">GPU Graphique</strong>
-              <p style="font-size:0.82rem; margin-top:0.3rem;">Utilisation du pilote open-source Panfrost du GPU Mali, implémentation HAL selon l'interface Display Composer VDI d'OpenHarmony</p>
-            </div>
-            <div style="padding:0.9rem; border-left:3px solid #34d399;">
-              <strong style="font-size:0.88rem;">HDMI & Double Écran</strong>
-              <p style="font-size:0.82rem; margin-top:0.3rem;">Sortie HDMI avec double affichage, impliquant la gestion de framebuffer et la synchronisation VSync</p>
-            </div>
-            <div style="padding:0.9rem; border-left:3px solid #34d399;">
-              <strong style="font-size:0.88rem;">Caméra & Audio</strong>
-              <p style="font-size:0.82rem; margin-top:0.3rem;">Pilotes V4L2 pour caméras USB et MIPI CSI, audio ALSA et sortie audio HDMI</p>
-            </div>
-            <div style="padding:0.9rem; border-left:3px solid #34d399;">
-              <strong style="font-size:0.88rem;">Environnement NPU</strong>
-              <p style="font-size:0.82rem; margin-top:0.3rem;">Mise en place de CANN, validation des modèles YOLOv5, et exécution réussie du LLM MindIE Qwen3-0.6B sur l'appareil</p>
-            </div>
-          </div>
-        </div>
-        <div class="as-card">
-          <h3><i class="fas fa-tools"></i> Détails techniques</h3>
-          <ul>
-            <li>Application de <strong>43 patches</strong> sur le tronc OpenHarmony, couvrant le système de build, le framework HDF, GPU 2D/3D, SELinux, Caméra V4L2, Audio ALSA, multi-écran, débogage HDC, gestion d'énergie, etc.</li>
-            <li>Compilation/portage de <strong>20+ modules noyau</strong> : panfrost.ko (GPU), svm.ko (NPU), Bluetooth/WiFi, divers pilotes V4L2</li>
-            <li>Le toybox intégré d'OpenHarmony ne supportant pas awk, tr, etc. requis par Ascend HDK, j'ai également porté <strong>bash-5.1 et busybox-1.36.1</strong></li>
-            <li><code>build.sh</code> pour la compilation en un clic : récupération des sources OpenHarmony → application des 43 patches → compilation complète</li>
-            <li><code>formatSD310B.sh</code>, outil de flashage SD pour Linux ou génération d'image pour BalenaEtcher sous Windows</li>
-          </ul>
-        </div>
-        <div class="as-tags">
-          <span class="as-tag hw">Linux 5.10</span>
-          <span class="as-tag hw">GPU Panfrost</span>
-          <span class="as-tag hw">GBM Gralloc</span>
-          <span class="as-tag hw">DRM/KMS</span>
-          <span class="as-tag sys">OpenHarmony 5.0.3</span>
-          <span class="as-tag sys">Pilotes HDF</span>
-          <span class="as-tag sys">GN + Ninja</span>
-          <span class="as-tag sys">43 Patches</span>
-          <span class="as-tag hw">Caméra V4L2</span>
-          <span class="as-tag hw">Audio ALSA</span>
-          <span class="as-tag hw">Affichage HDMI</span>
-          <span class="as-tag sys">SELinux</span>
-        </div>
-      </section>
-    </div>
+    <section class="work-section" id="porting" data-reading-anchor>
+      <h2>Portage Système OpenHarmony</h2>
+      <p>Pour afficher l’interface, le processeur graphique devait dessiner le bureau et le matériel d’affichage transmettre chaque image à l’écran au bon moment. J’ai utilisé le pilote libre Panfrost pour le rendu et adapté le stockage et le rafraîchissement des images. La carte peut désormais afficher le bureau via HDMI et présenter des contenus différents sur deux écrans.</p>
+      <p>Un autre obstacle est apparu pendant l’installation des outils de développement Ascend. Le script utilisait des commandes de traitement de texte comme awk et tr, absentes du système allégé. J’ai compilé Bash et BusyBox pour la carte depuis mon ordinateur afin de fournir ces commandes et de poursuivre les essais.</p>
+      <p>Le portage prend aussi en charge les caméras USB ou raccordées au connecteur dédié de la carte, la carte son et l’audio HDMI. Ces fonctions sont disponibles pour d’autres usages. La démonstration lit les images dans la galerie et ne nécessite aucune caméra.</p>
+    </section>
 
-    <div class="as-chapter-wrap" id="xray-app" data-reading-anchor>
-      <section class="as-panel">
-        <div class="as-panel-head">
-          <h2><i class="fas fa-mobile-alt" style="margin-right:0.5rem;"></i>Ascend X-Ray Expert</h2>
-          <p>HarmonyOS 5.0.3 (API15) · ArkTS + ArkUI · Double moteur d'inférence</p>
-        </div>
-        <div class="as-card">
-          <h3><i class="fas fa-x-ray"></i> Détection en cinq classes</h3>
-          <p style="line-height:1.8;">Détection d'objets YOLOv5s sur radiographies thoraciques, classifiant en cinq catégories. L'imagerie médicale est un cas d'usage naturel pour l'inférence NPU en périphérie — les hôpitaux ne peuvent pas envoyer les données des patients vers le cloud pour des raisons de confidentialité et de latence.</p>
-          <div class="as-grid" style="margin-top:1rem; padding: 0;">
-            <div style="padding:0.9rem; border-left:3px solid #ef4444; text-align:center;">
-              <strong style="font-size:0.88rem;">Pneumonie Bactérienne</strong>
-            </div>
-            <div style="padding:0.9rem; border-left:3px solid #f59e0b; text-align:center;">
-              <strong style="font-size:0.88rem;">Pneumonie Virale</strong>
-            </div>
-            <div style="padding:0.9rem; border-left:3px solid #06b6d4; text-align:center;">
-              <strong style="font-size:0.88rem;">Malade (Autre)</strong>
-            </div>
-            <div style="padding:0.9rem; border-left:3px solid #34d399; text-align:center;">
-              <strong style="font-size:0.88rem;">Sain</strong>
-            </div>
-            <div style="padding:0.9rem; border-left:3px solid #a855f7; text-align:center;">
-              <strong style="font-size:0.88rem;">Tuberculose</strong>
-            </div>
-          </div>
-        </div>
-        <div class="as-card">
-          <h3><i class="fas fa-code-branch"></i> Double moteur d'inférence</h3>
-          <p style="line-height:1.8; margin-bottom:0.8rem;">Les deux chemins d'inférence, CPU et NPU, ont été implémentés dans le cadre de l'exercice full-stack :</p>
-          <div class="as-grid-2" style="padding: 0;">
-            <div style="padding:1rem; border:1px solid rgba(6,182,212,0.12);">
-              <strong style="font-size:0.9rem; display:block; margin-bottom:0.5rem;"><i class="fas fa-cube"></i> MindSpore Lite (CPU)</strong>
-              <p style="font-size:0.82rem; line-height:1.6;">
-                Utilise le kit MindSpore Lite intégré d'HarmonyOS pour charger les modèles <code>.ms</code>, inférence CPU 2 threads.<br>
-                Prétraitement (RGBA → float, normalisation) et post-traitement (NMS, IoU) entièrement implémentés en ArkTS.
-              </p>
-            </div>
-            <div style="padding:1rem; border:1px solid rgba(168,85,247,0.12);">
-              <strong style="font-size:0.9rem; display:block; margin-bottom:0.5rem;"><i class="fas fa-microchip"></i> CANN ACL (NPU)</strong>
-              <p style="font-size:0.82rem; line-height:1.6;">
-                Côté C++ : <code>dlopen</code> charge <code>libacl_runtime.so</code>, puis <code>aclInit → aclrtSetDevice → aclrtCreateContext → aclrtCreateStream</code>, avec <code>aclmdlLoadFromFile</code> chargeant le modèle <code>.om</code>.<br>
-                Expose <code>initYoloEngine</code> et <code>runYoloInference</code> à ArkTS via NAPI.
-              </p>
-            </div>
-          </div>
-        </div>
-        <div class="as-card">
-          <h3><i class="fas fa-arrow-right"></i> Pipeline d'inférence</h3>
-          <div class="as-flow-list">
-            <div class="as-flow-item">
-              <div class="as-flow-icon app"><i class="fas fa-image"></i></div>
-              <div class="as-flow-text">
-                <h4>Sélection d'image</h4>
-                <p>PhotoViewPicker → redimensionner à 640×640 avec letterbox padding</p>
-              </div>
-            </div>
-            <div class="as-flow-item">
-              <div class="as-flow-icon ai"><i class="fas fa-cogs"></i></div>
-              <div class="as-flow-text">
-                <h4>Prétraitement</h4>
-                <p>RGBA → float32 → normalisation → alimenter le moteur d'inférence</p>
-              </div>
-            </div>
-            <div class="as-flow-item">
-              <div class="as-flow-icon npu"><i class="fas fa-microchip"></i></div>
-              <div class="as-flow-text">
-                <h4>Inférence</h4>
-                <p>NPU via CANN ACL, CPU via MindSpore Lite</p>
-              </div>
-            </div>
-            <div class="as-flow-item">
-              <div class="as-flow-icon sys"><i class="fas fa-filter"></i></div>
-              <div class="as-flow-text">
-                <h4>Post-traitement</h4>
-                <p>NMS + IoU → filtrer les détections superposées à faible confiance</p>
-              </div>
-            </div>
-            <div class="as-flow-item">
-              <div class="as-flow-icon app"><i class="fas fa-chart-bar"></i></div>
-              <div class="as-flow-text">
-                <h4>Affichage</h4>
-                <p>Canvas dessine les boîtes de détection, disposition trois colonnes — image, statistiques, historique</p>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div class="as-tags">
-          <span class="as-tag sw">HarmonyOS 5.0.3</span>
-          <span class="as-tag sw">API15</span>
-          <span class="as-tag sw">ArkTS</span>
-          <span class="as-tag sw">ArkUI</span>
-          <span class="as-tag sw">Modèle Stage</span>
-          <span class="as-tag ai">YOLOv5s</span>
-          <span class="as-tag ai">CANN ACL</span>
-          <span class="as-tag ai">MindSpore Lite</span>
-          <span class="as-tag ai">NMS</span>
-          <span class="as-tag sys">NAPI</span>
-          <span class="as-tag sys">C++</span>
-          <span class="as-tag sys">CMake</span>
-        </div>
-      </section>
-    </div>
+    <section class="work-section" id="summary" data-reading-anchor>
+      <h2>Points Clés</h2>
+      <p>J’ai regroupé les modifications du système en 43 correctifs et porté plus de 20 modules du noyau. Pour reproduire l’installation sur une carte mémoire vierge, j’ai automatisé la récupération du code, l’application des correctifs, la compilation et l’écriture de l’image. L’application et le système ont chacun leur dépôt. Le premier contient l’interface et les appels au modèle.</p>
+      <p>Lors d’un essai matériel distinct, j’ai également exécuté le petit modèle de langage Qwen3-0.6B sur cette carte. Les cadres et les graphiques de l’application de démonstration proviennent tous du détecteur d’objets.</p>
+    </section>
 
-    <div class="as-chapter-wrap">
-      <section class="as-panel">
-        <div class="as-panel-head">
-          <h2><i class="fas fa-arrow-down" style="margin-right:0.5rem;"></i>Aperçu de l'Architecture</h2>
-          <p>Pile complète à quatre couches, du matériel à l'application</p>
-        </div>
-        <div class="as-arch-diagram">
-          <div class="as-arch-node">
-            <h4><i class="fas fa-microchip"></i> Matériel</h4>
-            <p><strong>Ascend 310B</strong><br>CPU ARM + GPU Mali<br>Accélérateur NPU</p>
-          </div>
-          <div class="as-arch-arrow"><i class="fas fa-arrow-right"></i></div>
-          <div class="as-arch-node">
-            <h4><i class="fas fa-cog"></i> Pilotes Noyau</h4>
-            <p><strong>Linux 5.10</strong><br>panfrost + svm<br>20+ modules .ko</p>
-          </div>
-          <div class="as-arch-arrow"><i class="fas fa-arrow-right"></i></div>
-          <div class="as-arch-node">
-            <h4><i class="fas fa-layer-group"></i> Couche HAL</h4>
-            <p><strong>OpenHarmony 5.0.3</strong><br>Display Composer VDI<br>Gralloc / Audio / V4L2</p>
-          </div>
-          <div class="as-arch-arrow"><i class="fas fa-arrow-right"></i></div>
-          <div class="as-arch-node">
-            <h4><i class="fas fa-mobile-alt"></i> Application</h4>
-            <p><strong>ArkUI + ArkTS</strong><br>Ascend X-Ray Expert<br>CANN NPU + MindSpore Lite</p>
-          </div>
-        </div>
-      </section>
-    </div>
-
-    <div class="as-chapter-wrap" id="summary" data-reading-anchor>
-      <section class="as-panel">
-        <div class="as-panel-head">
-          <h2><i class="fas fa-star" style="margin-right:0.5rem;"></i>Points Clés</h2>
-        </div>
-        <div class="as-grid">
-          <div class="as-minicard" style="text-align:left; padding:1.2rem;">
-            <i class="fas fa-layer-group"></i>
-            <strong>Full-stack de bout en bout</strong>
-            <p>Des patches noyau et l'adaptation HAL au développement d'application ArkUI — la chaîne complète des systèmes embarqués.</p>
-          </div>
-          <div class="as-minicard" style="text-align:left; padding:1.2rem;">
-            <i class="fas fa-code-branch"></i>
-            <strong>Double moteur d'inférence</strong>
-            <p>MindSpore Lite (CPU) et CANN ACL (NPU) tous deux vérifiés, le NPU offrant une latence d'inférence nettement inférieure.</p>
-          </div>
-          <div class="as-minicard" style="text-align:left; padding:1.2rem;">
-            <i class="fas fa-x-ray"></i>
-            <strong>Cas d'usage médical</strong>
-            <p>L'analyse de radiographies exige confidentialité et faible latence — l'inférence NPU en périphérie répond naturellement à ces deux exigences.</p>
-          </div>
-          <div class="as-minicard" style="text-align:left; padding:1.2rem;">
-            <i class="fas fa-language"></i>
-            <strong>LLM sur NPU embarqué</strong>
-            <p>Exécution réussie de Qwen3-0.6B via MindIE sur l'Ascend 310B, validant la viabilité des petits LLM sur NPU embarqués.</p>
-          </div>
-          <div class="as-minicard" style="text-align:left; padding:1.2rem;">
-            <i class="fas fa-rocket"></i>
-            <strong>Compilation en un clic</strong>
-            <p><code>build.sh</code> automatise la récupération des sources, l'application des patches et la compilation complète pour une reproductibilité simplifiée.</p>
-          </div>
-          <div class="as-minicard" style="text-align:left; padding:1.2rem;">
-            <i class="fas fa-plug"></i>
-            <strong>Pont NAPI</strong>
-            <p>Moteur d'inférence C++ CANN intégré de manière transparente dans la couche applicative ArkTS via NAPI.</p>
-          </div>
-        </div>
-      </section>
-    </div>
-    <section class="ps-section"><div class="ps-section-head"><h2>Démonstration</h2></div><p class="ps-note">La classification des radiographies illustre l’inférence sur appareil ; elle n’est pas destinée au diagnostic clinique.</p></section>
     <nav class="bottombar project-navigation" aria-label="Parcourir les projets">
       <a class="story-neighbor" rel="prev" href="ElvaCos.html">
         <span>← Projet précédent</span>
@@ -382,10 +180,60 @@
     </nav>
   </main>
 
-  <div id="site-footer"></div>
-  <script src="/static/js/footer.js"></script>
+  <!-- site-directory -->
+  <footer class="footer" id="site-footer">
+    <div class="container">
+      <div class="footer-content">
+        <div>
+          <a href="/fr/index.html" class="footer-logo">Ray Chen</a>
+          <p class="footer-description">Ray汐 · 清霁Ray · Rayawa</p>
+          <div class="footer-social">
+            <a href="https://github.com/Rayawa" target="_blank" rel="noopener" class="footer-social-link" aria-label="GitHub" title="GitHub"><i class="fab fa-github" aria-hidden="true"></i></a>
+            <a href="https://space.bilibili.com/3546835039815692" target="_blank" rel="noopener" class="footer-social-link" aria-label="Bilibili (Rayawa)" title="Bilibili (Rayawa)"><i class="fab fa-bilibili" aria-hidden="true"></i></a>
+            <a href="https://space.bilibili.com/524181098" target="_blank" rel="noopener" class="footer-social-link" aria-label="Bilibili (Ray汐)" title="Bilibili (Ray汐)"><i class="fab fa-bilibili" aria-hidden="true"></i></a>
+            <a href="https://www.xiaohongshu.com/user/profile/67468e02000000001d02f990" target="_blank" rel="noopener" class="footer-social-link" aria-label="Xiaohongshu" title="Xiaohongshu"><i class="fas fa-camera" aria-hidden="true"></i></a>
+          </div>
+        </div>
+        <div>
+          <h2 class="footer-heading">Projets</h2>
+          <ul class="footer-links">
+            <li><a href="/fr/projects/Dashboard.html">Dashboard · Marché des applications</a></li>
+            <li><a href="/fr/projects/AstraPlusCar.html">AstraPlus Voiture intelligente</a></li>
+            <li><a href="/fr/projects/WeakSignal.html">Mesure de signaux faibles</a></li>
+            <li><a href="/fr/projects/ElvaCos.html">ElvaCos · Organisation cosplay</a></li>
+            <li><a href="/fr/projects/QiZhi01.html">QiZhi01</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2 class="footer-heading">Vie</h2>
+          <ul class="footer-links">
+            <li><a href="/fr/index.html#gallery">Photographie</a></li>
+            <li><a href="/fr/life/piano.html">Piano</a></li>
+            <li><a href="/fr/life/books.html">Livres</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-actions">
+        <a href="/fr/thanks.html">Crédits</a>
+        <div class="home-footer-langs" role="group" aria-label="Langue">
+          <a href="/projects/QiZhi01.html" lang="zh-CN" hreflang="zh-CN" aria-label="中文">中文</a>
+          <a href="/en/projects/QiZhi01.html" lang="en" hreflang="en" aria-label="EN · English">EN</a>
+          <a href="/fr/projects/QiZhi01.html" lang="fr" hreflang="fr" aria-label="FR · Français" aria-current="page">FR</a>
+        </div>
+        <button class="footer-share" type="button" hidden data-share="Partager la page" data-copy="Copier le lien" data-copied="Lien copié" data-manual="Sélectionnez et copiez ce lien">
+          <i class="fas fa-link" aria-hidden="true"></i> <span>Copier le lien</span>
+        </button>
+        <a href="#site-navbar" class="footer-top">Retour en haut <span aria-hidden="true">↑</span></a>
+      </div>
+      <div class="share-result" role="status"></div>
+      <div class="copyright">
+        <p>© 2026 Ray Chen. Tous droits réservés.</p>
+        <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener" class="icp-link">京ICP备2025153453号</a>
+      </div>
+    </div>
+  </footer>
+  <!-- /site-directory -->
   <script src="/static/vendor/particles.js/particles.min.js"></script>
-  <script src="/static/js/common.js?v=20261226"></script>
-  <script src="/static/js/chapters.js"></script>
+  <script src="/static/js/common.js?v=20261230"></script>
 </body>
 </html>

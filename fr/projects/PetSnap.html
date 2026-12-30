@@ -13,41 +13,6 @@
   <meta name="application-name" content="Portfolio de Ray Chen">
   <meta name="theme-color" content="#090a0b">
   <meta name="color-scheme" content="dark">
-  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
-  <script>addEventListener('pagereveal', function revealRoute(event) {
-    const transition = event.viewTransition;
-    if (!transition) return;
-    const motion = matchMedia('(prefers-reduced-motion: reduce)');
-    const page = url => new URL(url).pathname.replace(/^\/(en|fr)\//, '/').replace(/\/index\.html$/, '/');
-    const to = page(location.href);
-    function skip() {
-        // Skipping before the snapshot intentionally rejects ready, not finished.
-        transition.ready.catch(error => {
-            if (error.name !== 'AbortError') throw error;
-        });
-        transition.skipTransition();
-    }
-    // A deep article link can still be positioning its sticky chapter bar.
-    // Let the browser expose the actual target and its controls immediately.
-    if (motion.matches || (location.hash && to !== '/')) {
-        skip();
-        return;
-    }
-    const activation = window.navigation?.activation;
-    if (!activation?.from?.url) return;
-    const from = page(activation.from.url);
-    const root = document.documentElement;
-    if (from === to) root.dataset.route = 'translate';
-    else if (to === '/') root.dataset.route = 'return';
-    else if (from === '/') root.dataset.route = 'enter';
-    else root.dataset.route = activation.from.index > activation.entry.index ? 'previous' : 'next';
-    const update = () => { if (motion.matches) skip(); };
-    motion.addEventListener('change', update);
-    transition.finished.then(() => {
-        motion.removeEventListener('change', update);
-        delete root.dataset.route;
-    });
-});</script>
 
   <link rel="canonical" href="https://rayawa.top/fr/projects/PetSnap.html">
   <link rel="alternate" hreflang="zh-CN" href="https://rayawa.top/projects/PetSnap.html">
@@ -80,6 +45,10 @@
   <meta name="twitter:description" content="PetSnap distingue les chats des chiens dans les photos prises ou importées sur HarmonyOS. MobileNetV2 et MindSpore Lite effectuent le calcul sur l’appareil.">
   <meta name="twitter:image" content="https://rayawa.top/static/resources/social/fr/PetSnap.jpg">
   <meta name="twitter:image:alt" content="PetSnap · Reconnaissance des chats et des chiens — Icône de chat et de chien sur fond rouge et bleu">
+  <link rel="image_src" href="https://rayawa.top/static/resources/social/fr/PetSnap.jpg">
+  <meta name="thumbnail" content="https://rayawa.top/static/resources/social/fr/PetSnap.jpg">
+  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+  <script src="/static/js/route.js" async blocking="render"></script>
 
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"WebPage","@id":"https://rayawa.top/fr/projects/PetSnap.html#webpage","url":"https://rayawa.top/fr/projects/PetSnap.html","name":"PetSnap · Reconnaissance des chats et des chiens | Ray Chen","description":"PetSnap distingue les chats des chiens dans les photos prises ou importées sur HarmonyOS. MobileNetV2 et MindSpore Lite effectuent le calcul sur l’appareil.","inLanguage":"fr","isPartOf":{"@type":"WebSite","@id":"https://rayawa.top/#website","name":"Ray Chen's Website","url":"https://rayawa.top/"},"author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://rayawa.top/static/resources/social/fr/PetSnap.jpg","width":1200,"height":630,"encodingFormat":"image/jpeg","caption":"PetSnap · Reconnaissance des chats et des chiens — Icône de chat et de chien sur fond rouge et bleu"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Accueil","item":"https://rayawa.top/fr/"},{"@type":"ListItem","position":2,"name":"PetSnap · Reconnaissance des chats et des chiens","item":"https://rayawa.top/fr/projects/PetSnap.html"}]}}
@@ -87,48 +56,110 @@
   <!-- /site-meta -->
 
   <link rel="preload" as="font" href="/static/vendor/inter/inter-latin-wght-normal.woff2" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/static/vendor/fontawesome/css/all.min.css">
+  <link rel="stylesheet" href="/static/css/icons.css">
   <link rel="stylesheet" href="/static/css/common.css">
-  <link rel="stylesheet" href="/static/css/subpage.css">
-  <link rel="stylesheet" href="/static/css/project-showcase.css">
-  <link rel="stylesheet" href="/static/css/project-layout.css">
   <link rel="stylesheet" href="/static/css/portfolio.css">
+  <link rel="stylesheet" href="/static/css/project-stories.css">
 </head>
-<body class="portfolio page-petsnap">
-  <div id="site-navbar"></div>
-  <script src="/static/js/navbar.js"></script>
+<body class="portfolio page-petsnap work-view">
+  <!-- site-navigation -->
+  <div id="site-navbar" tabindex="-1">
+    <a class="home-skip" href="#main-content">Aller au contenu</a>
+    <nav class="navbar is-visible home-nav" id="navbar" aria-label="Navigation principale">
+      <div class="home-nav-inner">
+        <a class="home-wordmark" href="/fr/index.html">Ray Chen<span aria-hidden="true">.</span></a>
+        <button class="home-menu-button" id="home-menu-button" type="button" aria-label="Menu" aria-expanded="false" aria-controls="home-nav-links">
+          <span class="home-menu-icon" aria-hidden="true"></span>
+        </button>
+        <ul class="home-nav-links" id="home-nav-links">
+          <li><a href="/fr/index.html">Accueil</a></li>
+          <li><a href="/fr/index.html#about">À propos de moi</a></li>
+          <li><a href="/fr/index.html#projects" class="is-active" aria-current="location">Projets</a></li>
+          <li><a href="/fr/index.html#gallery">Galerie et vie</a></li>
+          <li><a href="/fr/index.html#contact" class="home-nav-contact">Me contacter</a></li>
+          <li class="mobile-tools" hidden>
+            <div class="fab-tools">
+              <button type="button" class="fab-btn fab-refresh"><i class="fas fa-rotate-right" aria-hidden="true"></i><span class="fab-tooltip">Actualiser la page</span></button>
+              <button type="button" class="fab-btn fab-top is-hidden" id="homeBackTop" inert>
+                <i class="fas fa-arrow-up" aria-hidden="true"></i><span class="fab-tooltip">Retour en haut</span>
+                <svg class="fab-progress" viewBox="0 0 36 36" aria-hidden="true"><circle class="fab-progress-bar" cx="18" cy="18" r="16" pathLength="100"/></svg>
+              </button>
+            </div>
+          </li>
+        </ul>
+        <div class="home-languages" role="group" aria-label="Langue">
+          <a href="/projects/PetSnap.html" lang="zh-CN" hreflang="zh-CN" aria-label="中文">中文</a>
+          <a href="/en/projects/PetSnap.html" lang="en" hreflang="en" aria-label="EN · English">EN</a>
+          <a href="/fr/projects/PetSnap.html" lang="fr" hreflang="fr" aria-label="FR · Français" aria-current="page">FR</a>
+        </div>
+      </div>
+    </nav>
+    <div class="home-menu-scrim" id="home-menu-overlay" aria-hidden="true"></div>
+  </div>
+  <!-- /site-navigation -->
   <div id="particles-js" aria-hidden="true"></div>
-  <main class="page project-page pe-page">
+
+  <main class="page project-page work" id="main-content" tabindex="-1">
     <nav class="story-trail" aria-label="Fil d’Ariane">
       <a href="../index.html#projects"><span aria-hidden="true">←</span> Projets</a><span class="folio-number" aria-hidden="true">17 / 25</span>
     </nav>
-
-    <header class="story-hero with-media" data-title="mid">
+    <header class="story-hero with-media" data-size="long">
       <div class="story-copy">
-
-      <span class="project-category">HarmonyOS et Ascend</span>
-      <h1>PetSnap · Classification chat / chien</h1>
-      <p>PetSnap est une application HarmonyOS native de classification chat/chien avec MindSpore Lite : galerie ou appareil photo, inférence CPU MobileNetV2 locale et apparence claire / sombre.</p>
-      <div class="ps-actions"><a class="ps-button is-ghost" href="https://github.com/Rayawa/PetSnap" target="_blank" rel="noopener">HarmonyOS · Dépôt GitHub <i class="fas fa-arrow-up-right-from-square"></i></a></div>
-    </div>
-      <figure class="story-visual"><img src="/static/resources/apps/petsnap-icon.png" alt="" decoding="async"></figure>
+        <h1>PetSnap · Classification chat / chien</h1>
+        <p class="work-intro">PetSnap distingue les chats des chiens sur les photos avec un téléphone HarmonyOS. Prenez une photo ou choisissez une image dans la galerie pour obtenir le résultat et le niveau de confiance du modèle. Le traitement reste sur le téléphone, même hors ligne.</p>
+        <div class="work-links work-actions">
+          <a href="https://github.com/Rayawa/PetSnap" target="_blank" rel="noopener">HarmonyOS · Dépôt GitHub<span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+      <figure class="work-image work-icon">
+        <img src="/static/resources/apps/petsnap-icon.png" alt="" decoding="async" width="512" height="512" srcset="/static/resources/responsive/petsnap-icon-256.webp 256w, /static/resources/responsive/petsnap-icon-512.webp 512w" sizes="(max-width: 760px) 34vw, 240px">
+      </figure>
     </header>
 
-    <section class="ps-section" id="ribbon" data-reading-anchor>
-      <div class="ps-section-head"><h2>De l’entraînement à une application native</h2></div>
-      <div class="ps-grid-3">
-        <article class="ps-card"><h3>Origine du modèle</h3><p>L’expérience MindSpore / MobileNetV2 fige le réseau principal et affine la tête de classification sur Kaggle Cats vs Dogs. Ses étapes d’entraînement et de conversion sont documentées séparément du client HarmonyOS actuel.</p></article>
-        <article class="ps-card"><h3>Inférence locale</h3><p>Le modèle pet.ms d’environ 2 Mo est intégré à l’application. Les images sont redimensionnées à 224×224 et traitées sur CPU en FP32 par MindSpore Lite, sans classification dans le cloud.</p></article>
-        <article class="ps-card"><h3>Galerie et appareil photo</h3><p>Choisir une image de galerie ou prendre une photo affiche un résultat chat/chien. ArkUI et HdsNavigation proposent une interface native claire ou sombre.</p></article>
+    <section class="work-section" id="viewfinder" data-reading-anchor>
+      <h2>Utiliser PetSnap</h2>
+      <p>Imaginez deux photos du même animal. Sur la première, il est couché sur le canapé au fond de la pièce. Sur la seconde, son museau occupe tout le cadre. Choisissez le plan large, retenez le résultat et le pourcentage, puis comparez avec le gros plan. Vous pouvez aussi ouvrir l’appareil photo depuis l’application.</p>
+      <p>Un voyant en bas de l’écran indique le chargement du modèle. Pendant l’analyse, l’application évite les envois en double. Une barre colorée accompagne le résultat. Sa longueur et sa couleur varient selon le niveau de confiance. L’interface suit le mode clair ou sombre du téléphone.</p>
+    </section>
+
+    <section class="work-section" id="confidence" data-reading-anchor>
+      <h2>Le pourcentage associé au résultat</h2>
+      <p>Le modèle a appris à distinguer deux catégories, les chats et les chiens. Il attribue un score à chacune pour l’image en cours. PetSnap compare le score le plus élevé à 70 %. En dessous de ce seuil, l’application indique que la photo pourrait ne montrer ni chat ni chien.</p>
+      <div class="work-example">
+        <h3>Deux exemples de résultats</h3>
+        <p>Supposons que les scores soient de 86 % pour le chat et de 14 % pour le chien. Le score le plus élevé franchit le seuil et PetSnap affiche « Chat ». Avec 62 % pour le chat et 38 % pour le chien, le chat reste en tête. Le maximum reste toutefois sous le seuil et l’application signale son incertitude.</p>
+        <p>Ces chiffres illustrent la règle d’affichage. Le score concerne une image précise. Il ne permet pas de prédire le nombre de réponses correctes sur cent photos.</p>
       </div>
     </section>
-    <section class="ps-section">
-      <div class="ps-section-head"><h2>Périmètre d’utilisation</h2></div>
-      <div class="ps-grid-2">
-        <article class="ps-card"><h3>Classification binaire</h3><p>Le modèle distingue chats et chiens, sans reconnaître les races. Sous 70 % de confiance, l’interface indique une image hors catégorie ; ce seuil ne garantit pas le rejet de tous les autres objets.</p></article>
-        <article class="ps-card"><h3>Notes de développement</h3><p>L’entraînement suit une expérience de classification chat/chien avec MindSpore / MobileNetV2. Le dépôt public contient le client HarmonyOS, le prétraitement et le chargement du modèle.</p></article>
+
+    <section class="work-section" id="ribbon" data-reading-anchor>
+      <h2>De l’entraînement à une application native</h2>
+      <p>PetSnap est issu d’une expérience de classification sur les photos de Cats vs Dogs, un jeu de données de Kaggle. L’entraînement a conservé les caractéristiques visuelles déjà apprises par le modèle léger MobileNetV2 et s’est concentré sur la partie chargée de distinguer les deux animaux. Le modèle obtenu occupe environ 2 Mo. Il est installé avec les composants nécessaires à son exécution sur le téléphone.</p>
+      <div class="work-rows">
+        <article>
+          <h3>1–2 · Lecture et recadrage</h3>
+          <p>L’application lit la photo choisie puis recadre et redimensionne l’image à analyser en 224×224 pixels. Si l’animal n’occupe qu’un petit coin de la photo, il reste moins de détails à cette taille.</p>
+        </article>
+        <article>
+          <h3>3–4 · Préparation des couleurs et du modèle</h3>
+          <p>Le téléphone lit le rouge, le vert, le bleu et la transparence de chaque pixel. Les photos d’entraînement utilisaient l’ordre bleu, vert, rouge. L’application retire la transparence, réordonne les couleurs et ajuste les valeurs comme lors de l’entraînement. Le modèle intégré est chargé en mémoire.</p>
+        </article>
+        <article>
+          <h3>5–6 · Analyse et affichage</h3>
+          <p>Le processeur du téléphone calcule les deux scores à partir de cette petite image. PetSnap en déduit le texte et la couleur à afficher. Même sans connexion, toutes ces opérations restent possibles sur l’appareil.</p>
+        </article>
       </div>
     </section>
+
+    <section class="work-section" id="scope" data-reading-anchor>
+      <span class="work-alias" id="code-detail"></span>
+      <h2>Périmètre d’utilisation</h2>
+      <p>Revenons aux deux photos du départ. Un même animal peut donner des résultats différents en plan large et en gros plan. Essayez un autre angle où sa silhouette se détache mieux et occupe davantage le cadre. Chaque photo reçoit sa propre réponse. PetSnap ne reconnaît ni l’identité de l’animal ni sa race.</p>
+      <p>Une photo sans animal passe par la même comparaison. Un jouet ou un meuble peut obtenir un score supérieur à 70 %. À l’inverse, un vrai chat ou chien flou ou partiellement caché peut déclencher le message de faible confiance.</p>
+    </section>
+
+    <p class="work-note">Le dépôt public contient l’application HarmonyOS. Les notes d’entraînement sont conservées séparément.</p>
+
     <nav class="bottombar project-navigation" aria-label="Parcourir les projets">
       <a class="story-neighbor" rel="prev" href="Hi3861.html">
         <span>← Projet précédent</span>
@@ -141,10 +172,61 @@
       </a>
     </nav>
   </main>
-  <div id="site-footer"></div>
-  <script src="/static/js/footer.js"></script>
+
+  <!-- site-directory -->
+  <footer class="footer" id="site-footer">
+    <div class="container">
+      <div class="footer-content">
+        <div>
+          <a href="/fr/index.html" class="footer-logo">Ray Chen</a>
+          <p class="footer-description">Ray汐 · 清霁Ray · Rayawa</p>
+          <div class="footer-social">
+            <a href="https://github.com/Rayawa" target="_blank" rel="noopener" class="footer-social-link" aria-label="GitHub" title="GitHub"><i class="fab fa-github" aria-hidden="true"></i></a>
+            <a href="https://space.bilibili.com/3546835039815692" target="_blank" rel="noopener" class="footer-social-link" aria-label="Bilibili (Rayawa)" title="Bilibili (Rayawa)"><i class="fab fa-bilibili" aria-hidden="true"></i></a>
+            <a href="https://space.bilibili.com/524181098" target="_blank" rel="noopener" class="footer-social-link" aria-label="Bilibili (Ray汐)" title="Bilibili (Ray汐)"><i class="fab fa-bilibili" aria-hidden="true"></i></a>
+            <a href="https://www.xiaohongshu.com/user/profile/67468e02000000001d02f990" target="_blank" rel="noopener" class="footer-social-link" aria-label="Xiaohongshu" title="Xiaohongshu"><i class="fas fa-camera" aria-hidden="true"></i></a>
+          </div>
+        </div>
+        <div>
+          <h2 class="footer-heading">Projets</h2>
+          <ul class="footer-links">
+            <li><a href="/fr/projects/Dashboard.html">Dashboard · Marché des applications</a></li>
+            <li><a href="/fr/projects/AstraPlusCar.html">AstraPlus Voiture intelligente</a></li>
+            <li><a href="/fr/projects/WeakSignal.html">Mesure de signaux faibles</a></li>
+            <li><a href="/fr/projects/ElvaCos.html">ElvaCos · Organisation cosplay</a></li>
+            <li><a href="/fr/projects/QiZhi01.html">QiZhi01</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2 class="footer-heading">Vie</h2>
+          <ul class="footer-links">
+            <li><a href="/fr/index.html#gallery">Photographie</a></li>
+            <li><a href="/fr/life/piano.html">Piano</a></li>
+            <li><a href="/fr/life/books.html">Livres</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-actions">
+        <a href="/fr/thanks.html">Crédits</a>
+        <div class="home-footer-langs" role="group" aria-label="Langue">
+          <a href="/projects/PetSnap.html" lang="zh-CN" hreflang="zh-CN" aria-label="中文">中文</a>
+          <a href="/en/projects/PetSnap.html" lang="en" hreflang="en" aria-label="EN · English">EN</a>
+          <a href="/fr/projects/PetSnap.html" lang="fr" hreflang="fr" aria-label="FR · Français" aria-current="page">FR</a>
+        </div>
+        <button class="footer-share" type="button" hidden data-share="Partager la page" data-copy="Copier le lien" data-copied="Lien copié" data-manual="Sélectionnez et copiez ce lien">
+          <i class="fas fa-link" aria-hidden="true"></i> <span>Copier le lien</span>
+        </button>
+        <a href="#site-navbar" class="footer-top">Retour en haut <span aria-hidden="true">↑</span></a>
+      </div>
+      <div class="share-result" role="status"></div>
+      <div class="copyright">
+        <p>© 2026 Ray Chen. Tous droits réservés.</p>
+        <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener" class="icp-link">京ICP备2025153453号</a>
+      </div>
+    </div>
+  </footer>
+  <!-- /site-directory -->
   <script src="/static/vendor/particles.js/particles.min.js"></script>
-  <script src="/static/js/common.js?v=20261226"></script>
+  <script src="/static/js/common.js?v=20261230"></script>
 </body>
 </html>
-

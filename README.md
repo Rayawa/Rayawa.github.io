@@ -38,14 +38,14 @@ A personal portfolio website deployed on GitHub Pages, presenting technical proj
 - Aerial opening, typed wordmark and loading progress
 - Editorial project pages with photographs, captions and a sticky chapter index
 - Floating utility buttons: Back to top with a scroll progress ring, and page refresh
-- A filterable project index and expandable descriptions
+- A filterable project index with synchronized previews and a grid with full descriptions
 - Dark theme for comfortable viewing
-- Native scrolling, reduced motion support and cross-document transitions where available
+- Read each long section to its edge before moving to the next. Contact and footer scroll freely. Reduced motion and cross-document transitions are supported.
 
 ### 📊 Content modules
 1. **Introduction**: Basic information, current focus, technologies and fields, and selected achievements
-2. **Projects** — 14 primary projects and 11 course or personal works. Six are featured by default.
-3. **Photography and life** — 14 selected photos, 9 travel photos, piano, books, drawing and other interests
+2. **Projects** — Browse all 25 works by default, including 14 main projects and 11 course or personal works. Filter to see six highlights.
+3. **Photography and life** — A single gallery of 12 photographs, plus piano, books and other interests.
 4. **Contact**: Social links including GitHub, Xiaohongshu, and Bilibili
 5. **Acknowledgments page** (`thanks.html`) and **404 page** (`404.html`)
 
@@ -126,6 +126,7 @@ Rayawa.github.io/
     │   ├── app-projects.css        # ElvaCos, Loci, and ComplexSweeper showcase styles
     │   ├── markdown-page.css       # Markdown rendering page styles
     │   ├── home.css                # Homepage
+    │   ├── overview.css            # Profile, portrait and summary metrics
     │   ├── work.css                # Project index, artwork and grid view
     │   ├── portfolio.css           # Shared inner page theme
     │   ├── project-editorial.css   # Project articles
@@ -134,7 +135,6 @@ Rayawa.github.io/
     │   ├── astracar.css            # AstraPlusCar project styles
     │   ├── gene.css                # Genetic engineering project styles
     │   ├── hi3861.css              # Hi3861 project styles
-    │   ├── hi3861-readme.css       # Hi3861 documentation page styles
     │   ├── rockpaperscissors.css   # Rock-paper-scissors project styles
     │   ├── signal.css              # Weak electrical signal project styles
     │   ├── smartshed.css           # Smart greenhouse project styles
@@ -146,16 +146,17 @@ Rayawa.github.io/
     │
     ├── js/                     # JavaScript
     │   ├── common.js               # Shared scripts (particles, floating tools, transitions, scroll reveal)
-    │   ├── navbar.js               # Navigation injection with language switching
-    │   ├── footer.js               # Footer injection
-    │   ├── index.js                # Opening, contact form and photography
-    │   ├── home.js                 # Profile, project filters and gallery
+    │   ├── route.js                # Cross-document transitions
+    │   ├── work.js                 # Project filters, preview and layout
+    │   ├── index.js                # Contact form
+    │   ├── home.js                 # Section navigation, reading position and albums
     │   ├── chapters.js             # Sticky article index and compact chapter picker
     │   ├── project-editorial.js    # Interactive project views
     │   ├── gene.js                 # Genetic engineering interactive lab logic
     │   ├── xxh.js                  # XXH test logic
     │   ├── signal-lightbox.js      # Signal project lightbox (keyboard/previous/next)
-    │   └── hi3861-readme.js        # Fetch and render the OpenHarmony README.md
+    │   ├── idv.js                  # Rank planner and local history
+    │   └── project-video.js        # Project video and reduced motion
     │
     └── resources/              # Resource files
         ├── cn.svg / uk.svg / fr.svg  # Language-switch flag icons
@@ -172,17 +173,17 @@ Rayawa.github.io/
         └── spm/                      # Sweet Potato Mod assets
 ```
 
-> The site has **82 HTML pages** (28 Chinese + 27 English + 27 French), including 23 project pages per language.
+> **83 HTML documents** include 27 sets of three translations (23 project pages per language), a standalone 3D viewer and the 404 page. The sitemap lists 82 URLs.
 
 ## 🛠️ Technology stack
 
 - **Frontend**: HTML5, CSS3, JavaScript (ES6+), without frameworks or build steps
 - **Architecture**: Static multilingual architecture without runtime dynamic i18n
-- Shared navigation and footer styles, with script-generated navigation on inner pages
+- Navigation, footer links and the handbook are written into the HTML at maintenance time and work without JavaScript.
 - Locally hosted Font Awesome 6.4.0 and inline SVG
 - Local Inter, Noto Sans SC and Noto Serif SC subsets with system fallbacks
 - **Animation**: CSS3 transitions and animations, particles.js backgrounds
-- **Interactions**: Markdown rendering through `marked`, image lightboxes, and interactive experiment simulations
+- The handbook uses `marked` during maintenance. Readers can explore photos in a lightbox and run interactive experiments.
 - **Deployment**: Automatic GitHub Actions + GitHub Pages build and publication
 
 ## 🚦 Quick start
@@ -194,8 +195,7 @@ Rayawa.github.io/
    cd Rayawa.github.io
    ```
 
-2. Preview locally (**an HTTP server is recommended**: `common.js` and other files use absolute `/static/...` paths,
-   and `hi3861-readme.js` reads Markdown through `fetch`, which fails under `file://`):
+2. Use an HTTP server so absolute paths like `/static/...` resolve correctly.
    ```bash
    python3 -m http.server 8000
    # Or
@@ -219,18 +219,16 @@ GitHub Actions deploys the site automatically. See `.github/workflows/jekyll-gh-
    - English: Under `en/`
    - French: Under `fr/`
 
-2. Include the shared navigation and footer (**there are no separate component HTML files anymore**):
+2. Keep the following markers in each translation. The shared template derives navigation, directory and language links from the page path.
    ```html
-   <div id="site-navbar"></div>
-   <script src="/static/js/navbar.js"></script>
-   ...
-   <div id="site-footer"></div>
-   <script src="/static/js/footer.js"></script>
+   <!-- site-navigation -->
+   <!-- /site-navigation -->
+   <main id="main-content" tabindex="-1">...</main>
+   <!-- site-directory -->
+   <!-- /site-directory -->
    ```
-   `navbar.js` / `footer.js` automatically derive the language prefix and relative hierarchy from `document.documentElement.lang`
-   and the current path, so links do not need manual maintenance.
 
-3. Keep the metadata markers, set each title, summary and keywords, then follow the [maintenance guide](docs/site-maintenance.md).
+3. Keep `<!-- site-meta -->` and `<!-- /site-meta -->` inside the head. Localize the title, description and keywords. Update the social artwork using the [maintenance guide](docs/site-maintenance.md), then run `node _tools/metadata.cjs` and `node --test tests/*.cjs`.
 
 4. Add page-specific styles if needed.
    - Create a CSS file in `static/css/`.
@@ -262,19 +260,19 @@ The static multilingual architecture requires separate updates:
 ### 1. Multilingual architecture
 - **Static translations**: Replace dynamic i18n with directly embedded text to improve loading speed.
 - **Separate directories**: Each language has its own mirrored directory structure for easier maintenance.
-- **Automatic paths**: Navigation and footer scripts derive relative hierarchy automatically, reducing cross-language link errors.
+- `_tools/layout.cjs` generates localized navigation, return paths and footer links.
 - **SEO alignment**: Three language versions declare one another through `hreflang` to avoid duplicate-content penalties.
 
 ### 2. Component design
-- **Shared navigation**: Injected by `static/js/navbar.js`, including language switching and mobile menus.
-- **Shared footer**: Injected by `static/js/footer.js`, with all three languages maintained centrally.
+- `static/js/common.js` enhances the mobile menu, language switching and footer share controls.
+- `_tools/handbook.cjs` generates the shared Chinese handbook and three localized chapter lists from one Markdown file.
 - **Modular styles**: `common.css` / `subpage.css` provide the base layer, while each page has its own stylesheet.
 - **Script organization**: JavaScript is separated by page function to avoid bloated code.
 
 ### 3. Performance optimization
-- **No local build**: No bundling or compilation; pushes publish directly, while Pages only performs the static hosting build.
-- **Prefetching**: Home uses `<link rel="prefetch">` for key project pages.
-- **On-demand loading**: Heavy logic such as lightboxes and Markdown rendering loads only on relevant pages.
+- Preview the HTML directly. Local maintenance tools keep repeated content in sync.
+- The homepage selects local font subsets by language and serves responsive covers.
+- Article pages load their own interaction scripts. The initial HTML includes the entire handbook.
 - **Mobile adaptation**: Small screens automatically reduce particle counts and other effects.
 - **Encoding**: UTF-8 ensures correct multilingual display.
 
@@ -322,7 +320,7 @@ Issues and pull requests are welcome:
 ### Contribution notes
 - **Language synchronization**: Update all language versions when changing functionality.
 - **Paths**: Check that relative paths work from different directories.
-- **Components**: Test all pages using `navbar.js` / `footer.js` when changing them.
+- After editing `_tools/layout.cjs`, regenerate the static pages and run the navigation checks.
 - **Encoding**: Use UTF-8 for multilingual compatibility.
 - **Local verification**: Browse affected pages through `python3 -m http.server` before committing.
 

@@ -13,41 +13,6 @@
   <meta name="application-name" content="Ray Chen’s Portfolio">
   <meta name="theme-color" content="#090a0b">
   <meta name="color-scheme" content="dark">
-  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
-  <script>addEventListener('pagereveal', function revealRoute(event) {
-    const transition = event.viewTransition;
-    if (!transition) return;
-    const motion = matchMedia('(prefers-reduced-motion: reduce)');
-    const page = url => new URL(url).pathname.replace(/^\/(en|fr)\//, '/').replace(/\/index\.html$/, '/');
-    const to = page(location.href);
-    function skip() {
-        // Skipping before the snapshot intentionally rejects ready, not finished.
-        transition.ready.catch(error => {
-            if (error.name !== 'AbortError') throw error;
-        });
-        transition.skipTransition();
-    }
-    // A deep article link can still be positioning its sticky chapter bar.
-    // Let the browser expose the actual target and its controls immediately.
-    if (motion.matches || (location.hash && to !== '/')) {
-        skip();
-        return;
-    }
-    const activation = window.navigation?.activation;
-    if (!activation?.from?.url) return;
-    const from = page(activation.from.url);
-    const root = document.documentElement;
-    if (from === to) root.dataset.route = 'translate';
-    else if (to === '/') root.dataset.route = 'return';
-    else if (from === '/') root.dataset.route = 'enter';
-    else root.dataset.route = activation.from.index > activation.entry.index ? 'previous' : 'next';
-    const update = () => { if (motion.matches) skip(); };
-    motion.addEventListener('change', update);
-    transition.finished.then(() => {
-        motion.removeEventListener('change', update);
-        delete root.dataset.route;
-    });
-});</script>
 
   <link rel="canonical" href="https://rayawa.top/en/projects/RockPaperScissors.html">
   <link rel="alternate" hreflang="zh-CN" href="https://rayawa.top/projects/RockPaperScissors.html">
@@ -82,6 +47,10 @@
   <meta name="twitter:description" content="Ray Chen’s summer Python coursework includes regression, student behaviour analysis and a YOLO11n demo that recognises rock, paper and scissors gestures.">
   <meta name="twitter:image" content="https://rayawa.top/static/resources/social/en/RockPaperScissors.jpg">
   <meta name="twitter:image:alt" content="Rock Paper Scissors · Python and YOLO11n — Hand gesture detection preview">
+  <link rel="image_src" href="https://rayawa.top/static/resources/social/en/RockPaperScissors.jpg">
+  <meta name="thumbnail" content="https://rayawa.top/static/resources/social/en/RockPaperScissors.jpg">
+  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+  <script src="/static/js/route.js" async blocking="render"></script>
 
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"WebPage","@id":"https://rayawa.top/en/projects/RockPaperScissors.html#webpage","url":"https://rayawa.top/en/projects/RockPaperScissors.html","name":"Rock Paper Scissors · Python and YOLO11n | Ray Chen","description":"Ray Chen’s summer Python coursework includes regression, student behaviour analysis and a YOLO11n demo that recognises rock, paper and scissors gestures.","inLanguage":"en","isPartOf":{"@type":"WebSite","@id":"https://rayawa.top/#website","name":"Ray Chen's Website","url":"https://rayawa.top/"},"author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://rayawa.top/static/resources/social/en/RockPaperScissors.jpg","width":1200,"height":630,"encodingFormat":"image/jpeg","caption":"Rock Paper Scissors · Python and YOLO11n — Hand gesture detection preview"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://rayawa.top/en/"},{"@type":"ListItem","position":2,"name":"Rock Paper Scissors · Python and YOLO11n","item":"https://rayawa.top/en/projects/RockPaperScissors.html"}]},"mainEntity":{"@type":"TechArticle","headline":"Rock Paper Scissors · Python and YOLO11n","image":"https://rayawa.top/static/resources/social/en/RockPaperScissors.jpg","description":"Ray Chen’s summer Python coursework includes regression, student behaviour analysis and a YOLO11n demo that recognises rock, paper and scissors gestures.","author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"inLanguage":"en","mainEntityOfPage":"https://rayawa.top/en/projects/RockPaperScissors.html"}}
@@ -89,407 +58,126 @@
   <!-- /site-meta -->
 
   <link rel="preload" as="font" href="/static/vendor/inter/inter-latin-wght-normal.woff2" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/static/vendor/fontawesome/css/all.min.css">
+  <link rel="stylesheet" href="/static/css/icons.css">
   <link rel="stylesheet" href="/static/css/common.css">
-  <link rel="stylesheet" href="/static/css/subpage.css">
-  <link rel="stylesheet" href="/static/css/rockpaperscissors.css">
-  <link rel="stylesheet" href="/static/css/project-layout.css">
   <link rel="stylesheet" href="/static/css/portfolio.css">
+  <link rel="stylesheet" href="/static/css/project-stories.css">
 </head>
-<body class="portfolio page-rps">
-  <div id="site-navbar"></div>
-  <script src="/static/js/navbar.js"></script>
-
+<body class="portfolio page-rps work-view">
+  <!-- site-navigation -->
+  <div id="site-navbar" tabindex="-1">
+    <a class="home-skip" href="#main-content">Skip to content</a>
+    <nav class="navbar is-visible home-nav" id="navbar" aria-label="Main navigation">
+      <div class="home-nav-inner">
+        <a class="home-wordmark" href="/en/index.html">Ray Chen<span aria-hidden="true">.</span></a>
+        <button class="home-menu-button" id="home-menu-button" type="button" aria-label="Menu" aria-expanded="false" aria-controls="home-nav-links">
+          <span class="home-menu-icon" aria-hidden="true"></span>
+        </button>
+        <ul class="home-nav-links" id="home-nav-links">
+          <li><a href="/en/index.html">Home</a></li>
+          <li><a href="/en/index.html#about">About Me</a></li>
+          <li><a href="/en/index.html#projects" class="is-active" aria-current="location">Projects</a></li>
+          <li><a href="/en/index.html#gallery">Gallery &amp; Life</a></li>
+          <li><a href="/en/index.html#contact" class="home-nav-contact">Contact Me</a></li>
+          <li class="mobile-tools" hidden>
+            <div class="fab-tools">
+              <button type="button" class="fab-btn fab-refresh"><i class="fas fa-rotate-right" aria-hidden="true"></i><span class="fab-tooltip">Refresh page</span></button>
+              <button type="button" class="fab-btn fab-top is-hidden" id="homeBackTop" inert>
+                <i class="fas fa-arrow-up" aria-hidden="true"></i><span class="fab-tooltip">Back to top</span>
+                <svg class="fab-progress" viewBox="0 0 36 36" aria-hidden="true"><circle class="fab-progress-bar" cx="18" cy="18" r="16" pathLength="100"/></svg>
+              </button>
+            </div>
+          </li>
+        </ul>
+        <div class="home-languages" role="group" aria-label="Language">
+          <a href="/projects/RockPaperScissors.html" lang="zh-CN" hreflang="zh-CN" aria-label="中文">中文</a>
+          <a href="/en/projects/RockPaperScissors.html" lang="en" hreflang="en" aria-label="EN · English" aria-current="page">EN</a>
+          <a href="/fr/projects/RockPaperScissors.html" lang="fr" hreflang="fr" aria-label="FR · Français">FR</a>
+        </div>
+      </div>
+    </nav>
+    <div class="home-menu-scrim" id="home-menu-overlay" aria-hidden="true"></div>
+  </div>
+  <!-- /site-navigation -->
   <div id="particles-js" aria-hidden="true"></div>
 
-  <main class="page project-page pe-page">
-    <!-- ===== Hero ===== -->
+  <main class="page project-page work" id="main-content" tabindex="-1">
     <nav class="story-trail" aria-label="Breadcrumb">
       <a href="../index.html#projects"><span aria-hidden="true">←</span> Projects</a><span class="folio-number" aria-hidden="true">12 / 25</span>
     </nav>
-
-    <header class="story-hero with-media" data-title="mid">
+    <header class="story-hero with-media" data-size="long">
       <div class="story-copy">
-      <span class="hero-badge">Python · Machine Learning · Deep Learning</span>
-      <h1>Rock Paper Scissors Detection</h1>
-      <p>2026 Summer Python Course Project Collection covering Python fundamentals, machine learning regression prediction, student behavior data analysis, and YOLO11n-based Rock Paper Scissors gesture recognition.</p>
-      <div class="button-row">
-        <a class="button" href="https://github.com/Rayawa/RockPaperSissors" target="_blank" rel="noopener"><i class="fab fa-github"></i> GitHub Repository</a>
-        <a class="button button-outline" href="#project3"><i class="fas fa-camera"></i> Gesture Recognition</a>
+        <h1>Rock Paper Scissors Detection</h1>
+        <p class="work-intro">Hold a fist, two fingers or an open palm in front of the camera. A box follows each hand and labels it Rock, Scissors or Paper, even with two players in the frame. I built this real-time recogniser for my summer 2026 Python course. The recording and the other class projects are below.</p>
+        <div class="work-links work-actions">
+          <a href="#project3">Gesture recognition</a>
+          <a href="#stages">Course overview</a>
+          <a href="https://github.com/Rayawa/RockPaperSissors" target="_blank" rel="noopener">Source on GitHub<span aria-hidden="true">↗</span></a>
+          <a href="/static/resources/rps/rps.gif">Original GIF · 23.6 MB</a>
+        </div>
       </div>
-    </div>
-      <figure class="story-visual"><img src="/static/resources/main_page/rps.webp" alt="" decoding="async"></figure>
+      <figure class="work-image">
+        <video class="project-demo" width="894" height="480" controls="" muted="" playsinline="" loop="" preload="none" poster="/static/resources/rps/poster.jpg" aria-label="Rock Paper Scissors Detection Demo">
+          <source src="/static/resources/rps/demo.mp4" type="video/mp4">
+          <source src="/static/resources/rps/demo.webm" type="video/webm">
+        </video>
+        <figcaption>Live Rock Paper Scissors detection with YOLO11n</figcaption>
+      </figure>
     </header>
 
-    <section class="project-brief" aria-label="At a glance">
-
-      <h2>At a glance</h2>
-      <p>This page documents a course path from Python fundamentals to computer vision, in four stages: 14 syntax exercises, a random-forest regression on California housing prices, analysis of student digital-behaviour data, and a three-class gesture detector trained with YOLO11n. The gesture model reaches mAP50 0.940 on the validation set, and the page lists the dataset, training configuration and evaluation results for comparison.</p>
-      <ul>
-      <li><strong>Progressive structure</strong><span>Fundamentals, structured data analysis and visual detection form one continuous learning chain.</span></li>
-      <li><strong>Interpretable data tasks</strong><span>The housing and behaviour analyses report feature importance and model comparisons.</span></li>
-      <li><strong>Live gesture demo</strong><span>The rock, paper, scissors detector is shown with a demo animation and validation metrics.</span></li>
-      </ul>
-    </section>
-    <section class="project-guide" aria-label="About this project">
-      <h2>About this project</h2>
-      <div class="project-guide-grid">
-      <article><h3>What it addresses</h3><p>Coursework often stops at a single algorithm example. This project strings Python fundamentals, classical machine learning and deep-learning detection into one path, with complete data, code and results at every stage.</p></article>
-      <article><h3>Contents of the four stages</h3><p>Stage one covers 14 Python syntax exercises; stage two applies a random forest to regression on the California housing dataset; stage three analyses student digital-behaviour data and produces six chart types; stage four trains YOLO11n to detect rock, paper and scissors gestures.</p></article>
-      <article><h3>What it uses</h3><p>Python is the primary language, with scikit-learn’s random forest for analysis and modelling. The vision stage uses YOLO11n at 2.58M parameters, trained on an RTX 5060.</p></article>
-      <article><h3>Results and how to read them</h3><p>The gesture model reaches mAP50 0.940 on the validation set; the page lists dataset size, augmentation and training configuration. Reproducing it requires the course code, the dependency environment and the model weights.</p></article>
-      </div>
-    </section>
-    <div class="rps-hero-image">
-      <img src="../../static/resources/rps/rps.gif" alt="Rock Paper Scissors Detection Demo" loading="lazy">
-    </div>
-
-    <nav class="pe-toc" aria-label="Chapter navigation">
-      <div class="pe-toc-inner">
-        <a class="pe-toc-pill" href="#stages">Overview</a>
-        <a class="pe-toc-pill" href="#p1"><b>1</b> Python basics</a>
-        <a class="pe-toc-pill" href="#p2-1"><b>2-1</b> Housing prices</a>
-        <a class="pe-toc-pill" href="#p2-2"><b>2-2</b> Student performance</a>
-        <a class="pe-toc-pill" href="#project3"><b>3</b> Hand gestures</a>
-      </div>
-    </nav>
-
-    <div class="rps-overview-grid" id="stages" data-reading-anchor>
-        <div class="rps-overview-card">
-          <span class="rps-overview-index">Project 1</span>
-          <h2>Python Fundamentals Exercises</h2>
-          <p>14 beginner exercises: comprehensive coverage of data types, control flow, functions, lists, dictionaries, and more.</p>
-        </div>
-        <div class="rps-overview-card">
-          <span class="rps-overview-index">Project 2-1</span>
-          <h2>California Housing Prediction</h2>
-          <p>Random Forest regression for California housing median price prediction, R² = 0.805. Verified that income and geographic location are key influencing factors.</p>
-        </div>
-        <div class="rps-overview-card">
-          <span class="rps-overview-index">Project 2-2</span>
-          <h2>Student Behavior Analysis</h2>
-          <p>Kaggle real-world dataset analyzing the impact of study time, screen time, etc. on CGPA, with multi-model comparison.</p>
-        </div>
-        <div class="rps-overview-card">
-          <span class="rps-overview-index">Project 3</span>
-          <h2>YOLO11n Gesture Recognition</h2>
-          <p>🪨📄✂️ Real-time detection of Rock/Paper/Scissors, validation set mAP50 = 0.940, millisecond-level inference.</p>
-        </div>
-      </div>
-
-    <!-- ===== Project 1 ===== -->
-    <section class="rps-panel" id="p1" data-reading-anchor>
-      <div class="rps-sub-header">
-        <span class="sub-number">Project 1</span>
-        <div>
-          <h3>Python Programming Fundamentals</h3>
-          <p>Beginner-level Python programming exercises, zero third-party dependencies</p>
-        </div>
-      </div>
-      <div class="rps-grid">
-        <div class="rps-card">
-          <h3><i class="fas fa-database"></i> Data Types</h3>
-          <ol>
-            <li><code>1.1.py</code> — Square of positive integer</li>
-            <li><code>1.2.py</code> — Formatted admission info output</li>
-            <li><code>1.3.py</code> — Right triangle hypotenuse length</li>
-          </ol>
-        </div>
-        <div class="rps-card">
-          <h3><i class="fas fa-calculator"></i> Operators &amp; Expressions</h3>
-          <ol>
-            <li><code>2.1.py</code> — Euclidean distance between two points</li>
-            <li><code>2.2.py</code> — Sum of cubes of digits in a three-digit number</li>
-            <li><code>2.3.py</code> — Letter occurrence count (case-insensitive)</li>
-          </ol>
-        </div>
-        <div class="rps-card">
-          <h3><i class="fas fa-random"></i> Control Flow &amp; Functions</h3>
-          <ol>
-            <li><code>3.1-3.2</code> — Grade level / Character type</li>
-            <li><code>4.1-4.2</code> — Digit judgment / Factorial sum</li>
-            <li><code>5.1-5.2</code> — Function encapsulation & math calculations</li>
-            <li><code>6.1-6.2</code> — List comprehensions / Dictionary mapping</li>
-          </ol>
-        </div>
-      </div>
+    <section class="work-section" id="project3" data-reading-anchor>
+      <h2>Rock Paper Scissors Gesture Recognition — YOLO11n</h2>
+      <p>The video poster shows a single fist in a blue box labelled “Rock 0.84”. In the still below, another hand makes scissors on the left. There are now two boxes, each with its own label and score. The course project identifies the gestures. That leaves the viewer to call the winner using the usual rules.</p>
+      <p>The program can annotate and save a photo or process a live webcam feed one frame at a time. As a hand moves, its box moves with it. The FPS counter at the top left shows how often the preview updates. The decimal above each box is the model’s confidence in that particular detection.</p>
+      <figure>
+        <a href="/static/resources/main_page/rps.webp" target="_blank" rel="noopener"><img src="/static/resources/main_page/rps.webp" width="1200" height="563" alt="Scissors on the left and rock on the right" decoding="async" loading="lazy"></a>
+        <figcaption>Scissors 0.60 on the left, Rock 0.87 on the right. The detector is more confident about the fist in this frame.</figcaption>
+      </figure>
     </section>
 
-    <!-- ===== Project 2-1 ===== -->
-    <section class="rps-panel" id="p2-1" data-reading-anchor>
-      <div class="rps-sub-header">
-        <span class="sub-number">Project 2-1</span>
-        <div>
-          <h3>California Housing Price Prediction — Random Forest Regression</h3>
-          <p>scikit-learn · California Housing Dataset</p>
-        </div>
+    <section class="work-section" id="results" data-reading-anchor>
+      <h2>Results for the three gestures</h2>
+      <p>A fist fills the frame when it moves closer to the camera. Turn the wrist a little and the outline changes. During training, the photos were flipped, rotated slightly, brightened or darkened. Some were blurred or given extra noise so the model could see variations of the same gesture.</p>
+      <p>Of the 15,874 images in the Roboflow dataset, 14,966 were used for training. Another 588 were set aside for validation during training and 320 for the final test. Evaluation checks both the gesture label and how well the box fits the hand.</p>
+      <div class="pe-table-wrap work-data">
+        <table class="pe-table" data-stack>
+          <caption>YOLO11n detection scores on held-out images (AP50)</caption>
+          <thead><tr><th scope="col">Gesture</th><th scope="col">Validation</th><th scope="col">Test</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Rock</strong></td><td>0.943</td><td>0.951</td></tr>
+            <tr><td><strong>Scissors</strong></td><td>0.940</td><td>0.947</td></tr>
+            <tr><td><strong>Paper</strong></td><td>0.936</td><td>0.904</td></tr>
+            <tr><td><strong>Mean across gestures</strong></td><td>0.940</td><td>0.934</td></tr>
+          </tbody>
+        </table>
       </div>
-
-      <div class="rps-grid-2">
-        <div class="rps-card">
-          <h3><i class="fas fa-table"></i> Dataset</h3>
-          <p><strong>California Housing</strong> — scikit-learn built-in dataset</p>
-          <ul>
-            <li>Samples: 20,640 block group records</li>
-            <li>Features: 8 (median income, house age, rooms, population, geographic location, etc.)</li>
-            <li>Target: MedHouseVal (median house value, $100K)</li>
-          </ul>
-        </div>
-        <div class="rps-card">
-          <h3><i class="fas fa-chart-line"></i> Model Evaluation</h3>
-          <div class="rps-metric">
-            <span class="rps-metric-name">MSE</span>
-            <span class="rps-metric-value">0.2552</span>
-          </div>
-          <div class="rps-metric">
-            <span class="rps-metric-name">RMSE</span>
-            <span class="rps-metric-value">0.5052</span>
-          </div>
-          <div class="rps-metric">
-            <span class="rps-metric-name">R²</span>
-            <span class="rps-metric-value">0.8053</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="rps-card-full">
-        <h3><i class="fas fa-star"></i> Top 4 Feature Importance</h3>
-        <p><strong>MedInc (Median Income)</strong> &gt; <strong>AveOccup (Average Occupancy)</strong> &gt; <strong>Latitude / Longitude (Geographic Location)</strong> &gt; HouseAge</p>
-        <p style="margin-top:0.4rem;">Income level is the strongest predictor for housing prices; the importance of geographic location reflects regional housing price disparities across California.</p>
-      </div>
-
-      <div class="rps-tags" style="margin-top:1rem;">
-        <span class="rps-tag py">Python</span>
-        <span class="rps-tag ml">scikit-learn</span>
-        <span class="rps-tag ml">Random Forest</span>
-        <span class="rps-tag data">Pandas</span>
-        <span class="rps-tag data">Matplotlib</span>
-      </div>
+      <p>These scores cover a whole set of photos. A predicted box must overlap the reference box by at least half their combined area. The score for each gesture also reflects extra detections and missed hands. Rock scored highest on the test set and paper lowest. The mean across all three, mAP50, was 0.934. That figure describes the test as a whole. The 0.87 in the screenshot describes a single fist.</p>
     </section>
 
-    <!-- ===== Project 2-2 ===== -->
-    <section class="rps-panel" id="p2-2" data-reading-anchor>
-      <div class="rps-sub-header">
-        <span class="sub-number">Project 2-2</span>
-        <div>
-          <h3>Student Digital Behavior and Academic Performance Analysis</h3>
-          <p>Kaggle real-world dataset · Linear Regression vs Random Forest</p>
-        </div>
-      </div>
-
-      <div class="rps-grid-2">
-        <div class="rps-card">
-          <h3><i class="fas fa-database"></i> Dataset</h3>
-          <p><strong>Student Lifestyle and Academic Performance</strong> (Kaggle)</p>
-          <ul>
-            <li>12 fields: Age, Branch, Study_Hours, Sleep_Hours, Screen_Time, Gym, Diet, Attendance, Stress, Residence, Internal_Marks, <strong>CGPA</strong></li>
-            <li>Target variable: CGPA (Grade Point Average, 0~10)</li>
-            <li>Excluded Internal_Marks to prevent data leakage</li>
-          </ul>
-        </div>
-        <div class="rps-card">
-          <h3><i class="fas fa-tasks"></i> Data Cleaning Pipeline</h3>
-          <ul>
-            <li>Field selection → Deduplication</li>
-            <li>Numeric fields: Median imputation for missing values</li>
-            <li>Categorical fields: Mode imputation</li>
-            <li>Outlier filtering (reasonable ranges for age, study hours, etc.)</li>
-            <li>Categorical variables: One-hot encoding (drop_first)</li>
-          </ul>
-        </div>
-      </div>
-
-      <div class="rps-sub-header" style="margin-top:2rem;">
-        <div>
-          <h3>Visual Analysis (6 Charts)</h3>
-        </div>
-      </div>
-      <div class="rps-grid">
-        <div class="rps-card">
-          <h3><i class="fas fa-chart-bar"></i> Screen Time Distribution</h3>
-          <p>Right-skewed distribution; most students spend 3–8 hours on screens daily</p>
-        </div>
-        <div class="rps-card">
-          <h3><i class="fas fa-chart-scatter"></i> Study Hours vs CGPA</h3>
-          <p>Clear positive correlation; students studying 6–8h/day tend to have higher CGPA</p>
-        </div>
-        <div class="rps-card">
-          <h3><i class="fas fa-fire"></i> Top 3 Feature Importance</h3>
-          <p><strong>Study Hours</strong> > <strong>Attendance</strong> > <strong>Screen Time</strong></p>
-        </div>
-      </div>
-
-      <div class="rps-tags" style="margin-top:1rem;">
-        <span class="rps-tag py">Python</span>
-        <span class="rps-tag ml">Linear Regression</span>
-        <span class="rps-tag ml">Random Forest</span>
-        <span class="rps-tag data">Pandas</span>
-        <span class="rps-tag data">Seaborn</span>
-        <span class="rps-tag data">EDA</span>
-      </div>
+    <section class="work-section" id="stages" data-reading-anchor>
+      <h2>Overview</h2>
+      <p>Gesture recognition was the last project of the summer course. The first programs dealt with a handful of numbers and strings. The two assignments in between used real data on housing and student grades, where the choice of inputs and the size of a prediction error both mattered.</p>
     </section>
 
-    <!-- ===== Project 3 ===== -->
-    <section class="rps-panel" id="project3" data-reading-anchor>
-      <div class="rps-sub-header">
-        <span class="sub-number">Project 3</span>
-        <div>
-          <h3>Rock Paper Scissors Gesture Recognition — YOLO11n</h3>
-          <p>🪨📄✂️ Ultralytics · PyTorch · Object Detection</p>
-        </div>
-      </div>
-
-      <div class="rps-grid-2">
-        <div class="rps-card">
-          <h3><i class="fas fa-images"></i> Dataset</h3>
-          <p><strong>rock-paper-scissors-sxsw</strong> (Roboflow v11)</p>
-          <ul>
-            <li>Total <strong>15,874</strong> images</li>
-            <li>Training set 14,966 / Validation set 588 / Test set 320</li>
-            <li>3 classes: Paper, Rock, Scissors</li>
-            <li>Input size: 640×640</li>
-          </ul>
-        </div>
-        <div class="rps-card">
-          <h3><i class="fas fa-chart-bar"></i> Data Augmentation</h3>
-          <p>7 augmented versions generated per original image:</p>
-          <ul>
-            <li>Horizontal flip (50%), random rotation ±12°</li>
-            <li>Shear ±2°, brightness/exposure ±25%</li>
-            <li>Gaussian blur 0~1.5px, salt-and-pepper noise 1%</li>
-          </ul>
-        </div>
-      </div>
-
-      <div class="rps-card-full">
-        <h3><i class="fas fa-microchip"></i> Training Configuration</h3>
-        <div class="rps-grid" style="margin-top:0.6rem;">
-          <div>
-            <div class="rps-metric"><span class="rps-metric-name">Model</span><span class="rps-metric-value">YOLO11n (2.58M params)</span></div>
-            <div class="rps-metric"><span class="rps-metric-name">Epochs</span><span class="rps-metric-value">50</span></div>
-            <div class="rps-metric"><span class="rps-metric-name">Batch</span><span class="rps-metric-value">16</span></div>
-          </div>
-          <div>
-            <div class="rps-metric"><span class="rps-metric-name">Optimizer</span><span class="rps-metric-value">AdamW</span></div>
-            <div class="rps-metric"><span class="rps-metric-name">Training Time</span><span class="rps-metric-value">~3.07h</span></div>
-            <div class="rps-metric"><span class="rps-metric-name">GPU</span><span class="rps-metric-value">RTX 5060 (8GB)</span></div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Evaluation Results -->
-      <div class="rps-sub-header" style="margin-top:2rem;">
-        <div>
-          <h3>Evaluation Results</h3>
-        </div>
-      </div>
-      <div class="rps-grid-2">
-        <div class="rps-card">
-          <h3><i class="fas fa-check-circle"></i> Validation Set</h3>
-          <div class="rps-metric">
-            <span class="rps-metric-name">mAP50 (All)</span>
-            <span class="rps-metric-value" style="font-size:1rem;">0.940</span>
-          </div>
-          <div class="rps-metric">
-            <span class="rps-metric-name">mAP50-95</span>
-            <span class="rps-metric-value">0.697</span>
-          </div>
-          <div class="rps-metric">
-            <span class="rps-metric-name">Precision (P)</span>
-            <span class="rps-metric-value">0.942</span>
-          </div>
-          <div class="rps-metric">
-            <span class="rps-metric-name">Recall (R)</span>
-            <span class="rps-metric-value">0.891</span>
-          </div>
-          <div class="rps-metric">
-            <span class="rps-metric-name">Inference Speed</span>
-            <span class="rps-metric-value">&lt; 2.1ms</span>
-          </div>
-        </div>
-        <div class="rps-card">
-          <h3><i class="fas fa-flask"></i> Test Set</h3>
-          <div class="rps-metric">
-            <span class="rps-metric-name">mAP50 (All)</span>
-            <span class="rps-metric-value" style="font-size:1rem;">0.934</span>
-          </div>
-          <div class="rps-metric">
-            <span class="rps-metric-name">mAP50-95</span>
-            <span class="rps-metric-value">0.693</span>
-          </div>
-          <div class="rps-metric">
-            <span class="rps-metric-name">Precision (P)</span>
-            <span class="rps-metric-value">0.898</span>
-          </div>
-          <div class="rps-metric">
-            <span class="rps-metric-name">Recall (R)</span>
-            <span class="rps-metric-value">0.920</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Per-Class Breakdown -->
-      <div class="rps-card-full">
-        <h3><i class="fas fa-list"></i> Per-Class Performance</h3>
-        <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:1rem; margin-top:0.8rem;">
-          <div class="rps-card">
-            <p style="font-weight:600; margin-bottom:0.4rem;">📄 Paper</p>
-            <div class="rps-metric"><span class="rps-metric-name">Val mAP50</span><span class="rps-metric-value">0.936</span></div>
-            <div class="rps-metric"><span class="rps-metric-name">Test mAP50</span><span class="rps-metric-value">0.904</span></div>
-          </div>
-          <div class="rps-card">
-            <p style="font-weight:600; margin-bottom:0.4rem;">🪨 Rock</p>
-            <div class="rps-metric"><span class="rps-metric-name">Val mAP50</span><span class="rps-metric-value">0.943</span></div>
-            <div class="rps-metric"><span class="rps-metric-name">Test mAP50</span><span class="rps-metric-value">0.951</span></div>
-          </div>
-          <div class="rps-card">
-            <p style="font-weight:600; margin-bottom:0.4rem;">✂️ Scissors</p>
-            <div class="rps-metric"><span class="rps-metric-name">Val mAP50</span><span class="rps-metric-value">0.940</span></div>
-            <div class="rps-metric"><span class="rps-metric-name">Test mAP50</span><span class="rps-metric-value">0.947</span></div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Application Modes -->
-      <div class="rps-sub-header" style="margin-top:2rem;">
-        <div>
-          <h3>Application Modes</h3>
-        </div>
-      </div>
-      <div class="rps-grid">
-        <div class="rps-card">
-          <h3><i class="fas fa-image"></i> Single Image Inference</h3>
-          <p>Recognize gestures from any photo; results are annotated with bounding boxes + labels and saved to the output directory.</p>
-          <div class="rps-tags" style="margin-top:0.6rem;">
-            <span class="rps-tag py">predict.py</span>
-          </div>
-        </div>
-        <div class="rps-card">
-          <h3><i class="fas fa-video"></i> Real-time Camera Detection</h3>
-          <p>Captures from system camera (1280×720) in real-time with millisecond-level per-frame inference; displays FPS in window, press Q to exit.</p>
-          <div class="rps-tags" style="margin-top:0.6rem;">
-            <span class="rps-tag py">detect.py</span>
-          </div>
-        </div>
-        <div class="rps-card">
-          <h3><i class="fas fa-file-code"></i> Evaluation Scripts</h3>
-          <p>Validation set evaluation, test set evaluation, dataset download utility — full coverage from training to deployment pipeline.</p>
-          <div class="rps-tags" style="margin-top:0.6rem;">
-            <span class="rps-tag py">evaluate.py / test.py</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="rps-tags" style="margin-top:1rem;">
-        <span class="rps-tag py">Python</span>
-        <span class="rps-tag dl">PyTorch</span>
-        <span class="rps-tag dl">YOLO11n</span>
-        <span class="rps-tag dl">Ultralytics</span>
-        <span class="rps-tag cv">OpenCV</span>
-        <span class="rps-tag cv">Roboflow</span>
-        <span class="rps-tag data">CUDA</span>
-      </div>
+    <section class="work-section" id="p1" data-reading-anchor>
+      <h2>Python Fundamentals Exercises</h2>
+      <p>One of 14 exercises asks for a case-insensitive letter count. In “Rock Paper Scissors”, the capital R at the beginning and the lower-case r in each of the other two words add up to three. Later exercises introduce lists, dictionaries and functions so a counting rule can be reused with different inputs.</p>
     </section>
+
+    <section class="work-section" id="p2-1" data-reading-anchor>
+      <h2>California Housing Prediction</h2>
+      <p>Each of the 20,640 rows in the California housing assignment represents a neighbourhood. The aim is to estimate its median home value from eight features including local income, housing age, room count, occupancy and coordinates. A random forest averages the estimates from many decision trees.</p>
+      <p>Median income was the strongest predictor, followed by average occupancy and location. The model explained about 80% of the variation in the test set, yet its root mean squared error was still around $50,500. The exercise is useful for comparing neighbourhoods. It does not estimate the sale price of an individual home.</p>
+    </section>
+
+    <section class="work-section" id="p2-2" data-reading-anchor>
+      <h2>Student Behavior Analysis</h2>
+      <p>The next assignment uses a Kaggle dataset to explore how study time, attendance and screen time relate to cumulative GPA. The original table includes internal assessment marks. Feeding them into the model would let it use existing grades to predict the final grade, obscuring what the habits alone can tell us. This column was dropped before comparing linear regression and a random forest.</p>
+      <p>Six charts showed that most students in the sample spent three to eight hours a day on screens. The group studying six to eight hours a day tended to have higher grades. Study time, attendance and screen time were the three strongest predictors, in that order. These associations cannot tell us how much an extra hour of study would improve one student’s grade.</p>
+    </section>
+
+    <p class="work-note">The video is a recording of the detector running with a webcam. Running it on your own computer requires the course source code, its dependencies and the trained model weights.</p>
+
     <nav class="bottombar project-navigation" aria-label="Browse projects">
       <a class="story-neighbor" rel="prev" href="ComplexSweeper.html">
         <span>← Previous project</span>
@@ -503,10 +191,61 @@
     </nav>
   </main>
 
-  <div id="site-footer"></div>
-  <script src="/static/js/footer.js"></script>
+  <!-- site-directory -->
+  <footer class="footer" id="site-footer">
+    <div class="container">
+      <div class="footer-content">
+        <div>
+          <a href="/en/index.html" class="footer-logo">Ray Chen</a>
+          <p class="footer-description">Ray汐 · 清霁Ray · Rayawa</p>
+          <div class="footer-social">
+            <a href="https://github.com/Rayawa" target="_blank" rel="noopener" class="footer-social-link" aria-label="GitHub" title="GitHub"><i class="fab fa-github" aria-hidden="true"></i></a>
+            <a href="https://space.bilibili.com/3546835039815692" target="_blank" rel="noopener" class="footer-social-link" aria-label="Bilibili (Rayawa)" title="Bilibili (Rayawa)"><i class="fab fa-bilibili" aria-hidden="true"></i></a>
+            <a href="https://space.bilibili.com/524181098" target="_blank" rel="noopener" class="footer-social-link" aria-label="Bilibili (Ray汐)" title="Bilibili (Ray汐)"><i class="fab fa-bilibili" aria-hidden="true"></i></a>
+            <a href="https://www.xiaohongshu.com/user/profile/67468e02000000001d02f990" target="_blank" rel="noopener" class="footer-social-link" aria-label="Xiaohongshu" title="Xiaohongshu"><i class="fas fa-camera" aria-hidden="true"></i></a>
+          </div>
+        </div>
+        <div>
+          <h2 class="footer-heading">Projects</h2>
+          <ul class="footer-links">
+            <li><a href="/en/projects/Dashboard.html">Dashboard · App Market</a></li>
+            <li><a href="/en/projects/AstraPlusCar.html">AstraPlus Smart Vehicle</a></li>
+            <li><a href="/en/projects/WeakSignal.html">Weak Signal Measurement</a></li>
+            <li><a href="/en/projects/ElvaCos.html">ElvaCos · Cosplay Planner</a></li>
+            <li><a href="/en/projects/QiZhi01.html">QiZhi01</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2 class="footer-heading">Life</h2>
+          <ul class="footer-links">
+            <li><a href="/en/index.html#gallery">Photography</a></li>
+            <li><a href="/en/life/piano.html">Piano</a></li>
+            <li><a href="/en/life/books.html">Books</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-actions">
+        <a href="/en/thanks.html">Credits</a>
+        <div class="home-footer-langs" role="group" aria-label="Language">
+          <a href="/projects/RockPaperScissors.html" lang="zh-CN" hreflang="zh-CN" aria-label="中文">中文</a>
+          <a href="/en/projects/RockPaperScissors.html" lang="en" hreflang="en" aria-label="EN · English" aria-current="page">EN</a>
+          <a href="/fr/projects/RockPaperScissors.html" lang="fr" hreflang="fr" aria-label="FR · Français">FR</a>
+        </div>
+        <button class="footer-share" type="button" hidden data-share="Share this page" data-copy="Copy link" data-copied="Link copied" data-manual="Select and copy this link">
+          <i class="fas fa-link" aria-hidden="true"></i> <span>Copy link</span>
+        </button>
+        <a href="#site-navbar" class="footer-top">Back to top <span aria-hidden="true">↑</span></a>
+      </div>
+      <div class="share-result" role="status"></div>
+      <div class="copyright">
+        <p>© 2026 Ray Chen. All Rights Reserved.</p>
+        <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener" class="icp-link">京ICP备2025153453号</a>
+      </div>
+    </div>
+  </footer>
+  <!-- /site-directory -->
   <script src="/static/vendor/particles.js/particles.min.js"></script>
-  <script src="/static/js/common.js?v=20261226"></script>
-  <script src="/static/js/chapters.js"></script>
+  <script src="/static/js/common.js?v=20261230"></script>
+  <script src="/static/js/project-video.js"></script>
 </body>
 </html>

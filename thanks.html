@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>致谢与网页设计参考 | Ray Chen</title>
-  <meta name="description" content="感谢在学习、生活和项目协作中帮助过 Ray Chen 的家人、老师、同学和伙伴。这里也列出了本站使用的技术、工具和网页设计参考。">
-  <meta name="keywords" content="Ray Chen, 致谢, 项目协作, 设计参考, 开源许可">
+  <title>致谢 | Ray Chen</title>
+  <meta name="description" content="感谢在学习、生活和项目中帮助过我的家人、老师、同学和伙伴。也谢谢发现这个彩蛋、读到这里的你。">
+  <meta name="keywords" content="Ray Chen, 致谢, 家庭, 老师, 同学, 项目合作">
   <!-- site-meta -->
   <meta name="author" content="Ray Chen">
   <meta name="robots" content="index, follow, max-image-preview:large">
@@ -13,41 +13,6 @@
   <meta name="application-name" content="Ray Chen 的个人网站">
   <meta name="theme-color" content="#090a0b">
   <meta name="color-scheme" content="dark">
-  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
-  <script>addEventListener('pagereveal', function revealRoute(event) {
-    const transition = event.viewTransition;
-    if (!transition) return;
-    const motion = matchMedia('(prefers-reduced-motion: reduce)');
-    const page = url => new URL(url).pathname.replace(/^\/(en|fr)\//, '/').replace(/\/index\.html$/, '/');
-    const to = page(location.href);
-    function skip() {
-        // Skipping before the snapshot intentionally rejects ready, not finished.
-        transition.ready.catch(error => {
-            if (error.name !== 'AbortError') throw error;
-        });
-        transition.skipTransition();
-    }
-    // A deep article link can still be positioning its sticky chapter bar.
-    // Let the browser expose the actual target and its controls immediately.
-    if (motion.matches || (location.hash && to !== '/')) {
-        skip();
-        return;
-    }
-    const activation = window.navigation?.activation;
-    if (!activation?.from?.url) return;
-    const from = page(activation.from.url);
-    const root = document.documentElement;
-    if (from === to) root.dataset.route = 'translate';
-    else if (to === '/') root.dataset.route = 'return';
-    else if (from === '/') root.dataset.route = 'enter';
-    else root.dataset.route = activation.from.index > activation.entry.index ? 'previous' : 'next';
-    const update = () => { if (motion.matches) skip(); };
-    motion.addEventListener('change', update);
-    transition.finished.then(() => {
-        motion.removeEventListener('change', update);
-        delete root.dataset.route;
-    });
-});</script>
 
   <link rel="canonical" href="https://rayawa.top/thanks.html">
   <link rel="alternate" hreflang="zh-CN" href="https://rayawa.top/thanks.html">
@@ -63,182 +28,366 @@
   <meta property="og:locale:alternate" content="en_US">
   <meta property="og:locale:alternate" content="fr_FR">
   <meta property="og:url" content="https://rayawa.top/thanks.html">
-  <meta property="og:title" content="致谢与网页设计参考 | Ray Chen">
-  <meta property="og:description" content="感谢在学习、生活和项目协作中帮助过 Ray Chen 的家人、老师、同学和伙伴。这里也列出了本站使用的技术、工具和网页设计参考。">
+  <meta property="og:title" content="致谢 | Ray Chen">
+  <meta property="og:description" content="感谢在学习、生活和项目中帮助过我的家人、老师、同学和伙伴。也谢谢发现这个彩蛋、读到这里的你。">
   <meta property="og:image" content="https://rayawa.top/static/resources/social/zh/thanks.jpg">
   <meta property="og:image:secure_url" content="https://rayawa.top/static/resources/social/zh/thanks.jpg">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="致谢与网页设计参考 — 暮光下的雪山与渔港">
+  <meta property="og:image:alt" content="致谢 — 暮光下的雪山与渔港">
 
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@Rayawa">
   <meta name="twitter:creator" content="@Rayawa">
   <meta name="twitter:url" content="https://rayawa.top/thanks.html">
-  <meta name="twitter:title" content="致谢与网页设计参考 | Ray Chen">
-  <meta name="twitter:description" content="感谢在学习、生活和项目协作中帮助过 Ray Chen 的家人、老师、同学和伙伴。这里也列出了本站使用的技术、工具和网页设计参考。">
+  <meta name="twitter:title" content="致谢 | Ray Chen">
+  <meta name="twitter:description" content="感谢在学习、生活和项目中帮助过我的家人、老师、同学和伙伴。也谢谢发现这个彩蛋、读到这里的你。">
   <meta name="twitter:image" content="https://rayawa.top/static/resources/social/zh/thanks.jpg">
-  <meta name="twitter:image:alt" content="致谢与网页设计参考 — 暮光下的雪山与渔港">
+  <meta name="twitter:image:alt" content="致谢 — 暮光下的雪山与渔港">
+  <link rel="image_src" href="https://rayawa.top/static/resources/social/zh/thanks.jpg">
+  <meta name="thumbnail" content="https://rayawa.top/static/resources/social/zh/thanks.jpg">
+  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+  <script src="/static/js/route.js" async blocking="render"></script>
 
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"WebPage","@id":"https://rayawa.top/thanks.html#webpage","url":"https://rayawa.top/thanks.html","name":"致谢与网页设计参考 | Ray Chen","description":"感谢在学习、生活和项目协作中帮助过 Ray Chen 的家人、老师、同学和伙伴。这里也列出了本站使用的技术、工具和网页设计参考。","inLanguage":"zh-CN","isPartOf":{"@type":"WebSite","@id":"https://rayawa.top/#website","name":"Ray Chen's Website","url":"https://rayawa.top/"},"author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://rayawa.top/static/resources/social/zh/thanks.jpg","width":1200,"height":630,"encodingFormat":"image/jpeg","caption":"致谢与网页设计参考 — 暮光下的雪山与渔港"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://rayawa.top/"},{"@type":"ListItem","position":2,"name":"致谢与网页设计参考","item":"https://rayawa.top/thanks.html"}]}}
+  {"@context":"https://schema.org","@type":"WebPage","@id":"https://rayawa.top/thanks.html#webpage","url":"https://rayawa.top/thanks.html","name":"致谢 | Ray Chen","description":"感谢在学习、生活和项目中帮助过我的家人、老师、同学和伙伴。也谢谢发现这个彩蛋、读到这里的你。","inLanguage":"zh-CN","isPartOf":{"@type":"WebSite","@id":"https://rayawa.top/#website","name":"Ray Chen's Website","url":"https://rayawa.top/"},"author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://rayawa.top/static/resources/social/zh/thanks.jpg","width":1200,"height":630,"encodingFormat":"image/jpeg","caption":"致谢 — 暮光下的雪山与渔港"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://rayawa.top/"},{"@type":"ListItem","position":2,"name":"致谢","item":"https://rayawa.top/thanks.html"}]}}
   </script>
   <!-- /site-meta -->
 
   <link rel="preload" as="font" href="/static/vendor/inter/inter-latin-wght-normal.woff2" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/static/vendor/fontawesome/css/all.min.css">
+  <link rel="stylesheet" href="/static/css/icons.css">
   <link rel="stylesheet" href="/static/css/common.css">
-  <link rel="stylesheet" href="/static/css/subpage.css">
-  <link rel="stylesheet" href="/static/css/portfolio.css">
+  <link rel="stylesheet" href="/static/css/thanks.css?v=20261229">
 </head>
-<body class="portfolio page-thanks">
-  <div id="site-navbar"></div>
-  <script src="/static/js/navbar.js"></script>
-  <div id="particles-js" aria-hidden="true"></div>
-  <main class="page">
-    <nav class="story-trail" aria-label="面包屑导航">
-      <a href="index.html"><span aria-hidden="true">←</span> 首页</a>
-    </nav>
-
-    <header class="story-hero with-media" data-title="short">
-      <div class="story-copy">
-      <h1>致谢</h1>
-      <p>感谢每一位在我成长路上给予帮助与启发的人。</p>
-    </div>
-      <figure class="story-visual"><img src="/static/resources/main_page/gallery/IMG_20260212_155345.jpg" alt="" decoding="async"></figure>
-    </header>
-
-    <section class="thanks-section">
-      <div class="thanks-group subpage-reveal" id="family" data-reading-anchor>
-        <h2 >家庭</h2>
-        <div class="thanks-divider"></div>
-        <div class="thanks-detail" ><div class="thanks-sub">父母</div><div class="thanks-sub">清荷、Shifu、neurodong、Dr.吕</div><div class="thanks-sub">Charles、子薇、枫、L.E. 与我的所有亲属</div></div>
-      </div>
-
-      <div class="thanks-group subpage-reveal" id="special-thanks" data-reading-anchor>
-        <h2 >特别致谢</h2>
-        <div class="thanks-divider"></div>
-        <div class="thanks-detail" ><div class="thanks-sub">Tracy (Serenity清霁)</div><div class="thanks-sub">颜</div></div>
-      </div>
-
-      <div class="thanks-group subpage-reveal" id="teachers" data-reading-anchor>
-        <h2 >老师</h2>
-        <div class="thanks-divider"></div>
-        <div class="thanks-detail" ><div class="thanks-sub"><span class="thanks-label">大学</span>数字产业学院姜老师、计算机导师李老师、英语牟老师、高等数学张老师、鸿蒙开发王老师</div><div class="thanks-sub"><span class="thanks-label">高中</span>班主任王老师、班主任孙老师、生物学贾老师与甄老师、化学肖老师、英语王老师、数学时老师与司老师、地理王老师</div><div class="thanks-sub"><span class="thanks-label">初中</span>班主任吕老师、班主任张老师</div><div class="thanks-sub"><span class="thanks-label">小学</span>班主任郭老师、科学课武老师、模拟飞行薛老师</div></div>
-      </div>
-
-      <div class="thanks-group subpage-reveal" id="classmates" data-reading-anchor>
-        <h2 >同学</h2>
-        <div class="thanks-divider"></div>
-        <div class="thanks-detail" ><div class="thanks-sub"><span class="thanks-label">义乌学社</span>hjz、jdh、ljy、lzq、whn、wth、wyx、yyzy、zrq、zxy（按姓名字母顺序排序）</div><div class="thanks-sub"><span class="thanks-label">我的好朋友</span>AndyGao、bzy、秀秀、mzj、yxh、ywx、lxr、wjy、ydx、lmd、lyc、zhy、lnx</div><div class="thanks-sub"><span class="thanks-label">大学</span>xxh、rjp、mzj</div><div class="thanks-sub"><span class="thanks-label">704</span>Dragon、kq</div></div>
-      </div>
-
-      <div class="thanks-group subpage-reveal" id="collaborators" data-reading-anchor>
-        <h2 >项目合作</h2>
-        <div class="thanks-divider"></div>
-        <div class="thanks-names" >shenjack、teddyxlandlee、tianxiu2b2t、筱冉、贡献开源项目的所有人</div>
-      </div>
-
-      <div class="thanks-group subpage-reveal" id="technology" data-reading-anchor>
-        <h2 >技术</h2>
-        <div class="thanks-divider"></div>
-        <div class="thanks-detail" ><div class="thanks-sub"><span class="thanks-label">AI</span>Google Gemini, OpenAI GPT, DeepSeek, xAI Grok, Kimi</div><div class="thanks-sub"><span class="thanks-label">设备</span>MacBook Air, iPhone 17, HUAWEI Watch Air, HUAWEI Mate 70 Pro+, iPad Pro, HUAWEI MateView GT, Ascend 310B, Hi3861, Arduino UNO, HUAWEI P30 Pro, Magic Keyboard, AirPods Pro 2, Bose QC Ultra, Shokz OpenRun Pro 2</div><div class="thanks-sub"><span class="thanks-label">软件</span>Adobe Lightroom Classic, Adobe Premiere Pro, Adobe Photoshop, ChatGPT, Gemini, Antigravity, DevEco-Studio, VSCode, CLion, Chrome, 网易云音乐, UU远程</div></div>
-      </div>
-
-      <div class="thanks-group subpage-reveal" id="life" data-reading-anchor>
-        <h2 >生活</h2>
-        <div class="thanks-divider"></div>
-        <div class="thanks-detail" >SONY α7CII、GAN Cube、SPECIALIZED Tarmac SL6<br>生活平安稳定和充满发展机遇的中国<br>所有为社会作出贡献的人们<br>北京119（救过我的命（不是<br>以及 发现这个彩蛋页面并读到这里的你</div>
-      </div>
-    </section>
-
-    <section class="thanks-section design-credits" id="design-credits" aria-labelledby="credits-heading" data-reading-anchor>
-      <div class="thanks-group">
-        <h2 id="credits-heading">网页设计参考</h2>
-        <div class="thanks-detail">
-          <p>网站沿用 Ray Chen 的首页首屏和摄影作品。以下公开示例的布局与交互已为本站三种语言和不同屏幕重新编排。</p>
-          <dl class="source-list">
-            <div>
-              <dt><a href="https://styleshout.com/">StyleShout</a></dt>
-              <dd><a href="https://styleshout.com/free-templates/luther/">Luther</a> · <a href="https://styleshout.com/free-templates/hudson/">Hudson</a> · <a href="https://styleshout.com/free-templates/monica/">Monica</a> · <a href="https://styleshout.com/free-templates/waldo/">Waldo</a></dd>
-              <dd>个人总览、作品列表、长文和相邻项目导航 · 按阅读位置切换导航</dd>
+<body class="page-thanks">
+  <!-- site-navigation -->
+  <div id="site-navbar" tabindex="-1">
+    <a class="home-skip" href="#main-content">跳到主要内容</a>
+    <nav class="navbar is-visible home-nav" id="navbar" aria-label="主导航">
+      <div class="home-nav-inner">
+        <a class="home-wordmark" href="/index.html">Ray Chen<span aria-hidden="true">.</span></a>
+        <button class="home-menu-button" id="home-menu-button" type="button" aria-label="菜单" aria-expanded="false" aria-controls="home-nav-links">
+          <span class="home-menu-icon" aria-hidden="true"></span>
+        </button>
+        <ul class="home-nav-links" id="home-nav-links">
+          <li><a href="/index.html">首页</a></li>
+          <li><a href="/index.html#about">关于我</a></li>
+          <li><a href="/index.html#projects">项目</a></li>
+          <li><a href="/index.html#gallery">摄影与生活</a></li>
+          <li><a href="/index.html#contact" class="home-nav-contact">联系我</a></li>
+          <li class="mobile-tools" hidden>
+            <div class="fab-tools">
+              <button type="button" class="fab-btn fab-refresh"><i class="fas fa-rotate-right" aria-hidden="true"></i><span class="fab-tooltip">刷新页面</span></button>
+              <button type="button" class="fab-btn fab-top is-hidden" id="homeBackTop" inert>
+                <i class="fas fa-arrow-up" aria-hidden="true"></i><span class="fab-tooltip">返回顶部</span>
+                <svg class="fab-progress" viewBox="0 0 36 36" aria-hidden="true"><circle class="fab-progress-bar" cx="18" cy="18" r="16" pathLength="100"/></svg>
+              </button>
             </div>
-            <div>
-              <dt><a href="https://html5up.net/">HTML5 UP</a> · AJ</dt>
-              <dd><a href="https://html5up.net/story">Story</a> · <a href="https://html5up.net/lens">Lens</a> · <a href="https://html5up.net/hyperspace">Hyperspace</a> · <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a></dd>
-              <dd>图文分栏、相册缩略图与大图切换 · 章节定位与导航指示</dd>
-            </div>
-            <div>
-              <dt><a href="https://templatemo.com/">TemplateMo</a></dt>
-              <dd><a href="https://templatemo.com/tm-620-compression">Compression</a> · <a href="https://templatemo.com/tm-625-folio-slideshow">Folio Slideshow</a></dd>
-              <dd>摄影章节入口、编号目录和联系区</dd>
-            </div>
-            <div>
-              <dt><a href="https://tympanus.net/codrops/">Codrops</a> · Manoela Ilic</dt>
-              <dd><a href="https://tympanus.net/codrops/2022/09/19/menu-to-grid-layout-animation/">Menu to Grid Layout Animation</a> · <a href="https://github.com/codrops/ContentLayoutTransition">Content Layout Transition</a> · <a href="https://github.com/codrops/MenuToGrid/blob/main/LICENSE">MIT</a></dd>
-              <dd><a href="https://github.com/codrops/RapidImageHoverMenuEffects">Rapid Image Hover Menu Effects</a> · <a href="https://github.com/codrops/OnScrollViewSwitch">On-Scroll Animation and View Switch</a> · <a href="/docs/licenses/Codrops-2020-MIT.txt">MIT</a></dd>
-              <dd>项目列表的图文预览与悬停反馈 · 图集和项目切换</dd>
-            </div>
-            <div>
-              <dt><a href="https://brittanychiang.com/">Brittany Chiang</a></dt>
-              <dd><a href="https://github.com/bchiang7/v4">Portfolio v4</a> · <a href="https://github.com/bchiang7/v4/blob/main/LICENSE">MIT</a></dd>
-              <dd>滚动方向与导航反馈</dd>
-            </div>
-            <div>
-              <dt><a href="https://hamishw.com/">Hamish Williams</a></dt>
-              <dd><a href="https://github.com/HamishMW/portfolio">Portfolio</a> · <a href="https://github.com/HamishMW/portfolio/blob/master/LICENSE">MIT</a></dd>
-              <dd>图文进入视口的节奏</dd>
-            </div>
-            <div>
-              <dt><a href="https://tscanlin.github.io/tocbot/">Tim Scanlin</a></dt>
-              <dd><a href="https://github.com/tscanlin/tocbot">Tocbot</a> · <a href="https://github.com/tscanlin/tocbot/blob/master/LICENSE">MIT</a></dd>
-              <dd>长文目录、当前章节定位与窄屏选章</dd>
-            </div>
-            <div>
-              <dt><a href="https://www.filamentgroup.com/lab/tablesaw.html">Filament Group</a></dt>
-              <dd><a href="https://github.com/filamentgroup/tablesaw">Tablesaw</a> · <a href="https://github.com/filamentgroup/tablesaw/blob/master/LICENSE">MIT</a></dd>
-              <dd>窄屏表格按行展示，保留各列标题和全部内容</dd>
-            </div>
-            <div>
-              <dt>Jacobo Martínez</dt>
-              <dd><a href="https://github.com/cobiwave/simplefolio">Simplefolio</a> · <a href="/docs/licenses/Simplefolio-MIT.txt">MIT</a></dd>
-              <dd>项目图文比例和技术栈排版</dd>
-            </div>
-            <div>
-              <dt>MDN Web Docs</dt>
-              <dd><a href="https://github.com/mdn/css-examples/tree/51c8a0a871c4f1bbfba92403b491f897d968d2d8/scroll-snap">CSS Scroll Snap</a> · <a href="/docs/licenses/MDN-CC0.txt">CC0</a></dd>
-              <dd>章节吸附和固定导航留白</dd>
-            </div>
-            <div>
-              <dt>Bramus Van Damme</dt>
-              <dd><a href="https://github.com/bramus/view-transitions-demos/tree/ece40d4f68968eca6f56e33f3120bb2d2a892cea/src/stack-navigator/mpa">View Transitions Demos</a> · <a href="/docs/licenses/Bramus-Apache-2.0.txt">Apache 2.0</a></dd>
-              <dd>按浏览方向过渡，切换语言时保留阅读位置</dd>
-            </div>
-            <div>
-              <dt>Russell Samora</dt>
-              <dd><a href="https://github.com/russellsamora/scrollama">Scrollama</a> · <a href="/docs/licenses/Scrollama-MIT.txt">MIT</a></dd>
-              <dd>按阅读位置更新固定图片预览</dd>
-            </div>
-            <div>
-              <dt>Avana Vana</dt>
-              <dd><a href="https://github.com/avanavana/selected-work">Selected Work</a> · <a href="/docs/licenses/Selected-Work-MIT.txt">MIT</a></dd>
-              <dd>返回项目目录时保留所选分类与布局</dd>
-            </div>
-          </dl>
+          </li>
+        </ul>
+        <div class="home-languages" role="group" aria-label="切换语言">
+          <a href="/thanks.html" lang="zh-CN" hreflang="zh-CN" aria-label="中文" aria-current="page">中文</a>
+          <a href="/en/thanks.html" lang="en" hreflang="en" aria-label="EN · English">EN</a>
+          <a href="/fr/thanks.html" lang="fr" hreflang="fr" aria-label="FR · Français">FR</a>
         </div>
       </div>
-    </section>
+    </nav>
+    <div class="home-menu-scrim" id="home-menu-overlay" aria-hidden="true"></div>
+  </div>
+  <!-- /site-navigation -->
+  <div class="thanks-backdrop" aria-hidden="true">
+    <img src="/static/resources/main_page/gallery/IMG_20260212_155345.jpg" alt="" width="1000" height="750"
+         srcset="/static/resources/responsive/credits-640.webp 640w, /static/resources/responsive/credits-1000.webp 1000w"
+         sizes="max(100vw, 133.34vh)" fetchpriority="high" decoding="async">
+  </div>
 
-    <div class="bottombar">
-      <a href="index.html" >返回主页</a>
+  <main class="page" id="main-content" tabindex="-1">
+    <header class="thanks-cover">
+      <div class="thanks-intro">
+        <p class="thanks-kicker" lang="en">
+          <svg viewBox="0 0 24 24" aria-hidden="true" width="20" height="20" fill="currentColor"><path d="m12 1.5 3 7 7.5.8-5.7 5 1.6 7.2-6.4-3.9-6.4 3.9 1.6-7.2-5.7-5L9 8.5Z"/></svg>
+          With gratitude
+        </p>
+        <h1>致谢</h1>
+        <p>感谢每一位在我成长路上给予帮助与启发的人。</p>
+      </div>
+      <nav class="thanks-index" aria-label="致谢目录">
+        <a href="#family">家庭</a>
+        <a href="#special-thanks">特别致谢</a>
+        <a href="#teachers">老师</a>
+        <a href="#classmates">同学</a>
+        <a href="#collaborators">项目合作</a>
+        <a href="#technology">技术</a>
+        <a href="#life">生活</a>
+      </nav>
+    </header>
+
+    <div class="thanks-roll">
+      <div class="thanks-list" id="thanks-list">
+        <div class="thanks-opening" hidden>
+          <p>谨以此页，</p>
+          <p>献给参与过我人生的人。</p>
+          <span class="thanks-signature"><span aria-hidden="true">——</span>Ray Chen</span>
+        </div>
+
+        <section class="thanks-group" id="family" data-reading-anchor>
+          <h2>家庭</h2>
+          <p>父母</p>
+          <ul class="thanks-names" role="list">
+            <li>清荷</li>
+            <li>Shifu</li>
+            <li>neurodong</li>
+            <li>Dr.吕</li>
+            <li>Charles</li>
+            <li>子薇</li>
+            <li>枫</li>
+            <li>L.E.</li>
+          </ul>
+          <p>以及我的所有亲属</p>
+        </section>
+
+        <section class="thanks-group" id="special-thanks" data-reading-anchor>
+          <h2>特别致谢</h2>
+          <ul class="thanks-names" role="list">
+            <li>Tracy (Serenity清霁)</li>
+            <li>颜</li>
+          </ul>
+        </section>
+
+        <section class="thanks-group" id="teachers" data-reading-anchor>
+          <h2>老师</h2>
+          <dl>
+            <dt>大学</dt>
+            <dd>
+              <ul class="thanks-names university-teachers" role="list">
+                <li>数字产业学院姜老师</li>
+                <li>英语牟老师</li>
+                <li>高等数学张老师</li>
+                <li>离散数学段老师</li>
+                <li>鸿蒙开发王老师</li>
+              </ul>
+            </dd>
+            <dt>高中</dt>
+            <dd>
+              <ul class="thanks-names" role="list">
+                <li>班主任王老师</li>
+                <li>班主任孙老师</li>
+                <li>生物学贾老师与甄老师</li>
+                <li>化学肖老师</li>
+                <li>英语王老师</li>
+                <li>数学时老师与司老师</li>
+                <li>地理王老师</li>
+              </ul>
+            </dd>
+            <dt>初中</dt>
+            <dd>
+              <ul class="thanks-names" role="list">
+                <li>班主任吕老师</li>
+                <li>班主任张老师</li>
+              </ul>
+            </dd>
+            <dt>小学</dt>
+            <dd>
+              <ul class="thanks-names" role="list">
+                <li>班主任郭老师</li>
+                <li>科学课武老师</li>
+                <li>模拟飞行薛老师</li>
+              </ul>
+            </dd>
+          </dl>
+        </section>
+
+        <section class="thanks-group" id="classmates" data-reading-anchor>
+          <h2>同学</h2>
+          <dl>
+            <dt>义乌学社</dt>
+            <dd>
+              <ul class="thanks-names" role="list">
+                <li>hjz</li>
+                <li>jdh</li>
+                <li>ljy</li>
+                <li>lzq</li>
+                <li>whn</li>
+                <li>wth</li>
+                <li>wyx</li>
+                <li>yyzy</li>
+                <li>zrq</li>
+                <li>zxy</li>
+              </ul>
+              <small>按姓名字母顺序排列</small>
+            </dd>
+            <dt>我的好朋友</dt>
+            <dd>
+              <ul class="thanks-names" role="list">
+                <li>AndyGao</li>
+                <li>Youca</li>
+                <li>Elva秀秀</li>
+                <li>yxh</li>
+                <li>ywx</li>
+                <li>lxr</li>
+                <li>wjy</li>
+                <li>ydx</li>
+                <li>lmd</li>
+                <li>lyc</li>
+                <li>zhy</li>
+                <li>lnx</li>
+              </ul>
+            </dd>
+            <dt>大学</dt>
+            <dd>
+              <ul class="thanks-names" role="list">
+                <li>xxh</li>
+                <li>rjp</li>
+                <li>mzj</li>
+              </ul>
+            </dd>
+            <dt>704</dt>
+            <dd>
+              <ul class="thanks-names" role="list">
+                <li>Dragon</li>
+                <li>kq</li>
+              </ul>
+            </dd>
+          </dl>
+        </section>
+
+        <section class="thanks-group" id="collaborators" data-reading-anchor>
+          <h2>项目合作</h2>
+          <ul class="thanks-names" role="list">
+            <li>shenjack</li>
+            <li>teddyxlandlee</li>
+            <li>tianxiu2b2t</li>
+            <li>筱冉</li>
+          </ul>
+          <p>所有为开源项目作出贡献的人</p>
+        </section>
+
+        <section class="thanks-group" id="technology" data-reading-anchor>
+          <h2>技术</h2>
+          <dl>
+            <dt>AI</dt>
+            <dd>
+              <ul class="thanks-names ai-models" role="list">
+                <li>OpenAI GPT</li>
+                <li>Google Gemini</li>
+                <li>DeepSeek</li>
+                <li>xAI Grok</li>
+                <li>MoonShot Kimi</li>
+              </ul>
+            </dd>
+            <dt>设备</dt>
+            <dd>
+              <ul class="thanks-names" role="list">
+                <li>MacBook Air</li>
+                <li>iPhone 17</li>
+                <li>HUAWEI Watch Air</li>
+                <li>HUAWEI Mate 70 Pro+</li>
+                <li>iPad Pro</li>
+                <li>HUAWEI MateView GT</li>
+                <li>Ascend 310B</li>
+                <li>Hi3861</li>
+                <li>Arduino UNO</li>
+                <li>HUAWEI P30 Pro</li>
+                <li>Magic Keyboard</li>
+                <li>AirPods Pro 2</li>
+                <li>Bose QC Ultra</li>
+                <li>Shokz OpenRun Pro 2</li>
+              </ul>
+            </dd>
+            <dt>软件</dt>
+            <dd>
+              <ul class="thanks-names" role="list">
+                <li>Adobe Lightroom Classic</li>
+                <li>Adobe Premiere Pro</li>
+                <li>Adobe Photoshop</li>
+                <li>ChatGPT</li>
+                <li>Gemini</li>
+                <li>Antigravity</li>
+                <li>DevEco-Studio</li>
+                <li>VSCode</li>
+                <li>CLion</li>
+                <li>Chrome</li>
+                <li>网易云音乐</li>
+                <li>UU远程</li>
+              </ul>
+            </dd>
+          </dl>
+        </section>
+
+        <section class="thanks-group" id="life" data-reading-anchor>
+          <h2>生活</h2>
+          <ul class="thanks-names" role="list">
+            <li>SONY α7CII</li>
+            <li>GAN Cube</li>
+            <li>SPECIALIZED Tarmac SL6</li>
+          </ul>
+          <p>生活安稳、充满发展机遇的中国</p>
+          <p>所有为社会作出贡献的人们</p>
+          <p>北京 119（救过我的命……不是）</p>
+          <div class="thanks-closing">
+            <p>以及，发现这个彩蛋、并读到这里的你。</p>
+            <a href="index.html"><span aria-hidden="true">←</span> 返回主页</a>
+          </div>
+        </section>
+      </div>
     </div>
   </main>
-    <div id="site-footer"></div>
-<script src="/static/vendor/particles.js/particles.min.js"></script>
-  
-  
-  <script src="/static/js/footer.js"></script>
-<script src="/static/js/common.js?v=20261226"></script>
+  <!-- site-directory -->
+  <footer class="footer" id="site-footer">
+    <div class="container">
+      <div class="footer-content">
+        <div>
+          <a href="/index.html" class="footer-logo">Ray Chen</a>
+          <p class="footer-description">Ray汐 · 清霁Ray · Rayawa</p>
+          <div class="footer-social">
+            <a href="https://github.com/Rayawa" target="_blank" rel="noopener" class="footer-social-link" aria-label="GitHub" title="GitHub"><i class="fab fa-github" aria-hidden="true"></i></a>
+            <a href="https://space.bilibili.com/3546835039815692" target="_blank" rel="noopener" class="footer-social-link" aria-label="Bilibili (Rayawa)" title="Bilibili (Rayawa)"><i class="fab fa-bilibili" aria-hidden="true"></i></a>
+            <a href="https://space.bilibili.com/524181098" target="_blank" rel="noopener" class="footer-social-link" aria-label="Bilibili (Ray汐)" title="Bilibili (Ray汐)"><i class="fab fa-bilibili" aria-hidden="true"></i></a>
+            <a href="https://www.xiaohongshu.com/user/profile/67468e02000000001d02f990" target="_blank" rel="noopener" class="footer-social-link" aria-label="Xiaohongshu" title="Xiaohongshu"><i class="fas fa-camera" aria-hidden="true"></i></a>
+          </div>
+        </div>
+        <div>
+          <h2 class="footer-heading">项目</h2>
+          <ul class="footer-links">
+            <li><a href="/projects/Dashboard.html">华为应用市场看板</a></li>
+            <li><a href="/projects/AstraPlusCar.html">AstraPlus智能小车</a></li>
+            <li><a href="/projects/WeakSignal.html">光杠杆微弱电信号测量</a></li>
+            <li><a href="/projects/ElvaCos.html">绮秀 ElvaCos</a></li>
+            <li><a href="/projects/QiZhi01.html">QiZhi01</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2 class="footer-heading">生活</h2>
+          <ul class="footer-links">
+            <li><a href="/index.html#gallery">摄影与生活</a></li>
+            <li><a href="/life/piano.html">钢琴</a></li>
+            <li><a href="/life/books.html">书单</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-actions">
+        <a href="/thanks.html">致谢</a>
+        <div class="home-footer-langs" role="group" aria-label="切换语言">
+          <a href="/thanks.html" lang="zh-CN" hreflang="zh-CN" aria-label="中文" aria-current="page">中文</a>
+          <a href="/en/thanks.html" lang="en" hreflang="en" aria-label="EN · English">EN</a>
+          <a href="/fr/thanks.html" lang="fr" hreflang="fr" aria-label="FR · Français">FR</a>
+        </div>
+        <button class="footer-share" type="button" hidden data-share="分享本页" data-copy="复制链接" data-copied="链接已复制" data-manual="请选择并复制下方链接">
+          <i class="fas fa-link" aria-hidden="true"></i> <span>复制链接</span>
+        </button>
+        <a href="#site-navbar" class="footer-top">返回顶部 <span aria-hidden="true">↑</span></a>
+      </div>
+      <div class="share-result" role="status"></div>
+      <div class="copyright">
+        <p>© 2026 Ray Chen. All Rights Reserved.</p>
+        <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener" class="icp-link">京ICP备2025153453号</a>
+      </div>
+    </div>
+  </footer>
+  <!-- /site-directory -->
+  <script src="/static/js/section-input.js?v=20261229"></script>
+  <script src="/static/js/thanks.js?v=20261229"></script>
+  <script src="/static/js/common.js?v=20261230"></script>
 </body>
 </html>

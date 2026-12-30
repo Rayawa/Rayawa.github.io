@@ -13,41 +13,6 @@
   <meta name="application-name" content="Ray Chen 的个人网站">
   <meta name="theme-color" content="#090a0b">
   <meta name="color-scheme" content="dark">
-  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
-  <script>addEventListener('pagereveal', function revealRoute(event) {
-    const transition = event.viewTransition;
-    if (!transition) return;
-    const motion = matchMedia('(prefers-reduced-motion: reduce)');
-    const page = url => new URL(url).pathname.replace(/^\/(en|fr)\//, '/').replace(/\/index\.html$/, '/');
-    const to = page(location.href);
-    function skip() {
-        // Skipping before the snapshot intentionally rejects ready, not finished.
-        transition.ready.catch(error => {
-            if (error.name !== 'AbortError') throw error;
-        });
-        transition.skipTransition();
-    }
-    // A deep article link can still be positioning its sticky chapter bar.
-    // Let the browser expose the actual target and its controls immediately.
-    if (motion.matches || (location.hash && to !== '/')) {
-        skip();
-        return;
-    }
-    const activation = window.navigation?.activation;
-    if (!activation?.from?.url) return;
-    const from = page(activation.from.url);
-    const root = document.documentElement;
-    if (from === to) root.dataset.route = 'translate';
-    else if (to === '/') root.dataset.route = 'return';
-    else if (from === '/') root.dataset.route = 'enter';
-    else root.dataset.route = activation.from.index > activation.entry.index ? 'previous' : 'next';
-    const update = () => { if (motion.matches) skip(); };
-    motion.addEventListener('change', update);
-    transition.finished.then(() => {
-        motion.removeEventListener('change', update);
-        delete root.dataset.route;
-    });
-});</script>
 
   <link rel="canonical" href="https://rayawa.top/projects/ElvaCos.html">
   <link rel="alternate" hreflang="zh-CN" href="https://rayawa.top/projects/ElvaCos.html">
@@ -80,6 +45,10 @@
   <meta name="twitter:description" content="绮秀 ElvaCos 是为 Coser 开发的 HarmonyOS 应用。用一份计划整理服装道具、漫展日程、参考图、打包清单和实际花费。">
   <meta name="twitter:image" content="https://rayawa.top/static/resources/social/zh/ElvaCos.jpg">
   <meta name="twitter:image:alt" content="绮秀 ElvaCos · 鸿蒙备展助手 — 粉色服饰插画与清单">
+  <link rel="image_src" href="https://rayawa.top/static/resources/social/zh/ElvaCos.jpg">
+  <meta name="thumbnail" content="https://rayawa.top/static/resources/social/zh/ElvaCos.jpg">
+  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+  <script src="/static/js/route.js" async blocking="render"></script>
 
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"WebPage","@id":"https://rayawa.top/projects/ElvaCos.html#webpage","url":"https://rayawa.top/projects/ElvaCos.html","name":"绮秀 ElvaCos · 鸿蒙备展助手 | Ray Chen","description":"绮秀 ElvaCos 是为 Coser 开发的 HarmonyOS 应用。用一份计划整理服装道具、漫展日程、参考图、打包清单和实际花费。","inLanguage":"zh-CN","isPartOf":{"@type":"WebSite","@id":"https://rayawa.top/#website","name":"Ray Chen's Website","url":"https://rayawa.top/"},"author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://rayawa.top/static/resources/social/zh/ElvaCos.jpg","width":1200,"height":630,"encodingFormat":"image/jpeg","caption":"绮秀 ElvaCos · 鸿蒙备展助手 — 粉色服饰插画与清单"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://rayawa.top/"},{"@type":"ListItem","position":2,"name":"绮秀 ElvaCos · 鸿蒙备展助手","item":"https://rayawa.top/projects/ElvaCos.html"}]}}
@@ -87,19 +56,50 @@
   <!-- /site-meta -->
 
   <link rel="preload" as="font" href="/static/vendor/inter/inter-latin-wght-normal.woff2" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/static/vendor/fontawesome/css/all.min.css">
+  <link rel="stylesheet" href="/static/css/icons.css">
   <link rel="stylesheet" href="/static/css/common.css">
-  <link rel="stylesheet" href="/static/css/subpage.css">
-  <link rel="stylesheet" href="/static/css/project-layout.css">
-  <link rel="stylesheet" href="/static/css/project-editorial.css">
   <link rel="stylesheet" href="/static/css/portfolio.css">
+  <link rel="stylesheet" href="/static/css/project-stories.css">
 </head>
-<body class="project-editorial portfolio page-elvacos">
-  <div id="site-navbar"></div>
-  <script src="/static/js/navbar.js"></script>
+<body class="portfolio page-elvacos work-view">
+  <!-- site-navigation -->
+  <div id="site-navbar" tabindex="-1">
+    <a class="home-skip" href="#main-content">跳到主要内容</a>
+    <nav class="navbar is-visible home-nav" id="navbar" aria-label="主导航">
+      <div class="home-nav-inner">
+        <a class="home-wordmark" href="/index.html">Ray Chen<span aria-hidden="true">.</span></a>
+        <button class="home-menu-button" id="home-menu-button" type="button" aria-label="菜单" aria-expanded="false" aria-controls="home-nav-links">
+          <span class="home-menu-icon" aria-hidden="true"></span>
+        </button>
+        <ul class="home-nav-links" id="home-nav-links">
+          <li><a href="/index.html">首页</a></li>
+          <li><a href="/index.html#about">关于我</a></li>
+          <li><a href="/index.html#projects" class="is-active" aria-current="location">项目</a></li>
+          <li><a href="/index.html#gallery">摄影与生活</a></li>
+          <li><a href="/index.html#contact" class="home-nav-contact">联系我</a></li>
+          <li class="mobile-tools" hidden>
+            <div class="fab-tools">
+              <button type="button" class="fab-btn fab-refresh"><i class="fas fa-rotate-right" aria-hidden="true"></i><span class="fab-tooltip">刷新页面</span></button>
+              <button type="button" class="fab-btn fab-top is-hidden" id="homeBackTop" inert>
+                <i class="fas fa-arrow-up" aria-hidden="true"></i><span class="fab-tooltip">返回顶部</span>
+                <svg class="fab-progress" viewBox="0 0 36 36" aria-hidden="true"><circle class="fab-progress-bar" cx="18" cy="18" r="16" pathLength="100"/></svg>
+              </button>
+            </div>
+          </li>
+        </ul>
+        <div class="home-languages" role="group" aria-label="切换语言">
+          <a href="/projects/ElvaCos.html" lang="zh-CN" hreflang="zh-CN" aria-label="中文" aria-current="page">中文</a>
+          <a href="/en/projects/ElvaCos.html" lang="en" hreflang="en" aria-label="EN · English">EN</a>
+          <a href="/fr/projects/ElvaCos.html" lang="fr" hreflang="fr" aria-label="FR · Français">FR</a>
+        </div>
+      </div>
+    </nav>
+    <div class="home-menu-scrim" id="home-menu-overlay" aria-hidden="true"></div>
+  </div>
+  <!-- /site-navigation -->
   <div id="particles-js" aria-hidden="true"></div>
 
-  <main class="page project-page pe-page">
+  <main class="page project-page work" id="main-content" tabindex="-1">
     <nav class="pe-breadcrumb story-trail" aria-label="面包屑导航">
       <a href="../index.html#projects">项目</a>
       <span>/</span>
@@ -107,133 +107,69 @@
       <span>/</span>
       <span>绮秀 ElvaCos</span>
     <span class="folio-number" aria-hidden="true">04 / 25</span></nav>
-
-    <header class="story-hero with-media" data-title="short">
-      <div class="pe-hero-main story-copy">
-        <span class="pe-category-label">HarmonyOS 个人管理应用 · 为 Coser 打造</span>
+    <header class="story-hero with-media" data-size="short">
+      <div class="story-copy">
         <h1>绮秀 ElvaCos</h1>
-        <p class="pe-lead">陪你从容准备每一次出场。专门为 Coser 设计的私密备展管家，把角色计划、衣柜道具、漫展日历、参考图集与账单花费井然有序地收进同一个离线应用里，让每份热爱都不慌不忙落地。</p>
-
-        <div class="pe-links-stack">
-          <div class="pe-actions">
-            <a class="pe-btn is-primary" href="#lookbook">浏览应用画面</a>
-            <a class="pe-btn" href="https://github.com/Rayawa/ElvaCos" target="_blank" rel="noopener"><i class="fab fa-github"></i> GitHub 仓库</a>
-          </div>
+        <p class="work-intro">绮秀是给 Coser 准备漫展和约拍的 HarmonyOS 应用。以一次角色造型为单位，把要改的衣服、要带的道具、出场日期、参考图和已经付出去的钱放在同一份计划里。到了展馆，即使没有网络也能核对清单。</p>
+        <div class="work-links work-actions">
+          <a href="https://github.com/Rayawa/ElvaCos" target="_blank" rel="noopener">GitHub 仓库<span aria-hidden="true">↗</span></a>
         </div>
       </div>
-      <figure class="story-visual"><img src="/static/resources/main_page/elvacos.webp" alt="" decoding="async"></figure>
+      <figure class="work-image work-portrait">
+        <a id="lookbook" href="/static/resources/apps/elvacos-expenses.png"><img src="/static/resources/apps/elvacos-expenses.png" alt="绮秀的账单统计页面，展示实付金额、预算和月度支出趋势" width="1316" height="2832" fetchpriority="high" decoding="async"></a>
+        <figcaption>账单统计 · Beta 版示例数据</figcaption>
+      </figure>
     </header>
 
-    <section class="pe-overview-bar" aria-label="技术栈与标签纵览">
-      <div class="pe-tag-list">
-        <span class="pe-tag is-key">HarmonyOS</span>
-        <span class="pe-tag is-key">ArkTS / ArkUI</span>
-        <span class="pe-tag is-key">加密 RDB</span>
-        <span class="pe-tag">PhotoPicker</span>
-        <span class="pe-tag">Share Kit</span>
-        <span class="pe-tag">BackupExtension</span>
-        <span class="pe-tag">离线优先</span>
-      </div>
-      <span class="pe-meta-summary">1.0.0-beta.1 · 五套配色 · 深浅色适配</span>
+    <section class="work-section" id="features" data-reading-anchor>
+      <h2>陪你准备每一次出 Cos</h2>
+      <p>同一个角色，日常服和舞台装可能共用一顶假发，却要配不同的鞋和头饰。下一场漫展准备穿舞台装，可以专门为这个版本建一份计划，把角色立绘、服装细节图收进相册，再对着参考图列出要做的事，给需要提前交付的项目设好截止日期。</p>
+      <p>衣柜里已经有的服装、假发、美瞳和道具，可以直接关联到新计划。下次再出这个角色，仍然可以用原来的衣柜记录。在活动列表里找到漫展，把它与这份计划关联起来，切到月历就能看清前后还有哪些安排，也可以把活动写进系统日历。</p>
     </section>
 
-    <section class="pe-section" id="lookbook">
-      <div class="pe-section-head">
-        <h2>三屏并排视觉展台（预留截图位）</h2>
-        <p class="pe-section-intro">先用三组竖屏主视觉直观展现角色计划、衣柜日历与账单趋势，补入无状态栏的净图即可直接呈现画册感。</p>
-      </div>
-
-      <div class="pe-lookbook">
-        <div class="pe-shot-slot">
-          <div class="pe-placeholder is-phone">
-            <i class="fas fa-clipboard-check"></i>
-            <span class="pe-placeholder-title">角色计划与备展清单</span>
-            <span class="pe-placeholder-hint">建议提供 9:19 竖屏真实内容截图，建议隐藏顶部系统状态栏</span>
-            <code class="pe-placeholder-path">static/resources/apps/elvacos-plan.png</code>
-          </div>
-          <span class="pe-shot-caption">角色计划、任务进度与装包确认视图</span>
-        </div>
-
-        <div class="pe-shot-slot">
-          <div class="pe-placeholder is-phone">
-            <i class="fas fa-shirt"></i>
-            <span class="pe-placeholder-title">衣柜道具与漫展日历</span>
-            <span class="pe-placeholder-hint">建议提供 9:19 竖屏真实内容截图，建议隐藏顶部系统状态栏</span>
-            <code class="pe-placeholder-path">static/resources/apps/elvacos-wardrobe.png</code>
-          </div>
-          <span class="pe-shot-caption">服装道具复用库与活动月历视图</span>
-        </div>
-
-        <div class="pe-shot-slot">
-          <div class="pe-placeholder is-phone">
-            <i class="fas fa-wallet"></i>
-            <span class="pe-placeholder-title">花费统计与预算趋势</span>
-            <span class="pe-placeholder-hint">建议替换无状态栏的净图（或沿用新截图覆盖）</span>
-            <code class="pe-placeholder-path">static/resources/apps/elvacos-expenses.png</code>
-          </div>
-          <span class="pe-shot-caption">实际付款、预算对比与半年消费走势</span>
-        </div>
-      </div>
-    </section>
-
-    <section class="pe-section" id="features" data-reading-anchor>
-      <div class="pe-section-head">
-        <h2>陪你准备每一次出 Cos</h2>
-        <p class="pe-section-intro">从起念立项到漫展归来，一条四步故事线把零碎的准备工作顺理成章串联起来。</p>
-      </div>
-
-      <div class="pe-storyboard">
-        <article class="pe-story-step">
-          <span class="pe-story-num">STEP 01 · 定计划</span>
-          <h3>角色计划清晰推进</h3>
-          <p>为心仪角色的每个造型版本建专属计划，待办任务、装备备齐与装包确认分开追踪，告别出门前漏带配件。</p>
+    <section class="work-section" id="packing" data-reading-anchor>
+      <h2>从准备到装包</h2>
+      <p>出门前最容易混在一起的是三件事。东西买到了，可能还没改好。改好了，也可能还在桌上。绮秀把待办完成、装备备齐和装包确认分开记录，展前一周和出发前十分钟可以各看各的清单。</p>
+      <div class="work-grid">
+        <article>
+          <h3>待办任务</h3>
+          <p>比如给头饰补上固定夹。夹子装好、试戴合适，才勾掉这项待办。</p>
         </article>
-        <article class="pe-story-step">
-          <span class="pe-story-num">STEP 02 · 配衣柜</span>
-          <h3>个人衣柜常备常新</h3>
-          <p>服装、假发、美瞳与道具一次入库管理，复出或新造型可直接关联复用，省心又不重复消费。</p>
+        <article>
+          <h3>装备备齐</h3>
+          <p>从衣柜关联假发和鞋子，确认头饰也已经到手，再看造型还缺哪一件。</p>
         </article>
-        <article class="pe-story-step">
-          <span class="pe-story-num">STEP 03 · 排漫展</span>
-          <h3>漫展日程从容不迫</h3>
-          <p>列表与月历双视角自由切换，随时将活动关联到对应出 Cos 计划，并一键写入系统日历提醒。</p>
-        </article>
-        <article class="pe-story-step">
-          <span class="pe-story-num">STEP 04 · 留成片与算账</span>
-          <h3>相册与账单井然有序</h3>
-          <p>按角色归档参考图与修图进度；定金尾款与约拍实付分开入账，配合预算与半年支出趋势，算清每一分热爱。</p>
+        <article>
+          <h3>装包确认</h3>
+          <p>出发前把头饰放进盒子、盒子放进行李，再勾选装包。道具已经准备好时，仍能看出它还没带上。</p>
         </article>
       </div>
     </section>
 
-    <section class="pe-section" id="craft" data-reading-anchor>
-      <div class="pe-section-head">
-        <h2>为隐私与顺手而设计</h2>
-        <p class="pe-section-intro">作为日常高频使用的私人工具，安全和舒适的手感同样重要。</p>
-      </div>
-
-      <div class="pe-ledger">
-        <div class="pe-ledger-row">
-          <span class="pe-ledger-num">01</span>
-          <span class="pe-ledger-title">本机加密，离线安心使用</span>
-          <span class="pe-ledger-desc">全部文本与账单数据存入本机加密数据库，照片保存在应用私有沙箱目录，哪怕在漫展信号拥挤的现场也能流畅查阅。</span>
-        </div>
-        <div class="pe-ledger-row">
-          <span class="pe-ledger-num">02</span>
-          <span class="pe-ledger-title">五套主题配色与单手习惯</span>
-          <span class="pe-ledger-desc">提供五组配色与深浅色自适应，并支持根据喜好调节振动强度、系统材质等级以及左手/智感握持/右手操作模式。</span>
-        </div>
-        <div class="pe-ledger-row">
-          <span class="pe-ledger-num">03</span>
-          <span class="pe-ledger-title">随时备份与分享协作</span>
-          <span class="pe-ledger-desc">集成系统相册选择、Share Kit 与 BackupExtension，支持快速导出或恢复元数据 JSON 备份。</span>
-        </div>
+    <section class="work-section" id="expenses" data-reading-anchor>
+      <h2>预算、实付和复用的装备</h2>
+      <p>做计划时先估算整套造型要花多少钱。假发如果是上次买的，衣柜里可以留着当时的价格，这次出场不会再记一笔。新做的服装付了定金就先记定金，交货时再记尾款。约拍也按每次实际支付的金额入账，避免把尚未支付的部分提前算进去。</p>
+      <div class="work-example">
+        <h3>读一张花费统计图</h3>
+        <p>页首截图使用 Beta 版示例数据。“全部计划”的预计预算为 47,050 元，已记录的实际花费为 30,984 元。下方服装类是 10,128 元，占实付总额的 32.7%。点进服装类别，就能继续查看明细。</p>
+        <p>切到某个计划，可以单看这次出场花了多少。近半年趋势按月份排列，图中选中的 7 月是 0 笔、0 元，表示当月没有记过账。统计只汇总手动记录的付款，漏记的账单不会自动补进来。</p>
       </div>
     </section>
 
-    <aside class="pe-footnote">
-      说明：导出的 JSON 元数据备份不包含照片本体；当前处于 1.0.0-beta.1 内测阶段，尚未正式上架应用市场，华为账号登录与云同步服务尚待实现。
-    </aside>
+    <section class="work-section" id="photos" data-reading-anchor>
+      <h2>漫展后的照片和进度</h2>
+      <p>漫展结束，摄影师陆续发来成片。可以从系统相册挑选照片，按角色和计划归档，把准备时用的参考图和最后收到的成片分开。一次选中多张照片标记处理进度，再按状态筛选，隔几天回来也能接着整理。下次复出，打开同一角色就能对照之前的妆造。</p>
+    </section>
+
+    <section class="work-section" id="craft" data-reading-anchor>
+      <h2>为隐私与顺手而设计</h2>
+      <p>全部文本与账单数据存入本机加密数据库，照片保存在应用私有沙箱目录，哪怕在漫展信号拥挤的现场也能流畅查阅。</p>
+      <p>可以导出和恢复 JSON 备份，备份中只包含记录，不含照片本体。</p>
+      <p>提供五组配色与深浅色自适应，并支持根据喜好调节振动强度、系统材质等级以及左手/智感握持/右手操作模式。</p>
+      <p>如果想在换手机时保留整套参考图和成片，记得另存照片原件。用 JSON 恢复计划和账目后，仅靠这份文件无法找回照片。</p>
+    </section>
+
+    <p class="work-note">当前为 1.0.0-beta.1 内测版，尚未正式上架应用市场。华为账号登录与云同步尚未开放，团队信息也只保存在本机。</p>
 
     <nav class="bottombar project-navigation" aria-label="浏览项目">
       <a class="story-neighbor" rel="prev" href="WeakSignal.html">
@@ -248,9 +184,60 @@
     </nav>
   </main>
 
-  <div id="site-footer"></div>
-  <script src="/static/js/footer.js"></script>
+  <!-- site-directory -->
+  <footer class="footer" id="site-footer">
+    <div class="container">
+      <div class="footer-content">
+        <div>
+          <a href="/index.html" class="footer-logo">Ray Chen</a>
+          <p class="footer-description">Ray汐 · 清霁Ray · Rayawa</p>
+          <div class="footer-social">
+            <a href="https://github.com/Rayawa" target="_blank" rel="noopener" class="footer-social-link" aria-label="GitHub" title="GitHub"><i class="fab fa-github" aria-hidden="true"></i></a>
+            <a href="https://space.bilibili.com/3546835039815692" target="_blank" rel="noopener" class="footer-social-link" aria-label="Bilibili (Rayawa)" title="Bilibili (Rayawa)"><i class="fab fa-bilibili" aria-hidden="true"></i></a>
+            <a href="https://space.bilibili.com/524181098" target="_blank" rel="noopener" class="footer-social-link" aria-label="Bilibili (Ray汐)" title="Bilibili (Ray汐)"><i class="fab fa-bilibili" aria-hidden="true"></i></a>
+            <a href="https://www.xiaohongshu.com/user/profile/67468e02000000001d02f990" target="_blank" rel="noopener" class="footer-social-link" aria-label="Xiaohongshu" title="Xiaohongshu"><i class="fas fa-camera" aria-hidden="true"></i></a>
+          </div>
+        </div>
+        <div>
+          <h2 class="footer-heading">项目</h2>
+          <ul class="footer-links">
+            <li><a href="/projects/Dashboard.html">华为应用市场看板</a></li>
+            <li><a href="/projects/AstraPlusCar.html">AstraPlus智能小车</a></li>
+            <li><a href="/projects/WeakSignal.html">光杠杆微弱电信号测量</a></li>
+            <li><a href="/projects/ElvaCos.html">绮秀 ElvaCos</a></li>
+            <li><a href="/projects/QiZhi01.html">QiZhi01</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2 class="footer-heading">生活</h2>
+          <ul class="footer-links">
+            <li><a href="/index.html#gallery">摄影与生活</a></li>
+            <li><a href="/life/piano.html">钢琴</a></li>
+            <li><a href="/life/books.html">书单</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-actions">
+        <a href="/thanks.html">致谢</a>
+        <div class="home-footer-langs" role="group" aria-label="切换语言">
+          <a href="/projects/ElvaCos.html" lang="zh-CN" hreflang="zh-CN" aria-label="中文" aria-current="page">中文</a>
+          <a href="/en/projects/ElvaCos.html" lang="en" hreflang="en" aria-label="EN · English">EN</a>
+          <a href="/fr/projects/ElvaCos.html" lang="fr" hreflang="fr" aria-label="FR · Français">FR</a>
+        </div>
+        <button class="footer-share" type="button" hidden data-share="分享本页" data-copy="复制链接" data-copied="链接已复制" data-manual="请选择并复制下方链接">
+          <i class="fas fa-link" aria-hidden="true"></i> <span>复制链接</span>
+        </button>
+        <a href="#site-navbar" class="footer-top">返回顶部 <span aria-hidden="true">↑</span></a>
+      </div>
+      <div class="share-result" role="status"></div>
+      <div class="copyright">
+        <p>© 2026 Ray Chen. All Rights Reserved.</p>
+        <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener" class="icp-link">京ICP备2025153453号</a>
+      </div>
+    </div>
+  </footer>
+  <!-- /site-directory -->
   <script src="/static/vendor/particles.js/particles.min.js"></script>
-  <script src="/static/js/common.js?v=20261226"></script>
+  <script src="/static/js/common.js?v=20261230"></script>
 </body>
 </html>

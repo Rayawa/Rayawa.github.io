@@ -13,41 +13,6 @@
   <meta name="application-name" content="Portfolio de Ray Chen">
   <meta name="theme-color" content="#090a0b">
   <meta name="color-scheme" content="dark">
-  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
-  <script>addEventListener('pagereveal', function revealRoute(event) {
-    const transition = event.viewTransition;
-    if (!transition) return;
-    const motion = matchMedia('(prefers-reduced-motion: reduce)');
-    const page = url => new URL(url).pathname.replace(/^\/(en|fr)\//, '/').replace(/\/index\.html$/, '/');
-    const to = page(location.href);
-    function skip() {
-        // Skipping before the snapshot intentionally rejects ready, not finished.
-        transition.ready.catch(error => {
-            if (error.name !== 'AbortError') throw error;
-        });
-        transition.skipTransition();
-    }
-    // A deep article link can still be positioning its sticky chapter bar.
-    // Let the browser expose the actual target and its controls immediately.
-    if (motion.matches || (location.hash && to !== '/')) {
-        skip();
-        return;
-    }
-    const activation = window.navigation?.activation;
-    if (!activation?.from?.url) return;
-    const from = page(activation.from.url);
-    const root = document.documentElement;
-    if (from === to) root.dataset.route = 'translate';
-    else if (to === '/') root.dataset.route = 'return';
-    else if (from === '/') root.dataset.route = 'enter';
-    else root.dataset.route = activation.from.index > activation.entry.index ? 'previous' : 'next';
-    const update = () => { if (motion.matches) skip(); };
-    motion.addEventListener('change', update);
-    transition.finished.then(() => {
-        motion.removeEventListener('change', update);
-        delete root.dataset.route;
-    });
-});</script>
 
   <link rel="canonical" href="https://rayawa.top/fr/projects/Dashboard.html">
   <link rel="alternate" hreflang="zh-CN" href="https://rayawa.top/projects/Dashboard.html">
@@ -80,6 +45,10 @@
   <meta name="twitter:description" content="Dashboard suit les applications HarmonyOS, leurs versions et leurs téléchargements. Comparez les clients HarmonyOS et Apple et suivez le développement sur Android.">
   <meta name="twitter:image" content="https://rayawa.top/static/resources/social/fr/Dashboard.jpg">
   <meta name="twitter:image:alt" content="Dashboard · Marché des applications HarmonyOS — Fusée verte sur une grille de tableau de bord">
+  <link rel="image_src" href="https://rayawa.top/static/resources/social/fr/Dashboard.jpg">
+  <meta name="thumbnail" content="https://rayawa.top/static/resources/social/fr/Dashboard.jpg">
+  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+  <script src="/static/js/route.js" async blocking="render"></script>
 
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"WebPage","@id":"https://rayawa.top/fr/projects/Dashboard.html#webpage","url":"https://rayawa.top/fr/projects/Dashboard.html","name":"Dashboard · Marché des applications HarmonyOS | Ray Chen","description":"Dashboard suit les applications HarmonyOS, leurs versions et leurs téléchargements. Comparez les clients HarmonyOS et Apple et suivez le développement sur Android.","inLanguage":"fr","isPartOf":{"@type":"WebSite","@id":"https://rayawa.top/#website","name":"Ray Chen's Website","url":"https://rayawa.top/"},"author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://rayawa.top/static/resources/social/fr/Dashboard.jpg","width":1200,"height":630,"encodingFormat":"image/jpeg","caption":"Dashboard · Marché des applications HarmonyOS — Fusée verte sur une grille de tableau de bord"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Accueil","item":"https://rayawa.top/fr/"},{"@type":"ListItem","position":2,"name":"Dashboard · Marché des applications HarmonyOS","item":"https://rayawa.top/fr/projects/Dashboard.html"}]}}
@@ -87,51 +56,139 @@
   <!-- /site-meta -->
 
   <link rel="preload" as="font" href="/static/vendor/inter/inter-latin-wght-normal.woff2" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/static/vendor/fontawesome/css/all.min.css">
+  <link rel="stylesheet" href="/static/css/icons.css">
   <link rel="stylesheet" href="/static/css/common.css">
-  <link rel="stylesheet" href="/static/css/subpage.css">
-  <link rel="stylesheet" href="/static/css/project-showcase.css">
-  <link rel="stylesheet" href="/static/css/project-layout.css">
-  <link rel="stylesheet" href="/static/css/app-projects.css">
   <link rel="stylesheet" href="/static/css/portfolio.css">
+  <link rel="stylesheet" href="/static/css/project-stories.css">
 </head>
-<body class="project-showcase dashboard-project portfolio page-dashboard">
-  <div id="site-navbar"></div>
-  <script src="/static/js/navbar.js"></script>
+<body class="portfolio page-dashboard work-view">
+  <!-- site-navigation -->
+  <div id="site-navbar" tabindex="-1">
+    <a class="home-skip" href="#main-content">Aller au contenu</a>
+    <nav class="navbar is-visible home-nav" id="navbar" aria-label="Navigation principale">
+      <div class="home-nav-inner">
+        <a class="home-wordmark" href="/fr/index.html">Ray Chen<span aria-hidden="true">.</span></a>
+        <button class="home-menu-button" id="home-menu-button" type="button" aria-label="Menu" aria-expanded="false" aria-controls="home-nav-links">
+          <span class="home-menu-icon" aria-hidden="true"></span>
+        </button>
+        <ul class="home-nav-links" id="home-nav-links">
+          <li><a href="/fr/index.html">Accueil</a></li>
+          <li><a href="/fr/index.html#about">À propos de moi</a></li>
+          <li><a href="/fr/index.html#projects" class="is-active" aria-current="location">Projets</a></li>
+          <li><a href="/fr/index.html#gallery">Galerie et vie</a></li>
+          <li><a href="/fr/index.html#contact" class="home-nav-contact">Me contacter</a></li>
+          <li class="mobile-tools" hidden>
+            <div class="fab-tools">
+              <button type="button" class="fab-btn fab-refresh"><i class="fas fa-rotate-right" aria-hidden="true"></i><span class="fab-tooltip">Actualiser la page</span></button>
+              <button type="button" class="fab-btn fab-top is-hidden" id="homeBackTop" inert>
+                <i class="fas fa-arrow-up" aria-hidden="true"></i><span class="fab-tooltip">Retour en haut</span>
+                <svg class="fab-progress" viewBox="0 0 36 36" aria-hidden="true"><circle class="fab-progress-bar" cx="18" cy="18" r="16" pathLength="100"/></svg>
+              </button>
+            </div>
+          </li>
+        </ul>
+        <div class="home-languages" role="group" aria-label="Langue">
+          <a href="/projects/Dashboard.html" lang="zh-CN" hreflang="zh-CN" aria-label="中文">中文</a>
+          <a href="/en/projects/Dashboard.html" lang="en" hreflang="en" aria-label="EN · English">EN</a>
+          <a href="/fr/projects/Dashboard.html" lang="fr" hreflang="fr" aria-label="FR · Français" aria-current="page">FR</a>
+        </div>
+      </div>
+    </nav>
+    <div class="home-menu-scrim" id="home-menu-overlay" aria-hidden="true"></div>
+  </div>
+  <!-- /site-navigation -->
   <div id="particles-js" aria-hidden="true"></div>
-  <main class="page project-page pe-page">
+
+  <main class="page project-page work" id="main-content" tabindex="-1">
     <nav class="story-trail" aria-label="Fil d’Ariane">
       <a href="../index.html#projects"><span aria-hidden="true">←</span> Projets</a><span class="folio-number" aria-hidden="true">01 / 25</span>
     </nav>
-
-    <header class="story-hero with-media" data-title="mid">
-      <div class="ps-hero-copy story-copy"><span class="project-category">HarmonyOS · Apple · Android</span><span class="ps-eyebrow">Dashboard · Native Clients</span><h1>Dashboard · Marché des applications</h1><p>Un projet de données du marché HarmonyOS en collaboration avec Shenjack : navigation native, filtres, graphiques, détails et partage système pour les applications et méta-services publics.</p><div class="ps-actions"><a class="ps-button is-ghost" href="https://dashboard.rayawa.top" target="_blank" rel="noopener">Dashboard <i class="fas fa-arrow-up-right-from-square"></i></a><a class="ps-button is-ghost" href="https://github.com/Rayawa/dashboard" target="_blank" rel="noopener">HarmonyOS <i class="fas fa-arrow-up-right-from-square"></i></a><a class="ps-button is-ghost" href="https://github.com/Rayawa/dashboard_apple" target="_blank" rel="noopener">Apple <i class="fas fa-arrow-up-right-from-square"></i></a><a class="ps-button is-ghost" href="https://github.com/Rayawa/dashboard_android" target="_blank" rel="noopener">Android <i class="fas fa-arrow-up-right-from-square"></i></a></div></div>
-      <div class="ps-hero-visual dashboard-icon story-visual"><img src="/static/resources/dashboard/app_icon.png" alt="Dashboard" width="256" height="256" fetchpriority="high" decoding="async"></div>
+    <header class="story-hero with-media" data-size="long">
+      <div class="story-copy">
+        <h1>Dashboard · Marché des applications</h1>
+        <p class="work-intro">Avec Shenjack, j’ai créé Dashboard pour suivre les applications et les méta-services du marché HarmonyOS. À partir d’un lien partagé, on peut retrouver les versions d’une application et suivre ses téléchargements et ses avis. Les classements permettent aussi de découvrir les nouveautés qui attirent l’attention.</p>
+        <div class="work-links work-actions">
+          <a href="https://dashboard.rayawa.top" target="_blank" rel="noopener">Site officiel<span aria-hidden="true">↗</span></a>
+          <a href="https://shenjack.top:10003/dashboard" target="_blank" rel="noopener">Aperçu web<span aria-hidden="true">↗</span></a>
+          <a href="https://appgallery.huawei.com/apptest/6jFjJQD5dZa" target="_blank" rel="noopener">Bêta HarmonyOS<span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+      <figure class="work-image work-icon">
+        <img src="/static/resources/dashboard/app_icon.png" alt="Dashboard" width="256" height="256" fetchpriority="high" decoding="async" srcset="/static/resources/responsive/app_icon-256.webp 256w, /static/resources/responsive/app_icon-512.webp 512w" sizes="(max-width: 760px) 34vw, 240px">
+      </figure>
     </header>
-    <section class="ps-section" id="showcase" data-reading-anchor>
-      <div class="ps-section-head"><h2>Du marché à une application</h2></div>
-      <div class="ps-grid-3">
-        <article class="ps-card"><h3>Évolution du marché</h3><p>Consulter les nombres d’applications et de méta-services, les répartitions SDK et notes, l’historique API et les classements activés côté serveur. Les données visibles dépendent de cette configuration.</p></article>
-        <article class="ps-card"><h3>Rechercher et comparer</h3><p>Trouver une application par nom, paquet, App ID ou lien partagé ; parcourir listes filtrées, triées et paginées, détails, captures et tendances. Les fonctions exactes varient selon le client.</p></article>
-        <article class="ps-card"><h3>Pages natives et accès web</h3><p>La navigation métier utilise des pages natives ; S Station et les documents externes gardent une entrée web. Chaque plateforme adapte navigation, fenêtres et capacités système.</p></article>
+
+    <section class="work-section" id="showcase" data-reading-anchor>
+      <h2>Du marché à une application</h2>
+      <p>Un ami vous envoie une application qui vient de recevoir une mise à jour et qui semble gagner en popularité. Collez le lien dans Dashboard pour ouvrir sa fiche. Si vous ne connaissez que son nom, recherchez-le dans le catalogue, puis filtrez et triez les résultats. Le nom du paquet ou l’identifiant App ID permet de départager deux applications aux noms proches.</p>
+      <p>Les captures et les informations de version permettent de confirmer le choix. Remontez ensuite la courbe des téléchargements de part et d’autre de la date de sortie. Une hausse soudaine sur une journée se distingue d’une progression régulière sur plusieurs semaines. Revenez au classement sur la même période pour voir quelles autres applications ont progressé.</p>
+    </section>
+
+    <section class="work-section" id="rankings" data-reading-anchor>
+      <h2>Classements et tendances</h2>
+      <div class="work-rows">
+        <article>
+          <h3>Total des téléchargements</h3>
+          <p>Les téléchargements cumulés donnent une idée de la diffusion d’une application depuis sa sortie. Une application ancienne peut rester en tête pendant une semaine calme.</p>
+        </article>
+        <article>
+          <h3>Progression des téléchargements</h3>
+          <p>Consultez les nouveaux téléchargements sur 1, 7 ou 30 jours. Pour une mise à jour publiée hier, commencez par la journée, puis élargissez la période à une semaine et à un mois pour situer cette hausse.</p>
+        </article>
+        <article>
+          <h3>Classement par avis</h3>
+          <p>Choisissez la période, fixez un nombre minimal d’avis et triez les résultats. Une application récente peut n’avoir reçu que quelques notes. Ce seuil permet de se concentrer sur celles qui ont déjà recueilli davantage d’avis.</p>
+        </article>
+      </div>
+      <div class="work-example">
+        <h3>Trois regards sur une même version</h3>
+        <p>Une application peut figurer parmi les plus fortes progressions du jour tout en restant loin des premières places au classement général. Si elle manque au classement par avis, vérifiez la période et le seuil. Le nombre de téléchargements, le volume d’avis et la note peuvent évoluer séparément. Un pic le jour de la sortie ne suffit pas à expliquer ce qui a attiré les utilisateurs.</p>
       </div>
     </section>
-    <section class="ps-section" id="clients" data-reading-anchor>
-      <div class="ps-section-head"><h2>Avancement des clients</h2></div>
-      <div class="ps-grid-3">
-        <article class="ps-card"><h3>HarmonyOS · 3.2.0</h3><p>Client ArkTS / ArkUI ciblant API 26, compatible dès API 20. La version 3.2.0 ajoute un classement des avis avec période, seuil d’échantillons et tri, et améliore détails, graphiques, recherche paginée et cache. Partage système et continuité entre appareils sont conservés.</p></article>
-        <article class="ps-card"><h3>Apple · 3.1.0</h3><p>SwiftUI / Swift Charts pour iPhone, iPad et macOS. Listes, recherche combinée, détails et graphiques natifs sur la même API, avec NavigationSplitView, partage système et cache hors ligne.</p></article>
-        <article class="ps-card"><h3>Android · En développement</h3><p>Client Kotlin / Jetpack Compose avec accueil, listes, recherche et détails. Android 12 (API 31) minimum ; toujours en développement.</p></article>
-      </div>
+
+    <section class="work-section" id="overview" data-reading-anchor>
+      <h2>Vue d’ensemble du marché HarmonyOS</h2>
+      <p>L’accueil élargit la vue à tout le marché HarmonyOS. Il dénombre séparément les applications, les méta-services, les développeurs et les sélections thématiques. Un méta-service donne directement accès à une fonction légère. Les compteurs distincts indiquent dans quelle catégorie se trouvent les nouveautés.</p>
+      <p>Le graphique des kits de développement (SDK) compare les versions utilisées par les applications. L’historique des interfaces système (API) permet de suivre leur adoption dans le temps. La répartition des notes et les classements renseignent, de leur côté, sur l’accueil du public.</p>
     </section>
-    <section class="ps-section">
-      <div class="ps-section-head"><h2>Données et collaboration</h2></div>
-      <div class="ps-grid-2">
-        <article class="ps-card"><h3>Backend commun</h3><p>Les clients utilisent /api/v0 de harmony_get_market. La contribution de Shenjack à la collecte et au backend reste créditée ; cette page présente le travail de Rayawa sur les clients natifs.</p></article>
-        <article class="ps-card"><h3>Cache et fraîcheur</h3><p>HarmonyOS et Apple peuvent utiliser un ancien cache si le réseau échoue, avec indication de date. Les données publiques sont fournies à titre indicatif et peuvent être incomplètes ou dépassées ; chaque client a sa politique de confidentialité.</p></article>
+
+    <section class="work-section" id="clients" data-reading-anchor>
+      <h2>Avancement des clients</h2>
+      <div class="work-grid">
+        <article>
+          <h3>HarmonyOS · 3.2.0</h3>
+          <p>Sur téléphone, tablette ou appareil hybride, zoomez sur une courbe avec deux doigts, partagez une fiche ou reprenez la consultation sur un autre appareil. La version 3.2.0 ajoute le classement par avis.</p>
+        </article>
+        <article>
+          <h3>Apple · 3.1.0</h3>
+          <p>Faites glisser le doigt ou le curseur sur une courbe pour lire la valeur à une date précise. Sur iPad et Mac, la liste et la fiche s’affichent côte à côte. L’application existe aussi sur iPhone.</p>
+        </article>
+        <article>
+          <h3>Android · En développement</h3>
+          <p>L’accueil, les listes, la recherche et les fiches fonctionnent à partir d’Android 12. Les classements et les graphiques sont en cours de développement.</p>
+        </article>
       </div>
+      <p>Sur les appareils HarmonyOS compatibles, vous pouvez reprendre une consultation commencée sur le téléphone. Sur iPad ou Mac, la liste reste à côté de la fiche pour passer d’une application à l’autre sans refaire la recherche. Un aperçu est aussi accessible dans le navigateur.</p>
     </section>
-    <p class="ps-note">Mis à jour le 29 octobre 2026.</p>
+
+    <section class="work-section" id="data" data-reading-anchor>
+      <h2>Données et collaboration</h2>
+      <p>Shenjack collecte les données publiques du marché et assure la maintenance du service commun. Rayawa développe les applications natives. Les données dépendent des réglages du service et peuvent être incomplètes ou anciennes. Hors ligne, les versions HarmonyOS et Apple peuvent afficher les dernières données enregistrées avec leur date.</p>
+      <p>Avant de lire une courbe, vérifiez la date de la dernière mise à jour réussie. Les données publiques peuvent être incomplètes ou décalées. Hors ligne, la copie enregistrée s’arrête au dernier chargement. Les informations disponibles et la politique de confidentialité dépendent de la plateforme.</p>
+    </section>
+
+    <aside class="work-resources" id="resources">
+      <h2>Ressources du projet</h2>
+      <div class="work-links">
+        <a href="https://github.com/Rayawa/dashboard" target="_blank" rel="noopener">HarmonyOS<span aria-hidden="true">↗</span></a>
+        <a href="https://github.com/Rayawa/dashboard_apple" target="_blank" rel="noopener">Apple<span aria-hidden="true">↗</span></a>
+        <a href="https://github.com/Rayawa/dashboard_android" target="_blank" rel="noopener">Android<span aria-hidden="true">↗</span></a>
+        <a href="https://competition.openatom.tech/competitionInfo?id=b8259a23b45fe3f76caffd970a3a962b#heading-5-0" target="_blank" rel="noopener">Résultats du concours OpenAtom<span aria-hidden="true">↗</span></a>
+      </div>
+    </aside>
+
+    <p class="work-note">Mis à jour le 29 octobre 2026.</p>
+
     <nav class="bottombar project-navigation" aria-label="Parcourir les projets">
       <a class="story-neighbor" rel="prev" href="xxh.html">
         <span>← Projet précédent</span>
@@ -144,10 +201,61 @@
       </a>
     </nav>
   </main>
-  <div id="site-footer"></div>
-  <script src="/static/js/footer.js"></script>
+
+  <!-- site-directory -->
+  <footer class="footer" id="site-footer">
+    <div class="container">
+      <div class="footer-content">
+        <div>
+          <a href="/fr/index.html" class="footer-logo">Ray Chen</a>
+          <p class="footer-description">Ray汐 · 清霁Ray · Rayawa</p>
+          <div class="footer-social">
+            <a href="https://github.com/Rayawa" target="_blank" rel="noopener" class="footer-social-link" aria-label="GitHub" title="GitHub"><i class="fab fa-github" aria-hidden="true"></i></a>
+            <a href="https://space.bilibili.com/3546835039815692" target="_blank" rel="noopener" class="footer-social-link" aria-label="Bilibili (Rayawa)" title="Bilibili (Rayawa)"><i class="fab fa-bilibili" aria-hidden="true"></i></a>
+            <a href="https://space.bilibili.com/524181098" target="_blank" rel="noopener" class="footer-social-link" aria-label="Bilibili (Ray汐)" title="Bilibili (Ray汐)"><i class="fab fa-bilibili" aria-hidden="true"></i></a>
+            <a href="https://www.xiaohongshu.com/user/profile/67468e02000000001d02f990" target="_blank" rel="noopener" class="footer-social-link" aria-label="Xiaohongshu" title="Xiaohongshu"><i class="fas fa-camera" aria-hidden="true"></i></a>
+          </div>
+        </div>
+        <div>
+          <h2 class="footer-heading">Projets</h2>
+          <ul class="footer-links">
+            <li><a href="/fr/projects/Dashboard.html">Dashboard · Marché des applications</a></li>
+            <li><a href="/fr/projects/AstraPlusCar.html">AstraPlus Voiture intelligente</a></li>
+            <li><a href="/fr/projects/WeakSignal.html">Mesure de signaux faibles</a></li>
+            <li><a href="/fr/projects/ElvaCos.html">ElvaCos · Organisation cosplay</a></li>
+            <li><a href="/fr/projects/QiZhi01.html">QiZhi01</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2 class="footer-heading">Vie</h2>
+          <ul class="footer-links">
+            <li><a href="/fr/index.html#gallery">Photographie</a></li>
+            <li><a href="/fr/life/piano.html">Piano</a></li>
+            <li><a href="/fr/life/books.html">Livres</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-actions">
+        <a href="/fr/thanks.html">Crédits</a>
+        <div class="home-footer-langs" role="group" aria-label="Langue">
+          <a href="/projects/Dashboard.html" lang="zh-CN" hreflang="zh-CN" aria-label="中文">中文</a>
+          <a href="/en/projects/Dashboard.html" lang="en" hreflang="en" aria-label="EN · English">EN</a>
+          <a href="/fr/projects/Dashboard.html" lang="fr" hreflang="fr" aria-label="FR · Français" aria-current="page">FR</a>
+        </div>
+        <button class="footer-share" type="button" hidden data-share="Partager la page" data-copy="Copier le lien" data-copied="Lien copié" data-manual="Sélectionnez et copiez ce lien">
+          <i class="fas fa-link" aria-hidden="true"></i> <span>Copier le lien</span>
+        </button>
+        <a href="#site-navbar" class="footer-top">Retour en haut <span aria-hidden="true">↑</span></a>
+      </div>
+      <div class="share-result" role="status"></div>
+      <div class="copyright">
+        <p>© 2026 Ray Chen. Tous droits réservés.</p>
+        <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener" class="icp-link">京ICP备2025153453号</a>
+      </div>
+    </div>
+  </footer>
+  <!-- /site-directory -->
   <script src="/static/vendor/particles.js/particles.min.js"></script>
-  <script src="/static/js/common.js?v=20261226"></script>
+  <script src="/static/js/common.js?v=20261230"></script>
 </body>
 </html>
-

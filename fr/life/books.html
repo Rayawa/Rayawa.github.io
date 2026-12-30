@@ -13,41 +13,6 @@
   <meta name="application-name" content="Portfolio de Ray Chen">
   <meta name="theme-color" content="#090a0b">
   <meta name="color-scheme" content="dark">
-  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
-  <script>addEventListener('pagereveal', function revealRoute(event) {
-    const transition = event.viewTransition;
-    if (!transition) return;
-    const motion = matchMedia('(prefers-reduced-motion: reduce)');
-    const page = url => new URL(url).pathname.replace(/^\/(en|fr)\//, '/').replace(/\/index\.html$/, '/');
-    const to = page(location.href);
-    function skip() {
-        // Skipping before the snapshot intentionally rejects ready, not finished.
-        transition.ready.catch(error => {
-            if (error.name !== 'AbortError') throw error;
-        });
-        transition.skipTransition();
-    }
-    // A deep article link can still be positioning its sticky chapter bar.
-    // Let the browser expose the actual target and its controls immediately.
-    if (motion.matches || (location.hash && to !== '/')) {
-        skip();
-        return;
-    }
-    const activation = window.navigation?.activation;
-    if (!activation?.from?.url) return;
-    const from = page(activation.from.url);
-    const root = document.documentElement;
-    if (from === to) root.dataset.route = 'translate';
-    else if (to === '/') root.dataset.route = 'return';
-    else if (from === '/') root.dataset.route = 'enter';
-    else root.dataset.route = activation.from.index > activation.entry.index ? 'previous' : 'next';
-    const update = () => { if (motion.matches) skip(); };
-    motion.addEventListener('change', update);
-    transition.finished.then(() => {
-        motion.removeEventListener('change', update);
-        delete root.dataset.route;
-    });
-});</script>
 
   <link rel="canonical" href="https://rayawa.top/fr/life/books.html">
   <link rel="alternate" hreflang="zh-CN" href="https://rayawa.top/life/books.html">
@@ -80,6 +45,10 @@
   <meta name="twitter:description" content="Parcourez les 48 livres de Ray Chen, répartis en sept catégories, de la fiction aux biographies en passant par les sciences et la programmation.">
   <meta name="twitter:image" content="https://rayawa.top/static/resources/social/fr/books.jpg">
   <meta name="twitter:image:alt" content="Bibliothèque · Lectures par thème — Livres alignés sur une étagère">
+  <link rel="image_src" href="https://rayawa.top/static/resources/social/fr/books.jpg">
+  <meta name="thumbnail" content="https://rayawa.top/static/resources/social/fr/books.jpg">
+  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+  <script src="/static/js/route.js" async blocking="render"></script>
 
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"CollectionPage","@id":"https://rayawa.top/fr/life/books.html#webpage","url":"https://rayawa.top/fr/life/books.html","name":"Bibliothèque · Lectures par thème | Ray Chen","description":"Parcourez les 48 livres de Ray Chen, répartis en sept catégories, de la fiction aux biographies en passant par les sciences et la programmation.","inLanguage":"fr","isPartOf":{"@type":"WebSite","@id":"https://rayawa.top/#website","name":"Ray Chen's Website","url":"https://rayawa.top/"},"author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://rayawa.top/static/resources/social/fr/books.jpg","width":1200,"height":630,"encodingFormat":"image/jpeg","caption":"Bibliothèque · Lectures par thème — Livres alignés sur une étagère"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Accueil","item":"https://rayawa.top/fr/"},{"@type":"ListItem","position":2,"name":"Bibliothèque · Lectures par thème","item":"https://rayawa.top/fr/life/books.html"}]},"mainEntity":{"@type":"ItemList","name":"Bibliothèque · Lectures par thème","numberOfItems":48,"itemListElement":[{"@type":"ListItem","position":1,"name":"À contre-cœur"},{"@type":"ListItem","position":2,"name":"Border Town"},{"@type":"ListItem","position":3,"name":"Le Monde Ordinaire"},{"@type":"ListItem","position":4,"name":"Suzume"},{"@type":"ListItem","position":5,"name":"Enfants du Temps"},{"@type":"ListItem","position":6,"name":"Votre Nom"},{"@type":"ListItem","position":7,"name":"Notre-Dame de Paris"},{"@type":"ListItem","position":8,"name":"Contes de la Rivière Hulan"},{"@type":"ListItem","position":9,"name":"Les Misérables"},{"@type":"ListItem","position":10,"name":"Harry Potter"},{"@type":"ListItem","position":11,"name":"Harvard à 4h30 du matin"},{"@type":"ListItem","position":12,"name":"La Méthode de Feynman"},{"@type":"ListItem","position":13,"name":"Un, Deux, Trois... l'Infini : Faits et Spéculations Scientifiques"},{"@type":"ListItem","position":14,"name":"Loi de l'Augmentation de l'Entropie"},{"@type":"ListItem","position":15,"name":"Loi de la Diminution de l'Entropie"},{"@type":"ListItem","position":16,"name":"Le Chat de Schrödinger : 50 Expériences qui ont Changé la Physique"},{"@type":"ListItem","position":17,"name":"La Bataille des Plantes"},{"@type":"ListItem","position":18,"name":"Cellules de Combat"},{"@type":"ListItem","position":19,"name":"Infinite Powers : Comment le Calcul Révèle les Secrets de l'Univers"},{"@type":"ListItem","position":20,"name":"L'Essentiel de la Biologie Cellulaire"},{"@type":"ListItem","position":21,"name":"Shape : La Géométrie Cachée de Tout"},{"@type":"ListItem","position":22,"name":"Géométrie, Topologie et Physique"},{"@type":"ListItem","position":23,"name":"ADN : Le Secret de la Vie"},{"@type":"ListItem","position":24,"name":"Interrupteurs Génétiques"},{"@type":"ListItem","position":25,"name":"E=mc² : Une Biographie de l'Équation la Plus Célèbre au Monde"},{"@type":"ListItem","position":26,"name":"Chimie Organique"},{"@type":"ListItem","position":27,"name":"Pharmacologie"},{"@type":"ListItem","position":28,"name":"Pathologie"},{"@type":"ListItem","position":29,"name":"Immunologie Médicale"},{"@type":"ListItem","position":30,"name":"Manuel de Laboratoire de Biochimie et Biologie Moléculaire"},{"@type":"ListItem","position":31,"name":"Biologie Générale"},{"@type":"ListItem","position":32,"name":"Physiologie Végétale"},{"@type":"ListItem","position":33,"name":"Laboratoire de Chimie Fondamentale"},{"@type":"ListItem","position":34,"name":"Éléments"},{"@type":"ListItem","position":35,"name":"Manuel de Laboratoire de Génétique"},{"@type":"ListItem","position":36,"name":"Chimie Inorganique"},{"@type":"ListItem","position":37,"name":"Laboratoire de Biologie Cellulaire"},{"@type":"ListItem","position":38,"name":"Développement d'Apps Mobiles HarmonyOS"},{"@type":"ListItem","position":39,"name":"Dev Mobile sur Plateforme OpenHarmony"},{"@type":"ListItem","position":40,"name":"Introduction à l'Informatique"},{"@type":"ListItem","position":41,"name":"Programmation en C"},{"@type":"ListItem","position":42,"name":"Programmation en Java"},{"@type":"ListItem","position":43,"name":"Conception Web HTML+JS+CSS"},{"@type":"ListItem","position":44,"name":"Le Monde de Sophie : Roman sur l'Histoire de la Philosophie"},{"@type":"ListItem","position":45,"name":"Loi de Murphy"},{"@type":"ListItem","position":46,"name":"La Foi comme Prémisse de Liberté"},{"@type":"ListItem","position":47,"name":"Elon Musk"},{"@type":"ListItem","position":48,"name":"Poutine : Sa Vie et Son Époque"}]}}
@@ -87,7 +56,7 @@
   <!-- /site-meta -->
 
   <link rel="preload" as="font" href="/static/vendor/inter/inter-latin-wght-normal.woff2" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/static/vendor/fontawesome/css/all.min.css">
+  <link rel="stylesheet" href="/static/css/icons.css">
   <link rel="stylesheet" href="/static/css/common.css">
   <link rel="stylesheet" href="/static/css/subpage.css">
   <link rel="stylesheet" href="/static/css/books.css">
@@ -95,144 +64,201 @@
 </head>
 
 <body class="portfolio page-books">
-    <div id="site-navbar"></div>
-    <script src="/static/js/navbar.js"></script>
-    <div id="particles-js" aria-hidden="true"></div>
-    <main class="page">
-        <nav class="story-trail" aria-label="Fil d’Ariane">
+    <!-- site-navigation -->
+  <div id="site-navbar" tabindex="-1">
+    <a class="home-skip" href="#main-content">Aller au contenu</a>
+    <nav class="navbar is-visible home-nav" id="navbar" aria-label="Navigation principale">
+      <div class="home-nav-inner">
+        <a class="home-wordmark" href="/fr/index.html">Ray Chen<span aria-hidden="true">.</span></a>
+        <button class="home-menu-button" id="home-menu-button" type="button" aria-label="Menu" aria-expanded="false" aria-controls="home-nav-links">
+          <span class="home-menu-icon" aria-hidden="true"></span>
+        </button>
+        <ul class="home-nav-links" id="home-nav-links">
+          <li><a href="/fr/index.html">Accueil</a></li>
+          <li><a href="/fr/index.html#about">À propos de moi</a></li>
+          <li><a href="/fr/index.html#projects">Projets</a></li>
+          <li><a href="/fr/index.html#gallery" class="is-active" aria-current="location">Galerie et vie</a></li>
+          <li><a href="/fr/index.html#contact" class="home-nav-contact">Me contacter</a></li>
+          <li class="mobile-tools" hidden>
+            <div class="fab-tools">
+              <button type="button" class="fab-btn fab-refresh"><i class="fas fa-rotate-right" aria-hidden="true"></i><span class="fab-tooltip">Actualiser la page</span></button>
+              <button type="button" class="fab-btn fab-top is-hidden" id="homeBackTop" inert>
+                <i class="fas fa-arrow-up" aria-hidden="true"></i><span class="fab-tooltip">Retour en haut</span>
+                <svg class="fab-progress" viewBox="0 0 36 36" aria-hidden="true"><circle class="fab-progress-bar" cx="18" cy="18" r="16" pathLength="100"/></svg>
+              </button>
+            </div>
+          </li>
+        </ul>
+        <div class="home-languages" role="group" aria-label="Langue">
+          <a href="/life/books.html" lang="zh-CN" hreflang="zh-CN" aria-label="中文">中文</a>
+          <a href="/en/life/books.html" lang="en" hreflang="en" aria-label="EN · English">EN</a>
+          <a href="/fr/life/books.html" lang="fr" hreflang="fr" aria-label="FR · Français" aria-current="page">FR</a>
+        </div>
+      </div>
+    </nav>
+    <div class="home-menu-scrim" id="home-menu-overlay" aria-hidden="true"></div>
+  </div>
+  <!-- /site-navigation -->
+  <div id="particles-js" aria-hidden="true"></div>
+  <main class="page" id="main-content" tabindex="-1">
+    <nav class="story-trail" aria-label="Fil d’Ariane">
       <a href="../index.html#life"><span aria-hidden="true">←</span> Vie</a>
     </nav>
 
-    <header class="story-hero with-media" data-title="short">
-      <div class="story-copy">
-            <h1>Bibliothèque</h1>
-            <p>La lecture est un voyage pour l'âme</p>
-        </div>
-      <figure class="story-visual"><img src="/static/resources/main_page/books.webp" alt="" decoding="async"></figure>
+    <header class="life-heading">
+      <h1 id="books-title">Bibliothèque</h1>
+      <span class="books-total">48 livres</span>
+      <div class="books-controls" hidden>
+        <button type="button" aria-label="Catégorie précédente" aria-controls="books-board">←</button>
+        <button type="button" aria-label="Catégorie suivante" aria-controls="books-board">→</button>
+      </div>
     </header>
 
-        <div class="books-board subpage-reveal">
-
-            <!-- Fiction & Littérature -->
-            <div class="books-column col-novel" id="fiction" data-reading-anchor>
-                <div class="books-column-header">
-                    <span>Fiction</span><span class="col-count">10</span>
-                </div>
-                <div class="books-column-body">
-                    <div class="book-item">À contre-cœur</div>
-                    <div class="book-item">Border Town</div>
-                    <div class="book-item">Le Monde Ordinaire</div>
-                    <div class="book-item">Suzume</div>
-                    <div class="book-item">Enfants du Temps</div>
-                    <div class="book-item">Votre Nom</div>
-                    <div class="book-item">Notre-Dame de Paris</div>
-                    <div class="book-item">Contes de la Rivière Hulan</div>
-                    <div class="book-item">Les Misérables</div>
-                    <div class="book-item">Harry Potter</div>
-                </div>
-            </div>
-
-            <!-- Productivité -->
-            <div class="books-column col-efficiency" id="productivity" data-reading-anchor>
-                <div class="books-column-header">
-                    <span>Productivité</span><span class="col-count">5</span>
-                </div>
-                <div class="books-column-body">
-                    <div class="book-item">Harvard à 4h30 du matin</div>
-                    <div class="book-item">La Méthode de Feynman</div>
-                    <div class="book-item">Un, Deux, Trois... l'Infini : Faits et Spéculations Scientifiques</div>
-                    <div class="book-item">Loi de l'Augmentation de l'Entropie</div>
-                    <div class="book-item">Loi de la Diminution de l'Entropie</div>
-                </div>
-            </div>
-
-            <!-- Sciences Naturelles -->
-            <div class="books-column col-science" id="science" data-reading-anchor>
-                <div class="books-column-header">
-                    <span>Sciences Naturelles</span><span class="col-count">10</span>
-                </div>
-                <div class="books-column-body">
-                    <div class="book-item">Le Chat de Schrödinger : 50 Expériences qui ont Changé la Physique</div>
-                    <div class="book-item">La Bataille des Plantes</div>
-                    <div class="book-item">Cellules de Combat</div>
-                    <div class="book-item">Infinite Powers : Comment le Calcul Révèle les Secrets de l'Univers</div>
-                    <div class="book-item">L'Essentiel de la Biologie Cellulaire</div>
-                    <div class="book-item">Shape : La Géométrie Cachée de Tout</div>
-                    <div class="book-item">Géométrie, Topologie et Physique</div>
-                    <div class="book-item">ADN : Le Secret de la Vie</div>
-                    <div class="book-item">Interrupteurs Génétiques</div>
-                    <div class="book-item">E=mc² : Une Biographie de l'Équation la Plus Célèbre au Monde</div>
-                </div>
-            </div>
-
-            <!-- Sciences Exactes -->
-            <div class="books-column col-stem" id="stem" data-reading-anchor>
-                <div class="books-column-header">
-                    <span>Sciences Exactes</span><span class="col-count">12</span>
-                </div>
-                <div class="books-column-body">
-                    <div class="book-item">Chimie Organique</div>
-                    <div class="book-item">Pharmacologie</div>
-                    <div class="book-item">Pathologie</div>
-                    <div class="book-item">Immunologie Médicale</div>
-                    <div class="book-item">Manuel de Laboratoire de Biochimie et Biologie Moléculaire</div>
-                    <div class="book-item">Biologie Générale</div>
-                    <div class="book-item">Physiologie Végétale</div>
-                    <div class="book-item">Laboratoire de Chimie Fondamentale</div>
-                    <div class="book-item">Éléments</div>
-                    <div class="book-item">Manuel de Laboratoire de Génétique</div>
-                    <div class="book-item">Chimie Inorganique</div>
-                    <div class="book-item">Laboratoire de Biologie Cellulaire</div>
-                </div>
-            </div>
-
-            <!-- Programmation -->
-            <div class="books-column col-code" id="programming" data-reading-anchor>
-                <div class="books-column-header">
-                    <span>Programmation</span><span class="col-count">6</span>
-                </div>
-                <div class="books-column-body">
-                    <div class="book-item">Développement d'Apps Mobiles HarmonyOS</div>
-                    <div class="book-item">Dev Mobile sur Plateforme OpenHarmony</div>
-                    <div class="book-item">Introduction à l'Informatique</div>
-                    <div class="book-item">Programmation en C</div>
-                    <div class="book-item">Programmation en Java</div>
-                    <div class="book-item">Conception Web HTML+JS+CSS</div>
-                </div>
-            </div>
-
-            <!-- Sciences Sociales -->
-            <div class="books-column col-social" id="society" data-reading-anchor>
-                <div class="books-column-header">
-                    <span>Sciences Sociales</span><span class="col-count">3</span>
-                </div>
-                <div class="books-column-body">
-                    <div class="book-item">Le Monde de Sophie : Roman sur l'Histoire de la Philosophie</div>
-                    <div class="book-item">Loi de Murphy</div>
-                    <div class="book-item">La Foi comme Prémisse de Liberté</div>
-                </div>
-            </div>
-
-            <!-- Biographies -->
-            <div class="books-column col-bio" id="biographies" data-reading-anchor>
-                <div class="books-column-header">
-                    <span>Biographies</span><span class="col-count">2</span>
-                </div>
-                <div class="books-column-body">
-                    <div class="book-item">Elon Musk</div>
-                    <div class="book-item">Poutine : Sa Vie et Son Époque</div>
-                </div>
-            </div>
-
+    <div class="books-board" id="books-board" role="region" aria-labelledby="books-title">
+      <section class="books-column col-novel" id="fiction" data-reading-anchor>
+        <h2 class="books-column-header"><span>Fiction</span><span class="col-count">10</span></h2>
+        <div class="books-column-body">
+          <div class="book-item">À contre-cœur</div>
+          <div class="book-item">Border Town</div>
+          <div class="book-item">Le Monde Ordinaire</div>
+          <div class="book-item">Suzume</div>
+          <div class="book-item">Enfants du Temps</div>
+          <div class="book-item">Votre Nom</div>
+          <div class="book-item">Notre-Dame de Paris</div>
+          <div class="book-item">Contes de la Rivière Hulan</div>
+          <div class="book-item">Les Misérables</div>
+          <div class="book-item">Harry Potter</div>
         </div>
-      <nav class="bottombar life-navigation" aria-label="Vie">
+      </section>
+      <section class="books-column col-efficiency" id="productivity" data-reading-anchor>
+        <h2 class="books-column-header"><span>Productivité</span><span class="col-count">5</span></h2>
+        <div class="books-column-body">
+          <div class="book-item">Harvard à 4h30 du matin</div>
+          <div class="book-item">La Méthode de Feynman</div>
+          <div class="book-item">Un, Deux, Trois... l'Infini : Faits et Spéculations Scientifiques</div>
+          <div class="book-item">Loi de l'Augmentation de l'Entropie</div>
+          <div class="book-item">Loi de la Diminution de l'Entropie</div>
+        </div>
+      </section>
+      <section class="books-column col-science" id="science" data-reading-anchor>
+        <h2 class="books-column-header"><span>Sciences Naturelles</span><span class="col-count">10</span></h2>
+        <div class="books-column-body">
+          <div class="book-item">Le Chat de Schrödinger : 50 Expériences qui ont Changé la Physique</div>
+          <div class="book-item">La Bataille des Plantes</div>
+          <div class="book-item">Cellules de Combat</div>
+          <div class="book-item">Infinite Powers : Comment le Calcul Révèle les Secrets de l'Univers</div>
+          <div class="book-item">L'Essentiel de la Biologie Cellulaire</div>
+          <div class="book-item">Shape : La Géométrie Cachée de Tout</div>
+          <div class="book-item">Géométrie, Topologie et Physique</div>
+          <div class="book-item">ADN : Le Secret de la Vie</div>
+          <div class="book-item">Interrupteurs Génétiques</div>
+          <div class="book-item">E=mc² : Une Biographie de l'Équation la Plus Célèbre au Monde</div>
+        </div>
+      </section>
+      <section class="books-column col-stem" id="stem" data-reading-anchor>
+        <h2 class="books-column-header"><span>Sciences Exactes</span><span class="col-count">12</span></h2>
+        <div class="books-column-body">
+          <div class="book-item">Chimie Organique</div>
+          <div class="book-item">Pharmacologie</div>
+          <div class="book-item">Pathologie</div>
+          <div class="book-item">Immunologie Médicale</div>
+          <div class="book-item">Manuel de Laboratoire de Biochimie et Biologie Moléculaire</div>
+          <div class="book-item">Biologie Générale</div>
+          <div class="book-item">Physiologie Végétale</div>
+          <div class="book-item">Laboratoire de Chimie Fondamentale</div>
+          <div class="book-item">Éléments</div>
+          <div class="book-item">Manuel de Laboratoire de Génétique</div>
+          <div class="book-item">Chimie Inorganique</div>
+          <div class="book-item">Laboratoire de Biologie Cellulaire</div>
+        </div>
+      </section>
+      <section class="books-column col-code" id="programming" data-reading-anchor>
+        <h2 class="books-column-header"><span>Programmation</span><span class="col-count">6</span></h2>
+        <div class="books-column-body">
+          <div class="book-item">Développement d'Apps Mobiles HarmonyOS</div>
+          <div class="book-item">Dev Mobile sur Plateforme OpenHarmony</div>
+          <div class="book-item">Introduction à l'Informatique</div>
+          <div class="book-item">Programmation en C</div>
+          <div class="book-item">Programmation en Java</div>
+          <div class="book-item">Conception Web HTML+JS+CSS</div>
+        </div>
+      </section>
+      <section class="books-column col-social" id="society" data-reading-anchor>
+        <h2 class="books-column-header"><span>Sciences Sociales</span><span class="col-count">3</span></h2>
+        <div class="books-column-body">
+          <div class="book-item">Le Monde de Sophie : Roman sur l'Histoire de la Philosophie</div>
+          <div class="book-item">Loi de Murphy</div>
+          <div class="book-item">La Foi comme Prémisse de Liberté</div>
+        </div>
+      </section>
+      <section class="books-column col-bio" id="biographies" data-reading-anchor>
+        <h2 class="books-column-header"><span>Biographies</span><span class="col-count">2</span></h2>
+        <div class="books-column-body">
+          <div class="book-item">Elon Musk</div>
+          <div class="book-item">Poutine : Sa Vie et Son Époque</div>
+        </div>
+      </section>
+    </div>
+
+    <nav class="bottombar life-navigation" aria-label="Vie">
       <a href="../index.html#life">← Vie</a>
       <a href="piano.html">Piano →</a>
     </nav>
   </main>
-    <div id="site-footer"></div>
-<script src="/static/js/footer.js"></script>
-    <script src="/static/vendor/particles.js/particles.min.js"></script>
-<script src="/static/js/common.js?v=20261226"></script>
+  <!-- site-directory -->
+  <footer class="footer" id="site-footer">
+    <div class="container">
+      <div class="footer-content">
+        <div>
+          <a href="/fr/index.html" class="footer-logo">Ray Chen</a>
+          <p class="footer-description">Ray汐 · 清霁Ray · Rayawa</p>
+          <div class="footer-social">
+            <a href="https://github.com/Rayawa" target="_blank" rel="noopener" class="footer-social-link" aria-label="GitHub" title="GitHub"><i class="fab fa-github" aria-hidden="true"></i></a>
+            <a href="https://space.bilibili.com/3546835039815692" target="_blank" rel="noopener" class="footer-social-link" aria-label="Bilibili (Rayawa)" title="Bilibili (Rayawa)"><i class="fab fa-bilibili" aria-hidden="true"></i></a>
+            <a href="https://space.bilibili.com/524181098" target="_blank" rel="noopener" class="footer-social-link" aria-label="Bilibili (Ray汐)" title="Bilibili (Ray汐)"><i class="fab fa-bilibili" aria-hidden="true"></i></a>
+            <a href="https://www.xiaohongshu.com/user/profile/67468e02000000001d02f990" target="_blank" rel="noopener" class="footer-social-link" aria-label="Xiaohongshu" title="Xiaohongshu"><i class="fas fa-camera" aria-hidden="true"></i></a>
+          </div>
+        </div>
+        <div>
+          <h2 class="footer-heading">Projets</h2>
+          <ul class="footer-links">
+            <li><a href="/fr/projects/Dashboard.html">Dashboard · Marché des applications</a></li>
+            <li><a href="/fr/projects/AstraPlusCar.html">AstraPlus Voiture intelligente</a></li>
+            <li><a href="/fr/projects/WeakSignal.html">Mesure de signaux faibles</a></li>
+            <li><a href="/fr/projects/ElvaCos.html">ElvaCos · Organisation cosplay</a></li>
+            <li><a href="/fr/projects/QiZhi01.html">QiZhi01</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2 class="footer-heading">Vie</h2>
+          <ul class="footer-links">
+            <li><a href="/fr/index.html#gallery">Photographie</a></li>
+            <li><a href="/fr/life/piano.html">Piano</a></li>
+            <li><a href="/fr/life/books.html">Livres</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-actions">
+        <a href="/fr/thanks.html">Crédits</a>
+        <div class="home-footer-langs" role="group" aria-label="Langue">
+          <a href="/life/books.html" lang="zh-CN" hreflang="zh-CN" aria-label="中文">中文</a>
+          <a href="/en/life/books.html" lang="en" hreflang="en" aria-label="EN · English">EN</a>
+          <a href="/fr/life/books.html" lang="fr" hreflang="fr" aria-label="FR · Français" aria-current="page">FR</a>
+        </div>
+        <button class="footer-share" type="button" hidden data-share="Partager la page" data-copy="Copier le lien" data-copied="Lien copié" data-manual="Sélectionnez et copiez ce lien">
+          <i class="fas fa-link" aria-hidden="true"></i> <span>Copier le lien</span>
+        </button>
+        <a href="#site-navbar" class="footer-top">Retour en haut <span aria-hidden="true">↑</span></a>
+      </div>
+      <div class="share-result" role="status"></div>
+      <div class="copyright">
+        <p>© 2026 Ray Chen. Tous droits réservés.</p>
+        <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener" class="icp-link">京ICP备2025153453号</a>
+      </div>
+    </div>
+  </footer>
+  <!-- /site-directory -->
+  <script src="/static/vendor/particles.js/particles.min.js"></script>
+  <script src="/static/js/common.js?v=20261230"></script>
 </body>
 </html>

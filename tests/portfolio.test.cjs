@@ -43,6 +43,9 @@ test('every HTML document has one consistent localized head and a distinct socia
             assert.equal(one(prefix + ':image'), domain + info.share);
             assert.equal(one(prefix + ':image:alt'), one('og:image:alt'));
         }
+        assert.equal(one('thumbnail'), one('og:image'));
+        assert.ok(head.includes('<link rel="image_src" href="' + one('og:image') + '">'));
+        assert.ok(info.title.length <= 70 && info.description.length <= 200, file);
         assert.equal(one('og:image:type'), 'image/jpeg');
         assert.equal(one('og:image:secure_url'), one('og:image'));
         assert.equal(one('og:image:width'), '1200');
@@ -93,14 +96,60 @@ test('localized collections and the handbook describe the content that readers r
         const manual = documents.get(prefix + 'projects/Hi3861-readme.html');
         const schema = JSON.parse(manual.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)[1]);
         assert.equal(schema.mainEntity.inLanguage, 'zh-CN');
+        assert.ok(manual.includes('<article id="mdContainer" class="markdown-body" lang="zh-CN">'));
+        assert.equal(manual.match(/<h1\b/g)?.length, 1);
+        assert.equal(manual.match(/<pre><code\b/g)?.length, 10);
+        for (const id of ['structure', 'modules', 'build', 'stack', 'quick-start', 'conventions']) {
+            assert.ok(manual.includes('href="#' + id + '"'));
+            assert.ok(manual.includes('<h2 id="' + id + '" data-reading-anchor'));
+        }
+        assert.doesNotMatch(manual, /marked\.min\.js|hi3861-readme\.js/);
+    }
+});
+
+test('the destination opts into motion before any external stylesheet can delay it', () => {
+    for (const [name, html] of documents) {
+        if (name === viewer) continue;
+        const optIn = html.indexOf('@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }');
+        const listener = html.indexOf('src="/static/js/route.js" async blocking="render"');
+        assert.ok(optIn !== -1 && optIn < listener && listener < html.indexOf('</head>'), name);
     }
 });
 
 test('the complete profile and project controls are present in each language', () => {
     for (const file of ['index.html', 'en/index.html', 'fr/index.html']) {
         const html = documents.get(file);
-        assert.ok(html.includes('href="#aboutTextBlock" class="profile-read"'));
+        const overview = html.split('id="overview"')[1].split('</section>')[0];
+        assert.doesNotMatch(overview, /profile-intro|home-overview-tagline|home-overview-actions/);
+        assert.match(overview, /class="home-overview-lead"/);
+        const metrics = overview.split('class="home-metrics-strip"')[1].split('</nav>')[0];
+        assert.deepEqual([...metrics.matchAll(/href="([^"]+)"/g)].map(m => m[1]), ['#projects', '#about', '#gallery']);
+        assert.equal(overview.match(/data-profile-step=/g)?.length, 4);
+        assert.equal(overview.match(/class="home-metric"/g)?.length, 3);
+        const portrait = overview.split('<figure class="home-portrait"')[1].split('</figure>')[0];
+        assert.match(portrait, /<a href="thanks\.html" class="home-star-link" aria-label="[^"]+">\s*<svg[^]*?<\/svg>\s*<span class="home-star-tooltip" aria-hidden="true">[^<]+<\/span>\s*<\/a>/);
+        assert.equal(html.match(/\sdata-focus-item>/g)?.length, 4);
+        assert.match(html, /class="home-about-top"[^]*<div class="home-experience" id="about-details-full">[^]*id="about-focus"/);
+        assert.match(html, /<section class="home-page home-chapter home-chapter-bio" id="aboutTextBlock"/);
+        assert.equal(html.match(/class="home-project-summary"/g)?.length, 14);
+        assert.doesNotMatch(html, /class="gallery-play"/);
+        assert.match(html, /class="home-gallery-actions"[^]*?<button type="button" class="gallery-expand"/);
+        assert.doesNotMatch(html, /<details|<summary[ >]|project-descriptions|projects-show-all|briefing-mark/);
+        assert.match(overview, /home-overview-lead[^]*home-metrics-strip[^]*<figure[^]*profile-steps/);
+        assert.deepEqual([...overview.matchAll(/class="home-metric-num">(\d+)</g)].map(m => m[1]), ['25', '4', '12']);
+        const archive = html.split('class="home-archive-grid"')[1].split('</div>')[0];
+        assert.equal(archive.match(/<h4><a href=/g)?.length, 8);
+        assert.equal(archive.match(/class="home-project-stack"><span>/g)?.length, 11);
+        assert.doesNotMatch(html, /home-bio-index|href="#bio-\d+"/);
         assert.ok(!html.includes('aria-controls="about-bio-full"'));
+        const data = JSON.parse(html.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)[1]);
+        assert.equal(data.mentions.numberOfItems, 25);
+        const entries = data.mentions.itemListElement;
+        assert.equal(entries.length, 25);
+        assert.ok(entries.every((entry, i) => entry.position === i + 1 && entry.name));
+        assert.equal(entries.filter(entry => entry.url).length, 22);
+        assert.equal(entries[0].url, canon(file).replace(/\/$/, '/projects/Dashboard.html'));
+        assert.equal(entries[10].url, 'https://dr.shenjack.top/');
         const profile = html.split('<div id="about-bio-full">')[1].split('id="bio-closing"')[0];
         assert.doesNotMatch(profile, /<details|\shidden[ >]/);
         assert.equal(profile.match(/<p id="bio-\d+" data-reading-anchor>/g)?.length, 13);
@@ -112,6 +161,79 @@ test('the complete profile and project controls are present in each language', (
     }
 });
 
+test('the three home pages share one gallery of twelve photos reserved for this section', () => {
+    const strip = /<div class="gallery-track">[^]*?(?=<div class="home-gallery-bar">)/;
+    const outside = [...documents].flatMap(([file, html]) => [
+        html.replace(strip, ''), pageInfo(file, html).cover.src
+    ]);
+    for (const dir of ['static/css', 'static/js']) {
+        for (const file of fs.readdirSync(path.join(root, dir))) outside.push(read(dir + '/' + file).toString());
+    }
+    const used = outside.join('\n').replace(/-880\.webp/g, '.webp');
+    let original;
+    for (const file of ['index.html', 'en/index.html', 'fr/index.html']) {
+        const html = documents.get(file);
+        assert.doesNotMatch(html, /data-collection=|gallery-collections/);
+        assert.match(html, /id="home-photo-count">01 \/ 12</);
+        const track = html.match(strip)[0];
+        const photos = [...track.matchAll(/<img src="(?:\.\.\/)?([^"]+)"[^>]*data-thumb="(?:\.\.\/)?([^"]+)"/g)];
+        const images = photos.map(([, source, thumb]) => [source, thumb]);
+        assert.equal(images.length, 12);
+        assert.equal(new Set(images.flat()).size, 24);
+        for (const [source] of images) assert.ok(!used.includes(source.split('resources/')[1]), source);
+        if (original) assert.deepEqual(images, original);
+        else original = images;
+    }
+});
+
+test('navigation, page landmarks and the directory are usable in static HTML', () => {
+    for (const [file, html] of documents) {
+        const { name, isolated } = pageInfo(file, html);
+        if (isolated) continue;
+        assert.equal(html.match(/id="navbar"/g)?.length, 1, file);
+        assert.equal(html.match(/id="home-nav-links"/g)?.length, 1, file);
+        assert.equal(html.match(/id="site-footer"/g)?.length || 0, name === 'gene' ? 0 : 1, file);
+        assert.equal(html.match(/class="fab-tools"/g)?.length || 0, name === 'gene' ? 0 : 1, file);
+        const hasFooter = name !== 'gene';
+        assert.equal(html.includes('class="footer-share" type="button" hidden'), hasFooter, file);
+        assert.equal(html.includes('id="homeBackTop" inert'), hasFooter, file);
+        assert.equal(html.includes('class="fab-btn fab-refresh"'), hasFooter && name !== 'index', file);
+        const target = html.match(/class="home-skip" href="#([^"]+)"/)?.[1];
+        assert.ok(target && html.includes('id="' + target + '" tabindex="-1"'), file);
+        assert.doesNotMatch(html, /(?:navbar|footer)\.js|id="loadingScreen"/);
+        const languages = html.split('class="home-languages"')[1].split('</div>')[0];
+        assert.equal(languages.match(/hreflang=/g)?.length, 3, file);
+        assert.equal(languages.match(/aria-current="page"/g)?.length, 1, file);
+    }
+});
+
+test('site scripts parse before a browser runs any of them', () => {
+    const { Script } = require('node:vm');
+    for (const file of fs.readdirSync(path.join(root, 'static/js'))) {
+        if (file.endsWith('.js')) new Script(read('static/js/' + file).toString(), { filename: file });
+    }
+});
+
+test('every static and scripted icon is in the local subset', () => {
+    const sheet = read('static/css/icons.css').toString();
+    const check = (file, source) => {
+        for (const icon of new Set(source.match(/\bfa-[a-z0-9-]+\b/g))) {
+            assert.ok(sheet.includes('.' + icon + '::before'), file + ' → ' + icon);
+        }
+    };
+    for (const [file, html] of documents) {
+        if (file === viewer) continue;
+        assert.ok(html.includes('static/css/icons.css'), file);
+        check(file, html);
+    }
+    for (const name of fs.readdirSync(path.join(root, 'static/js')).filter(file => file.endsWith('.js'))) {
+        check(name, read('static/js/' + name).toString());
+    }
+    for (const [, url] of sheet.matchAll(/url\("([^"]+)"\)/g)) {
+        assert.ok(read('static/css/' + url).subarray(0, 4).equals(Buffer.from('wOF2')), url);
+    }
+});
+
 test('sitemap covers the real public pages and omits 404', () => {
     const xml = read('sitemap.xml').toString();
     assert.equal(xml, sitemap(files));
@@ -119,7 +241,8 @@ test('sitemap covers the real public pages and omits 404', () => {
     assert.ok(read('robots.txt').toString().includes(`Sitemap: ${domain}sitemap.xml`));
     const actual = fs.readdirSync(root, { recursive: true })
         .filter(file => !file.split(path.sep).some(part => /^[._]/.test(part) || part === 'node_modules'))
-        .filter(file => file.endsWith('.html'));
+        .filter(file => file.endsWith('.html'))
+        .map(file => file.split(path.sep).join('/'));
     assert.deepEqual(actual.sort(), [...files].sort());
 });
 
@@ -157,11 +280,36 @@ test('all local page, font, image and resource targets exist', () => {
             for (const option of set.split(',')) check(option.trim().split(/\s+/)[0]);
         }
         if (file.endsWith('index.html')) {
-            assert.equal(markup.match(/class="project-briefing"/g)?.length, 25);
-            assert.equal(markup.match(/data-thumb="/g)?.length, 23);
-            assert.ok(markup.includes('class="profile-intro"') && markup.includes('id="particles-js"'));
+            assert.equal(markup.match(/class="project-briefing"/g)?.length, 14);
+            assert.equal(markup.match(/data-thumb="/g)?.length, 12);
+            assert.ok(markup.includes('id="particles-js"'));
         }
     }
+});
+
+test('images reserve space and responsive candidates match their width descriptors', () => {
+    const used = new Set();
+    for (const [file, html] of documents) {
+        for (const [image] of html.matchAll(/<img\b[^>]*>/g)) {
+            assert.match(image, / width="[1-9]\d*"/, file);
+            assert.match(image, / height="[1-9]\d*"/, file);
+            if (image.includes('sizes="auto,')) assert.match(image, /loading="lazy"/, file);
+            for (const [, name, width] of image.matchAll(/\/static\/resources\/responsive\/([\w-]+\.webp) (\d+)w/g)) {
+                if (used.has(name)) continue;
+                used.add(name);
+                const data = read('static/resources/responsive/' + name);
+                const type = data.toString('ascii', 12, 16);
+                assert.ok(['VP8X', 'VP8L', 'VP8 '].includes(type), name);
+                const actual = type === 'VP8X' ? 1 + data.readUIntLE(24, 3)
+                    : type === 'VP8L' ? 1 + (data.readUInt16LE(21) & 0x3fff) : data.readUInt16LE(26) & 0x3fff;
+                assert.equal(actual, Number(width), name);
+            }
+        }
+    }
+    const css = read('static/css/portfolio.css').toString();
+    for (const [, name] of css.matchAll(/resources\/responsive\/([\w-]+\.webp)/g)) used.add(name);
+    const files = fs.readdirSync(path.join(root, 'static/resources/responsive')).filter(name => name.endsWith('.webp'));
+    assert.deepEqual([...used].sort(), files.sort());
 });
 
 // Inspect actual JPEG marker segments. Compressed pixel bytes may contain marker-like strings.
@@ -194,7 +342,7 @@ test('social cards are really 1200 × 630 and exported photographs do not carry 
         if (/\.jpe?g$/i.test(file)) jpeg(`${gallery}/${file}`);
     }
     const media = 'static/resources';
-    const imageFiles = ['home', 'main_page', 'openharmony'].flatMap(folder =>
+    const imageFiles = ['home', 'main_page', 'openharmony', 'responsive'].flatMap(folder =>
         fs.readdirSync(path.join(root, media, folder), { recursive: true }).map(file => folder + '/' + file));
     for (const file of imageFiles) {
         if (!file.endsWith('.webp')) continue;

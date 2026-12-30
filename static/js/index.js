@@ -1,12 +1,61 @@
-// A browser may block storage while still allowing the public site to load.
-function seenOpening() {
+// Start before the first paint when possible. A late script must never cover
+// a page somebody is already using, including a restored history entry.
+function initOpening() {
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    if (motion.matches || location.hash || scrollY ||
+        performance.getEntriesByType('navigation')[0]?.type === 'back_forward' ||
+        performance.getEntriesByName('first-contentful-paint').length) return;
     try {
-        const seen = sessionStorage.getItem('rayawa_loaded') || sessionStorage.getItem('rayawa_navigating');
-        sessionStorage.removeItem('rayawa_navigating');
-        return seen || location.hash;
-    } catch (_) {
-        return location.hash;
+        if (sessionStorage.getItem('rayawa_loaded')) return;
+        sessionStorage.setItem('rayawa_loaded', '1');
+    } catch (_) { /* Session storage is optional. */ }
+
+    const root = document.documentElement;
+    const events = new AbortController();
+    const { signal } = events;
+    function finish() {
+        events.abort();
+        root.classList.remove('is-opening', 'opening-reveal');
+        document.querySelector('.home-opening')?.remove();
+        initHeroParallax();
     }
+    for (const type of ['wheel', 'scroll', 'pointerdown', 'touchstart', 'keydown', 'hashchange', 'pagehide']) {
+        addEventListener(type, finish, { signal, passive: true });
+    }
+    motion.addEventListener('change', finish, { signal });
+    root.classList.add('is-opening');
+    let photoReady = false, wordReady = false;
+    function reveal() {
+        if (signal.aborted || !wordReady || !photoReady) return;
+        root.classList.add('opening-reveal');
+        initHeroParallax();
+    }
+    function ready() {
+        photoReady = true;
+        reveal();
+    }
+    function waitForPhoto() {
+        const photo = document.querySelector('.home-welcome-image');
+        if (photo?.decode) photo.decode().then(ready, ready);
+        else ready();
+    }
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', waitForPhoto, { signal });
+    } else waitForPhoto();
+    document.addEventListener('animationend', event => {
+        if (event.animationName === 'opening-line') {
+            wordReady = true;
+            reveal();
+        }
+        if (event.animationName === 'opening-exit') finish();
+    }, { signal });
+    // A stalled image or a disabled animation cannot keep the page covered.
+    const limit = setTimeout(ready, 1400);
+    const timeout = setTimeout(finish, 2100);
+    signal.addEventListener('abort', () => {
+        clearTimeout(limit);
+        clearTimeout(timeout);
+    });
 }
 
 function initContactForm() {
@@ -18,33 +67,72 @@ function initContactForm() {
 
     const SECRET_CODE = "#sweet";
 
-    const CONTACT_I18N = {
-        zh: { sending: '发送中...', sent: '发送成功！感谢您的留言。', sendFailed: '发送失败,请稍后再试。' },
-        en: { sending: 'Sending...', sent: 'Message sent! Thank you for your message.', sendFailed: 'Failed to send. Please try again later.' },
-        fr: { sending: 'Envoi en cours...', sent: 'Message envoyé ! Merci pour votre message.', sendFailed: "Échec de l'envoi. Veuillez réessayer plus tard." },
-    };
+    const locale = document.documentElement.lang.split('-')[0];
+    const labels = {
+        zh: {
+            sending: '正在发送…',
+            sent: '发送成功！感谢您的留言。',
+            edits: '发送期间的修改已保留。',
+            empty: '请输入消息内容。',
+            failed: '发送失败，内容已保留。请稍后重试。',
+            unknown: '尚未收到发送确认，内容已保留。请检查网络或改用邮件联系。'
+        },
+        en: {
+            sending: 'Sending…',
+            sent: 'Message sent! Thank you for your message.',
+            edits: 'Your latest edits are still here.',
+            empty: 'Please enter a message.',
+            failed: 'Could not send your message. Your text is still here. Please try again later.',
+            unknown: 'Delivery unconfirmed. Your text is still here. Check your connection or contact me by email.'
+        },
+        fr: {
+            sending: 'Envoi en cours…',
+            sent: 'Message envoyé ! Merci pour votre message.',
+            edits: 'Vos dernières modifications sont conservées.',
+            empty: 'Saisissez un message.',
+            failed: 'Échec de l’envoi. Votre texte est conservé. Veuillez réessayer plus tard.',
+            unknown: 'Envoi non confirmé. Votre texte est conservé. Vérifiez votre connexion ou écrivez-moi par e-mail.'
+        }
+    }[locale];
 
-    function getContactLocale() {
-        var htmlLang = document.documentElement.lang || 'zh-CN';
-        return htmlLang.startsWith('en') ? 'en' : htmlLang.startsWith('fr') ? 'fr' : 'zh';
+    const submit = form.querySelector('button[type="submit"]');
+    const icon = submit.querySelector('[aria-hidden]');
+    const initialIcon = icon.textContent;
+    const status = form.querySelector('[role="status"]');
+    const fields = ['name', 'email', 'message'].map(id => document.getElementById(id));
+    const message = fields[2];
+    let pending = false;
+
+    function privateReceipt(displayName) {
+        return locale === 'en' ? `💗 Secret code verified! ${displayName}, your message has been delivered ✨`
+            : locale === 'fr' ? `💗 Code secret vérifié ! ${displayName}, votre message a été livré ✨`
+            : `💗 暗号认证成功！${displayName}，你的私信已投递至亲密邮箱✨`;
     }
 
-    function getI18nText(key) {
-        return CONTACT_I18N[getContactLocale()][key];
+    function report(state, text) {
+        // The feedback may wrap below the fold on a short phone.
+        icon.textContent = {pending: '…', sent: '✓', error: '!'}[state] || initialIcon;
+        status.dataset.state = state;
+        status.textContent = text;
     }
 
-    form.addEventListener('submit', async (e) => {
-        e.preventDefault();
+    form.addEventListener('input', () => {
+        message.setCustomValidity('');
+        if (!pending && status.textContent) report('', '');
+    });
 
-        const submitBtn = form.querySelector('button[type="submit"]');
-        const originalText = submitBtn ? submitBtn.innerHTML : getI18nText('sending');
+    form.addEventListener('submit', async event => {
+        event.preventDefault();
+        if (pending) return;
+        if (!message.value.trim()) {
+            message.setCustomValidity(labels.empty);
+            message.reportValidity();
+            return;
+        }
 
-        const nameValue = document.getElementById('name')?.value || '';
-        const emailValue = document.getElementById('email')?.value || '';
-        const messageValue = document.getElementById('message')?.value || '';
-
+        const snapshot = fields.map(field => field.value);
+        const [nameValue, emailValue, messageValue] = snapshot;
         const isIntimate = messageValue.toLowerCase().includes(SECRET_CODE.toLowerCase());
-        const locale = getContactLocale();
         const anonymousName = locale === 'en' ? 'Anonymous' : locale === 'fr' ? 'Anonyme' : '匿名用户';
         const displayName = nameValue.trim() || anonymousName;
 
@@ -53,11 +141,6 @@ function initContactForm() {
             ? `[rayawa.top] 💗 ${displayName} - Secret Message ✨`
             : `[rayawa.top] Message from ${displayName}`;
 
-        if (submitBtn) {
-            submitBtn.disabled = true;
-            submitBtn.innerHTML = '<span class="loading"></span> ' + getI18nText('sending');
-        }
-
         const payload = {
             name: displayName,
             email: emailValue,
@@ -65,124 +148,41 @@ function initContactForm() {
             _subject: subject
         };
 
+        pending = true;
+        submit.setAttribute('aria-disabled', 'true');
+        report('pending', labels.sending);
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 20000);
         try {
             const response = await fetch(targetUrl, {
                 method: 'POST',
-                headers: {
-                    'Accept': 'application/json',
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify(payload)
+                headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload),
+                signal: controller.signal
             });
-
-            if (response.ok) {
-                if (isIntimate) {
-                    const intimateMsg = locale === 'en' ? `💗 Secret code verified! ${displayName}, your message has been delivered ✨` : locale === 'fr' ? `💗 Code secret vérifié ! ${displayName}, votre message a été livré ✨` : `💗 暗号认证成功！${displayName}，你的私信已投递至亲密邮箱✨`;
-                    alert(intimateMsg);
-                } else {
-                    alert(getI18nText('sent'));
-                }
-                form.reset();
-            } else {
-                throw new Error('Response error');
+            if (!response.ok) {
+                report('error', labels.failed);
+                return;
             }
-        } catch (err) {
-            alert(getI18nText('sendFailed'));
+            // Keep the form editable during a slow request. Clear only what was sent.
+            const edited = fields.some((field, index) => field.value !== snapshot[index]);
+            if (!edited) form.reset();
+            const success = isIntimate ? privateReceipt(displayName) : labels.sent;
+            report('sent', edited ? success + ' ' + labels.edits : success);
+        } catch {
+            // A lost response may still mean delivery. Never retry automatically.
+            report('error', labels.unknown);
         } finally {
-            if (submitBtn) {
-                submitBtn.disabled = false;
-                submitBtn.innerHTML = originalText;
-            }
+            clearTimeout(timeout);
+            pending = false;
+            submit.removeAttribute('aria-disabled');
         }
     });
-}
 
-function initLoadingScreen() {
-    const screen = document.getElementById('loadingScreen');
-    const bar = document.getElementById('loadingBar');
-    const percent = document.getElementById('loadingPercent');
-    const logoEl = document.getElementById('loadingLogo');
-
-    if (seenOpening()) {
-        if (screen) screen.remove();
-        document.body.classList.remove('is-loading');
-        window.requestAnimationFrame(() => {
-            window.dispatchEvent(new CustomEvent('loadingScreenDone'));
-        });
-        return;
-    }
-
-    if (!screen || !bar || !percent) {
-        window.dispatchEvent(new CustomEvent('loadingScreenDone'));
-        return;
-    }
-
-    // 减弱动态效果：跳过打字机与模拟进度，直接撤掉开场遮罩。
-    // 仍需派发 loadingScreenDone，否则导航栏与首屏动画不会启动。
-    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        screen.remove();
-        document.body.classList.remove('is-loading');
-        window.requestAnimationFrame(() => {
-            window.dispatchEvent(new CustomEvent('loadingScreenDone'));
-        });
-        return;
-    }
-
-    document.body.classList.add('is-loading');
-
-    const logoText = 'rayawa.top';
-    let charIndex = 0;
-    function typeLogo() {
-        if (charIndex <= logoText.length) {
-            if (logoEl) logoEl.textContent = logoText.slice(0, charIndex);
-            charIndex++;
-            window.setTimeout(typeLogo, 80 + Math.random() * 60);
-        }
-    }
-    typeLogo();
-
-    let progress = 0;
-    let done = false;
-
-    function setProgress(value) {
-        if (done) return;
-        progress = Math.min(value, 100);
-        bar.style.width = `${progress}%`;
-        percent.textContent = Math.floor(progress);
-    }
-
-    function finish() {
-        if (done) return;
-        setProgress(100);
-        done = true;
-        try { sessionStorage.setItem('rayawa_loaded', '1'); } catch (_) { /* Optional. */ }
-        window.setTimeout(() => {
-            screen.classList.add('is-done');
-            document.body.classList.remove('is-loading');
-            window.requestAnimationFrame(() => {
-                window.dispatchEvent(new CustomEvent('loadingScreenDone'));
-            });
-        }, 350);
-    }
-
-    const simulatedSteps = [
-        { target: 15, delay: 100 },
-        { target: 30, delay: 300 },
-        { target: 50, delay: 500 },
-        { target: 68, delay: 800 },
-        { target: 82, delay: 1200 },
-        { target: 92, delay: 1600 },
-    ];
-
-    simulatedSteps.forEach((step) => {
-        window.setTimeout(() => setProgress(step.target), step.delay);
-    });
-
-    window.addEventListener('load', () => {
-        window.setTimeout(finish, 600);
-    });
-
-    window.setTimeout(finish, 4000);
+    // Keep the email link available if this script never starts.
+    submit.disabled = false;
+    status.replaceChildren();
+    form.classList.add('is-ready');
 }
 
 function initParticlePointerFollow() {
@@ -242,86 +242,17 @@ function initParticlePointerFollow() {
 }
 
 function initHeroParallax() {
-    const hero = document.getElementById('home');
-    const stage = hero.querySelector('[data-home-stage]');
-    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const bridges = Array.from(document.querySelectorAll('[data-photo-bridge]:not(.home-pillars)'), node => ({
-        node, counter: node.querySelector('.home-bridge-count')
-    }));
-    if (window.IntersectionObserver) {
-        const observer = new IntersectionObserver(entries => {
-            for (const { target, isIntersecting } of entries) target.classList.toggle('cue-idle', !isIntersecting);
-        });
-        document.querySelectorAll('.home-scroll-cue').forEach(cue => observer.observe(cue));
-    }
-    const clamp = n => Math.max(0, Math.min(1, n));
-    let frame = 0;
-    let travel = 1;
-
-    function showTitle() {
-        hero.classList.add('is-stage-entered');
-    }
-
-    function update() {
-        frame = 0;
-        if (motion.matches) return;
-        // Sample geometry together. The scroll position belongs to the browser, even on a trackpad.
-        const distance = Math.max(0, -hero.getBoundingClientRect().top);
-        const bounds = bridges.map(({ node }) => node.getBoundingClientRect());
-        const h = innerHeight;
-        if (distance < h + travel) {
-            hero.style.setProperty('--stage-progress', clamp(distance / travel).toFixed(3));
-            hero.style.setProperty('--snap-charge', clamp(distance / travel).toFixed(3));
-        }
-        bounds.forEach(({top, height}, i) => {
-            if (top > h || top + height < 0) return;
-            const {node, counter} = bridges[i];
-            const progress = clamp((h - top) / (h + height));
-            const opening = clamp((h - top) / Math.min(h * .85, height));
-            node.style.setProperty('--bridge-travel', progress.toFixed(3));
-            node.style.setProperty('--snap-charge', clamp(-top / height).toFixed(3));
-            if (counter) {
-                const value = String(Math.round(opening * 100)).padStart(2, '0');
-                if (counter.textContent !== value) counter.textContent = value;
-            }
-        });
-    }
-
-    function measure() {
-        travel = Math.max(1, hero.offsetHeight - stage.offsetHeight);
-        queueUpdate();
-    }
-
-    function queueUpdate() {
-        if (!frame) frame = requestAnimationFrame(update);
-    }
-
-    function setMotion() {
-        hero.classList.toggle('home-scroll-motion', !motion.matches);
-        if (motion.matches) {
-            showTitle();
-            bridges.forEach(({node, counter}) => {
-                node.style.removeProperty('--bridge-travel');
-                if (counter) counter.textContent = '100';
-            });
-        }
-        measure();
-    }
-
-    setMotion();
-    if (document.body.classList.contains('is-loading')) {
-        window.addEventListener('loadingScreenDone', () => setTimeout(showTitle, 180), { once: true });
-    } else {
-        requestAnimationFrame(() => setTimeout(showTitle, 140));
-    }
-    motion.addEventListener('change', setMotion);
-    window.addEventListener('scroll', queueUpdate, { passive: true });
-    window.addEventListener('resize', measure);
-    window.addEventListener('pageshow', measure);
+    // The photograph and heading are visible on first paint, even without JS.
+    if (!location.hash && !scrollY) document.getElementById('home')?.classList.add('is-stage-entered');
 }
 
-initLoadingScreen();
-initHeroParallax();
-initContactForm();
-initParticleMotion(initParticlePointerFollow);
-initPageLeaveTransitions();
+function initHomepage() {
+    if (!document.documentElement.classList.contains('is-opening')) initHeroParallax();
+    initContactForm();
+    initParticleMotion(initParticlePointerFollow,
+        document.querySelectorAll('main > .home-page:not(.home-welcome), .footer'));
+}
+
+initOpening();
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initHomepage);
+else initHomepage();

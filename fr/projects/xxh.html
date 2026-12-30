@@ -13,41 +13,6 @@
   <meta name="application-name" content="Portfolio de Ray Chen">
   <meta name="theme-color" content="#090a0b">
   <meta name="color-scheme" content="dark">
-  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
-  <script>addEventListener('pagereveal', function revealRoute(event) {
-    const transition = event.viewTransition;
-    if (!transition) return;
-    const motion = matchMedia('(prefers-reduced-motion: reduce)');
-    const page = url => new URL(url).pathname.replace(/^\/(en|fr)\//, '/').replace(/\/index\.html$/, '/');
-    const to = page(location.href);
-    function skip() {
-        // Skipping before the snapshot intentionally rejects ready, not finished.
-        transition.ready.catch(error => {
-            if (error.name !== 'AbortError') throw error;
-        });
-        transition.skipTransition();
-    }
-    // A deep article link can still be positioning its sticky chapter bar.
-    // Let the browser expose the actual target and its controls immediately.
-    if (motion.matches || (location.hash && to !== '/')) {
-        skip();
-        return;
-    }
-    const activation = window.navigation?.activation;
-    if (!activation?.from?.url) return;
-    const from = page(activation.from.url);
-    const root = document.documentElement;
-    if (from === to) root.dataset.route = 'translate';
-    else if (to === '/') root.dataset.route = 'return';
-    else if (from === '/') root.dataset.route = 'enter';
-    else root.dataset.route = activation.from.index > activation.entry.index ? 'previous' : 'next';
-    const update = () => { if (motion.matches) skip(); };
-    motion.addEventListener('change', update);
-    transition.finished.then(() => {
-        motion.removeEventListener('change', update);
-        delete root.dataset.route;
-    });
-});</script>
 
   <link rel="canonical" href="https://rayawa.top/fr/projects/xxh.html">
   <link rel="alternate" hreflang="zh-CN" href="https://rayawa.top/projects/xxh.html">
@@ -70,7 +35,7 @@
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Test de compatibilité XXH — Pics enneigés et village de pêcheurs à l’aube">
+  <meta property="og:image:alt" content="Test de compatibilité XXH — Vue sur la baie et les bateaux depuis la colline">
 
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@Rayawa">
@@ -79,37 +44,360 @@
   <meta name="twitter:title" content="Test de compatibilité XXH | Ray Chen">
   <meta name="twitter:description" content="Deux personnes répondent anonymement sur un même appareil. Comparez valeurs, mode de vie et autres sujets, avec un traitement local des réponses.">
   <meta name="twitter:image" content="https://rayawa.top/static/resources/social/fr/xxh.jpg">
-  <meta name="twitter:image:alt" content="Test de compatibilité XXH — Pics enneigés et village de pêcheurs à l’aube">
+  <meta name="twitter:image:alt" content="Test de compatibilité XXH — Vue sur la baie et les bateaux depuis la colline">
+  <link rel="image_src" href="https://rayawa.top/static/resources/social/fr/xxh.jpg">
+  <meta name="thumbnail" content="https://rayawa.top/static/resources/social/fr/xxh.jpg">
+  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+  <script src="/static/js/route.js" async blocking="render"></script>
 
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"WebPage","@id":"https://rayawa.top/fr/projects/xxh.html#webpage","url":"https://rayawa.top/fr/projects/xxh.html","name":"Test de compatibilité XXH | Ray Chen","description":"Deux personnes répondent anonymement sur un même appareil. Comparez valeurs, mode de vie et autres sujets, avec un traitement local des réponses.","inLanguage":"fr","isPartOf":{"@type":"WebSite","@id":"https://rayawa.top/#website","name":"Ray Chen's Website","url":"https://rayawa.top/"},"author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://rayawa.top/static/resources/social/fr/xxh.jpg","width":1200,"height":630,"encodingFormat":"image/jpeg","caption":"Test de compatibilité XXH — Pics enneigés et village de pêcheurs à l’aube"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Accueil","item":"https://rayawa.top/fr/"},{"@type":"ListItem","position":2,"name":"Test de compatibilité XXH","item":"https://rayawa.top/fr/projects/xxh.html"}]}}
+  {"@context":"https://schema.org","@type":"WebPage","@id":"https://rayawa.top/fr/projects/xxh.html#webpage","url":"https://rayawa.top/fr/projects/xxh.html","name":"Test de compatibilité XXH | Ray Chen","description":"Deux personnes répondent anonymement sur un même appareil. Comparez valeurs, mode de vie et autres sujets, avec un traitement local des réponses.","inLanguage":"fr","isPartOf":{"@type":"WebSite","@id":"https://rayawa.top/#website","name":"Ray Chen's Website","url":"https://rayawa.top/"},"author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://rayawa.top/static/resources/social/fr/xxh.jpg","width":1200,"height":630,"encodingFormat":"image/jpeg","caption":"Test de compatibilité XXH — Vue sur la baie et les bateaux depuis la colline"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Accueil","item":"https://rayawa.top/fr/"},{"@type":"ListItem","position":2,"name":"Test de compatibilité XXH","item":"https://rayawa.top/fr/projects/xxh.html"}]}}
   </script>
   <!-- /site-meta -->
 
   <link rel="preload" as="font" href="/static/vendor/inter/inter-latin-wght-normal.woff2" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/static/vendor/fontawesome/css/all.min.css">
+  <link rel="stylesheet" href="/static/css/icons.css">
   <link rel="stylesheet" href="/static/css/common.css">
-  <link rel="stylesheet" href="/static/css/subpage.css">
-  <link rel="stylesheet" href="/static/css/xxh.css">
-  <link rel="stylesheet" href="/static/css/project-layout.css">
   <link rel="stylesheet" href="/static/css/portfolio.css">
+  <link rel="stylesheet" href="/static/css/xxh.css">
+  <link rel="stylesheet" href="/static/css/project-stories.css">
 </head>
-<body class="portfolio page-xxh">
-  <div id="site-navbar"></div>
-  <script src="/static/js/navbar.js"></script>
-  <div id="particles-js" aria-hidden="true"></div>
-  <main class="page project-page pe-page" id="xxh-app"></main>
-  <div class="xxh-transition" id="xxh-transition"></div>
-  <div class="fab-tools">
-    <button class="fab-btn refresh-btn" aria-label="Rafraîchir"><i class="fas fa-sync-alt"></i></button>
-    <button class="fab-btn top-btn" aria-label="Retour en haut"><i class="fas fa-arrow-up"></i></button>
+<body class="work-tool portfolio page-xxh">
+  <!-- site-navigation -->
+  <div id="site-navbar" tabindex="-1">
+    <a class="home-skip" href="#xxh-app">Aller au contenu</a>
+    <nav class="navbar is-visible home-nav" id="navbar" aria-label="Navigation principale">
+      <div class="home-nav-inner">
+        <a class="home-wordmark" href="/fr/index.html">Ray Chen<span aria-hidden="true">.</span></a>
+        <button class="home-menu-button" id="home-menu-button" type="button" aria-label="Menu" aria-expanded="false" aria-controls="home-nav-links">
+          <span class="home-menu-icon" aria-hidden="true"></span>
+        </button>
+        <ul class="home-nav-links" id="home-nav-links">
+          <li><a href="/fr/index.html">Accueil</a></li>
+          <li><a href="/fr/index.html#about">À propos de moi</a></li>
+          <li><a href="/fr/index.html#projects" class="is-active" aria-current="location">Projets</a></li>
+          <li><a href="/fr/index.html#gallery">Galerie et vie</a></li>
+          <li><a href="/fr/index.html#contact" class="home-nav-contact">Me contacter</a></li>
+          <li class="mobile-tools" hidden>
+            <div class="fab-tools">
+              <button type="button" class="fab-btn fab-refresh"><i class="fas fa-rotate-right" aria-hidden="true"></i><span class="fab-tooltip">Actualiser la page</span></button>
+              <button type="button" class="fab-btn fab-top is-hidden" id="homeBackTop" inert>
+                <i class="fas fa-arrow-up" aria-hidden="true"></i><span class="fab-tooltip">Retour en haut</span>
+                <svg class="fab-progress" viewBox="0 0 36 36" aria-hidden="true"><circle class="fab-progress-bar" cx="18" cy="18" r="16" pathLength="100"/></svg>
+              </button>
+            </div>
+          </li>
+        </ul>
+        <div class="home-languages" role="group" aria-label="Langue">
+          <a href="/projects/xxh.html" lang="zh-CN" hreflang="zh-CN" aria-label="中文">中文</a>
+          <a href="/en/projects/xxh.html" lang="en" hreflang="en" aria-label="EN · English">EN</a>
+          <a href="/fr/projects/xxh.html" lang="fr" hreflang="fr" aria-label="FR · Français" aria-current="page">FR</a>
+        </div>
+      </div>
+    </nav>
+    <div class="home-menu-scrim" id="home-menu-overlay" aria-hidden="true"></div>
   </div>
-    <div id="site-footer"></div>
+  <!-- /site-navigation -->
+  <div id="particles-js" aria-hidden="true"></div>
+  <!-- compatibility-quiz -->
+  <main class="page project-page" id="xxh-app" tabindex="-1">
+    <div id="xxh-intro">
+      <section class="xxh-landing">
+        <span class="project-category">Web</span>
+        <h1 tabindex="-1">Test de compatibilité amoureuse</h1>
+        <p>Répondez à deux, à tour de rôle et anonymement, sur le même appareil. Comparez ensuite vos scores par thème : valeurs, mode de vie et sujets complémentaires.</p>
+        <p class="xxh-privacy"><i class="fas fa-user-shield" aria-hidden="true"></i>Vos réponses restent sur cette page et ne sont jamais envoyées.</p>
+        <button class="btn" id="xxh-start" type="button" hidden><i class="fas fa-heart" aria-hidden="true"></i>Commencer</button>
+        <p id="xxh-fallback">Activez JavaScript et rechargez la page pour commencer.</p>
+      </section>
+      <div class="bottombar"><a href="../index.html#projects"><i class="fas fa-arrow-left" aria-hidden="true"></i>Retour aux projets</a></div>
+    </div>
+  </main>
+  <template id="xxh-round">
+    <form class="xxh-quiz" autocomplete="off" novalidate>
+      <header class="xxh-quiz-header">
+        <h1 tabindex="-1"></h1>
+        <button type="button" id="xxh-jump"><span id="xxh-progress-text"></span><span aria-hidden="true">↓</span></button>
+        <progress id="xxh-progress" value="0" aria-label="Questions terminées pour ce tour"></progress>
+      </header>
+      <section class="xxh-section" data-max="40">
+          <h2>Valeurs</h2>
+          <div class="xxh-module" data-take="2">
+            <h3>Valeurs essentielles</h3>
+            <div class="xxh-question" data-type="keyword">
+              <label class="xxh-q-text" for="xxh-baseValue-0">Classez "carrière, famille, développement personnel" (entrez le classement, ex : famille&gt;carrière&gt;développement)</label>
+              <input id="xxh-baseValue-0" type="text" class="xxh-input" maxlength="50" placeholder="Votre réponse" required aria-describedby="xxh-err-xxh-baseValue-0"><p class="xxh-error" id="xxh-err-xxh-baseValue-0"></p>
+            </div>
+            <fieldset class="xxh-question" data-type="fixed_2">
+              <legend class="xxh-q-text">Voulez-vous des enfants ?</legend>
+              <div class="xxh-options">
+                <label class="xxh-option"><input type="radio" name="xxh-baseValue-1" value="0" required aria-describedby="xxh-err-xxh-baseValue-1"><span>Oui</span></label>
+                <label class="xxh-option"><input type="radio" name="xxh-baseValue-1" value="1" required aria-describedby="xxh-err-xxh-baseValue-1"><span>Non</span></label>
+              </div><p class="xxh-error" id="xxh-err-xxh-baseValue-1"></p>
+            </fieldset>
+            <div class="xxh-question" data-type="keyword">
+              <label class="xxh-q-text" for="xxh-baseValue-2">Projet de ville d'installation (réponse brève, ex : petite ville du sud)</label>
+              <input id="xxh-baseValue-2" type="text" class="xxh-input" maxlength="50" placeholder="Votre réponse" required aria-describedby="xxh-err-xxh-baseValue-2"><p class="xxh-error" id="xxh-err-xxh-baseValue-2"></p>
+            </div>
+          </div>
+          <div class="xxh-module" data-take="2">
+            <h3>Rapport à l’argent</h3>
+            <fieldset class="xxh-question" data-type="fixed_3">
+              <legend class="xxh-q-text">Choisissez votre philosophie de dépense</legend>
+              <div class="xxh-options">
+                <label class="xxh-option"><input type="radio" name="xxh-money-0" value="0" required aria-describedby="xxh-err-xxh-money-0"><span>Économe</span></label>
+                <label class="xxh-option"><input type="radio" name="xxh-money-0" value="1" required aria-describedby="xxh-err-xxh-money-0"><span>Plaisir modéré</span></label>
+                <label class="xxh-option"><input type="radio" name="xxh-money-0" value="2" required aria-describedby="xxh-err-xxh-money-0"><span>Plaisir anticipé</span></label>
+              </div><p class="xxh-error" id="xxh-err-xxh-money-0"></p>
+            </fieldset>
+            <fieldset class="xxh-question" data-type="fixed_2">
+              <legend class="xxh-q-text">Attitude envers l'épargne et l'investissement</legend>
+              <div class="xxh-options">
+                <label class="xxh-option"><input type="radio" name="xxh-money-1" value="0" required aria-describedby="xxh-err-xxh-money-1"><span>Pour</span></label>
+                <label class="xxh-option"><input type="radio" name="xxh-money-1" value="1" required aria-describedby="xxh-err-xxh-money-1"><span>Contre</span></label>
+              </div><p class="xxh-error" id="xxh-err-xxh-money-1"></p>
+            </fieldset>
+            <fieldset class="xxh-question" data-type="fixed_3">
+              <legend class="xxh-q-text">Choisissez votre mode de gestion financière</legend>
+              <div class="xxh-options">
+                <label class="xxh-option"><input type="radio" name="xxh-money-2" value="0" required aria-describedby="xxh-err-xxh-money-2"><span>Partagé (AA)</span></label>
+                <label class="xxh-option"><input type="radio" name="xxh-money-2" value="1" required aria-describedby="xxh-err-xxh-money-2"><span>Compte joint</span></label>
+                <label class="xxh-option"><input type="radio" name="xxh-money-2" value="2" required aria-describedby="xxh-err-xxh-money-2"><span>Un gère</span></label>
+              </div><p class="xxh-error" id="xxh-err-xxh-money-2"></p>
+            </fieldset>
+          </div>
+          <div class="xxh-module" data-take="2">
+            <h3>Limites personnelles</h3>
+            <div class="xxh-question" data-type="keyword">
+              <label class="xxh-q-text" for="xxh-boundary-0">Décrivez votre relation avec votre famille d'origine (réponse brève, ex : très harmonieuse)</label>
+              <input id="xxh-boundary-0" type="text" class="xxh-input" maxlength="50" placeholder="Votre réponse" required aria-describedby="xxh-err-xxh-boundary-0"><p class="xxh-error" id="xxh-err-xxh-boundary-0"></p>
+            </div>
+            <fieldset class="xxh-question" data-type="fixed_2">
+              <legend class="xxh-q-text">Cela vous dérange que votre partenaire ait des amis du sexe opposé ?</legend>
+              <div class="xxh-options">
+                <label class="xxh-option"><input type="radio" name="xxh-boundary-1" value="0" required aria-describedby="xxh-err-xxh-boundary-1"><span>Oui</span></label>
+                <label class="xxh-option"><input type="radio" name="xxh-boundary-1" value="1" required aria-describedby="xxh-err-xxh-boundary-1"><span>Non</span></label>
+              </div><p class="xxh-error" id="xxh-err-xxh-boundary-1"></p>
+            </fieldset>
+            <fieldset class="xxh-question" data-type="num100">
+              <legend class="xxh-q-text">Entrez votre ratio temps seul vs. ensemble (deux nombres totalisant 100)</legend>
+              <div class="xxh-num100">
+                <label class="xxh-ratio">Seul
+                  <span><input class="xxh-input xxh-num100-a" type="number" inputmode="numeric" min="0" max="100" placeholder="0" required aria-describedby="xxh-err-xxh-boundary-2"> %</span>
+                </label>
+                <label class="xxh-ratio">Ensemble
+                  <span><input class="xxh-input xxh-num100-b" type="number" inputmode="numeric" min="0" max="100" placeholder="0" required aria-describedby="xxh-err-xxh-boundary-2"> %</span>
+                </label>
+              </div><p class="xxh-error" id="xxh-err-xxh-boundary-2"></p>
+            </fieldset>
+          </div>
+          <div class="xxh-module" data-take="0">
+            <h3>Gestion des conflits</h3>
+            <fieldset class="xxh-question" data-type="fixed_3">
+              <legend class="xxh-q-text">Face à un conflit, quelle approche adoptez-vous ?</legend>
+              <div class="xxh-options">
+                <label class="xxh-option"><input type="radio" name="xxh-conflict-0" value="0" required aria-describedby="xxh-err-xxh-conflict-0"><span>Éviter &amp; guerre froide</span></label>
+                <label class="xxh-option"><input type="radio" name="xxh-conflict-0" value="1" required aria-describedby="xxh-err-xxh-conflict-0"><span>Blâmer &amp; se plaindre</span></label>
+                <label class="xxh-option"><input type="radio" name="xxh-conflict-0" value="2" required aria-describedby="xxh-err-xxh-conflict-0"><span>Résoudre objectivement</span></label>
+              </div><p class="xxh-error" id="xxh-err-xxh-conflict-0"></p>
+            </fieldset>
+          </div>
+        </section>
+      <section class="xxh-section" data-max="40">
+          <h2>Mode de vie</h2>
+          <div class="xxh-module" data-take="2">
+            <h3>Habitudes quotidiennes</h3>
+            <fieldset class="xxh-question" data-type="fixed_3">
+              <legend class="xxh-q-text">Votre type de rythme de sommeil</legend>
+              <div class="xxh-options">
+                <label class="xxh-option"><input type="radio" name="xxh-routine-0" value="0" required aria-describedby="xxh-err-xxh-routine-0"><span>Lève-tôt</span></label>
+                <label class="xxh-option"><input type="radio" name="xxh-routine-0" value="1" required aria-describedby="xxh-err-xxh-routine-0"><span>Couche-tard</span></label>
+                <label class="xxh-option"><input type="radio" name="xxh-routine-0" value="2" required aria-describedby="xxh-err-xxh-routine-0"><span>Horaire fixe</span></label>
+              </div><p class="xxh-error" id="xxh-err-xxh-routine-0"></p>
+            </fieldset>
+            <fieldset class="xxh-question" data-type="fixed_2">
+              <legend class="xxh-q-text">Votre niveau de propreté</legend>
+              <div class="xxh-options">
+                <label class="xxh-option"><input type="radio" name="xxh-routine-1" value="0" required aria-describedby="xxh-err-xxh-routine-1"><span>Très propre</span></label>
+                <label class="xxh-option"><input type="radio" name="xxh-routine-1" value="1" required aria-describedby="xxh-err-xxh-routine-1"><span>Détendu</span></label>
+              </div><p class="xxh-error" id="xxh-err-xxh-routine-1"></p>
+            </fieldset>
+            <div class="xxh-question" data-type="keyword">
+              <label class="xxh-q-text" for="xxh-routine-2">Votre préférence alimentaire (réponse brève, ex : sucré)</label>
+              <input id="xxh-routine-2" type="text" class="xxh-input" maxlength="50" placeholder="Votre réponse" required aria-describedby="xxh-err-xxh-routine-2"><p class="xxh-error" id="xxh-err-xxh-routine-2"></p>
+            </div>
+          </div>
+          <div class="xxh-module" data-take="0">
+            <h3>Loisirs et amis</h3>
+            <fieldset class="xxh-question" data-type="fixed_2">
+              <legend class="xxh-q-text">Votre préférence de loisir</legend>
+              <div class="xxh-options">
+                <label class="xxh-option"><input type="radio" name="xxh-hobby-0" value="0" required aria-describedby="xxh-err-xxh-hobby-0"><span>Casanier</span></label>
+                <label class="xxh-option"><input type="radio" name="xxh-hobby-0" value="1" required aria-describedby="xxh-err-xxh-hobby-0"><span>Sortant</span></label>
+              </div><p class="xxh-error" id="xxh-err-xxh-hobby-0"></p>
+            </fieldset>
+            <div class="xxh-question" data-type="num_single">
+              <label class="xxh-q-text" for="xxh-hobby-1">Nombre d'amis sur les réseaux sociaux</label>
+              <input id="xxh-hobby-1" type="number" class="xxh-input xxh-input-num" min="0" inputmode="numeric" placeholder="0" required aria-describedby="xxh-err-xxh-hobby-1"><p class="xxh-error" id="xxh-err-xxh-hobby-1"></p>
+            </div>
+            <div class="xxh-question" data-type="num_single">
+              <label class="xxh-q-text" for="xxh-hobby-2">Nombre de plateformes sociales utilisées</label>
+              <input id="xxh-hobby-2" type="number" class="xxh-input xxh-input-num" min="0" inputmode="numeric" placeholder="0" required aria-describedby="xxh-err-xxh-hobby-2"><p class="xxh-error" id="xxh-err-xxh-hobby-2"></p>
+            </div>
+            <div class="xxh-question" data-type="num_single">
+              <label class="xxh-q-text" for="xxh-hobby-3">Nombre d'amis vus régulièrement</label>
+              <input id="xxh-hobby-3" type="number" class="xxh-input xxh-input-num" min="0" inputmode="numeric" placeholder="0" required aria-describedby="xxh-err-xxh-hobby-3"><p class="xxh-error" id="xxh-err-xxh-hobby-3"></p>
+            </div>
+            <div class="xxh-question" data-type="activity_keyword">
+              <label class="xxh-q-text" for="xxh-hobby-4">Activités auxquelles vous participez souvent (réponse brève)</label>
+              <input id="xxh-hobby-4" type="text" class="xxh-input" maxlength="50" placeholder="Votre réponse" required aria-describedby="xxh-err-xxh-hobby-4"><p class="xxh-error" id="xxh-err-xxh-hobby-4"></p>
+            </div>
+          </div>
+          <div class="xxh-module" data-take="0">
+            <h3>Gestion des émotions</h3>
+            <fieldset class="xxh-question" data-type="fixed_2">
+              <legend class="xxh-q-text">Comment gérez-vous le stress et les revers ?</legend>
+              <div class="xxh-options">
+                <label class="xxh-option"><input type="radio" name="xxh-emotion-0" value="0" required aria-describedby="xxh-err-xxh-emotion-0"><span>Auto-digestion</span></label>
+                <label class="xxh-option"><input type="radio" name="xxh-emotion-0" value="1" required aria-describedby="xxh-err-xxh-emotion-0"><span>Chercher du réconfort</span></label>
+              </div><p class="xxh-error" id="xxh-err-xxh-emotion-0"></p>
+            </fieldset>
+          </div>
+        </section>
+      <section class="xxh-section" data-max="20">
+          <h2>Sujets complémentaires</h2>
+          <div class="xxh-module" data-take="0">
+            <h3>Questions de société</h3>
+            <div class="xxh-question" data-type="add_topic_keyword">
+              <label class="xxh-q-text" for="xxh-social-0">Avis sur la dot (réponse brève)</label>
+              <input id="xxh-social-0" type="text" class="xxh-input" maxlength="50" placeholder="Votre réponse" required aria-describedby="xxh-err-xxh-social-0"><p class="xxh-error" id="xxh-err-xxh-social-0"></p>
+            </div>
+            <div class="xxh-question" data-type="add_topic_keyword">
+              <label class="xxh-q-text" for="xxh-social-1">Avis sur l'involution au travail (réponse brève)</label>
+              <input id="xxh-social-1" type="text" class="xxh-input" maxlength="50" placeholder="Votre réponse" required aria-describedby="xxh-err-xxh-social-1"><p class="xxh-error" id="xxh-err-xxh-social-1"></p>
+            </div>
+            <div class="xxh-question" data-type="add_topic_keyword">
+              <label class="xxh-q-text" for="xxh-social-2">Avis sur la responsabilité des soins aux personnes âgées (réponse brève)</label>
+              <input id="xxh-social-2" type="text" class="xxh-input" maxlength="50" placeholder="Votre réponse" required aria-describedby="xxh-err-xxh-social-2"><p class="xxh-error" id="xxh-err-xxh-social-2"></p>
+            </div>
+          </div>
+          <div class="xxh-module" data-take="0">
+            <h3>Impressions mutuelles</h3>
+            <div class="xxh-question" data-type="add_evaluate_keyword">
+              <label class="xxh-q-text" for="xxh-evaluate-0">Brève évaluation de votre partenaire (personnalité, apparence, caractère, etc.)</label>
+              <input id="xxh-evaluate-0" type="text" class="xxh-input" maxlength="50" placeholder="Votre réponse" required aria-describedby="xxh-err-xxh-evaluate-0"><p class="xxh-error" id="xxh-err-xxh-evaluate-0"></p>
+            </div>
+          </div>
+        </section>
+      <div class="xxh-actions">
+        <button class="btn" type="submit" id="xxh-submit"><i class="fas fa-paper-plane" aria-hidden="true"></i>Valider ce tour</button>
+      </div>
+    </form>
+  </template>
+  <template id="xxh-transition">
+    <section class="xxh-transition">
+      <i class="fas fa-user-shield" aria-hidden="true"></i>
+      <h1 tabindex="-1">Le premier tour est terminé. Passez l’appareil à Personne B.</h1>
+      <button class="btn" type="button" id="xxh-ready"><i class="fas fa-play" aria-hidden="true"></i>Continuer</button>
+    </section>
+  </template>
+  <template id="xxh-result">
+    <section class="xxh-results">
+      <h1 tabindex="-1">Vue des résultats</h1>
+      <div class="xxh-result-hero">
+        <div class="xxh-score-circle">
+          <svg viewBox="0 0 120 120" aria-hidden="true" fill="none" stroke-width="6">
+            <circle cx="60" cy="60" r="54" stroke="var(--home-line)"></circle>
+            <circle cx="60" cy="60" r="54" stroke="var(--home-accent)" class="xxh-score-ring" pathLength="100" stroke-dasharray="100" transform="rotate(-90 60 60)"></circle>
+          </svg>
+          <div class="xxh-score-text"><strong class="xxh-score-num"></strong><span>/ 100</span></div>
+        </div>
+        <dl class="xxh-dim-scores"></dl>
+      </div>
+      <h2>Détail par thème</h2>
+      <dl class="xxh-detail-grid"></dl>
+      <div class="xxh-actions">
+        <button class="btn" type="button" id="xxh-retry"><i class="fas fa-redo" aria-hidden="true"></i>Recommencer</button>
+      </div>
+    </section>
+  </template>
+  <script id="xxh-config" type="application/json">{"rounds":["Tour 1 : Personne A","Tour 2 : Personne B"],"required":"Répondez à cette question","ratio":"Saisissez deux entiers positifs ou nuls dont la somme vaut 100.","integer":"Saisissez un entier positif ou nul","length":"Saisissez une réponse courte de 50 caractères au maximum","refresh":"Vos réponses actuelles seront perdues. Actualiser quand même ?","next":"Aller à la première question incomplète","finish":"Aller au bouton de validation","keywords":{"sud":["sud","méridional","chaud","climat chaud"],"nord":["nord","septentrional","froid","climat froid"],"ville":["ville","urbain","métropole","centre-ville"],"campagne":["campagne","rural","village","banlieue"],"harmonieux":["harmonieux","proche","affectueux","chaleureux"],"conflit":["conflit","tendu","distant","froid"],"carrière":["carrière","travail","emploi"],"famille":["famille","foyer"],"développement":["développement","croissance","amélioration","personnel"],"épicé":["épicé","piquant","pimenté","sichuan"],"sucré":["sucré","dessert","pâtisserie"],"léger":["léger","doux","frais","subtil"],"salé":["salé","savoureux","lourd"],"sport":["sport","basketball","course","gym","football","natation","badminton","fitness"],"divertissement":["divertissement","film","série","musique","lecture"],"artisanat":["artisanat","diy","poterie","fait main"],"académique":["académique","recherche","étude","science"],"cosplay":["cosplay","anime","convention","manga"],"restaurant":["restaurant","dîner","cuisine","gastronomie"],"plein air":["plein air","randonnée","camping","voyage","escalade"],"soutien":["soutien","accord","approbation","pour"],"opposé":["opposé","contre","rejet","désaccord"],"neutre":["neutre","peu importe","indifférent","ça dépend"],"modéré":["modéré","raisonnable","équilibré","au cas par cas"],"impuissant":["impuissant","forcé","pas le choix","inévitable"],"obligatoire":["obligatoire","devoir","responsabilité","nécessaire"],"partagé":["partagé","ensemble","commun","collectif"],"doux":["doux","tendre","attentionné","chaleureux"],"extraverti":["extraverti","vivant","ouvert","joyeux"],"stable":["stable","calme","mature","posé"],"sincère":["sincère","honnête","authentique","franc"],"beau":["beau","séduisant","attirant"],"belle":["belle","jolie","magnifique","attirante"],"gentil":["gentil","bienveillant","compatissant","attentionné"]}}</script>
+  <!-- /compatibility-quiz -->
+    <aside class="work-tool-notes" aria-labelledby="tool-guide">
+      <h2 id="tool-guide">Le calcul des points</h2>
+      <section>
+        <h3>Répondre chacun son tour</h3>
+        <p>Combien de temps aimez-vous passer seul ? Après un désaccord, préférez-vous prendre du recul ou en parler tout de suite ? Le questionnaire rassemble ces sujets du quotidien parfois difficiles à aborder.</p>
+        <p>A répond en premier. À la validation, le formulaire et les réponses de A disparaissent de l’écran. Passez alors l’appareil à B, qui retrouve les mêmes questions dans le même ordre, sans les réponses de A.</p>
+      </section>
+      <section>
+        <h3>Du temps seul et à deux</h3>
+        <p>La somme des deux parts vaut 100. Si A souhaite passer 40 % du temps seul et 60 % à deux et que B choisit 50 % pour chaque part, l’écart est de dix points. La question rapporte alors la totalité des points.</p>
+        <p>Au-delà de dix points, on retranche l’écart à 100. Si B préfère passer 70 % du temps seul, l’écart de 30 points donne 70 % du maximum pour cette question.</p>
+      </section>
+      <section>
+        <h3>Lire le détail ensemble</h3>
+        <p>Les résultats apparaissent après les deux tours. Les valeurs et le mode de vie valent chacun 40 points et les questions complémentaires 20. Dans chaque catégorie, les thèmes ont le même poids quel que soit le nombre de questions.</p>
+        <p>Deux duos ayant la même note peuvent diverger sur les horaires ou sur l’argent. Choisissez un écart à discuter ensemble. Gardez la page ouverte pour les deux tours, car un rechargement efface les réponses.</p>
+      </section>
+    </aside>
+  <!-- site-directory -->
+  <footer class="footer" id="site-footer">
+    <div class="container">
+      <div class="footer-content">
+        <div>
+          <a href="/fr/index.html" class="footer-logo">Ray Chen</a>
+          <p class="footer-description">Ray汐 · 清霁Ray · Rayawa</p>
+          <div class="footer-social">
+            <a href="https://github.com/Rayawa" target="_blank" rel="noopener" class="footer-social-link" aria-label="GitHub" title="GitHub"><i class="fab fa-github" aria-hidden="true"></i></a>
+            <a href="https://space.bilibili.com/3546835039815692" target="_blank" rel="noopener" class="footer-social-link" aria-label="Bilibili (Rayawa)" title="Bilibili (Rayawa)"><i class="fab fa-bilibili" aria-hidden="true"></i></a>
+            <a href="https://space.bilibili.com/524181098" target="_blank" rel="noopener" class="footer-social-link" aria-label="Bilibili (Ray汐)" title="Bilibili (Ray汐)"><i class="fab fa-bilibili" aria-hidden="true"></i></a>
+            <a href="https://www.xiaohongshu.com/user/profile/67468e02000000001d02f990" target="_blank" rel="noopener" class="footer-social-link" aria-label="Xiaohongshu" title="Xiaohongshu"><i class="fas fa-camera" aria-hidden="true"></i></a>
+          </div>
+        </div>
+        <div>
+          <h2 class="footer-heading">Projets</h2>
+          <ul class="footer-links">
+            <li><a href="/fr/projects/Dashboard.html">Dashboard · Marché des applications</a></li>
+            <li><a href="/fr/projects/AstraPlusCar.html">AstraPlus Voiture intelligente</a></li>
+            <li><a href="/fr/projects/WeakSignal.html">Mesure de signaux faibles</a></li>
+            <li><a href="/fr/projects/ElvaCos.html">ElvaCos · Organisation cosplay</a></li>
+            <li><a href="/fr/projects/QiZhi01.html">QiZhi01</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2 class="footer-heading">Vie</h2>
+          <ul class="footer-links">
+            <li><a href="/fr/index.html#gallery">Photographie</a></li>
+            <li><a href="/fr/life/piano.html">Piano</a></li>
+            <li><a href="/fr/life/books.html">Livres</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-actions">
+        <a href="/fr/thanks.html">Crédits</a>
+        <div class="home-footer-langs" role="group" aria-label="Langue">
+          <a href="/projects/xxh.html" lang="zh-CN" hreflang="zh-CN" aria-label="中文">中文</a>
+          <a href="/en/projects/xxh.html" lang="en" hreflang="en" aria-label="EN · English">EN</a>
+          <a href="/fr/projects/xxh.html" lang="fr" hreflang="fr" aria-label="FR · Français" aria-current="page">FR</a>
+        </div>
+        <button class="footer-share" type="button" hidden data-share="Partager la page" data-copy="Copier le lien" data-copied="Lien copié" data-manual="Sélectionnez et copiez ce lien">
+          <i class="fas fa-link" aria-hidden="true"></i> <span>Copier le lien</span>
+        </button>
+        <a href="#site-navbar" class="footer-top">Retour en haut <span aria-hidden="true">↑</span></a>
+      </div>
+      <div class="share-result" role="status"></div>
+      <div class="copyright">
+        <p>© 2026 Ray Chen. Tous droits réservés.</p>
+        <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener" class="icp-link">京ICP备2025153453号</a>
+      </div>
+    </div>
+  </footer>
+  <!-- /site-directory -->
 <script src="/static/vendor/particles.js/particles.min.js"></script>
-  
+
   <script src="/static/js/xxh.js"></script>
-  
-  <script src="/static/js/footer.js"></script>
-<script src="/static/js/common.js?v=20261226"></script>
+
+<script src="/static/js/common.js?v=20261230"></script>
 </body>
 </html>

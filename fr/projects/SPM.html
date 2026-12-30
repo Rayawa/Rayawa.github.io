@@ -13,41 +13,6 @@
   <meta name="application-name" content="Portfolio de Ray Chen">
   <meta name="theme-color" content="#090a0b">
   <meta name="color-scheme" content="dark">
-  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
-  <script>addEventListener('pagereveal', function revealRoute(event) {
-    const transition = event.viewTransition;
-    if (!transition) return;
-    const motion = matchMedia('(prefers-reduced-motion: reduce)');
-    const page = url => new URL(url).pathname.replace(/^\/(en|fr)\//, '/').replace(/\/index\.html$/, '/');
-    const to = page(location.href);
-    function skip() {
-        // Skipping before the snapshot intentionally rejects ready, not finished.
-        transition.ready.catch(error => {
-            if (error.name !== 'AbortError') throw error;
-        });
-        transition.skipTransition();
-    }
-    // A deep article link can still be positioning its sticky chapter bar.
-    // Let the browser expose the actual target and its controls immediately.
-    if (motion.matches || (location.hash && to !== '/')) {
-        skip();
-        return;
-    }
-    const activation = window.navigation?.activation;
-    if (!activation?.from?.url) return;
-    const from = page(activation.from.url);
-    const root = document.documentElement;
-    if (from === to) root.dataset.route = 'translate';
-    else if (to === '/') root.dataset.route = 'return';
-    else if (from === '/') root.dataset.route = 'enter';
-    else root.dataset.route = activation.from.index > activation.entry.index ? 'previous' : 'next';
-    const update = () => { if (motion.matches) skip(); };
-    motion.addEventListener('change', update);
-    transition.finished.then(() => {
-        motion.removeEventListener('change', update);
-        delete root.dataset.route;
-    });
-});</script>
 
   <link rel="canonical" href="https://rayawa.top/fr/projects/SPM.html">
   <link rel="alternate" hreflang="zh-CN" href="https://rayawa.top/projects/SPM.html">
@@ -80,6 +45,10 @@
   <meta name="twitter:description" content="Sweet Potato Mod ajoute des cultures, des outils de transformation et de la magie à Minecraft avec Fabric. Retrouvez le wiki, l’équipe et les notes du projet.">
   <meta name="twitter:image" content="https://rayawa.top/static/resources/social/fr/SPM.jpg">
   <meta name="twitter:image:alt" content="Sweet Potato Mod · Agriculture et magie — Champs et maison dans un paysage de cubes">
+  <link rel="image_src" href="https://rayawa.top/static/resources/social/fr/SPM.jpg">
+  <meta name="thumbnail" content="https://rayawa.top/static/resources/social/fr/SPM.jpg">
+  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+  <script src="/static/js/route.js" async blocking="render"></script>
 
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"WebPage","@id":"https://rayawa.top/fr/projects/SPM.html#webpage","url":"https://rayawa.top/fr/projects/SPM.html","name":"Sweet Potato Mod · Agriculture et magie | Ray Chen","description":"Sweet Potato Mod ajoute des cultures, des outils de transformation et de la magie à Minecraft avec Fabric. Retrouvez le wiki, l’équipe et les notes du projet.","inLanguage":"fr","isPartOf":{"@type":"WebSite","@id":"https://rayawa.top/#website","name":"Ray Chen's Website","url":"https://rayawa.top/"},"author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://rayawa.top/static/resources/social/fr/SPM.jpg","width":1200,"height":630,"encodingFormat":"image/jpeg","caption":"Sweet Potato Mod · Agriculture et magie — Champs et maison dans un paysage de cubes"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Accueil","item":"https://rayawa.top/fr/"},{"@type":"ListItem","position":2,"name":"Sweet Potato Mod · Agriculture et magie","item":"https://rayawa.top/fr/projects/SPM.html"}]}}
@@ -87,120 +56,135 @@
   <!-- /site-meta -->
 
   <link rel="preload" as="font" href="/static/vendor/inter/inter-latin-wght-normal.woff2" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/static/vendor/fontawesome/css/all.min.css">
+  <link rel="stylesheet" href="/static/css/icons.css">
   <link rel="stylesheet" href="/static/css/common.css">
-  <link rel="stylesheet" href="/static/css/subpage.css">
-  <link rel="stylesheet" href="/static/css/spm.css">
-  <link rel="stylesheet" href="/static/css/project-layout.css">
   <link rel="stylesheet" href="/static/css/portfolio.css">
+  <link rel="stylesheet" href="/static/css/project-stories.css">
 </head>
-<body class="portfolio page-spm">
-  <div id="site-navbar"></div>
-  <script src="/static/js/navbar.js"></script>
+<body class="portfolio page-spm work-view">
+  <!-- site-navigation -->
+  <div id="site-navbar" tabindex="-1">
+    <a class="home-skip" href="#main-content">Aller au contenu</a>
+    <nav class="navbar is-visible home-nav" id="navbar" aria-label="Navigation principale">
+      <div class="home-nav-inner">
+        <a class="home-wordmark" href="/fr/index.html">Ray Chen<span aria-hidden="true">.</span></a>
+        <button class="home-menu-button" id="home-menu-button" type="button" aria-label="Menu" aria-expanded="false" aria-controls="home-nav-links">
+          <span class="home-menu-icon" aria-hidden="true"></span>
+        </button>
+        <ul class="home-nav-links" id="home-nav-links">
+          <li><a href="/fr/index.html">Accueil</a></li>
+          <li><a href="/fr/index.html#about">À propos de moi</a></li>
+          <li><a href="/fr/index.html#projects" class="is-active" aria-current="location">Projets</a></li>
+          <li><a href="/fr/index.html#gallery">Galerie et vie</a></li>
+          <li><a href="/fr/index.html#contact" class="home-nav-contact">Me contacter</a></li>
+          <li class="mobile-tools" hidden>
+            <div class="fab-tools">
+              <button type="button" class="fab-btn fab-refresh"><i class="fas fa-rotate-right" aria-hidden="true"></i><span class="fab-tooltip">Actualiser la page</span></button>
+              <button type="button" class="fab-btn fab-top is-hidden" id="homeBackTop" inert>
+                <i class="fas fa-arrow-up" aria-hidden="true"></i><span class="fab-tooltip">Retour en haut</span>
+                <svg class="fab-progress" viewBox="0 0 36 36" aria-hidden="true"><circle class="fab-progress-bar" cx="18" cy="18" r="16" pathLength="100"/></svg>
+              </button>
+            </div>
+          </li>
+        </ul>
+        <div class="home-languages" role="group" aria-label="Langue">
+          <a href="/projects/SPM.html" lang="zh-CN" hreflang="zh-CN" aria-label="中文">中文</a>
+          <a href="/en/projects/SPM.html" lang="en" hreflang="en" aria-label="EN · English">EN</a>
+          <a href="/fr/projects/SPM.html" lang="fr" hreflang="fr" aria-label="FR · Français" aria-current="page">FR</a>
+        </div>
+      </div>
+    </nav>
+    <div class="home-menu-scrim" id="home-menu-overlay" aria-hidden="true"></div>
+  </div>
+  <!-- /site-navigation -->
   <div id="particles-js" aria-hidden="true"></div>
-  <main class="page project-page pe-page">
+
+  <main class="page project-page work" id="main-content" tabindex="-1">
     <nav class="story-trail" aria-label="Fil d’Ariane">
       <a href="../index.html#projects"><span aria-hidden="true">←</span> Projets</a><span class="folio-number" aria-hidden="true">09 / 25</span>
     </nav>
-
-    <header class="story-hero with-media" data-title="short">
+    <header class="story-hero with-media" data-size="short">
       <div class="story-copy">
-      <h1>Sweet Potato Mod</h1>
-      <p>L'agriculture rencontre la magie ! Un mod Minecraft co-développé avec @teddyxlandlee, ajoutant des patates douces, des stations agricoles, des broyeurs, des marmites magiques, des cultures enchantées, etc.</p>
-
-      <div class="single-action">
-        <a class="button" href="https://featurehouse.github.io" target="_blank" rel="noopener">Pigeonia Featurehouse</a>
-        <a class="button-outline" href="https://github.com/Featurehouse" target="_blank" rel="noopener"><i class="fab fa-github spm-github-icon"></i><span>GitHub</span></a>
-        <a class="button-outline" href="https://featurehouse.github.io/download.html" target="_blank" rel="noopener">Téléchargement</a>
+        <h1>Sweet Potato Mod</h1>
+        <p class="work-intro">L'agriculture rencontre la magie ! Un mod Minecraft co-développé avec @teddyxlandlee, ajoutant des patates douces, des stations agricoles, des broyeurs, des marmites magiques, des cultures enchantées, etc.</p>
+        <div class="work-links work-actions">
+          <a href="https://featurehouse.github.io/download.html" target="_blank" rel="noopener">Téléchargement<span aria-hidden="true">↗</span></a>
+          <a href="https://featurehouse.github.io/spm/wiki/" target="_blank" rel="noopener">Wiki du mod<span aria-hidden="true">↗</span></a>
+          <a href="https://featurehouse.github.io" target="_blank" rel="noopener">Pigeonia Featurehouse<span aria-hidden="true">↗</span></a>
+        </div>
       </div>
-    </div>
-      <figure class="story-visual"><img class="hero-image" src="../../static/resources/spm/title.png" alt="Sweet Potato Mod" decoding="async"></figure>
+      <figure class="work-image">
+        <a href="/static/resources/spm/title.png" target="_blank" rel="noopener"><img src="/static/resources/spm/title.png" alt="Le potager, la cabane et le chaudron dans Sweet Potato Mod" decoding="async" width="1000" height="733" srcset="/static/resources/responsive/spm-title-640.webp 640w, /static/resources/responsive/spm-title-1000.webp 1000w" sizes="(max-width: 900px) 90vw, (max-width: 1456px) 40vw, 580px"></a>
+      </figure>
     </header>
 
-    <section class="project-brief" aria-label="Le projet en bref">
-
-      <h2>Le projet en bref</h2>
-      <p>Sweet Potato Mod est un mod Minecraft développé en collaboration avec l’équipe Featurehouse. Il étend la patate douce en une chaîne complète de culture, de transformation et d’enchantement : trois variétés — pourpre, rouge et blanche — avec leurs matériaux dérivés, un moulin pour la transformation, et un chaudron magique qui convertit ou enchante les cultures. Les pousses et cultures enchantées modifient également le déroulement de la croissance.</p>
-      <ul>
-      <li><strong>Agriculture étendue</strong><span>Trois variétés de patate douce et leurs matériaux dérivés, comme la poudre de patate douce, constituent la base de contenu.</span></li>
-      <li><strong>Chaîne de transformation et de magie</strong><span>Le moulin assure la transformation, tandis que le chaudron magique convertit et enchante une fois activé par le feu des âmes.</span></li>
-      <li><strong>Projet d’équipe</strong><span>Maintenu par l’équipe Featurehouse, avec auteurs, contributeurs et suivi des problèmes.</span></li>
-      </ul>
-    </section>
-    <section class="project-guide" aria-label="À propos de ce projet" id="about" data-reading-anchor>
+    <section class="work-section" id="about" data-reading-anchor>
       <h2>À propos de ce projet</h2>
-      <div class="project-guide-grid">
-      <article><h3>Ce qu’il traite</h3><p>Dans Minecraft vanilla, l’agriculture s’arrête à la récolte et la culture reste sans usage ultérieur. Ce mod étend la patate douce en une chaîne de transformation continue, reliant la culture à l’artisanat et à l’enchantement.</p></article>
-      <article><h3>Contenu ajouté</h3><p>La patate douce se décline en variétés pourpre, rouge et blanche, transformables en matériaux tels que la poudre de patate douce. Le moulin réduit les patates douces en poudre ; le chaudron magique doit être activé en allumant le feu des âmes dans la zone 3×3 située sous lui, après quoi il convertit trois patates douces crues, toutes variétés confondues, en une autre variété ou applique un enchantement aléatoire. Les pousses et cultures enchantées poussent plus vite que leurs équivalents vanilla.</p></article>
-      <article><h3>Inventaire du contenu</h3><p>Quatre nouveaux blocs : chaudron magique, moulin, table agroforestière et feuilles enchantées. Cinq nouveaux objets : patate douce, poudre de patate douce, pelure, pousse enchantée et cultures enchantées. Une structure générée, l’arbre enchanté. La version actuelle est 1.5.1 ; les versions précédentes figurent sur le wiki de l’équipe.</p></article>
-      <article><h3>Ce qu’il utilise</h3><p>Le mod repose sur Minecraft Fabric et Java. Les nouvelles cultures, blocs et recettes sont définis conjointement par le code du mod et ses fichiers de ressources. Son exécution requiert Fabric Loader et la Fabric API.</p></article>
-      <article><h3>Comment l’obtenir</h3><p>Le mod est disponible sur la page de téléchargement de Featurehouse, son fonctionnement étant documenté sur le wiki de l’équipe ; les problèmes et suggestions se signalent via GitHub Issues. Les versions de Minecraft prises en charge et les dépendances suivent la page de téléchargement.</p></article>
-      </div>
-    </section>
-    <section class="spm-section" id="items" data-reading-anchor>
-      <h2 >Nouveau contenu</h2>
-      <div class="feature-grid">
-        <article class="feature-card">
-          <img src="../../static/resources/spm/sweet_potato.png" alt="Patate douce">
-          <div class="feature-card-text">
-            <h3><a href="https://featurehouse.github.io/spm/wiki/" target="_blank" rel="noopener" >Patate douce</a></h3>
-            <p >Une catégorie d'aliments ajoutée par ce mod. Elle se décline en variétés violette, rouge et blanche, chacune avec trois sous-variantes, plus la poudre et les pelures de patate douce.</p>
-          </div>
-        </article>
-
-        <article class="feature-card">
-          <img src="../../static/resources/spm/magic_cube.png" alt="Cube magique">
-          <div class="feature-card-text">
-            <h3><a href="https://featurehouse.github.io/spm/wiki/" target="_blank" rel="noopener" >Cube magique</a></h3>
-            <p >Le cube magique émane d'un éclat sombre. Activez-le en allumant un feu d'âmes dans la zone 3×3 en dessous, convertissant trois patates douces crues de n'importe quelle variété en d'autres variétés ou les enchanter aléatoirement.</p>
-          </div>
-        </article>
-
-        <article class="feature-card">
-          <img src="../../static/resources/spm/Grinder.png" alt="Broyeur">
-          <div class="feature-card-text">
-            <h3><a href="https://featurehouse.github.io/spm/wiki/" target="_blank" rel="noopener" >Broyeur</a></h3>
-            <p >Le broyeur est équipé d'une meule qui broie les patates douces en poudre de patate douce.</p>
-          </div>
-        </article>
-
-        <article class="feature-card">
-          <img src="../../static/resources/spm/enchanted_saplings.png" alt="Pousses et cultures enchantées">
-          <div class="feature-card-text">
-            <h3><a href="https://featurehouse.github.io/spm/wiki/" target="_blank" rel="noopener" >Pousses et cultures enchantées</a></h3>
-            <p >Les pousses et cultures enchantées poussent plus vite que les vanilla et deviendront des arbres ou cultures enchantées.</p>
-          </div>
-        </article>
+      <p>Nous voulions prolonger le plaisir du potager après la récolte. Les patates douces violettes, rouges et blanches se mangent toutes. On peut en réserver pour le moulin ou en garder trois crues pour tenter sa chance au chaudron.</p>
+      <p>Des arbres enchantés poussent aussi à l’état sauvage. Leur feuillage se distingue des arbres voisins. De retour au potager, les pousses et les cultures enchantées grandissent plus vite que leurs équivalents ordinaires.</p>
+      <div class="work-example">
+        <h3>Trois patates douces dans l’inventaire</h3>
+        <p>Vous venez de récolter deux patates douces rouges et une blanche, mais vous cherchez une violette. Les trois peuvent aller ensemble dans le chaudron actif. Le résultat est aléatoire. On peut obtenir une autre variété ou un produit enchanté. Pour constituer une réserve de farine, mieux vaut passer directement par le moulin.</p>
       </div>
     </section>
 
-    <section class="spm-section" id="credits" data-reading-anchor>
-      <h2 >Développeurs</h2>
-      <div class="dev-section">
-        <h3 >Auteurs</h3>
-        <div class="dev-list" >Teddy Li (teddyxlandlee) · Ray Chen (Rayawa) · Peter Yang (Peteric)</div>
+    <section class="work-section" id="items" data-reading-anchor>
+      <h2>Nouveau contenu</h2>
+      <p>Cette version ajoute quatre blocs, cinq types d’objets et une structure naturelle. Ces illustrations permettent de reconnaître les principaux ajouts et de comprendre leur rôle.</p>
+      <div class="work-grid farm-items">
+        <article>
+          <a href="/static/resources/spm/sweet_potato.png" target="_blank" rel="noopener"><img src="/static/resources/spm/sweet_potato.png" alt="Patate douce" width="500" height="355" decoding="async" srcset="/static/resources/responsive/spm-sweet_potato-176.webp 176w, /static/resources/spm/sweet_potato.png 500w" sizes="auto, (max-width:640px) 90vw, 42vw" loading="lazy"></a>
+          <h3><a href="https://featurehouse.github.io/spm/wiki/" target="_blank" rel="noopener">Patate douce</a></h3>
+          <p>Une catégorie d'aliments ajoutée par ce mod. Elle se décline en variétés violette, rouge et blanche, chacune avec trois sous-variantes, plus la poudre et les pelures de patate douce.</p>
+        </article>
+        <article>
+          <a href="/static/resources/spm/magic_cube.png" target="_blank" rel="noopener"><img src="/static/resources/spm/magic_cube.png" alt="Cube magique" width="500" height="274" decoding="async" srcset="/static/resources/responsive/spm-magic_cube-176.webp 176w, /static/resources/spm/magic_cube.png 500w" sizes="auto, (max-width:640px) 90vw, 42vw" loading="lazy"></a>
+          <h3><a href="https://featurehouse.github.io/spm/wiki/" target="_blank" rel="noopener">Cube magique</a></h3>
+          <p>Le cube magique émane d'un éclat sombre. Activez-le en allumant un feu d'âmes dans la zone 3×3 en dessous, convertissant trois patates douces crues de n'importe quelle variété en d'autres variétés ou les enchanter aléatoirement.</p>
+        </article>
+        <article>
+          <a href="/static/resources/spm/Grinder.png" target="_blank" rel="noopener"><img src="/static/resources/spm/Grinder.png" alt="Broyeur" width="500" height="274" decoding="async" srcset="/static/resources/responsive/spm-grinder-176.webp 176w, /static/resources/spm/Grinder.png 500w" sizes="auto, (max-width:640px) 90vw, 42vw" loading="lazy"></a>
+          <h3><a href="https://featurehouse.github.io/spm/wiki/" target="_blank" rel="noopener">Broyeur</a></h3>
+          <p>Le broyeur est équipé d'une meule qui broie les patates douces en poudre de patate douce.</p>
+        </article>
+        <article>
+          <a href="/static/resources/spm/enchanted_saplings.png" target="_blank" rel="noopener"><img src="/static/resources/spm/enchanted_saplings.png" alt="Pousses et cultures enchantées" width="500" height="296" decoding="async" srcset="/static/resources/responsive/spm-enchanted_saplings-176.webp 176w, /static/resources/spm/enchanted_saplings.png 500w" sizes="auto, (max-width:640px) 90vw, 42vw" loading="lazy"></a>
+          <h3><a href="https://featurehouse.github.io/spm/wiki/" target="_blank" rel="noopener">Pousses et cultures enchantées</a></h3>
+          <p>Les pousses et cultures enchantées poussent plus vite que les vanilla et deviendront des arbres ou cultures enchantées.</p>
+        </article>
       </div>
-      <div class="dev-section">
-        <h3 >Contributeurs</h3>
-        <div class="dev-list" >Dennis Lin · Garay Shurlin · 2333tech · squid233 · YWsuoyi · Ironnoob73 · ACGaming</div>
-      </div>
-      <div class="dev-section">
-        <h3 >Supporteurs</h3>
-        <div class="dev-list" >Teacher Qiu Yuting · immibis · Zn_Ar</div>
+      <p>Le mod comprend aussi une table agricole et forestière, des feuilles enchantées et des épluchures. L’historique du wiki permet de retrouver la version qui correspond à une ancienne recette ou à une sauvegarde.</p>
+    </section>
+
+    <section class="work-section" id="credits" data-reading-anchor>
+      <h2>Développeurs</h2>
+      <p>J’ai participé à Sweet Potato Mod sous le nom de Rayawa avec l’équipe Featurehouse. Notre site rassemble le téléchargement, la description des objets et l’historique. Le suivi du projet permet de signaler un problème.</p>
+      <div class="work-rows">
+        <article>
+          <h3>Auteurs</h3>
+          <p>Teddy Li (teddyxlandlee) · Ray Chen (Rayawa) · Peter Yang (Peteric)</p>
+        </article>
+        <article>
+          <h3>Contributeurs</h3>
+          <p>Dennis Lin · Garay Shurlin · 2333tech · squid233 · YWsuoyi · Ironnoob73 · ACGaming</p>
+        </article>
+        <article>
+          <h3>Soutiens</h3>
+          <p>Teacher Qiu Yuting · immibis · Zn_Ar</p>
+        </article>
       </div>
     </section>
 
-    <section class="spm-section">
-      <h2 >Remarques</h2>
-      <ul class="notice-list">
-        <li >Ce mod ne prend actuellement en charge que Fabric 1.16+. Les versions antérieures ne sont pas prises en charge.</li>
-        <li >Ne republiez pas ce mod sur d'autres plateformes sans la permission des auteurs !</li>
-        <li >Ce mod nécessite Fabric Loader et Fabric API. La version du Loader doit être au moins 0.9.0 ; l'API devrait être la dernière.</li>
-        <li >N'ajoutez pas le contenu du mod à votre modpack sans la permission des auteurs !</li>
-        <li >Pour utiliser ce mod sur un serveur, installez-le côté client et côté serveur.</li>
-        <li >Signalez les bugs ou suggestions sur <a href="https://github.com/Featurehouse/sweet_potato-issueTracker/issues" target="_blank" rel="noopener" class="spm-primary-link">GitHub Issues</a>.</li>
-      </ul>
-    </section>
+    <aside class="work-resources" id="resources">
+      <h2>Liens du projet</h2>
+      <div class="work-links">
+        <a href="https://github.com/Featurehouse" target="_blank" rel="noopener">Featurehouse sur GitHub<span aria-hidden="true">↗</span></a>
+        <a href="https://github.com/Featurehouse/sweet_potato-issueTracker/issues" target="_blank" rel="noopener">Signaler un problème<span aria-hidden="true">↗</span></a>
+      </div>
+    </aside>
+
+    <p class="work-note">Sweet Potato Mod 1.5.1 fonctionne à partir de Minecraft 1.16 sous Fabric. Le client et le serveur nécessitent Fabric Loader 0.9.0 ou une version ultérieure et Fabric API. Demandez une autorisation avant toute redistribution ou inclusion dans un modpack.</p>
+
     <nav class="bottombar project-navigation" aria-label="Parcourir les projets">
       <a class="story-neighbor" rel="prev" href="Biology.html">
         <span>← Projet précédent</span>
@@ -213,11 +197,61 @@
       </a>
     </nav>
   </main>
-    <div id="site-footer"></div>
-<script src="/static/vendor/particles.js/particles.min.js"></script>
 
-
-  <script src="/static/js/footer.js"></script>
-<script src="/static/js/common.js?v=20261226"></script>
+  <!-- site-directory -->
+  <footer class="footer" id="site-footer">
+    <div class="container">
+      <div class="footer-content">
+        <div>
+          <a href="/fr/index.html" class="footer-logo">Ray Chen</a>
+          <p class="footer-description">Ray汐 · 清霁Ray · Rayawa</p>
+          <div class="footer-social">
+            <a href="https://github.com/Rayawa" target="_blank" rel="noopener" class="footer-social-link" aria-label="GitHub" title="GitHub"><i class="fab fa-github" aria-hidden="true"></i></a>
+            <a href="https://space.bilibili.com/3546835039815692" target="_blank" rel="noopener" class="footer-social-link" aria-label="Bilibili (Rayawa)" title="Bilibili (Rayawa)"><i class="fab fa-bilibili" aria-hidden="true"></i></a>
+            <a href="https://space.bilibili.com/524181098" target="_blank" rel="noopener" class="footer-social-link" aria-label="Bilibili (Ray汐)" title="Bilibili (Ray汐)"><i class="fab fa-bilibili" aria-hidden="true"></i></a>
+            <a href="https://www.xiaohongshu.com/user/profile/67468e02000000001d02f990" target="_blank" rel="noopener" class="footer-social-link" aria-label="Xiaohongshu" title="Xiaohongshu"><i class="fas fa-camera" aria-hidden="true"></i></a>
+          </div>
+        </div>
+        <div>
+          <h2 class="footer-heading">Projets</h2>
+          <ul class="footer-links">
+            <li><a href="/fr/projects/Dashboard.html">Dashboard · Marché des applications</a></li>
+            <li><a href="/fr/projects/AstraPlusCar.html">AstraPlus Voiture intelligente</a></li>
+            <li><a href="/fr/projects/WeakSignal.html">Mesure de signaux faibles</a></li>
+            <li><a href="/fr/projects/ElvaCos.html">ElvaCos · Organisation cosplay</a></li>
+            <li><a href="/fr/projects/QiZhi01.html">QiZhi01</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2 class="footer-heading">Vie</h2>
+          <ul class="footer-links">
+            <li><a href="/fr/index.html#gallery">Photographie</a></li>
+            <li><a href="/fr/life/piano.html">Piano</a></li>
+            <li><a href="/fr/life/books.html">Livres</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-actions">
+        <a href="/fr/thanks.html">Crédits</a>
+        <div class="home-footer-langs" role="group" aria-label="Langue">
+          <a href="/projects/SPM.html" lang="zh-CN" hreflang="zh-CN" aria-label="中文">中文</a>
+          <a href="/en/projects/SPM.html" lang="en" hreflang="en" aria-label="EN · English">EN</a>
+          <a href="/fr/projects/SPM.html" lang="fr" hreflang="fr" aria-label="FR · Français" aria-current="page">FR</a>
+        </div>
+        <button class="footer-share" type="button" hidden data-share="Partager la page" data-copy="Copier le lien" data-copied="Lien copié" data-manual="Sélectionnez et copiez ce lien">
+          <i class="fas fa-link" aria-hidden="true"></i> <span>Copier le lien</span>
+        </button>
+        <a href="#site-navbar" class="footer-top">Retour en haut <span aria-hidden="true">↑</span></a>
+      </div>
+      <div class="share-result" role="status"></div>
+      <div class="copyright">
+        <p>© 2026 Ray Chen. Tous droits réservés.</p>
+        <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener" class="icp-link">京ICP备2025153453号</a>
+      </div>
+    </div>
+  </footer>
+  <!-- /site-directory -->
+  <script src="/static/vendor/particles.js/particles.min.js"></script>
+  <script src="/static/js/common.js?v=20261230"></script>
 </body>
 </html>

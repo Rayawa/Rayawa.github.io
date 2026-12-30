@@ -13,41 +13,6 @@
   <meta name="application-name" content="Ray Chen’s Portfolio">
   <meta name="theme-color" content="#090a0b">
   <meta name="color-scheme" content="dark">
-  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
-  <script>addEventListener('pagereveal', function revealRoute(event) {
-    const transition = event.viewTransition;
-    if (!transition) return;
-    const motion = matchMedia('(prefers-reduced-motion: reduce)');
-    const page = url => new URL(url).pathname.replace(/^\/(en|fr)\//, '/').replace(/\/index\.html$/, '/');
-    const to = page(location.href);
-    function skip() {
-        // Skipping before the snapshot intentionally rejects ready, not finished.
-        transition.ready.catch(error => {
-            if (error.name !== 'AbortError') throw error;
-        });
-        transition.skipTransition();
-    }
-    // A deep article link can still be positioning its sticky chapter bar.
-    // Let the browser expose the actual target and its controls immediately.
-    if (motion.matches || (location.hash && to !== '/')) {
-        skip();
-        return;
-    }
-    const activation = window.navigation?.activation;
-    if (!activation?.from?.url) return;
-    const from = page(activation.from.url);
-    const root = document.documentElement;
-    if (from === to) root.dataset.route = 'translate';
-    else if (to === '/') root.dataset.route = 'return';
-    else if (from === '/') root.dataset.route = 'enter';
-    else root.dataset.route = activation.from.index > activation.entry.index ? 'previous' : 'next';
-    const update = () => { if (motion.matches) skip(); };
-    motion.addEventListener('change', update);
-    transition.finished.then(() => {
-        motion.removeEventListener('change', update);
-        delete root.dataset.route;
-    });
-});</script>
 
   <link rel="canonical" href="https://rayawa.top/en/projects/ElvaCos.html">
   <link rel="alternate" hreflang="zh-CN" href="https://rayawa.top/projects/ElvaCos.html">
@@ -80,6 +45,10 @@
   <meta name="twitter:description" content="ElvaCos is a HarmonyOS app for cosplayers. Organise costumes, props, event dates, reference images, packing lists and expenses around each cosplay plan.">
   <meta name="twitter:image" content="https://rayawa.top/static/resources/social/en/ElvaCos.jpg">
   <meta name="twitter:image:alt" content="ElvaCos · Cosplay Planner — Illustration of a pink costume and a checklist">
+  <link rel="image_src" href="https://rayawa.top/static/resources/social/en/ElvaCos.jpg">
+  <meta name="thumbnail" content="https://rayawa.top/static/resources/social/en/ElvaCos.jpg">
+  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+  <script src="/static/js/route.js" async blocking="render"></script>
 
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"WebPage","@id":"https://rayawa.top/en/projects/ElvaCos.html#webpage","url":"https://rayawa.top/en/projects/ElvaCos.html","name":"ElvaCos · Cosplay Planner | Ray Chen","description":"ElvaCos is a HarmonyOS app for cosplayers. Organise costumes, props, event dates, reference images, packing lists and expenses around each cosplay plan.","inLanguage":"en","isPartOf":{"@type":"WebSite","@id":"https://rayawa.top/#website","name":"Ray Chen's Website","url":"https://rayawa.top/"},"author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://rayawa.top/static/resources/social/en/ElvaCos.jpg","width":1200,"height":630,"encodingFormat":"image/jpeg","caption":"ElvaCos · Cosplay Planner — Illustration of a pink costume and a checklist"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://rayawa.top/en/"},{"@type":"ListItem","position":2,"name":"ElvaCos · Cosplay Planner","item":"https://rayawa.top/en/projects/ElvaCos.html"}]}}
@@ -87,59 +56,117 @@
   <!-- /site-meta -->
 
   <link rel="preload" as="font" href="/static/vendor/inter/inter-latin-wght-normal.woff2" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/static/vendor/fontawesome/css/all.min.css">
+  <link rel="stylesheet" href="/static/css/icons.css">
   <link rel="stylesheet" href="/static/css/common.css">
-  <link rel="stylesheet" href="/static/css/subpage.css">
-  <link rel="stylesheet" href="/static/css/project-showcase.css">
-  <link rel="stylesheet" href="/static/css/project-layout.css">
-  <link rel="stylesheet" href="/static/css/app-projects.css">
   <link rel="stylesheet" href="/static/css/portfolio.css">
+  <link rel="stylesheet" href="/static/css/project-stories.css">
 </head>
-<body class="project-showcase elvacos-project portfolio page-elvacos">
-  <div id="site-navbar"></div>
-  <script src="/static/js/navbar.js"></script>
+<body class="portfolio page-elvacos work-view">
+  <!-- site-navigation -->
+  <div id="site-navbar" tabindex="-1">
+    <a class="home-skip" href="#main-content">Skip to content</a>
+    <nav class="navbar is-visible home-nav" id="navbar" aria-label="Main navigation">
+      <div class="home-nav-inner">
+        <a class="home-wordmark" href="/en/index.html">Ray Chen<span aria-hidden="true">.</span></a>
+        <button class="home-menu-button" id="home-menu-button" type="button" aria-label="Menu" aria-expanded="false" aria-controls="home-nav-links">
+          <span class="home-menu-icon" aria-hidden="true"></span>
+        </button>
+        <ul class="home-nav-links" id="home-nav-links">
+          <li><a href="/en/index.html">Home</a></li>
+          <li><a href="/en/index.html#about">About Me</a></li>
+          <li><a href="/en/index.html#projects" class="is-active" aria-current="location">Projects</a></li>
+          <li><a href="/en/index.html#gallery">Gallery &amp; Life</a></li>
+          <li><a href="/en/index.html#contact" class="home-nav-contact">Contact Me</a></li>
+          <li class="mobile-tools" hidden>
+            <div class="fab-tools">
+              <button type="button" class="fab-btn fab-refresh"><i class="fas fa-rotate-right" aria-hidden="true"></i><span class="fab-tooltip">Refresh page</span></button>
+              <button type="button" class="fab-btn fab-top is-hidden" id="homeBackTop" inert>
+                <i class="fas fa-arrow-up" aria-hidden="true"></i><span class="fab-tooltip">Back to top</span>
+                <svg class="fab-progress" viewBox="0 0 36 36" aria-hidden="true"><circle class="fab-progress-bar" cx="18" cy="18" r="16" pathLength="100"/></svg>
+              </button>
+            </div>
+          </li>
+        </ul>
+        <div class="home-languages" role="group" aria-label="Language">
+          <a href="/projects/ElvaCos.html" lang="zh-CN" hreflang="zh-CN" aria-label="中文">中文</a>
+          <a href="/en/projects/ElvaCos.html" lang="en" hreflang="en" aria-label="EN · English" aria-current="page">EN</a>
+          <a href="/fr/projects/ElvaCos.html" lang="fr" hreflang="fr" aria-label="FR · Français">FR</a>
+        </div>
+      </div>
+    </nav>
+    <div class="home-menu-scrim" id="home-menu-overlay" aria-hidden="true"></div>
+  </div>
+  <!-- /site-navigation -->
   <div id="particles-js" aria-hidden="true"></div>
-  <main class="page project-page pe-page">
+
+  <main class="page project-page work" id="main-content" tabindex="-1">
     <nav class="story-trail" aria-label="Breadcrumb">
       <a href="../index.html#projects"><span aria-hidden="true">←</span> Projects</a><span class="folio-number" aria-hidden="true">04 / 25</span>
     </nav>
-
-    <header class="story-hero with-media" data-title="mid">
-      <div class="ps-hero-copy story-copy">
-        <span class="project-category">HarmonyOS</span>
-        <span class="ps-eyebrow">Cosplay · Offline · HarmonyOS</span>
+    <header class="story-hero with-media" data-size="long">
+      <div class="story-copy">
         <h1>ElvaCos · Cosplay Planner</h1>
-        <p>A personal HarmonyOS app for cosplayers. Keep tasks, costumes and props, event dates, references and expenses together for each cosplay plan. Records are stored on the device.</p>
-        <div class="ps-actions"><a class="ps-button" href="https://github.com/Rayawa/ElvaCos" target="_blank" rel="noopener"><i class="fab fa-github"></i> GitHub repository</a></div>
+        <p class="work-intro">ElvaCos helps cosplayers prepare for conventions and photo shoots on HarmonyOS. A plan for one outfit brings together alterations, props, event dates, reference pictures and payments. Your packing list is available even without a signal at the venue.</p>
+        <div class="work-links work-actions">
+          <a href="https://github.com/Rayawa/ElvaCos" target="_blank" rel="noopener">GitHub repository<span aria-hidden="true">↗</span></a>
+        </div>
       </div>
-      <div class="ps-hero-visual project-cover story-visual">
-        <img src="/static/resources/main_page/elvacos.webp" alt="Minimal illustration of a pink cosplay costume and preparation checklist" width="1024" height="576" fetchpriority="high" decoding="async">
-      </div>
+      <figure class="work-image work-portrait">
+        <a id="lookbook" href="/static/resources/apps/elvacos-expenses.png"><img src="/static/resources/apps/elvacos-expenses.png" alt="ElvaCos expense statistics showing payments, budgets and monthly trends" width="1316" height="2832" fetchpriority="high" decoding="async"></a>
+        <figcaption>Expenses · Beta sample data</figcaption>
+      </figure>
     </header>
-    <section class="ps-section" id="features" data-reading-anchor>
-      <div class="ps-section-head"><h2>Prepare a cosplay</h2></div>
-      <div class="ps-grid-2">
-        <article class="ps-card"><h3>Characters and plans</h3><p>Create plans for different character variants, with tasks and deadlines. Task completion, available equipment and packed items are tracked separately.</p></article>
-        <article class="ps-card"><h3>Wardrobe and events</h3><p>Reuse costumes and props across plans. Events have list and calendar views and can be linked to plans or added to the system calendar.</p></article>
-        <article class="ps-card"><h3>Photos and references</h3><p>Select pictures from the system photo picker, organise references and finished photos, then filter, select several items or mark processing states.</p></article>
-        <article class="ps-card"><h3>Expenses and budgets</h3><p>Record actual payments and view spending by plan or category, plus six-month trends. Wardrobe prices do not automatically become expenses.</p></article>
+
+    <section class="work-section" id="features" data-reading-anchor>
+      <h2>Prepare a cosplay</h2>
+      <p>Two versions of the same character might share a wig but need different shoes and headpieces. For a convention where you’ll wear the stage costume, create a plan for that version. Gather character art and costume close-ups in the album. Use them to list the work still to do and set deadlines for pieces you need in advance.</p>
+      <p>Link costumes, wigs, contact lenses and props from your wardrobe to this plan. The same wardrobe entry can be used again the next time you wear the outfit. Link the convention in the event list, switch to the month view to check nearby dates, and add the event to the system calendar.</p>
+    </section>
+
+    <section class="work-section" id="packing" data-reading-anchor>
+      <h2>From preparation to packing</h2>
+      <p>A piece can arrive before it fits. Even once the alterations are finished, it may still be on the desk. ElvaCos tracks tasks, available equipment and packed items separately. The checklist you need a week before the show serves a different purpose from the one you need ten minutes before leaving.</p>
+      <div class="work-grid">
+        <article>
+          <h3>Tasks</h3>
+          <p>Add a clip to the headpiece. Check off the task once the clip is fitted and you have tried it on.</p>
+        </article>
+        <article>
+          <h3>Equipment</h3>
+          <p>Link the wig and shoes from the wardrobe and confirm the headpiece has arrived. Check what the outfit still needs.</p>
+        </article>
+        <article>
+          <h3>Packing</h3>
+          <p>Put the headpiece in its box and the box in your bag before marking it packed. Until then, it can be ready and still show up on the packing list.</p>
+        </article>
       </div>
     </section>
-    <section class="ps-section" id="craft" data-reading-anchor>
-      <div class="ps-section-head"><h2>Data and appearance</h2></div><p class="ps-note">Home, Cos, Events, Wardrobe and Profile form the five tabs, with five palettes and light or dark appearance. Text records use an encrypted database; pictures live in private app storage. Exported metadata JSON does not include photos.</p>
-    </section>
-    <section class="ps-section">
-      <div class="ps-section-head"><h2>Current version</h2></div><p class="ps-note">1.0.0-beta.1 is a Beta build, with no official app-store release yet. Core features work offline. Huawei sign-in has not been successfully verified; cloud sync is unimplemented and team information stays local.</p>
-    </section>
-    <figure class="app-screenshot">
-      <img src="/static/resources/apps/elvacos-expenses.png" alt="Expense statistics · Beta sample data showing actual payments, budgets and monthly trends." loading="lazy" width="1316" height="2832">
-      <figcaption>Expense statistics · Beta sample data showing actual payments, budgets and monthly trends.</figcaption>
-    </figure>
-    <section class="ps-section">
 
-      <div class="ps-section-head"><h2>Technology</h2></div>
-      <div class="ps-stack"><span class="ps-tag">HarmonyOS</span><span class="ps-tag">ArkTS</span><span class="ps-tag">ArkUI</span><span class="ps-tag">RDB</span><span class="ps-tag">PhotoPicker</span><span class="ps-tag">Share Kit</span><span class="ps-tag">BackupExtension</span></div>
+    <section class="work-section" id="expenses" data-reading-anchor>
+      <h2>Budgets, payments and reused pieces</h2>
+      <p>Start with an estimate for the whole outfit. If you bought the wig for another event, its original price can stay in the wardrobe without adding a charge to this plan. Record a costume deposit when you pay it and the balance on delivery. Treat a photo shoot the same way, recording each payment as it happens.</p>
+      <div class="work-example">
+        <h3>Reading the expense screen</h3>
+        <p>The screenshot uses beta sample data. Across all plans the budget is ¥47,050 and recorded payments total ¥30,984. Costumes account for ¥10,128, or 32.7% of the amount paid. Open that category to see the individual entries.</p>
+        <p>Select one plan to isolate its cost. The six-month view groups payments by month. July is selected here and shows zero entries and ¥0. That means no payment was recorded for July. The chart can only include the expenses you entered.</p>
+      </div>
     </section>
+
+    <section class="work-section" id="photos" data-reading-anchor>
+      <h2>After the convention</h2>
+      <p>Finished photos often arrive in batches after the convention. Select them from the system photo picker and file them with the character and plan, keeping them distinct from the references. Mark the editing status of several photos together and filter by status when you return. The finished shots become a useful reference the next time you wear the outfit.</p>
+    </section>
+
+    <section class="work-section" id="craft" data-reading-anchor>
+      <h2>Data and appearance</h2>
+      <p>Text records and expenses are encrypted on the device. Pictures stay in the app’s private storage. You can still check your packing list at a convention without a network connection.</p>
+      <p>You can export and restore your records as a JSON backup. Photos are saved separately and are not included in the backup.</p>
+      <p>Choose one of five palettes, use light or dark mode, and adjust vibration strength and controls for left- or right-handed use.</p>
+      <p>Keep separate copies of references and finished photos when changing phones. Restoring plans and payments from the JSON file alone cannot recover the images.</p>
+    </section>
+
+    <p class="work-note">Version 1.0.0-beta.1 is a beta build with no official app-store release yet. Huawei sign-in and cloud sync are unavailable. Team information stays on the device.</p>
+
     <nav class="bottombar project-navigation" aria-label="Browse projects">
       <a class="story-neighbor" rel="prev" href="WeakSignal.html">
         <span>← Previous project</span>
@@ -152,9 +179,61 @@
       </a>
     </nav>
   </main>
-  <div id="site-footer"></div>
-  <script src="/static/js/footer.js"></script>
+
+  <!-- site-directory -->
+  <footer class="footer" id="site-footer">
+    <div class="container">
+      <div class="footer-content">
+        <div>
+          <a href="/en/index.html" class="footer-logo">Ray Chen</a>
+          <p class="footer-description">Ray汐 · 清霁Ray · Rayawa</p>
+          <div class="footer-social">
+            <a href="https://github.com/Rayawa" target="_blank" rel="noopener" class="footer-social-link" aria-label="GitHub" title="GitHub"><i class="fab fa-github" aria-hidden="true"></i></a>
+            <a href="https://space.bilibili.com/3546835039815692" target="_blank" rel="noopener" class="footer-social-link" aria-label="Bilibili (Rayawa)" title="Bilibili (Rayawa)"><i class="fab fa-bilibili" aria-hidden="true"></i></a>
+            <a href="https://space.bilibili.com/524181098" target="_blank" rel="noopener" class="footer-social-link" aria-label="Bilibili (Ray汐)" title="Bilibili (Ray汐)"><i class="fab fa-bilibili" aria-hidden="true"></i></a>
+            <a href="https://www.xiaohongshu.com/user/profile/67468e02000000001d02f990" target="_blank" rel="noopener" class="footer-social-link" aria-label="Xiaohongshu" title="Xiaohongshu"><i class="fas fa-camera" aria-hidden="true"></i></a>
+          </div>
+        </div>
+        <div>
+          <h2 class="footer-heading">Projects</h2>
+          <ul class="footer-links">
+            <li><a href="/en/projects/Dashboard.html">Dashboard · App Market</a></li>
+            <li><a href="/en/projects/AstraPlusCar.html">AstraPlus Smart Vehicle</a></li>
+            <li><a href="/en/projects/WeakSignal.html">Weak Signal Measurement</a></li>
+            <li><a href="/en/projects/ElvaCos.html">ElvaCos · Cosplay Planner</a></li>
+            <li><a href="/en/projects/QiZhi01.html">QiZhi01</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2 class="footer-heading">Life</h2>
+          <ul class="footer-links">
+            <li><a href="/en/index.html#gallery">Photography</a></li>
+            <li><a href="/en/life/piano.html">Piano</a></li>
+            <li><a href="/en/life/books.html">Books</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-actions">
+        <a href="/en/thanks.html">Credits</a>
+        <div class="home-footer-langs" role="group" aria-label="Language">
+          <a href="/projects/ElvaCos.html" lang="zh-CN" hreflang="zh-CN" aria-label="中文">中文</a>
+          <a href="/en/projects/ElvaCos.html" lang="en" hreflang="en" aria-label="EN · English" aria-current="page">EN</a>
+          <a href="/fr/projects/ElvaCos.html" lang="fr" hreflang="fr" aria-label="FR · Français">FR</a>
+        </div>
+        <button class="footer-share" type="button" hidden data-share="Share this page" data-copy="Copy link" data-copied="Link copied" data-manual="Select and copy this link">
+          <i class="fas fa-link" aria-hidden="true"></i> <span>Copy link</span>
+        </button>
+        <a href="#site-navbar" class="footer-top">Back to top <span aria-hidden="true">↑</span></a>
+      </div>
+      <div class="share-result" role="status"></div>
+      <div class="copyright">
+        <p>© 2026 Ray Chen. All Rights Reserved.</p>
+        <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener" class="icp-link">京ICP备2025153453号</a>
+      </div>
+    </div>
+  </footer>
+  <!-- /site-directory -->
   <script src="/static/vendor/particles.js/particles.min.js"></script>
-  <script src="/static/js/common.js?v=20261226"></script>
+  <script src="/static/js/common.js?v=20261230"></script>
 </body>
 </html>

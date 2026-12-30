@@ -13,41 +13,6 @@
   <meta name="application-name" content="Ray Chen 的个人网站">
   <meta name="theme-color" content="#090a0b">
   <meta name="color-scheme" content="dark">
-  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
-  <script>addEventListener('pagereveal', function revealRoute(event) {
-    const transition = event.viewTransition;
-    if (!transition) return;
-    const motion = matchMedia('(prefers-reduced-motion: reduce)');
-    const page = url => new URL(url).pathname.replace(/^\/(en|fr)\//, '/').replace(/\/index\.html$/, '/');
-    const to = page(location.href);
-    function skip() {
-        // Skipping before the snapshot intentionally rejects ready, not finished.
-        transition.ready.catch(error => {
-            if (error.name !== 'AbortError') throw error;
-        });
-        transition.skipTransition();
-    }
-    // A deep article link can still be positioning its sticky chapter bar.
-    // Let the browser expose the actual target and its controls immediately.
-    if (motion.matches || (location.hash && to !== '/')) {
-        skip();
-        return;
-    }
-    const activation = window.navigation?.activation;
-    if (!activation?.from?.url) return;
-    const from = page(activation.from.url);
-    const root = document.documentElement;
-    if (from === to) root.dataset.route = 'translate';
-    else if (to === '/') root.dataset.route = 'return';
-    else if (from === '/') root.dataset.route = 'enter';
-    else root.dataset.route = activation.from.index > activation.entry.index ? 'previous' : 'next';
-    const update = () => { if (motion.matches) skip(); };
-    motion.addEventListener('change', update);
-    transition.finished.then(() => {
-        motion.removeEventListener('change', update);
-        delete root.dataset.route;
-    });
-});</script>
 
   <link rel="canonical" href="https://rayawa.top/projects/Dashboard.html">
   <link rel="alternate" hreflang="zh-CN" href="https://rayawa.top/projects/Dashboard.html">
@@ -80,6 +45,10 @@
   <meta name="twitter:description" content="我和 Shenjack 共同开发的应用看板记录鸿蒙应用与元服务的版本、下载和口碑变化。对比 HarmonyOS 与 Apple 原生客户端，了解 Android 版的开发进展。">
   <meta name="twitter:image" content="https://rayawa.top/static/resources/social/zh/Dashboard.jpg">
   <meta name="twitter:image:alt" content="Dashboard · 鸿蒙应用看板 — 看板网格与绿色火箭">
+  <link rel="image_src" href="https://rayawa.top/static/resources/social/zh/Dashboard.jpg">
+  <meta name="thumbnail" content="https://rayawa.top/static/resources/social/zh/Dashboard.jpg">
+  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+  <script src="/static/js/route.js" async blocking="render"></script>
 
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"WebPage","@id":"https://rayawa.top/projects/Dashboard.html#webpage","url":"https://rayawa.top/projects/Dashboard.html","name":"Dashboard · 鸿蒙应用看板 | Ray Chen","description":"我和 Shenjack 共同开发的应用看板记录鸿蒙应用与元服务的版本、下载和口碑变化。对比 HarmonyOS 与 Apple 原生客户端，了解 Android 版的开发进展。","inLanguage":"zh-CN","isPartOf":{"@type":"WebSite","@id":"https://rayawa.top/#website","name":"Ray Chen's Website","url":"https://rayawa.top/"},"author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://rayawa.top/static/resources/social/zh/Dashboard.jpg","width":1200,"height":630,"encodingFormat":"image/jpeg","caption":"Dashboard · 鸿蒙应用看板 — 看板网格与绿色火箭"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://rayawa.top/"},{"@type":"ListItem","position":2,"name":"Dashboard · 鸿蒙应用看板","item":"https://rayawa.top/projects/Dashboard.html"}]}}
@@ -87,19 +56,50 @@
   <!-- /site-meta -->
 
   <link rel="preload" as="font" href="/static/vendor/inter/inter-latin-wght-normal.woff2" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/static/vendor/fontawesome/css/all.min.css">
+  <link rel="stylesheet" href="/static/css/icons.css">
   <link rel="stylesheet" href="/static/css/common.css">
-  <link rel="stylesheet" href="/static/css/subpage.css">
-  <link rel="stylesheet" href="/static/css/project-layout.css">
-  <link rel="stylesheet" href="/static/css/project-editorial.css">
   <link rel="stylesheet" href="/static/css/portfolio.css">
+  <link rel="stylesheet" href="/static/css/project-stories.css">
 </head>
-<body class="project-editorial portfolio page-dashboard">
-  <div id="site-navbar"></div>
-  <script src="/static/js/navbar.js"></script>
+<body class="portfolio page-dashboard work-view">
+  <!-- site-navigation -->
+  <div id="site-navbar" tabindex="-1">
+    <a class="home-skip" href="#main-content">跳到主要内容</a>
+    <nav class="navbar is-visible home-nav" id="navbar" aria-label="主导航">
+      <div class="home-nav-inner">
+        <a class="home-wordmark" href="/index.html">Ray Chen<span aria-hidden="true">.</span></a>
+        <button class="home-menu-button" id="home-menu-button" type="button" aria-label="菜单" aria-expanded="false" aria-controls="home-nav-links">
+          <span class="home-menu-icon" aria-hidden="true"></span>
+        </button>
+        <ul class="home-nav-links" id="home-nav-links">
+          <li><a href="/index.html">首页</a></li>
+          <li><a href="/index.html#about">关于我</a></li>
+          <li><a href="/index.html#projects" class="is-active" aria-current="location">项目</a></li>
+          <li><a href="/index.html#gallery">摄影与生活</a></li>
+          <li><a href="/index.html#contact" class="home-nav-contact">联系我</a></li>
+          <li class="mobile-tools" hidden>
+            <div class="fab-tools">
+              <button type="button" class="fab-btn fab-refresh"><i class="fas fa-rotate-right" aria-hidden="true"></i><span class="fab-tooltip">刷新页面</span></button>
+              <button type="button" class="fab-btn fab-top is-hidden" id="homeBackTop" inert>
+                <i class="fas fa-arrow-up" aria-hidden="true"></i><span class="fab-tooltip">返回顶部</span>
+                <svg class="fab-progress" viewBox="0 0 36 36" aria-hidden="true"><circle class="fab-progress-bar" cx="18" cy="18" r="16" pathLength="100"/></svg>
+              </button>
+            </div>
+          </li>
+        </ul>
+        <div class="home-languages" role="group" aria-label="切换语言">
+          <a href="/projects/Dashboard.html" lang="zh-CN" hreflang="zh-CN" aria-label="中文" aria-current="page">中文</a>
+          <a href="/en/projects/Dashboard.html" lang="en" hreflang="en" aria-label="EN · English">EN</a>
+          <a href="/fr/projects/Dashboard.html" lang="fr" hreflang="fr" aria-label="FR · Français">FR</a>
+        </div>
+      </div>
+    </nav>
+    <div class="home-menu-scrim" id="home-menu-overlay" aria-hidden="true"></div>
+  </div>
+  <!-- /site-navigation -->
   <div id="particles-js" aria-hidden="true"></div>
 
-  <main class="page project-page pe-page">
+  <main class="page project-page work" id="main-content" tabindex="-1">
     <nav class="pe-breadcrumb story-trail" aria-label="面包屑导航">
       <a href="../index.html#projects">项目</a>
       <span>/</span>
@@ -107,164 +107,91 @@
       <span>/</span>
       <span>Dashboard 应用看板</span>
     <span class="folio-number" aria-hidden="true">01 / 25</span></nav>
-
-    <header class="story-hero with-media" data-title="mid">
-      <div class="pe-hero-main story-copy">
-        <span class="pe-category-label">多端原生应用 · 市场数据分析</span>
+    <header class="story-hero with-media" data-size="short">
+      <div class="story-copy">
         <h1>Dashboard 应用看板</h1>
-        <p class="pe-lead">随身掌握鸿蒙应用生态的每一次脉动。与 Shenjack 协作构建的全平台原生市场看板，把海量公开应用与元服务的上架动态、版本演进和口碑趋势，装进清爽顺手的手机、平板与桌面客户端。</p>
-
-        <div class="pe-links-stack">
-          <div class="pe-actions">
-            <a class="pe-btn is-primary" href="https://dashboard.rayawa.top" target="_blank" rel="noopener">官方网站 <i class="fas fa-arrow-up-right-from-square"></i></a>
-            <a class="pe-btn" href="https://shenjack.top:10003/dashboard" target="_blank" rel="noopener">网页版预览 <i class="fas fa-globe"></i></a>
-            <a class="pe-btn" href="https://appgallery.huawei.com/apptest/6jFjJQD5dZa" target="_blank" rel="noopener">HarmonyOS 邀测</a>
-          </div>
-          <div class="pe-repo-row">
-            <span class="pe-repo-label">GitHub 源码：</span>
-            <a class="pe-repo-link" href="https://github.com/Rayawa/dashboard" target="_blank" rel="noopener"><i class="fab fa-github"></i> HarmonyOS</a>
-            <a class="pe-repo-link" href="https://github.com/Rayawa/dashboard_apple" target="_blank" rel="noopener"><i class="fab fa-github"></i> Apple</a>
-            <a class="pe-repo-link" href="https://github.com/Rayawa/dashboard_android" target="_blank" rel="noopener"><i class="fab fa-github"></i> Android</a>
-          </div>
+        <p class="work-intro">Dashboard 是我和 Shenjack 共同开发的鸿蒙应用看板。收到一条应用分享链接，就能查到这款应用的版本、下载和口碑变化。想看看最近有哪些应用和元服务受到关注，也可以从市场总览和榜单开始。</p>
+        <div class="work-links work-actions">
+          <a href="https://dashboard.rayawa.top" target="_blank" rel="noopener">官方网站<span aria-hidden="true">↗</span></a>
+          <a href="https://shenjack.top:10003/dashboard" target="_blank" rel="noopener">网页版预览<span aria-hidden="true">↗</span></a>
+          <a href="https://appgallery.huawei.com/apptest/6jFjJQD5dZa" target="_blank" rel="noopener">HarmonyOS 邀测<span aria-hidden="true">↗</span></a>
         </div>
       </div>
-      <div class="pe-hero-side story-visual">
-        <img class="pe-app-badge" src="/static/resources/dashboard/app_icon.png" alt="Dashboard 应用图标" width="256" height="256" fetchpriority="high" decoding="async">
-      </div>
+      <figure class="work-image work-icon">
+        <img src="/static/resources/dashboard/app_icon.png" alt="Dashboard 应用图标" width="256" height="256" fetchpriority="high" decoding="async" srcset="/static/resources/responsive/app_icon-256.webp 256w, /static/resources/responsive/app_icon-512.webp 512w" sizes="(max-width: 760px) 34vw, 240px">
+      </figure>
     </header>
 
-    <section class="pe-overview-bar" aria-label="技术栈与标签纵览">
-      <div class="pe-tag-list">
-        <span class="pe-tag is-key">ArkTS / ArkUI</span>
-        <span class="pe-tag is-key">SwiftUI / Swift Charts</span>
-        <span class="pe-tag is-key">Kotlin / Jetpack Compose</span>
-        <span class="pe-tag">Rust 后端 (/api/v0)</span>
-        <span class="pe-tag">数据可视化</span>
-        <span class="pe-tag">跨设备接续</span>
-        <span class="pe-tag">离线缓存</span>
-      </div>
-      <span class="pe-meta-summary">HarmonyOS 3.2.0 · Apple 3.1.0 · Android 开发中</span>
+    <section class="work-section" id="showcase" data-reading-anchor>
+      <h2>功能导览</h2>
+      <p>朋友发来一款刚更新的应用，说这几天用的人多了。先把分享链接粘贴到看板里，就能直达这款应用的详情。如果只记得名字，可以从总表搜索，再筛选、排序，翻到对应的条目。遇到重名或名字很相近的应用，还可以用包名或 App ID 精确查找。</p>
+      <p>先用截图和版本信息确认找对了应用，再沿着下载曲线往回看。把新版本发布前后的几天放在一起，就能看出下载量是在某一天突然增加，还是之前几周一直在涨。若要知道同一时期还有谁在增长，可以带着这个时间范围回到榜单。</p>
     </section>
 
-    <section class="pe-section" id="showcase" data-reading-anchor>
-      <div class="pe-section-head">
-        <h2>功能与画面联动导览</h2>
-        <p class="pe-section-intro">选择一项功能，预览区会同步切换到对应的产品视图，方便对照功能说明与界面。</p>
+    <section class="work-section" id="rankings" data-reading-anchor>
+      <h2>热门榜单与趋势洞见</h2>
+      <div class="work-rows">
+        <article>
+          <h3>总下载榜</h3>
+          <p>按累计下载量看一款应用到目前为止积累的规模。上架多年的应用即使这一周变化不大，仍有可能排在前面。</p>
+        </article>
+        <article>
+          <h3>增长榜</h3>
+          <p>分别查看最近 1 天、7 天、30 天的新增下载量。跟进昨天的更新时先看一天，再对照一周和一个月，就能分辨这次变化在更长时间里有多显眼。</p>
+        </article>
+        <article>
+          <h3>口碑榜</h3>
+          <p>选择评价时段，设定最低评价数量，再按需要排序。刚上架的应用可能只有几条评价，用最低样本数筛选后，可以单独看看收到了较多反馈的应用。</p>
+        </article>
       </div>
-
-      <div class="pe-linked-showcase" data-pe-linked>
-        <div class="pe-feature-rail" role="tablist" aria-label="功能与画面联动切换">
-          <button type="button" class="pe-rail-item is-active" role="tab" aria-selected="true" data-target="overview">
-            <h3>一眼看懂鸿蒙生态脉搏</h3>
-            <p>应用、元服务、开发者与专题规模实时更新，配合直观的 SDK 分布图与 API 版本曲线，生态推进到了哪一步打开即刻知晓。</p>
-          </button>
-          <button type="button" class="pe-rail-item" role="tab" aria-selected="false" data-target="search">
-            <h3>毫秒定位心仪应用</h3>
-            <p>支持按应用名、包名、App ID 乃至直接粘贴分享链接直达，配合多条件筛选、自定义排序与分页，让上万条应用数据轻盈好找。</p>
-          </button>
-          <button type="button" class="pe-rail-item" role="tab" aria-selected="false" data-target="analytics">
-            <h3>热门榜单与趋势洞见</h3>
-            <p>从总下载榜、1/7/30 天增长黑马，到综合样本门槛与评价窗口的口碑榜，帮你捕捉市场里真正脱颖而出的长期口碑变化。</p>
-          </button>
-          <button type="button" class="pe-rail-item" role="tab" aria-selected="false" data-target="detail">
-            <h3>多端原生，随时接续</h3>
-            <p>告别粗糙网页套壳，三端均以平台原生图表呈现单应用走势；支持离线快照回退、一碰传、隔空传送及跨设备无缝接续。</p>
-          </button>
-        </div>
-
-        <div class="pe-linked-stage">
-          <div class="pe-stage">
-            <div class="pe-stage-bar">
-              <span class="pe-terminal-title">界面预览（预留精选截图位）</span>
-              <span class="pe-terminal-title">HarmonyOS · Apple · Android</span>
-            </div>
-
-            <div class="pe-stage-viewport">
-              <div class="pe-stage-frame is-active" data-frame="overview" data-caption="首页生态总览截图位（16:9 宽屏）：展示应用/元服务总量、同步状态与最近收录动态。">
-                <div class="pe-placeholder is-wide">
-                  <i class="far fa-image"></i>
-                  <span class="pe-placeholder-title">首页生态总览（预留截图）</span>
-                  <span class="pe-placeholder-hint">建议提供 16:9 横屏平板/桌面或拼接净图，建议隐藏顶部系统状态栏</span>
-                  <code class="pe-placeholder-path">static/resources/dashboard/shot-overview.png</code>
-                </div>
-              </div>
-              <div class="pe-stage-frame" data-frame="search" data-caption="总表筛选与排行截图位（16:9 宽屏）：展示搜索、过滤排序及多列应用总表。">
-                <div class="pe-placeholder is-wide">
-                  <i class="fas fa-table-list"></i>
-                  <span class="pe-placeholder-title">总表筛选与排行（预留截图）</span>
-                  <span class="pe-placeholder-hint">建议提供 16:9 宽屏或折叠屏净图，建议隐藏顶部系统状态栏</span>
-                  <code class="pe-placeholder-path">static/resources/dashboard/shot-list.png</code>
-                </div>
-              </div>
-              <div class="pe-stage-frame" data-frame="analytics" data-caption="SDK 与 API 趋势截图位（16:9 宽屏）：展示目标 SDK、最低 SDK 饼图与 API 占比历史曲线。">
-                <div class="pe-placeholder is-wide">
-                  <i class="fas fa-chart-pie"></i>
-                  <span class="pe-placeholder-title">SDK 分布与 API 趋势（预留截图）</span>
-                  <span class="pe-placeholder-hint">建议提供 16:9 横屏图表页净图，建议隐藏顶部系统状态栏</span>
-                  <code class="pe-placeholder-path">static/resources/dashboard/shot-trends.png</code>
-                </div>
-              </div>
-              <div class="pe-stage-frame" data-frame="detail" data-caption="应用详情与增长榜截图位（9:19 竖屏）：展示单应用趋势曲线或 3.2.0 口碑/增长榜单真机净图。">
-                <div class="pe-placeholder is-phone">
-                  <i class="fas fa-mobile-screen"></i>
-                  <span class="pe-placeholder-title">应用详情 / 增长榜（预留截图）</span>
-                  <span class="pe-placeholder-hint">建议提供 9:19 竖屏真机截图，建议隐藏顶部系统状态栏</span>
-                  <code class="pe-placeholder-path">static/resources/dashboard/shot-detail.png</code>
-                </div>
-              </div>
-            </div>
-
-            <div class="pe-stage-caption" data-stage-caption>
-              首页生态总览截图位（16:9 宽屏）：展示应用/元服务总量、同步状态与最近收录动态。
-            </div>
-          </div>
-        </div>
+      <div class="work-example">
+        <h3>同一次更新，三个观察角度</h3>
+        <p>一款新应用完全可能进入日增长榜，却还没挤进总下载榜。若口碑榜也找不到它，先检查评价时段和数量门槛。下载变多、评价变多、评分变高是三件不同的事，仅凭更新当天曲线升高，还无法判断是哪项改动吸引了用户。</p>
       </div>
     </section>
 
-    <section class="pe-section" id="clients" data-reading-anchor>
-      <div class="pe-section-head">
-        <h2>多端原生版本</h2>
-        <p class="pe-section-intro">共用由 Shenjack 维护的 <code>harmony_get_market</code> 后端接口，在三大原生生态各自延续最自然的操作手感和视觉质感。</p>
-      </div>
-
-      <div class="pe-table-wrap">
-        <table class="pe-table" data-stack>
-          <thead>
-            <tr>
-              <th>平台</th>
-              <th>当前状态</th>
-              <th>技术选型</th>
-              <th>适配情况与亮点</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td><strong>HarmonyOS</strong><br><span style="font-size:0.75rem;">top.rayawa.dashboard</span></td>
-              <td><span class="pe-status-pill">v3.2.0</span><br><span style="font-size:0.78rem;">API 20–26</span></td>
-              <td>ArkTS · ArkUI · HdsNavigation / HdsTabs</td>
-              <td>覆盖手机、平板与 2in1 形态；新增口碑榜，支持双指缩放趋势图、一碰传分享与跨设备接续浏览。</td>
-            </tr>
-            <tr>
-              <td><strong>Apple</strong><br><span style="font-size:0.75rem;">top.rayawa.dashboard.apple</span></td>
-              <td><span class="pe-status-pill">v3.1.0</span><br><span style="font-size:0.78rem;">iPhone · iPad · macOS</span></td>
-              <td>SwiftUI · Swift Charts · URLSession</td>
-              <td>零第三方依赖纯原生开发，针对 iPad 与 macOS 适配分栏布局，提供图表拖拽选点与离线缓存提示。</td>
-            </tr>
-            <tr>
-              <td><strong>Android</strong><br><span style="font-size:0.75rem;">top.rayawa.dashboard.android</span></td>
-              <td><span class="pe-status-pill is-muted">开发中</span><br><span style="font-size:0.78rem;">Min API 31</span></td>
-              <td>Kotlin · Jetpack Compose</td>
-              <td>已完成首页、列表浏览、搜索与详情主流程，榜单与图表能力持续完善中。</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+    <section class="work-section" id="overview" data-reading-anchor>
+      <h2>鸿蒙生态总览</h2>
+      <p>从单个应用退回首页，范围就扩大到了整个鸿蒙生态。这里分别统计应用、元服务、开发者和专题。元服务是可以直接打开使用的轻量服务，和完整应用分开计数。把这两类数据分开看，更容易理解最近新增的是哪一类内容。</p>
+      <p>想了解开发者在跟进哪些系统能力，还能查看开发工具包（SDK）的版本分布和系统接口（API）的版本变化曲线。前者把不同版本的使用情况摆在一起，后者保留了随时间变化的过程。结合评分分布和市场榜单，可以从开发和使用两个角度观察同一批应用。</p>
     </section>
 
-    <aside class="pe-footnote">
-      说明：所有应用数据采集自公开网络并随服务端配置动态展示，仅供参考，不代表官方完整或实时统计；断网时客户端会提示并回退至本地缓存快照。本项目亦曾参与开放原子开源大赛并获相应奖项（<a href="https://competition.openatom.tech/competitionInfo?id=b8259a23b45fe3f76caffd970a3a962b#heading-5-0" target="_blank" rel="noopener">赛事公示</a>）。更新于 2026-10-29。
+    <section class="work-section" id="clients" data-reading-anchor>
+      <h2>多端原生版本</h2>
+      <div class="work-grid">
+        <article>
+          <h3>HarmonyOS · 3.2.0</h3>
+          <p>覆盖手机、平板与二合一设备。新增口碑榜，支持双指缩放趋势图、一碰传分享与跨设备接续浏览。</p>
+        </article>
+        <article>
+          <h3>Apple · 3.1.0</h3>
+          <p>支持 iPhone、iPad 与 macOS。可以在图表上拖动查看各个时间点的数据，在 iPad 与 Mac 上分栏浏览列表和详情。</p>
+        </article>
+        <article>
+          <h3>Android · 开发中</h3>
+          <p>已完成首页、列表浏览、搜索与详情，榜单和图表还在完善中。支持 Android 12 及以上版本。</p>
+        </article>
+      </div>
+      <p>例如在手机上搜到应用，想把它和列表里相邻的几项放在一起看，可以在支持接续的鸿蒙设备间继续浏览。在 iPad 或 Mac 上，列表就留在详情旁边，换一个条目也不用来回退到搜索页。手边只有浏览器时，可以直接打开网页版预览。</p>
+    </section>
+
+    <section class="work-section" id="data" data-reading-anchor>
+      <h2>数据与协作</h2>
+      <p>Shenjack 负责采集公开市场数据、维护数据服务，Rayawa 开发各平台的原生客户端。可见数据随服务端配置变化，仅供参考。断网时，HarmonyOS 和 Apple 客户端会显示上次缓存的数据与时间。</p>
+      <p>看一条曲线前，先确认数据更新到了哪一天。离线快照保留的是上次成功读取的内容，公开市场数据本身也可能有延迟或遗漏。各平台展示的信息和支持的功能有所不同，隐私政策也由各客户端分别提供。</p>
+    </section>
+
+    <aside class="work-resources" id="resources">
+      <h2>项目资料</h2>
+      <div class="work-links">
+        <a href="https://github.com/Rayawa/dashboard" target="_blank" rel="noopener">HarmonyOS<span aria-hidden="true">↗</span></a>
+        <a href="https://github.com/Rayawa/dashboard_apple" target="_blank" rel="noopener">Apple<span aria-hidden="true">↗</span></a>
+        <a href="https://github.com/Rayawa/dashboard_android" target="_blank" rel="noopener">Android<span aria-hidden="true">↗</span></a>
+        <a href="https://competition.openatom.tech/competitionInfo?id=b8259a23b45fe3f76caffd970a3a962b#heading-5-0" target="_blank" rel="noopener">开放原子开源大赛获奖公示<span aria-hidden="true">↗</span></a>
+      </div>
     </aside>
+
+    <p class="work-note">更新于 2026 年 10 月 29 日。</p>
 
     <nav class="bottombar project-navigation" aria-label="浏览项目">
       <a class="story-neighbor" rel="prev" href="xxh.html">
@@ -279,10 +206,60 @@
     </nav>
   </main>
 
-  <div id="site-footer"></div>
-  <script src="/static/js/footer.js"></script>
+  <!-- site-directory -->
+  <footer class="footer" id="site-footer">
+    <div class="container">
+      <div class="footer-content">
+        <div>
+          <a href="/index.html" class="footer-logo">Ray Chen</a>
+          <p class="footer-description">Ray汐 · 清霁Ray · Rayawa</p>
+          <div class="footer-social">
+            <a href="https://github.com/Rayawa" target="_blank" rel="noopener" class="footer-social-link" aria-label="GitHub" title="GitHub"><i class="fab fa-github" aria-hidden="true"></i></a>
+            <a href="https://space.bilibili.com/3546835039815692" target="_blank" rel="noopener" class="footer-social-link" aria-label="Bilibili (Rayawa)" title="Bilibili (Rayawa)"><i class="fab fa-bilibili" aria-hidden="true"></i></a>
+            <a href="https://space.bilibili.com/524181098" target="_blank" rel="noopener" class="footer-social-link" aria-label="Bilibili (Ray汐)" title="Bilibili (Ray汐)"><i class="fab fa-bilibili" aria-hidden="true"></i></a>
+            <a href="https://www.xiaohongshu.com/user/profile/67468e02000000001d02f990" target="_blank" rel="noopener" class="footer-social-link" aria-label="Xiaohongshu" title="Xiaohongshu"><i class="fas fa-camera" aria-hidden="true"></i></a>
+          </div>
+        </div>
+        <div>
+          <h2 class="footer-heading">项目</h2>
+          <ul class="footer-links">
+            <li><a href="/projects/Dashboard.html">华为应用市场看板</a></li>
+            <li><a href="/projects/AstraPlusCar.html">AstraPlus智能小车</a></li>
+            <li><a href="/projects/WeakSignal.html">光杠杆微弱电信号测量</a></li>
+            <li><a href="/projects/ElvaCos.html">绮秀 ElvaCos</a></li>
+            <li><a href="/projects/QiZhi01.html">QiZhi01</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2 class="footer-heading">生活</h2>
+          <ul class="footer-links">
+            <li><a href="/index.html#gallery">摄影与生活</a></li>
+            <li><a href="/life/piano.html">钢琴</a></li>
+            <li><a href="/life/books.html">书单</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-actions">
+        <a href="/thanks.html">致谢</a>
+        <div class="home-footer-langs" role="group" aria-label="切换语言">
+          <a href="/projects/Dashboard.html" lang="zh-CN" hreflang="zh-CN" aria-label="中文" aria-current="page">中文</a>
+          <a href="/en/projects/Dashboard.html" lang="en" hreflang="en" aria-label="EN · English">EN</a>
+          <a href="/fr/projects/Dashboard.html" lang="fr" hreflang="fr" aria-label="FR · Français">FR</a>
+        </div>
+        <button class="footer-share" type="button" hidden data-share="分享本页" data-copy="复制链接" data-copied="链接已复制" data-manual="请选择并复制下方链接">
+          <i class="fas fa-link" aria-hidden="true"></i> <span>复制链接</span>
+        </button>
+        <a href="#site-navbar" class="footer-top">返回顶部 <span aria-hidden="true">↑</span></a>
+      </div>
+      <div class="share-result" role="status"></div>
+      <div class="copyright">
+        <p>© 2026 Ray Chen. All Rights Reserved.</p>
+        <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener" class="icp-link">京ICP备2025153453号</a>
+      </div>
+    </div>
+  </footer>
+  <!-- /site-directory -->
   <script src="/static/vendor/particles.js/particles.min.js"></script>
-  <script src="/static/js/common.js?v=20261226"></script>
-  <script src="/static/js/project-editorial.js"></script>
+  <script src="/static/js/common.js?v=20261230"></script>
 </body>
 </html>

@@ -13,41 +13,6 @@
   <meta name="application-name" content="Ray Chen 的个人网站">
   <meta name="theme-color" content="#090a0b">
   <meta name="color-scheme" content="dark">
-  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
-  <script>addEventListener('pagereveal', function revealRoute(event) {
-    const transition = event.viewTransition;
-    if (!transition) return;
-    const motion = matchMedia('(prefers-reduced-motion: reduce)');
-    const page = url => new URL(url).pathname.replace(/^\/(en|fr)\//, '/').replace(/\/index\.html$/, '/');
-    const to = page(location.href);
-    function skip() {
-        // Skipping before the snapshot intentionally rejects ready, not finished.
-        transition.ready.catch(error => {
-            if (error.name !== 'AbortError') throw error;
-        });
-        transition.skipTransition();
-    }
-    // A deep article link can still be positioning its sticky chapter bar.
-    // Let the browser expose the actual target and its controls immediately.
-    if (motion.matches || (location.hash && to !== '/')) {
-        skip();
-        return;
-    }
-    const activation = window.navigation?.activation;
-    if (!activation?.from?.url) return;
-    const from = page(activation.from.url);
-    const root = document.documentElement;
-    if (from === to) root.dataset.route = 'translate';
-    else if (to === '/') root.dataset.route = 'return';
-    else if (from === '/') root.dataset.route = 'enter';
-    else root.dataset.route = activation.from.index > activation.entry.index ? 'previous' : 'next';
-    const update = () => { if (motion.matches) skip(); };
-    motion.addEventListener('change', update);
-    transition.finished.then(() => {
-        motion.removeEventListener('change', update);
-        delete root.dataset.route;
-    });
-});</script>
 
   <link rel="canonical" href="https://rayawa.top/projects/AstraPlusCar.html">
   <link rel="alternate" hreflang="zh-CN" href="https://rayawa.top/projects/AstraPlusCar.html">
@@ -82,6 +47,10 @@
   <meta name="twitter:description" content="AstraPlusCar 是一辆由 HarmonyOS 终端控制的室内移动机器人。查看实车、RGB-D 相机与激光雷达配置，探索 704 办公室的三维重建和二维地图。">
   <meta name="twitter:image" content="https://rayawa.top/static/resources/social/zh/AstraPlusCar.jpg">
   <meta name="twitter:image:alt" content="AstraPlus 智能小车与室内建图 — 装有摄像头和传感器的小车实物">
+  <link rel="image_src" href="https://rayawa.top/static/resources/social/zh/AstraPlusCar.jpg">
+  <meta name="thumbnail" content="https://rayawa.top/static/resources/social/zh/AstraPlusCar.jpg">
+  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+  <script src="/static/js/route.js" async blocking="render"></script>
 
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"WebPage","@id":"https://rayawa.top/projects/AstraPlusCar.html#webpage","url":"https://rayawa.top/projects/AstraPlusCar.html","name":"AstraPlus 智能小车与室内建图 | Ray Chen","description":"AstraPlusCar 是一辆由 HarmonyOS 终端控制的室内移动机器人。查看实车、RGB-D 相机与激光雷达配置，探索 704 办公室的三维重建和二维地图。","inLanguage":"zh-CN","isPartOf":{"@type":"WebSite","@id":"https://rayawa.top/#website","name":"Ray Chen's Website","url":"https://rayawa.top/"},"author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://rayawa.top/static/resources/social/zh/AstraPlusCar.jpg","width":1200,"height":630,"encodingFormat":"image/jpeg","caption":"AstraPlus 智能小车与室内建图 — 装有摄像头和传感器的小车实物"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://rayawa.top/"},{"@type":"ListItem","position":2,"name":"AstraPlus 智能小车与室内建图","item":"https://rayawa.top/projects/AstraPlusCar.html"}]},"mainEntity":{"@type":"TechArticle","headline":"AstraPlus 智能小车与室内建图","image":"https://rayawa.top/static/resources/social/zh/AstraPlusCar.jpg","description":"AstraPlusCar 是一辆由 HarmonyOS 终端控制的室内移动机器人。查看实车、RGB-D 相机与激光雷达配置，探索 704 办公室的三维重建和二维地图。","author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"inLanguage":"zh-CN","mainEntityOfPage":"https://rayawa.top/projects/AstraPlusCar.html"}}
@@ -89,19 +58,50 @@
   <!-- /site-meta -->
 
   <link rel="preload" as="font" href="/static/vendor/inter/inter-latin-wght-normal.woff2" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/static/vendor/fontawesome/css/all.min.css">
+  <link rel="stylesheet" href="/static/css/icons.css">
   <link rel="stylesheet" href="/static/css/common.css">
-  <link rel="stylesheet" href="/static/css/subpage.css">
-  <link rel="stylesheet" href="/static/css/project-layout.css">
-  <link rel="stylesheet" href="/static/css/project-editorial.css">
   <link rel="stylesheet" href="/static/css/portfolio.css">
+  <link rel="stylesheet" href="/static/css/project-stories.css">
 </head>
-<body class="project-editorial portfolio page-astra">
-  <div id="site-navbar"></div>
-  <script src="/static/js/navbar.js"></script>
+<body class="portfolio page-astra work-view">
+  <!-- site-navigation -->
+  <div id="site-navbar" tabindex="-1">
+    <a class="home-skip" href="#main-content">跳到主要内容</a>
+    <nav class="navbar is-visible home-nav" id="navbar" aria-label="主导航">
+      <div class="home-nav-inner">
+        <a class="home-wordmark" href="/index.html">Ray Chen<span aria-hidden="true">.</span></a>
+        <button class="home-menu-button" id="home-menu-button" type="button" aria-label="菜单" aria-expanded="false" aria-controls="home-nav-links">
+          <span class="home-menu-icon" aria-hidden="true"></span>
+        </button>
+        <ul class="home-nav-links" id="home-nav-links">
+          <li><a href="/index.html">首页</a></li>
+          <li><a href="/index.html#about">关于我</a></li>
+          <li><a href="/index.html#projects" class="is-active" aria-current="location">项目</a></li>
+          <li><a href="/index.html#gallery">摄影与生活</a></li>
+          <li><a href="/index.html#contact" class="home-nav-contact">联系我</a></li>
+          <li class="mobile-tools" hidden>
+            <div class="fab-tools">
+              <button type="button" class="fab-btn fab-refresh"><i class="fas fa-rotate-right" aria-hidden="true"></i><span class="fab-tooltip">刷新页面</span></button>
+              <button type="button" class="fab-btn fab-top is-hidden" id="homeBackTop" inert>
+                <i class="fas fa-arrow-up" aria-hidden="true"></i><span class="fab-tooltip">返回顶部</span>
+                <svg class="fab-progress" viewBox="0 0 36 36" aria-hidden="true"><circle class="fab-progress-bar" cx="18" cy="18" r="16" pathLength="100"/></svg>
+              </button>
+            </div>
+          </li>
+        </ul>
+        <div class="home-languages" role="group" aria-label="切换语言">
+          <a href="/projects/AstraPlusCar.html" lang="zh-CN" hreflang="zh-CN" aria-label="中文" aria-current="page">中文</a>
+          <a href="/en/projects/AstraPlusCar.html" lang="en" hreflang="en" aria-label="EN · English">EN</a>
+          <a href="/fr/projects/AstraPlusCar.html" lang="fr" hreflang="fr" aria-label="FR · Français">FR</a>
+        </div>
+      </div>
+    </nav>
+    <div class="home-menu-scrim" id="home-menu-overlay" aria-hidden="true"></div>
+  </div>
+  <!-- /site-navigation -->
   <div id="particles-js" aria-hidden="true"></div>
 
-  <main class="page project-page pe-page">
+  <main class="page project-page work" id="main-content" tabindex="-1">
     <nav class="pe-breadcrumb story-trail" aria-label="面包屑导航">
       <a href="../index.html#projects">项目</a>
       <span>/</span>
@@ -109,367 +109,150 @@
       <span>/</span>
       <span>AstraPlus 智能小车</span>
     <span class="folio-number" aria-hidden="true">02 / 25</span></nav>
-
-    <header class="story-hero with-media" data-title="mid">
-      <div class="pe-hero-main story-copy">
-        <span class="pe-category-label">室内移动机器人 · Orange Pi AI Pro · RGB-D · HarmonyOS</span>
+    <header class="story-hero with-media" data-size="short">
+      <div class="story-copy">
         <h1>AstraPlus 智能小车</h1>
-        <p class="pe-lead">把分散的传感器示例脚本，收拢成一台真正能遥控、能建图、能避障寻路的室内机器人。车端由 <strong>Orange Pi AI Pro</strong> 统一调度双摄、激光雷达与全向麦轮底盘；手机端以原生 HarmonyOS 应用 <strong>Astra Plus Drive</strong> 经局域网协同操控，无需任何云端依赖。</p>
-
-        <div class="pe-links-stack">
-          <div class="pe-actions">
-            <a class="pe-btn is-primary" href="#office-scan"><i class="fas fa-cube"></i> 浏览 704SDI 实景地图</a>
-            <a class="pe-btn" href="../static/resources/astrapluscar/room.html" target="_blank" rel="noopener"><i class="fas fa-arrow-up-right-from-square"></i> 打开交互式三维预览</a>
-          </div>
-          <div class="pe-repo-row">
-            <span class="pe-repo-label">GitHub 源码：</span>
-            <a class="pe-repo-link" href="https://github.com/Rayawa/AstraPlusCar-device" target="_blank" rel="noopener"><i class="fab fa-github"></i> 车端仓库</a>
-            <a class="pe-repo-link" href="https://github.com/Rayawa/AstraPlusCar-HarmonyOS" target="_blank" rel="noopener"><i class="fab fa-github"></i> 鸿蒙应用</a>
-          </div>
+        <p class="work-intro">AstraPlus 是一台在室内跑的小车。用手机就能看到车头的画面，开着它从办公桌旁横移出来，转身看一眼走道。换到建图模式，它还能把一路上拍到的画面和测到的距离记下来，拼出整间屋子的三维地图。下面这间 704 办公室，就是我们用它扫出来的。</p>
+        <div class="work-links work-actions">
+          <a href="#office-scan">浏览 704SDI 实景地图</a>
+          <a href="https://github.com/Rayawa/AstraPlusCar-device" target="_blank" rel="noopener">车端仓库<span aria-hidden="true">↗</span></a>
+          <a href="https://github.com/Rayawa/AstraPlusCar-HarmonyOS" target="_blank" rel="noopener">鸿蒙应用<span aria-hidden="true">↗</span></a>
         </div>
       </div>
-      <figure class="pe-hero-photo story-visual">
-        <img src="../static/resources/astrapluscar/vehicle.jpg" alt="AstraPlusCar 实车照片：顶部 Orange Pi 摄像头、中层 Orbbec Astra Plus 深度相机、中部激光雷达与四轮麦克纳姆轮底盘" width="1024" height="768" fetchpriority="high" decoding="async">
-        <figcaption>摄于 704 办公室：由上至下依次为偏上视角 Orange Pi 摄像头、前向 Orbbec Astra Plus RGB-D 相机、中部激光雷达与四轮麦克纳姆轮全向底盘。</figcaption>
+      <figure class="work-image">
+        <a href="/static/resources/astrapluscar/vehicle.jpg" target="_blank" rel="noopener"><img src="/static/resources/astrapluscar/vehicle.jpg" alt="AstraPlusCar 实车照片：顶部 Orange Pi 摄像头、中层 Orbbec Astra Plus 深度相机、中部激光雷达与四轮麦克纳姆轮底盘" width="1024" height="768" fetchpriority="high" decoding="async" srcset="/static/resources/responsive/vehicle-320.webp 320w, /static/resources/responsive/vehicle-1024.webp 1024w" sizes="(max-width: 900px) 90vw, (max-width: 1456px) 40vw, 580px"></a>
+        <figcaption>AstraPlus 智能小车，摄于 704 办公室。</figcaption>
       </figure>
     </header>
 
-    <section class="pe-overview-bar" aria-label="技术栈与标签纵览">
-      <div class="pe-tag-list">
-        <span class="pe-tag is-key">Orange Pi AI Pro (Ascend)</span>
-        <span class="pe-tag is-key">Orbbec Astra Plus (RGB-D)</span>
-        <span class="pe-tag is-key">HarmonyOS API 23 / ArkTS</span>
-        <span class="pe-tag is-key">Open3D / TSDF</span>
-        <span class="pe-tag">Slamtec 2D Lidar</span>
-        <span class="pe-tag">I²C 麦克纳姆轮</span>
-        <span class="pe-tag">短段 MJPEG</span>
-        <span class="pe-tag">WebGL2</span>
-      </div>
-      <span class="pe-meta-summary">双仓库工程 · 无 ROS2 轻量化自主引擎 · 零云端依赖</span>
-    </section>
-
-    <section class="pe-metrics" aria-label="项目核心指标一览">
-      <div class="pe-metric"><strong>5 种模式</strong><span>建图 · 手动 · 地图 · 语音 · 巡检</span></div>
-      <div class="pe-metric"><strong>321 万面 / 143 万点</strong><span>704 办公室 12 轮 RGB-D 重建</span></div>
-      <div class="pe-metric"><strong>29.99 FPS 双摄流</strong><span>3 路短段 MJPEG + 帧序号隔离</span></div>
-      <div class="pe-metric"><strong>600 ms / 1200 ms</strong><span>手动与自动任务独立看门狗</span></div>
-    </section>
-
     <nav class="pe-toc" aria-label="章节导航">
       <div class="pe-toc-inner">
-        <a class="pe-toc-pill" href="#office-scan">01 实景地图</a>
-        <a class="pe-toc-pill" href="#modes">02 五种模式</a>
-        <a class="pe-toc-pill" href="#hardware">03 硬件与架构</a>
-        <a class="pe-toc-pill" href="#vehicle-stack">04 车端算法</a>
-        <a class="pe-toc-pill" href="#harmonyos">05 鸿蒙与安全</a>
-        <a class="pe-toc-pill" href="#milestones">06 难点与进展</a>
+        <a class="pe-toc-pill" href="#office-scan"><b>01</b> 实景地图</a>
+        <a class="pe-toc-pill" href="#modes"><b>02</b> 五种模式</a>
+        <a class="pe-toc-pill" href="#hardware"><b>03</b> 硬件平台</a>
+        <a class="pe-toc-pill" href="#vehicle-stack"><b>04</b> 定位与路线</a>
+        <a class="pe-toc-pill" href="#harmonyos"><b>05</b> 鸿蒙控制端</a>
+        <a class="pe-toc-pill" href="#milestones"><b>06</b> 实测与进展</a>
       </div>
     </nav>
 
-    <section class="pe-section" id="office-scan" data-reading-anchor>
-      <div class="pe-section-head">
-        <h2>01 · 实景成果：704 办公室 3D 重建与 2D 地图</h2>
-        <p class="pe-section-intro">上面那张实车照片拍的地方，就是下面这座三维场景。借助建图模式的 SSH <code>scan</code> 流程，我们用 Astra Plus 与激光雷达对 704 办公室做了 12 轮高低位扫描（<code>s1</code>–<code>s12</code>），经 RGB-D 里程计与 2.7 cm TSDF 体素融合，以 <strong>1.81–1.97 cm</strong> 的局部配准 RMSE 拼合出交互式 <code>704SDI</code> 场景，并自动投影为 5 cm 分辨率的候选占据栅格地图（<code>704sdi-final-v1</code>，194×138 栅格）。</p>
-      </div>
-
-      <figure class="pe-figure">
-        <a class="pe-scan-stage" href="../static/resources/astrapluscar/room.html" target="_blank" rel="noopener">
-          <img src="../static/resources/astrapluscar/room-preview.png" alt="704SDI 办公室三维扫描重建的东南全景，采用曲面与点阵混合渲染及外墙半透明视效" loading="lazy" decoding="async" width="1600" height="1040">
-          <span class="pe-scan-badge">WebGL2 · 3D / 2D</span>
-          <span class="pe-scan-cta"><i class="fas fa-cube"></i> 打开交互式三维预览 <i class="fas fa-arrow-up-right-from-square"></i></span>
-        </a>
-        <figcaption>东南全景下的「曲面+点阵」混合渲染与外墙半透明视效；点击画面或下方按钮在新标签页打开。</figcaption>
-      </figure>
-
-      <div class="pe-metrics" aria-label="704SDI 三维重建关键指标">
-        <div class="pe-metric"><strong>321 万</strong><span>实测三角面</span><small>约 172 万顶点</small></div>
-        <div class="pe-metric"><strong>143 万</strong><span>高密点云</span><small>含地面与孔洞补全</small></div>
-        <div class="pe-metric"><strong>9.3 × 6.4 m</strong><span>实测空间尺度</span><small>主吊顶 3.28 m</small></div>
-        <div class="pe-metric"><strong>0.25 mm</strong><span>Z=0 地面残差均值</span><small>标准差 σ 2.27 mm</small></div>
-      </div>
-
-      <div class="pe-storyboard is-3">
-        <article class="pe-story-step">
-          <span class="pe-story-num">配准与栅格</span>
-          <h3>12 轮配准与 5 cm 栅格</h3>
-          <p><code>s1</code>–<code>s8</code> 基线扫描叠加 <code>n08</code>–<code>n10</code> 与 <code>s11</code>/<code>s12</code> 补扫（东门下沿、电视货架、西南工位、胡桃木柜，RMSE 1.81–1.97 cm）。地图脚本按 0.08–0.65 m 车体高度切片，并强制「障碍物优先于地面、未知默认不可通行」。</p>
-        </article>
-        <article class="pe-story-step">
-          <span class="pe-story-num">交互体验</span>
-          <h3>WebGL2 双通道交互体验</h3>
-          <p>外侧观察时自动半透明化外墙，支持混合/曲面/点阵三图层、0–3.40 m 高度剖切、2D 平面图缩放平移与桌面/触控漫游：</p>
-          <div class="pe-tag-list" style="margin-top:0.75rem;" aria-label="内置视角预设">
-            <span class="pe-tag">东南全景</span>
-            <span class="pe-tag">靠窗工位</span>
-            <span class="pe-tag">靠墙工位</span>
-            <span class="pe-tag">独立工位</span>
-            <span class="pe-tag">玻璃房</span>
-            <span class="pe-tag">奖状墙</span>
-            <span class="pe-tag">门口</span>
+    <section class="work-section" id="office-scan" data-reading-anchor>
+      <h2>实景成果：704 办公室 3D 重建与 2D 地图</h2>
+      <div class="office-map">
+        <figure>
+          <div class="scan-view" data-description="704 办公室点云。拖动或使用方向键旋转，按 Home 复位。">
+            <img src="/static/resources/astrapluscar/room-preview.png" alt="704SDI 办公室三维扫描重建的东南全景，采用曲面与点阵混合渲染及外墙半透明视效" loading="lazy" decoding="async" width="1600" height="1040" srcset="/static/resources/responsive/room-preview-800.webp 800w, /static/resources/responsive/room-preview-1600.webp 1600w" sizes="auto, (max-width: 800px) 90vw, (max-width: 1456px) 85vw, 1240px">
           </div>
-        </article>
-        <article class="pe-story-step">
-          <span class="pe-story-num">隐私与边界</span>
-          <h3>隐私脱敏与展示边界</h3>
-          <p>对坐姿入镜人员执行 2D+3D 头部双层模糊，保留完整身体三维几何。可视化总图含 60,690 地面补点、26,441 玻璃补点与 125,306 空洞插值点，严格区分于实车现场校验后的导航地图。</p>
-        </article>
+          <figcaption class="scan-controls">
+          <span>拖动旋转</span>
+          <button type="button" data-top aria-pressed="false" disabled>俯视</button>
+          <button type="button" data-reset disabled>复位</button>
+        </figcaption>
+        </figure>
+        <div>
+          <p>上面那张实车照片拍的地方，就是这座三维场景。我们在 704 办公室做了 12 轮不同高度的扫描，把深度相机采集的画面拼在一起，重建了这间长约 9.3 米、宽约 6.4 米的办公室。</p>
+          <p>三维场景可以从不同角度查看。把它从上往下投影，就得到一张标有墙体和障碍物的平面地图，供小车定位和规划路线时参考。</p>
+          <div class="work-links">
+            <a href="/static/resources/astrapluscar/room.html" target="_blank" rel="noopener">打开完整的 704SDI 地图 · 33 MB<span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
       </div>
-
-      <div class="pe-actions" style="margin:1.25rem 0;">
-        <a class="pe-btn is-primary" href="../static/resources/astrapluscar/room.html" target="_blank" rel="noopener"><i class="fas fa-cube"></i> 打开 704SDI 交互式三维预览</a>
-      </div>
-
-      <aside class="pe-footnote">
-        预览为单文件离线 HTML（内嵌压缩网格、点云与 2D 平面图，约 33 MB），需 WebGL2 浏览器（不支持时自动回退静态剖视图）；首次打开请留意流量。该成果为原型地图参考与坐标标定基准，<strong>不作为实车自主导航或目标检测已完成验收的证明</strong>。
-      </aside>
+      <p>试着把视角转到电视架后面，或顺着东门下沿看过去。只从一个高度扫描，前面的家具会把后面的东西挡住，玻璃也容易留下空洞。我们把相机放低、抬高，又在西南角的工位和木柜旁补拍，再用几轮扫描里重合的墙面与家具把它们对齐。</p>
+      <p>完整地图里可以切换点云和表面，也能按高度剖开房间。点云里的每一点都对应一个空间位置。切到俯视，桌椅之间留给小车的通道就比从门口看清楚得多。为了方便浏览，展示图补过部分地面和玻璃。这些补出来的点不会用来判定哪儿能开过去。</p>
     </section>
 
-    <section class="pe-section" id="modes" data-reading-anchor>
-      <div class="pe-section-head">
-        <h2>02 · 五种模式：从远程探查到室内自主服务</h2>
-        <p class="pe-section-intro">一套底盘与两套软件仓库，支撑五种清晰分工的室内工作模式。每张卡片明确标出当前真实进度与下一阶段边界——不把仿真演示写成实车已验收，也不把规划能力混同为现成功能。</p>
-      </div>
-
-      <div class="pe-mode-grid">
-        <article class="pe-mode-card">
-          <div class="pe-mode-head">
-            <h3><i class="fas fa-map-marked-alt"></i> 建图模式</h3>
-            <span class="pe-status-pill">已实现 · SSH 离线管线</span>
-          </div>
-          <p>通过 SSH <code>scan</code> 连续采集约 120 秒对齐 RGB-D 序列（640×480 彩色 + 16 位深度，实测落盘 7.25–8.18 帧对/秒），离线用 Open3D 完成 TSDF 融合与多轮配准，输出 PLY、交互式 HTML 与 5 cm 候选栅格。</p>
-          <div class="pe-mode-foot"><strong>当前 / 远期：</strong>保留现有 SSH 测绘并展示终版 <code>704SDI</code> 资产；远期升级为 App 内行进中实时建模。</div>
+    <section class="work-section" id="modes" data-reading-anchor>
+      <h2>五种模式：从远程探查到室内自主服务</h2>
+      <p>实际操控时，手机和小车连在同一个局域网。第一次去一个陌生的房间，可以先手动开一圈，看清周围，再采集地图。等有了地图，才能谈指着上面的某个位置让车自己过去。</p>
+      <div class="work-rows">
+        <article>
+          <h3>建图模式</h3>
+          <p>采集彩色和深度画面，在电脑上离线拼合成三维场景和二维地图。704 办公室的地图已经完成。</p>
         </article>
-
-        <article class="pe-mode-card">
-          <div class="pe-mode-head">
-            <h3><i class="fas fa-gamepad"></i> 手动模式</h3>
-            <span class="pe-status-pill">主体已实车验证</span>
-          </div>
-          <p>全向双组操控同时覆盖常规行进转向与麦轮原地旋转/横移，配合 0–100 运动中连续调速、视频叠加三向迫近雷达环、分级触感振动以及 720p 截图私有图库，让远程探查和狭小空间微调都干脆顺手。</p>
-          <div class="pe-mode-foot"><strong>当前 / 远期：</strong>新增 Astra Plus ↔ Orange Pi 双摄独立切换，模拟联调已通过，待完成双摄实车接线核验。</div>
+        <article>
+          <h3>手动模式</h3>
+          <p>用手机控制前进、转向、横移和原地旋转，可以边走边调速、看实时画面、保存截图。单摄像头遥控已经过实车测试。</p>
         </article>
-
-        <article class="pe-mode-card">
-          <div class="pe-mode-head">
-            <h3><i class="fas fa-route"></i> 地图模式</h3>
-            <span class="pe-status-pill is-warn">地图就绪 · 模拟联调通过</span>
-          </div>
-          <p>在固定裁切的 <code>704sdi-final-v1</code> 2D 地图上实时追踪小车位姿与朝向，轻点目标点即可下发导航任务，途中支持 0–100 调速（置 0 暂停）、切换目标与急停。当前刻意不在 App 绘制规划路线，也不在线改写底层地图。</p>
-          <div class="pe-mode-foot"><strong>当前 / 远期：</strong>实车自动定位、避障与寻路待现场标定验收；远期拓展定点呼叫、轻载置物筐配送与展馆自主导览。</div>
+        <article>
+          <h3>地图模式</h3>
+          <p>在平面图上点选目的地，途中可以暂停、改换目标或急停。地图操作已完成模拟联调，自动定位和避障还需实车标定。</p>
         </article>
-
-        <article class="pe-mode-card">
-          <div class="pe-mode-head">
-            <h3><i class="fas fa-microphone"></i> 语音模式</h3>
-            <span class="pe-status-pill">离线本地指令已实现</span>
-          </div>
-          <p>基于 Core Speech Kit 离线中文识别与本地语法解析，支持常见同义词、0.5–10 秒定时动作及最多 8 步 / 30 秒的连续组合计划——例如一句「速度 100 前进三秒再右转」，逐步校验确认后顺序执行，无需云端大模型。</p>
-          <div class="pe-mode-foot"><strong>当前 / 远期：</strong>协议已预留可选 <code>/api/v1/voice/parse</code>；远期接入大模型实现环境问答与多模态动作完成度核验。</div>
+        <article>
+          <h3>语音模式</h3>
+          <p>说一句“速度 100 前进三秒再右转”，手机就能离线识别中文指令，按先后顺序执行多个动作。</p>
         </article>
-
-        <article class="pe-mode-card">
-          <div class="pe-mode-head">
-            <h3><i class="fas fa-shield-halved"></i> 巡检模式</h3>
-            <span class="pe-status-pill is-warn">最小闭环模拟通过</span>
-          </div>
-          <p>App 侧保持克制的一键启停设计，运行期间以全窗 HDS 双边流光提示自主状态，并对异常事件按 <code>eventId</code> 去重弹窗。车端解耦的 <code>DetectionWorker</code> 允许新训练的板端目标检测模型即插即用，不必改动导航或界面代码。</p>
-          <div class="pe-mode-foot"><strong>当前 / 远期：</strong>检测模型与路线策略待实车联调验收；远期开放独立巡检配置页，自定义路线、目标阈值与地图增量更新。</div>
+        <article>
+          <h3>巡检模式</h3>
+          <p>在手机上启动或结束巡检，收到异常事件时弹窗提醒。启停与提醒已在模拟环境中验证，检测模型和巡检路线还在联调。</p>
         </article>
       </div>
     </section>
 
-    <section class="pe-section" id="hardware" data-reading-anchor>
-      <div class="pe-section-head">
-        <h2>03 · 硬件平台与三层系统架构</h2>
-        <p class="pe-section-intro">整个系统零云端依赖，按「应用交互层—通信协同层—车端执行层」三层解耦，代码分布在 <code>AstraPlusCar-device</code> 与 <code>AstraPlusCar-HarmonyOS</code> 两个独立仓库中。除离线测绘保留 SSH <code>scan</code> 外，所有移动端联动全部收口在单一入口 <code>python3 main.py --mode=phone</code>。</p>
-      </div>
-
-      <div class="pe-ribbon" aria-label="三层系统架构" style="margin-bottom:1.35rem;">
-        <div class="pe-ribbon-node">应用交互层<small>HarmonyOS App（Astra Plus Drive）<br>规划中：Vue.js Web 控制台</small></div>
-        <span class="pe-ribbon-arrow"><i class="fas fa-arrow-right"></i></span>
-        <div class="pe-ribbon-node">通信协同层<small>局域网 HTTP :8080 <code>/api/v1</code><br>有界短段 MJPEG · 独立租约</small></div>
-        <span class="pe-ribbon-arrow"><i class="fas fa-arrow-right"></i></span>
-        <div class="pe-ribbon-node">车端执行层<small>Orange Pi AI Pro · <code>main.py --mode=phone</code><br>双摄 · 激光雷达 · I²C 四轮麦轮底盘</small></div>
-      </div>
-
+    <section class="work-section" id="hardware" data-reading-anchor>
+      <h2>硬件平台与三层系统架构</h2>
+      <p>手机端负责显示画面和接收操作，局域网在手机与小车之间传递指令和实时数据，车端负责采集环境信息、驱动底盘。</p>
       <div class="pe-table-wrap">
         <table class="pe-table" data-stack>
-          <thead>
-            <tr>
-              <th>子系统</th>
-              <th>核心部件</th>
-              <th>关键接口与已知规格</th>
-              <th>核对状态</th>
-            </tr>
-          </thead>
+          <thead><tr><th scope="col">子系统</th><th scope="col">主要部件</th><th scope="col">用途</th><th scope="col">位置</th></tr></thead>
           <tbody>
-            <tr>
-              <td><strong>控制系统</strong></td>
-              <td>Orange Pi AI Pro（Ascend）</td>
-              <td>Linux / Python 3.9 / CANN ACL；前序记录 20 TOPS；部署 <code>astra-phone.service</code> 并禁用休眠</td>
-              <td><span class="pe-status-pill is-warn">版本待核对</span></td>
-            </tr>
-            <tr>
-              <td><strong>运动系统</strong></td>
-              <td>四轮麦克纳姆轮 + 编码电机驱动板</td>
-              <td>I²C 总线 7，地址 <code>0x34</code>；代码参数 <code>a=110 mm</code>、<code>b=97.5 mm</code>、<code>D=96.5 mm</code>、7832 ppr</td>
-              <td><span class="pe-status-pill is-warn">型号待核对</span></td>
-            </tr>
-            <tr>
-              <td><strong>主深度相机</strong></td>
-              <td>Orbbec Astra Plus（RGB-D）</td>
-              <td>USB <code>2bc5:0536/0636</code>；1280×720@30fps 彩色预览/截图、640×480 对齐 16 位深度建图</td>
-              <td><span class="pe-status-pill">已核对</span></td>
-            </tr>
-            <tr>
-              <td><strong>辅助摄像头</strong></td>
-              <td>Orange Pi USB 摄像头（Q8）</td>
-              <td>V4L2 独立取流，视角偏上用于人机交互与高位观察；与主摄互不阻塞</td>
-              <td><span class="pe-status-pill is-warn">规格待核对</span></td>
-            </tr>
-            <tr>
-              <td><strong>激光雷达</strong></td>
-              <td>Slamtec 二维激光雷达</td>
-              <td>CP2102 USB 转串口，<code>115200 bps</code>；<code>ultra_simple</code> 360° 扫描兼顾告警与定位</td>
-              <td><span class="pe-status-pill is-warn">型号待核对</span></td>
-            </tr>
-            <tr>
-              <td><strong>车体结构</strong></td>
-              <td>铝合金分层车架 + 传感器支架</td>
-              <td>底盘、主控、雷达平台与双摄由下至上错层布置，保障视场无遮挡；预留轻载置物框</td>
-              <td><span class="pe-status-pill is-plan">尺寸待实测</span></td>
-            </tr>
+            <tr><td>车载主控</td><td>Orange Pi AI Pro</td><td>处理画面和雷达数据，协调底盘动作</td><td>车架内</td></tr>
+            <tr><td>主摄像头</td><td>Orbbec Astra Plus</td><td>同步采集彩色和深度画面，用于建图和实时预览</td><td>车头前方</td></tr>
+            <tr><td>辅助摄像头</td><td>Orange Pi USB 摄像头</td><td>补充较高处的视野</td><td>上层</td></tr>
+            <tr><td>激光雷达</td><td>Slamtec 二维激光雷达</td><td>水平扫描周围的障碍物，测量距离</td><td>中层</td></tr>
+            <tr><td>运动底盘</td><td>四轮麦克纳姆轮</td><td>在狭小的工位之间横移、转向和原地旋转</td><td>底部</td></tr>
           </tbody>
         </table>
       </div>
-
-      <aside class="pe-footnote" style="margin-top:1.15rem;">
-        注：控制板卡确切版本、电机/减速比、激光雷达具体型号及 Wi-Fi 频段等未核实参数，不以猜测填补，待实车验收前对照铭牌与实测补齐。
-      </aside>
-    </section>
-
-    <section class="pe-section" id="vehicle-stack" data-reading-anchor>
-      <div class="pe-section-head">
-        <h2>04 · 车端算法：无 ROS2 的轻量化自主引擎</h2>
-        <p class="pe-section-intro">为了在资源受限的边缘开发板上摆脱重型中间件开销与多脚本抢占问题，车端用一套纯 Python 统一主程序串联了硬件仲裁、雷达定位、路径规划、动态避障与目标检测。</p>
-      </div>
-
-      <div class="pe-features">
-        <div class="pe-feature">
-          <h3><i class="fas fa-gears" style="margin-right:0.4rem;"></i>单入口硬件治理与麦轮逆解</h3>
-          <p><code>main.py</code> 启动即锁定 <code>/tmp/astrapluscar-main.lock</code>，由 <code>MotionArbiter</code> 作为唯一底盘写者序列化多源指令（拒收排队超 500 ms 的过期动作）。极坐标速度 <code>(v, θ, ω)</code> 经 4×3 麦轮矩阵分解并换算为每 10 ms 编码器脉冲，经 I²C 原子写入驱动板。</p>
-        </div>
-        <div class="pe-feature">
-          <h3><i class="fas fa-location-crosshairs" style="margin-right:0.4rem;"></i>距离变换扫描匹配与歧义拒判</h3>
-          <p><code>ScanMatcher</code> 对占据栅格预计算欧氏距离变换场，以最多 96 个激光端点执行「局部跟踪优先、全局粗精回退」匹配（邻域 0.25 m/±15°；全局 0.20 m/15° 筛 12 个种子）。内置对称歧义检验：若存在代价差 <code>&lt; 0.025 m</code> 的分离次优解则主动拒判，杜绝位姿跳变。</p>
-        </div>
-        <div class="pe-feature">
-          <h3><i class="fas fa-diagram-project" style="margin-right:0.4rem;"></i>防切角 A* 与三层动态避障</h3>
-          <p>先按 <code>R_clear + √2 r</code> 安全膨胀可通行域，8 邻域 A* 强制检验对角两侧正交格空闲，彻底消除擦角碰撞。行驶中用实时激光点动态覆盖栅格触发重规划，配合 <strong>Amanatides–Woo DDA</strong> 穿格视线拉直轨迹，并在前方 ±45° 划 6 个 15° 子扇区（无回波视为盲区）维护制动安全走廊。</p>
-        </div>
-        <div class="pe-feature">
-          <h3><i class="fas fa-microchip" style="margin-right:0.4rem;"></i>插件化检测线程与边沿去重</h3>
-          <p><code>DetectionWorker</code> 以约 10 Hz 读取共享相机最新帧，通过 <code>detector.factory</code> 动态注入昇腾 <code>.om</code> 或新选型模型。仅当新鲜帧（龄 <code>&lt; 2 s</code>）推理成功才上报 <code>modelReady</code>；目标「由无到有」首次入镜时触发单次事件并赋予全局 <code>eventId</code>，防止连续帧刷屏告警。</p>
-        </div>
+      <div class="work-example">
+        <h3>从桌边横移出来</h3>
+        <p>车头已经对准走道，右边的轮子却挨着桌腿。这时要是先转弯，车尾可能扫到桌腿。四只麦克纳姆轮可以让车头保持朝前，整辆车先向左平移一小段，再向前开。操作者从视频里认出桌腿，雷达则补上画面里不容易判断的距离。</p>
       </div>
     </section>
 
-    <section class="pe-section" id="harmonyos" data-reading-anchor>
-      <div class="pe-section-head">
-        <h2>05 · HarmonyOS 控制端与纵深安全防线</h2>
-        <p class="pe-section-intro">移动端 <strong>Astra Plus Drive</strong> 基于 HarmonyOS 6（API 23）、ArkTS、ArkUI 与 HDS Design System 原生构建，在单手竖屏操控、横屏双摇杆沉浸监看与严密失效保护之间取得平衡。</p>
-      </div>
-
-      <div class="pe-storyboard is-3">
-        <article class="pe-story-step">
-          <span class="pe-story-num">双摄流媒体</span>
-          <h3>有界短段并发 MJPEG 双摄流</h3>
-          <p>传统单长连接 MJPEG 遇丢包易因 TCP 重传卡死数秒。客户端改为每 <strong>300 ms</strong> 错峰发起最多 3 路短段（<code>frames=12</code>、750 ms 丢弃迟到数据、900 ms 封顶），配合 <code>X-Frame-Sequence</code> 跨段去重与车端关闭自动曝光优先（<code>19.4 → 29.99 FPS</code>），流畅切换 <code>astra</code> 与 <code>orange_pi</code>。</p>
+    <section class="work-section" id="vehicle-stack" data-reading-anchor>
+      <h2>在地图上点一下，小车怎么找路？</h2>
+      <p>以从门边开到工位为例。手机把点选的位置交给车端，地图上只标出车在哪里、朝哪儿。下面是导航程序处理这趟路的方式，目前这部分主要在模拟环境里验证。</p>
+      <div class="work-rows">
+        <article>
+          <h3>先看车身能不能过</h3>
+          <p>地图按 5 厘米一格划分。取离地面 8 到 65 厘米这段高度，桌腿、柜子侧面都会落到格子里。同一格既看到地面又看到障碍物，就按有障碍物算。没有扫到的地方也先留空，不给它安排路线。</p>
         </article>
-        <article class="pe-story-step">
-          <span class="pe-story-num">多屏交互</span>
-          <h3>三向雷达环与 HDS 多屏适配</h3>
-          <p>视频叠加 12 vp 透明椭圆色带（0.20–0.50 m 琥珀色警戒、≤0.20 m 红色危险），联动 <code>soft</code>/<code>hard</code> 分级触感振动。通过 Window API 动态避让安全区，实机组件树复验 <code>1316×2832</code> 竖屏与 <code>2688×1216</code> 横屏均无挖空或手势条遮挡。</p>
+        <article>
+          <h3>再认出自己在哪儿</h3>
+          <p>雷达沿水平方向扫一圈，测到一组远近不同的墙面和柜子。车端把这组轮廓往地图上对。两个工位长得太像、放在哪一边都说得通时，程序会放弃这次定位，等下一次测量，避免车标一下跳到房间另一头。</p>
         </article>
-        <article class="pe-story-step">
-          <span class="pe-story-num">坐标标定</span>
-          <h3>像素-米制双向标定地图</h3>
-          <p>内置裁切后的 <code>1445×1020</code> <code>floor_plan.png</code>，按原点 <code>(160, 1014)</code> 与 <code>148 px/m</code> 比例尺完成 <code>ImageFit.Contain</code> 屏幕反算。定位龄超 <strong>1500 ms</strong> 或 <code>mapId</code> 不匹配时立即隐藏车标并禁止下发导航。</p>
+        <article>
+          <h3>途中多了一把椅子</h3>
+          <p>规划时先给车身留出宽度，拐角处也要检查两边够不够宽。假如有人把椅子拉到原本空着的过道上，新的雷达读数会临时标出这里被占用，程序重新找路。办公室的原始地图仍然保留，下一次不必为这把椅子重扫整间屋子。</p>
         </article>
-      </div>
-
-      <div class="pe-metrics" aria-label="纵深安全保护指标">
-        <div class="pe-metric"><strong>600 ms</strong><span>手动控制租约（App 每 150 ms 续期，断联自动停车）</span></div>
-        <div class="pe-metric"><strong>1200 ms</strong><span>自动任务独立租约（400 ms 续期，<code>armed</code> 静待首续期与 <code>retired</code> 拦截）</span></div>
-        <div class="pe-metric"><strong>2.0 s</strong><span>视频新鲜帧看门狗（超时断控，0.5 / 2 / 4 s 三级退避重连，绝不重放旧动作）</span></div>
-        <div class="pe-metric"><strong>单写者 · 急停优先</strong><span>跨模式严格互斥，<code>seq</code> 递增、<code>commandId</code> 幂等、<code>bootId</code> 防重启误恢复</span></div>
       </div>
     </section>
 
-    <section class="pe-section" id="milestones" data-reading-anchor>
-      <div class="pe-section-head">
-        <h2>06 · 关键难点攻关、实测数据与演进路线</h2>
-        <p class="pe-section-intro">汇总开发与实测中遇到的问题、已验证的数据边界，以及后续实车验收与演进方向。</p>
-      </div>
-
-      <h3 class="pe-subhead"><i class="fas fa-bolt"></i> 工程难点与实测证据</h3>
-      <div class="pe-features" style="margin-bottom:2rem;">
-        <div class="pe-feature">
-          <span class="pe-tag is-key" style="display:inline-block; margin-bottom:0.6rem;">流媒体优化</span>
-          <h3>无线视频掉帧与卡顿</h3>
-          <p>关闭低照度自动曝光优先后，源采集帧率由 19.4 提升至 <strong>29.99 FPS</strong>，车端 180 s 回环零断流（29.88 FPS）。短段并发 + 三级退避重连实测车端 4.6 s 重启后第 3 次成功恢复 29–31 FPS；同时如实记录同 WLAN 180 s 长测仍偶发 6 次 &gt;2 s 停顿，待继续排查链路层根因。</p>
-        </div>
-        <div class="pe-feature">
-          <span class="pe-tag is-key" style="display:inline-block; margin-bottom:0.6rem;">三维重建</span>
-          <h3>低视角盲区与透明玻璃</h3>
-          <p>单轮扫描易遗漏电视背面与玻璃墙面。通过 12 轮高低位扫描局部配准（<code>s11</code>/<code>s12</code> RMSE <strong>1.81–1.97 cm</strong>，总图地面标准差 <strong>2.27 mm</strong>）提升完整度，同时将可视化补全图与标为 <code>fieldValidated: false</code> 的导航候选栅格严格隔离，行进中由实时雷达动态叠加兜底。</p>
-        </div>
-        <div class="pe-feature">
-          <span class="pe-tag is-key" style="display:inline-block; margin-bottom:0.6rem;">运行安全</span>
-          <h3>硬件争用与弱网失控</h3>
-          <p>将分散脚本收口为单一入口与文件锁，建立 <code>MotionArbiter</code> 唯一写者、600/1200 ms 双层独立租约与 <code>retired</code> 乱序取消保护。目前 49 项车端离线测试、三套鸿蒙 Node 回归及实车悬空失联停车均已验证通过。</p>
-        </div>
-        <div class="pe-feature">
-          <span class="pe-tag is-key" style="display:inline-block; margin-bottom:0.6rem;">多屏适配</span>
-          <h3>横屏黑带与安全区遮挡</h3>
-          <p>修复早期横屏标题栏扣除底部 181 px 留白的问题，全边缘隐藏标题栏后视频对称居中（左右黑边实测 262/263 px），摇杆标签随实时直径等比缩放，多分辨率真机组件树复验均无顶部挖空或手势条遮挡。</p>
-        </div>
-      </div>
-
-      <h3 class="pe-subhead"><i class="fas fa-road"></i> 当前状态与后续演进</h3>
-      <div class="pe-storyboard is-3" style="margin-bottom:1.4rem;">
-        <article class="pe-story-step">
-          <span class="pe-story-num">已完成</span>
-          <h3><i class="fas fa-circle-check" style="margin-right:0.4rem;"></i>已验证交付</h3>
-          <ul class="pe-list">
-            <li>704 办公室 12 轮扫描与 <code>704SDI</code> 终版 2D/3D 资产。</li>
-            <li>HarmonyOS v1.0.0 双摄、地图、语音、巡检模拟联调与三套 Node 离线回归。</li>
-            <li>车端统一主程序、49+ 离线单测及前期单摄 WLAN 实车联调（视频、雷达、截图入库）。</li>
-          </ul>
+    <section class="work-section" id="harmonyos" data-reading-anchor>
+      <h2>HarmonyOS 控制端</h2>
+      <p>Astra Plus Drive 是配套的鸿蒙应用。隔着屏幕开车，很难只凭摄像头判断还差几厘米会碰到桌子。我们把雷达读数放到画面边缘，让视线能一直留在车头前面。</p>
+      <div class="work-grid">
+        <article>
+          <h3>实时画面</h3>
+          <p>竖屏时可以单手操作，横屏时用双摇杆控制移动和转向。截图会保存在应用自己的图库中。</p>
         </article>
-        <article class="pe-story-step">
-          <span class="pe-story-num">进行中</span>
-          <h3><i class="fas fa-wrench" style="margin-right:0.4rem;"></i>实车联调推进中</h3>
-          <ul class="pe-list">
-            <li>真实地图部署与自动定位、坐标原点标定、动态避障及路径跟踪现场验收。</li>
-            <li>双摄物理接线联调与巡检目标检测模型上车实测。</li>
-            <li>无线长时停顿排查、平板真机适配复核与语音双边流光物理屏确认。</li>
-          </ul>
+        <article>
+          <h3>雷达提醒</h3>
+          <p>视频画面上的三段色带分别提示障碍物所在的方向。距离缩短时，色带从琥珀色变成红色，手机振动也会增强。</p>
         </article>
-        <article class="pe-story-step">
-          <span class="pe-story-num">规划中</span>
-          <h3><i class="fas fa-rocket" style="margin-right:0.4rem;"></i>长期演进方向</h3>
-          <ul class="pe-list">
-            <li>App 内正式建图模式：行进中自动扫描、实时渲染并动态更新地图。</li>
-            <li>接入大模型与多模态核验，支持复杂指令、环境问答与执行完成度判定。</li>
-            <li>开放独立巡检配置页与 Vue.js Web 控制台，拓展室内配送与自主导览。</li>
-          </ul>
+        <article>
+          <h3>断联停车</h3>
+          <p>手动控制时，小车连续 600 毫秒没有收到手机的确认就会停车。恢复连接后，不会重新执行断开前的旧指令。</p>
         </article>
       </div>
+      <p>比如车头右侧离柜子还剩 40 厘米，右边的色带会亮成琥珀色。到 20 厘米以内就变红。语音控制也保留了确认这一步，手机先把识别出来的动作按顺序列好，确认之后再发给小车。整套操作都可以在局域网内完成。</p>
+    </section>
 
-      <aside class="pe-footnote">
-        技术栈：Orange Pi AI Pro (Ascend) · Linux · Python · Orbbec Astra Plus (RGB-D) · Open3D / TSDF · Slamtec Lidar · 麦克纳姆轮 (I²C) · HTTP API · 短段 MJPEG · ArkTS · HarmonyOS API 23 · ArkUI / HDS · WebGL2
-      </aside>
+    <section class="work-section" id="milestones" data-reading-anchor>
+      <h2>实测数据与后续进展</h2>
+      <p>我们把车轮架空，主动断开手机连接，确认失联后车轮会停下来。这样先验证了停车指令能生效。车落地之后，不同地面上还要滑多远，仍然要单独测。</p>
+      <p>调视频时，我们分开看了车端和手机端。调整相机曝光设置后，采集速度从每秒约 19 帧升到接近 30 帧。在车端连续看三分钟没有断流，换到同一无线网络里的手机上，问题又出现了。</p>
+      <p>实车测试已经完成单摄视频、雷达提醒和截图保存。一次三分钟的无线测试中，画面仍出现了六次超过两秒的停顿。接下来要排查无线传输问题，核对双摄接线，并在 704 办公室实地验证自动定位、避障和寻路。</p>
     </section>
 
     <nav class="bottombar project-navigation" aria-label="浏览项目">
@@ -485,11 +268,62 @@
     </nav>
   </main>
 
-  <div id="site-footer"></div>
-  <script src="/static/js/footer.js"></script>
-  <script src="/static/js/project-editorial.js"></script>
+  <!-- site-directory -->
+  <footer class="footer" id="site-footer">
+    <div class="container">
+      <div class="footer-content">
+        <div>
+          <a href="/index.html" class="footer-logo">Ray Chen</a>
+          <p class="footer-description">Ray汐 · 清霁Ray · Rayawa</p>
+          <div class="footer-social">
+            <a href="https://github.com/Rayawa" target="_blank" rel="noopener" class="footer-social-link" aria-label="GitHub" title="GitHub"><i class="fab fa-github" aria-hidden="true"></i></a>
+            <a href="https://space.bilibili.com/3546835039815692" target="_blank" rel="noopener" class="footer-social-link" aria-label="Bilibili (Rayawa)" title="Bilibili (Rayawa)"><i class="fab fa-bilibili" aria-hidden="true"></i></a>
+            <a href="https://space.bilibili.com/524181098" target="_blank" rel="noopener" class="footer-social-link" aria-label="Bilibili (Ray汐)" title="Bilibili (Ray汐)"><i class="fab fa-bilibili" aria-hidden="true"></i></a>
+            <a href="https://www.xiaohongshu.com/user/profile/67468e02000000001d02f990" target="_blank" rel="noopener" class="footer-social-link" aria-label="Xiaohongshu" title="Xiaohongshu"><i class="fas fa-camera" aria-hidden="true"></i></a>
+          </div>
+        </div>
+        <div>
+          <h2 class="footer-heading">项目</h2>
+          <ul class="footer-links">
+            <li><a href="/projects/Dashboard.html">华为应用市场看板</a></li>
+            <li><a href="/projects/AstraPlusCar.html">AstraPlus智能小车</a></li>
+            <li><a href="/projects/WeakSignal.html">光杠杆微弱电信号测量</a></li>
+            <li><a href="/projects/ElvaCos.html">绮秀 ElvaCos</a></li>
+            <li><a href="/projects/QiZhi01.html">QiZhi01</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2 class="footer-heading">生活</h2>
+          <ul class="footer-links">
+            <li><a href="/index.html#gallery">摄影与生活</a></li>
+            <li><a href="/life/piano.html">钢琴</a></li>
+            <li><a href="/life/books.html">书单</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-actions">
+        <a href="/thanks.html">致谢</a>
+        <div class="home-footer-langs" role="group" aria-label="切换语言">
+          <a href="/projects/AstraPlusCar.html" lang="zh-CN" hreflang="zh-CN" aria-label="中文" aria-current="page">中文</a>
+          <a href="/en/projects/AstraPlusCar.html" lang="en" hreflang="en" aria-label="EN · English">EN</a>
+          <a href="/fr/projects/AstraPlusCar.html" lang="fr" hreflang="fr" aria-label="FR · Français">FR</a>
+        </div>
+        <button class="footer-share" type="button" hidden data-share="分享本页" data-copy="复制链接" data-copied="链接已复制" data-manual="请选择并复制下方链接">
+          <i class="fas fa-link" aria-hidden="true"></i> <span>复制链接</span>
+        </button>
+        <a href="#site-navbar" class="footer-top">返回顶部 <span aria-hidden="true">↑</span></a>
+      </div>
+      <div class="share-result" role="status"></div>
+      <div class="copyright">
+        <p>© 2026 Ray Chen. All Rights Reserved.</p>
+        <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener" class="icp-link">京ICP备2025153453号</a>
+      </div>
+    </div>
+  </footer>
+  <!-- /site-directory -->
   <script src="/static/vendor/particles.js/particles.min.js"></script>
-  <script src="/static/js/common.js?v=20261226"></script>
+  <script src="/static/js/common.js?v=20261230"></script>
   <script src="/static/js/chapters.js"></script>
+  <script src="/static/js/astracar.js"></script>
 </body>
 </html>

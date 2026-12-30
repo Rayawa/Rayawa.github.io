@@ -13,41 +13,6 @@
   <meta name="application-name" content="Ray Chen’s Portfolio">
   <meta name="theme-color" content="#090a0b">
   <meta name="color-scheme" content="dark">
-  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
-  <script>addEventListener('pagereveal', function revealRoute(event) {
-    const transition = event.viewTransition;
-    if (!transition) return;
-    const motion = matchMedia('(prefers-reduced-motion: reduce)');
-    const page = url => new URL(url).pathname.replace(/^\/(en|fr)\//, '/').replace(/\/index\.html$/, '/');
-    const to = page(location.href);
-    function skip() {
-        // Skipping before the snapshot intentionally rejects ready, not finished.
-        transition.ready.catch(error => {
-            if (error.name !== 'AbortError') throw error;
-        });
-        transition.skipTransition();
-    }
-    // A deep article link can still be positioning its sticky chapter bar.
-    // Let the browser expose the actual target and its controls immediately.
-    if (motion.matches || (location.hash && to !== '/')) {
-        skip();
-        return;
-    }
-    const activation = window.navigation?.activation;
-    if (!activation?.from?.url) return;
-    const from = page(activation.from.url);
-    const root = document.documentElement;
-    if (from === to) root.dataset.route = 'translate';
-    else if (to === '/') root.dataset.route = 'return';
-    else if (from === '/') root.dataset.route = 'enter';
-    else root.dataset.route = activation.from.index > activation.entry.index ? 'previous' : 'next';
-    const update = () => { if (motion.matches) skip(); };
-    motion.addEventListener('change', update);
-    transition.finished.then(() => {
-        motion.removeEventListener('change', update);
-        delete root.dataset.route;
-    });
-});</script>
 
   <link rel="canonical" href="https://rayawa.top/en/projects/GaokaoQuery.html">
   <link rel="alternate" hreflang="zh-CN" href="https://rayawa.top/projects/GaokaoQuery.html">
@@ -80,6 +45,10 @@
   <meta name="twitter:description" content="A historical Python and Playwright project for organising college admission results, programmes and application status in Excel.">
   <meta name="twitter:image" content="https://rayawa.top/static/resources/social/en/GaokaoQuery.jpg">
   <meta name="twitter:image:alt" content="College Admission Results · Python Archive — City skyline under the clouds">
+  <link rel="image_src" href="https://rayawa.top/static/resources/social/en/GaokaoQuery.jpg">
+  <meta name="thumbnail" content="https://rayawa.top/static/resources/social/en/GaokaoQuery.jpg">
+  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+  <script src="/static/js/route.js" async blocking="render"></script>
 
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"WebPage","@id":"https://rayawa.top/en/projects/GaokaoQuery.html#webpage","url":"https://rayawa.top/en/projects/GaokaoQuery.html","name":"College Admission Results · Python Archive | Ray Chen","description":"A historical Python and Playwright project for organising college admission results, programmes and application status in Excel.","inLanguage":"en","isPartOf":{"@type":"WebSite","@id":"https://rayawa.top/#website","name":"Ray Chen's Website","url":"https://rayawa.top/"},"author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://rayawa.top/static/resources/social/en/GaokaoQuery.jpg","width":1200,"height":630,"encodingFormat":"image/jpeg","caption":"College Admission Results · Python Archive — City skyline under the clouds"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://rayawa.top/en/"},{"@type":"ListItem","position":2,"name":"College Admission Results · Python Archive","item":"https://rayawa.top/en/projects/GaokaoQuery.html"}]}}
@@ -87,33 +56,107 @@
   <!-- /site-meta -->
 
   <link rel="preload" as="font" href="/static/vendor/inter/inter-latin-wght-normal.woff2" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/static/vendor/fontawesome/css/all.min.css">
+  <link rel="stylesheet" href="/static/css/icons.css">
   <link rel="stylesheet" href="/static/css/common.css">
-  <link rel="stylesheet" href="/static/css/subpage.css">
-  <link rel="stylesheet" href="/static/css/project-showcase.css">
-  <link rel="stylesheet" href="/static/css/project-layout.css">
   <link rel="stylesheet" href="/static/css/portfolio.css">
+  <link rel="stylesheet" href="/static/css/project-stories.css">
 </head>
-<body class="portfolio page-gaokaoquery">
-  <div id="site-navbar"></div>
-  <script src="/static/js/navbar.js"></script>
+<body class="portfolio page-gaokaoquery work-view">
+  <!-- site-navigation -->
+  <div id="site-navbar" tabindex="-1">
+    <a class="home-skip" href="#main-content">Skip to content</a>
+    <nav class="navbar is-visible home-nav" id="navbar" aria-label="Main navigation">
+      <div class="home-nav-inner">
+        <a class="home-wordmark" href="/en/index.html">Ray Chen<span aria-hidden="true">.</span></a>
+        <button class="home-menu-button" id="home-menu-button" type="button" aria-label="Menu" aria-expanded="false" aria-controls="home-nav-links">
+          <span class="home-menu-icon" aria-hidden="true"></span>
+        </button>
+        <ul class="home-nav-links" id="home-nav-links">
+          <li><a href="/en/index.html">Home</a></li>
+          <li><a href="/en/index.html#about">About Me</a></li>
+          <li><a href="/en/index.html#projects" class="is-active" aria-current="location">Projects</a></li>
+          <li><a href="/en/index.html#gallery">Gallery &amp; Life</a></li>
+          <li><a href="/en/index.html#contact" class="home-nav-contact">Contact Me</a></li>
+          <li class="mobile-tools" hidden>
+            <div class="fab-tools">
+              <button type="button" class="fab-btn fab-refresh"><i class="fas fa-rotate-right" aria-hidden="true"></i><span class="fab-tooltip">Refresh page</span></button>
+              <button type="button" class="fab-btn fab-top is-hidden" id="homeBackTop" inert>
+                <i class="fas fa-arrow-up" aria-hidden="true"></i><span class="fab-tooltip">Back to top</span>
+                <svg class="fab-progress" viewBox="0 0 36 36" aria-hidden="true"><circle class="fab-progress-bar" cx="18" cy="18" r="16" pathLength="100"/></svg>
+              </button>
+            </div>
+          </li>
+        </ul>
+        <div class="home-languages" role="group" aria-label="Language">
+          <a href="/projects/GaokaoQuery.html" lang="zh-CN" hreflang="zh-CN" aria-label="中文">中文</a>
+          <a href="/en/projects/GaokaoQuery.html" lang="en" hreflang="en" aria-label="EN · English" aria-current="page">EN</a>
+          <a href="/fr/projects/GaokaoQuery.html" lang="fr" hreflang="fr" aria-label="FR · Français">FR</a>
+        </div>
+      </div>
+    </nav>
+    <div class="home-menu-scrim" id="home-menu-overlay" aria-hidden="true"></div>
+  </div>
+  <!-- /site-navigation -->
   <div id="particles-js" aria-hidden="true"></div>
-  <main class="page project-page pe-page">
+
+  <main class="page project-page work" id="main-content" tabindex="-1">
     <nav class="story-trail" aria-label="Breadcrumb">
       <a href="../index.html#projects"><span aria-hidden="true">←</span> Projects</a><span class="folio-number" aria-hidden="true">23 / 25</span>
     </nav>
-
-    <header class="story-hero text-only" data-title="mid">
+    <header class="story-hero text-only" data-size="long">
       <div class="story-copy">
-
-      <span class="project-category">Python</span>
-      <h1>College Admission Result Query Tool</h1>
-      <p>An earlier script for checking college admission results. It reads an Excel list, uses Playwright to query results, and writes institutions, majors, admission rounds and query status back to the sheet. The project is now archived.</p>
-    </div>
+        <h1>College Admission Result Query Tool</h1>
+        <p class="work-intro">An earlier script for checking college admission results. It reads an Excel list, uses Playwright to query results, and writes institutions, majors, admission rounds and query status back to the sheet. The project is now archived.</p>
+      </div>
     </header>
 
-    <section class="ps-section" id="dataflow" data-reading-anchor><div class="ps-section-head"><h2>Workflow</h2></div><div class="ps-grid-2"><article class="ps-card"><h3>Read the list</h3><p>Read query records from Excel, skip existing results, continue from a selected row or retry unsuccessful entries.</p></article><article class="ps-card"><h3>Query and compare</h3><p>Use a browser to query admission results, compare names and record missing results, empty majors or mismatched information.</p></article><article class="ps-card"><h3>Save and back up</h3><p>Write institutions, majors, rounds and query status to Excel, with periodic saves and backups before and after a run.</p></article><article class="ps-card"><h3>Where data is used</h3><p>Queries send the required candidate information to the official query site. Lists, result sheets and logs are stored locally.</p></article></div></section>
-    <section class="ps-section"><div class="ps-section-head"><h2>Archive status</h2></div><p class="ps-note">This is a historical tool. The endpoint and page selectors have not been revalidated. They need checking before reuse; this page describes the earlier implementation.</p></section>
+    <section class="work-section" id="dataflow" data-reading-anchor>
+      <h2>From a list of names to an admissions record</h2>
+      <p>A list can contain students with complete offers, students still waiting and students whose university is listed but whose major is missing. Without a record of the difference, the next check starts from the top. I built the tool to keep that progress in the workbook alongside the results.</p>
+      <div class="work-grid">
+        <article>
+          <h3>Read the list</h3>
+          <p>Read records from the workbook, skip completed rows, resume at a specific row or check outstanding entries again.</p>
+        </article>
+        <article>
+          <h3>Check the result</h3>
+          <p>Queries run in a visible browser so the user can respond to a verification prompt. The name on the result is then checked against the list.</p>
+        </article>
+        <article>
+          <h3>Update the workbook</h3>
+          <p>When the names agree, the institution, major and admission round go back into the same row. Missing results, mismatched names and missing majors are marked for review.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="work-section" id="sample" data-reading-anchor>
+      <h2>Which rows still need attention?</h2>
+      <p>These four fictional rows show how to interpret different responses from the admissions site. They contain no identifying data.</p>
+      <div class="pe-table-wrap work-data">
+        <table class="pe-table" data-stack>
+          <thead><tr><th scope="col">Row</th><th scope="col">Site response</th><th scope="col">Record</th><th scope="col">Next review</th></tr></thead>
+          <tbody>
+            <tr><td><strong>12</strong></td><td>Name matches, school and major present</td><td>Write school, major and round to row 12</td><td>Complete, skip it</td></tr>
+            <tr><td><strong>13</strong></td><td>No result yet</td><td>Keep pending</td><td>Check this row later</td></tr>
+            <tr><td><strong>14</strong></td><td>School only, no major</td><td>Flag the missing field</td><td>Revisit the missing major</td></tr>
+            <tr><td><strong>15</strong></td><td>Name differs</td><td>Flag the mismatch, withhold the result</td><td>Check the source row first</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="work-example">
+        <h3>A result that has yet to appear</h3>
+        <p>Row 13 means the site had nothing to show at that moment. It says nothing about the admission decision. Those rows can be checked again after the next release. Row 15 calls for a look at the original list before any new query.</p>
+      </div>
+    </section>
+
+    <section class="work-section" id="features" data-reading-anchor>
+      <h2>Records and backups</h2>
+      <p>The original tool submitted candidate information to the official admissions site. Lists, results, backups and logs stayed on the computer. The program saved progress regularly and kept a dated copy before and after a run.</p>
+      <p>After an interruption, the last saved workbook shows how far the run reached. Skip confirmed results and resume from the first unfinished row. If the wrong worksheet was selected, compare the earlier backup with the dated copies to see which entries changed.</p>
+      <p>This page documents the archived tool with fictional examples. The original workflow ran on an authorised local machine. Backup copies also contain the workbook data.</p>
+    </section>
+
+    <p class="work-note">The archived version reflects the admissions website at the time. Its address and layout may have changed.</p>
 
     <nav class="bottombar project-navigation" aria-label="Browse projects">
       <a class="story-neighbor" rel="prev" href="CommChain.html">
@@ -127,9 +170,61 @@
       </a>
     </nav>
   </main>
-  <div id="site-footer"></div>
-  <script src="/static/js/footer.js"></script>
+
+  <!-- site-directory -->
+  <footer class="footer" id="site-footer">
+    <div class="container">
+      <div class="footer-content">
+        <div>
+          <a href="/en/index.html" class="footer-logo">Ray Chen</a>
+          <p class="footer-description">Ray汐 · 清霁Ray · Rayawa</p>
+          <div class="footer-social">
+            <a href="https://github.com/Rayawa" target="_blank" rel="noopener" class="footer-social-link" aria-label="GitHub" title="GitHub"><i class="fab fa-github" aria-hidden="true"></i></a>
+            <a href="https://space.bilibili.com/3546835039815692" target="_blank" rel="noopener" class="footer-social-link" aria-label="Bilibili (Rayawa)" title="Bilibili (Rayawa)"><i class="fab fa-bilibili" aria-hidden="true"></i></a>
+            <a href="https://space.bilibili.com/524181098" target="_blank" rel="noopener" class="footer-social-link" aria-label="Bilibili (Ray汐)" title="Bilibili (Ray汐)"><i class="fab fa-bilibili" aria-hidden="true"></i></a>
+            <a href="https://www.xiaohongshu.com/user/profile/67468e02000000001d02f990" target="_blank" rel="noopener" class="footer-social-link" aria-label="Xiaohongshu" title="Xiaohongshu"><i class="fas fa-camera" aria-hidden="true"></i></a>
+          </div>
+        </div>
+        <div>
+          <h2 class="footer-heading">Projects</h2>
+          <ul class="footer-links">
+            <li><a href="/en/projects/Dashboard.html">Dashboard · App Market</a></li>
+            <li><a href="/en/projects/AstraPlusCar.html">AstraPlus Smart Vehicle</a></li>
+            <li><a href="/en/projects/WeakSignal.html">Weak Signal Measurement</a></li>
+            <li><a href="/en/projects/ElvaCos.html">ElvaCos · Cosplay Planner</a></li>
+            <li><a href="/en/projects/QiZhi01.html">QiZhi01</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2 class="footer-heading">Life</h2>
+          <ul class="footer-links">
+            <li><a href="/en/index.html#gallery">Photography</a></li>
+            <li><a href="/en/life/piano.html">Piano</a></li>
+            <li><a href="/en/life/books.html">Books</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-actions">
+        <a href="/en/thanks.html">Credits</a>
+        <div class="home-footer-langs" role="group" aria-label="Language">
+          <a href="/projects/GaokaoQuery.html" lang="zh-CN" hreflang="zh-CN" aria-label="中文">中文</a>
+          <a href="/en/projects/GaokaoQuery.html" lang="en" hreflang="en" aria-label="EN · English" aria-current="page">EN</a>
+          <a href="/fr/projects/GaokaoQuery.html" lang="fr" hreflang="fr" aria-label="FR · Français">FR</a>
+        </div>
+        <button class="footer-share" type="button" hidden data-share="Share this page" data-copy="Copy link" data-copied="Link copied" data-manual="Select and copy this link">
+          <i class="fas fa-link" aria-hidden="true"></i> <span>Copy link</span>
+        </button>
+        <a href="#site-navbar" class="footer-top">Back to top <span aria-hidden="true">↑</span></a>
+      </div>
+      <div class="share-result" role="status"></div>
+      <div class="copyright">
+        <p>© 2026 Ray Chen. All Rights Reserved.</p>
+        <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener" class="icp-link">京ICP备2025153453号</a>
+      </div>
+    </div>
+  </footer>
+  <!-- /site-directory -->
   <script src="/static/vendor/particles.js/particles.min.js"></script>
-  <script src="/static/js/common.js?v=20261226"></script>
+  <script src="/static/js/common.js?v=20261230"></script>
 </body>
 </html>

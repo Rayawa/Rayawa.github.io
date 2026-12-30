@@ -13,41 +13,6 @@
   <meta name="application-name" content="Ray Chen 的个人网站">
   <meta name="theme-color" content="#090a0b">
   <meta name="color-scheme" content="dark">
-  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
-  <script>addEventListener('pagereveal', function revealRoute(event) {
-    const transition = event.viewTransition;
-    if (!transition) return;
-    const motion = matchMedia('(prefers-reduced-motion: reduce)');
-    const page = url => new URL(url).pathname.replace(/^\/(en|fr)\//, '/').replace(/\/index\.html$/, '/');
-    const to = page(location.href);
-    function skip() {
-        // Skipping before the snapshot intentionally rejects ready, not finished.
-        transition.ready.catch(error => {
-            if (error.name !== 'AbortError') throw error;
-        });
-        transition.skipTransition();
-    }
-    // A deep article link can still be positioning its sticky chapter bar.
-    // Let the browser expose the actual target and its controls immediately.
-    if (motion.matches || (location.hash && to !== '/')) {
-        skip();
-        return;
-    }
-    const activation = window.navigation?.activation;
-    if (!activation?.from?.url) return;
-    const from = page(activation.from.url);
-    const root = document.documentElement;
-    if (from === to) root.dataset.route = 'translate';
-    else if (to === '/') root.dataset.route = 'return';
-    else if (from === '/') root.dataset.route = 'enter';
-    else root.dataset.route = activation.from.index > activation.entry.index ? 'previous' : 'next';
-    const update = () => { if (motion.matches) skip(); };
-    motion.addEventListener('change', update);
-    transition.finished.then(() => {
-        motion.removeEventListener('change', update);
-        delete root.dataset.route;
-    });
-});</script>
 
   <link rel="canonical" href="https://rayawa.top/projects/CarRent.html">
   <link rel="alternate" hreflang="zh-CN" href="https://rayawa.top/projects/CarRent.html">
@@ -80,6 +45,10 @@
   <meta name="twitter:description" content="这套 C++11 课程项目用单向链表和二进制文件管理车辆、客户与租还记录。通过终端示例了解租金结算、历史查询和经营统计。">
   <meta name="twitter:image" content="https://rayawa.top/static/resources/social/zh/CarRent.jpg">
   <meta name="twitter:image:alt" content="基于链表的汽车租赁管理系统 — 穿过金色森林的公路">
+  <link rel="image_src" href="https://rayawa.top/static/resources/social/zh/CarRent.jpg">
+  <meta name="thumbnail" content="https://rayawa.top/static/resources/social/zh/CarRent.jpg">
+  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+  <script src="/static/js/route.js" async blocking="render"></script>
 
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"WebPage","@id":"https://rayawa.top/projects/CarRent.html#webpage","url":"https://rayawa.top/projects/CarRent.html","name":"基于链表的汽车租赁管理系统 | Ray Chen","description":"这套 C++11 课程项目用单向链表和二进制文件管理车辆、客户与租还记录。通过终端示例了解租金结算、历史查询和经营统计。","inLanguage":"zh-CN","isPartOf":{"@type":"WebSite","@id":"https://rayawa.top/#website","name":"Ray Chen's Website","url":"https://rayawa.top/"},"author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://rayawa.top/static/resources/social/zh/CarRent.jpg","width":1200,"height":630,"encodingFormat":"image/jpeg","caption":"基于链表的汽车租赁管理系统 — 穿过金色森林的公路"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://rayawa.top/"},{"@type":"ListItem","position":2,"name":"基于链表的汽车租赁管理系统","item":"https://rayawa.top/projects/CarRent.html"}]}}
@@ -87,19 +56,50 @@
   <!-- /site-meta -->
 
   <link rel="preload" as="font" href="/static/vendor/inter/inter-latin-wght-normal.woff2" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/static/vendor/fontawesome/css/all.min.css">
+  <link rel="stylesheet" href="/static/css/icons.css">
   <link rel="stylesheet" href="/static/css/common.css">
-  <link rel="stylesheet" href="/static/css/subpage.css">
-  <link rel="stylesheet" href="/static/css/project-layout.css">
-  <link rel="stylesheet" href="/static/css/project-editorial.css">
   <link rel="stylesheet" href="/static/css/portfolio.css">
+  <link rel="stylesheet" href="/static/css/project-stories.css">
 </head>
-<body class="project-editorial portfolio page-carrent">
-  <div id="site-navbar"></div>
-  <script src="/static/js/navbar.js"></script>
+<body class="portfolio page-carrent work-view">
+  <!-- site-navigation -->
+  <div id="site-navbar" tabindex="-1">
+    <a class="home-skip" href="#main-content">跳到主要内容</a>
+    <nav class="navbar is-visible home-nav" id="navbar" aria-label="主导航">
+      <div class="home-nav-inner">
+        <a class="home-wordmark" href="/index.html">Ray Chen<span aria-hidden="true">.</span></a>
+        <button class="home-menu-button" id="home-menu-button" type="button" aria-label="菜单" aria-expanded="false" aria-controls="home-nav-links">
+          <span class="home-menu-icon" aria-hidden="true"></span>
+        </button>
+        <ul class="home-nav-links" id="home-nav-links">
+          <li><a href="/index.html">首页</a></li>
+          <li><a href="/index.html#about">关于我</a></li>
+          <li><a href="/index.html#projects" class="is-active" aria-current="location">项目</a></li>
+          <li><a href="/index.html#gallery">摄影与生活</a></li>
+          <li><a href="/index.html#contact" class="home-nav-contact">联系我</a></li>
+          <li class="mobile-tools" hidden>
+            <div class="fab-tools">
+              <button type="button" class="fab-btn fab-refresh"><i class="fas fa-rotate-right" aria-hidden="true"></i><span class="fab-tooltip">刷新页面</span></button>
+              <button type="button" class="fab-btn fab-top is-hidden" id="homeBackTop" inert>
+                <i class="fas fa-arrow-up" aria-hidden="true"></i><span class="fab-tooltip">返回顶部</span>
+                <svg class="fab-progress" viewBox="0 0 36 36" aria-hidden="true"><circle class="fab-progress-bar" cx="18" cy="18" r="16" pathLength="100"/></svg>
+              </button>
+            </div>
+          </li>
+        </ul>
+        <div class="home-languages" role="group" aria-label="切换语言">
+          <a href="/projects/CarRent.html" lang="zh-CN" hreflang="zh-CN" aria-label="中文" aria-current="page">中文</a>
+          <a href="/en/projects/CarRent.html" lang="en" hreflang="en" aria-label="EN · English">EN</a>
+          <a href="/fr/projects/CarRent.html" lang="fr" hreflang="fr" aria-label="FR · Français">FR</a>
+        </div>
+      </div>
+    </nav>
+    <div class="home-menu-scrim" id="home-menu-overlay" aria-hidden="true"></div>
+  </div>
+  <!-- /site-navigation -->
   <div id="particles-js" aria-hidden="true"></div>
 
-  <main class="page project-page pe-page">
+  <main class="page project-page work" id="main-content" tabindex="-1">
     <nav class="pe-breadcrumb story-trail" aria-label="面包屑导航">
       <a href="../index.html#projects">项目</a>
       <span>/</span>
@@ -107,184 +107,72 @@
       <span>/</span>
       <span>CarRent</span>
     <span class="folio-number" aria-hidden="true">21 / 25</span></nav>
-
-    <header class="story-hero text-only" data-title="mid">
-      <div class="pe-hero-main story-copy">
-        <span class="pe-category-label">C++11 · 数据结构课程设计</span>
+    <header class="story-hero text-only" data-size="mid">
+      <div class="story-copy">
         <h1>基于链表的汽车租赁管理系统</h1>
-        <p class="pe-lead">一套用纯 C++11 打造的轻量汽车租赁门店管家。即使在没有图形界面、没有第三方数据库的命令行环境下，也能流畅管好车辆档案、客户信息、借还结算、经营图表与日志导出。</p>
+        <p class="work-intro">这是一套给汽车租赁门店用的管理程序。店员在同一个终端里就能查还有哪些车、给客户开租车凭条，等车还回来再算清租金和押金。月底也可以从这里看哪种车多、哪几个月租得最勤。</p>
       </div>
     </header>
 
-    <section class="pe-overview-bar" aria-label="技术栈与标签纵览">
-      <div class="pe-tag-list">
-        <span class="pe-tag is-key">C++11</span>
-        <span class="pe-tag is-key">单向链表</span>
-        <span class="pe-tag is-key">二进制持久化</span>
-        <span class="pe-tag">Make / CMake</span>
-        <span class="pe-tag">ASCII 柱状图</span>
-        <span class="pe-tag">XOR 口令校验</span>
-      </div>
-      <span class="pe-meta-summary">macOS · Linux · Windows (MinGW)</span>
-    </section>
-
-    <section class="pe-section" id="terminal-demo">
-      <div class="pe-section-head">
-        <h2>终端工作台实景</h2>
-        <p class="pe-section-intro">先直接看程序在命令行里跑起来的样子：主菜单、ASCII 统计柱状图以及退车结算票据均按源码真实格式还原。</p>
-      </div>
-
-      <div class="pe-terminal" data-pe-terminal>
-        <div class="pe-terminal-head">
-          <div style="display:flex; align-items:center; gap:0.9rem;">
-            <div class="pe-dots"><span></span><span></span><span></span></div>
-            <span class="pe-terminal-title" data-terminal-title>./car_rent — mainMenu()</span>
-          </div>
-          <div class="pe-tabs" role="tablist" aria-label="终端输出切换">
-            <button type="button" class="pe-tab is-active" role="tab" aria-selected="true" data-target="menu">主菜单</button>
-            <button type="button" class="pe-tab" role="tab" aria-selected="false" data-target="chart">ASCII 柱状图</button>
-            <button type="button" class="pe-tab" role="tab" aria-selected="false" data-target="receipt">计费与日志</button>
-          </div>
-        </div>
-
-        <pre class="pe-terminal-body pe-terminal-pane is-active" data-pane="menu" data-title="./car_rent — mainMenu()">$ ./car_rent
-<span class="pe-t-dim">[loadAllData] vehicle.dat (12) · renter.dat (8) · rent.dat (19)</span>
-<span class="pe-t-ok">密码校验通过 (pwd.dat XOR 已验证)</span>
-
-<span class="pe-t-accent">================================================
-  汽车租赁管理系统   [2026-07-20 14:32:08]
-================================================</span>
-1.车辆管理 2.用户管理 3.租车办理 4.退车办理
-5.信息查询 6.统计汇总 7.系统设置 0.退出系统
-请选择: <span class="pe-t-warn">6</span></pre>
-
-        <pre class="pe-terminal-body pe-terminal-pane" data-pane="chart" data-title="./car_rent — menu6_statistics.cpp">车辆总数: 12  可租: 7  已租: 4
-用户总数: 8  租车记录: 19  进行中: 4  总收入: 14820.00
-
-<span class="pe-t-accent">--- 品牌分布 (drawBarChart: 比例缩放至 30 格) ---</span>
-  BYD        [  4] <span class="pe-t-ok">##############################</span>
-  Porsche    [  3] <span class="pe-t-ok">######################</span>
-  Mercedes   [  3] <span class="pe-t-ok">######################</span>
-  Toyota     [  2] <span class="pe-t-ok">###############</span>
-
-按回车继续...</pre>
-
-        <pre class="pe-terminal-body pe-terminal-pane" data-pane="receipt" data-title="./car_rent — menu4_return.cpp"><span class="pe-t-accent">----------- 退车结算收据 -----------</span>
-订单编号: #1019    车牌号: 京A·88412
-租车日期: 2026-07-10   预计归还: 2026-07-13
-实际归还: 2026-07-15   <span class="pe-t-warn">(超期 2 天 × 双倍日租)</span>
-正常天数: 3 × 320.00 =  960.00
-超期费用: 2 × 640.00 = 1280.00
-退还押金: 2000.00 (全额退还)
-<span class="pe-t-ok">实收总费用: 2240.00 元</span>
-<span class="pe-t-dim">[log.txt] 2026-07-15 16:08:11 RETURN id=1019 fee=2240.00</span></pre>
-      </div>
-    </section>
-
-    <section class="pe-section" id="features" data-reading-anchor>
-      <div class="pe-section-head">
-        <h2>一套程序管好租车门店</h2>
-        <p class="pe-section-intro">围绕真实门店运营的四段横向能力线，让每台车的去向、每位客户的记录和每一分租金都清清楚楚。</p>
-      </div>
-
-      <div class="pe-storyboard">
-        <article class="pe-story-step">
-          <span class="pe-story-num">01 · 档案管理</span>
-          <h3>车辆与客户井井有条</h3>
-          <p>车牌、品牌、车型、日租金、押金与客户驾照、身份证信息一站建档；录入时自动检查重复证件与车牌。</p>
+    <section class="work-section" id="features" data-reading-anchor>
+      <h2>一套程序管好租车门店</h2>
+      <p>顾客到店时，最先要回答的往往是“今天还有哪几辆车能租，开三天要多少钱”。店员可以先按品牌、车型和颜色缩小范围，再只看可租的车。选定一辆，日租金和押金就有了依据。归还那天，找回同一笔订单就能接着结算。</p>
+      <div class="work-rows">
+        <article>
+          <h3>车辆与客户档案</h3>
+          <p>车牌、品牌、车型、日租金、押金与客户证件信息一并建档。录入时自动检查重复证件与车牌。</p>
         </article>
-        <article class="pe-story-step">
-          <span class="pe-story-num">02 · 借还计费</span>
-          <h3>自动算清每一笔账</h3>
-          <p>租车自动筛出可用车并打印凭条；退车按实际日期与闰年计算天数，超期双倍计费、押金全额退还。</p>
+        <article>
+          <h3>租车与退车</h3>
+          <p>租车时筛出可用车辆并打印凭条，退车时根据实际归还日期计算租金。订单和车辆状态随之更新。</p>
         </article>
-        <article class="pe-story-step">
-          <span class="pe-story-num">03 · 检索筛选</span>
-          <h3>一秒定位历史记录</h3>
-          <p>支持按品牌、车型、颜色、状态或日期区间精确筛选，也能输一个关键字跨表模糊匹配车辆与客户。</p>
-        </article>
-        <article class="pe-story-step">
-          <span class="pe-story-num">04 · 图表报表</span>
-          <h3>命令行里的直观统计</h3>
-          <p>自动绘制 ASCII 柱状图呈现品牌、驾龄与月度走势，支持口令保护、操作日志与一键导出文本报表。</p>
+        <article>
+          <h3>查询与统计</h3>
+          <p>按品牌、车型、颜色、状态或日期区间筛选，也可以输入关键字查找车辆和客户。品牌分布、驾龄与每月走势用字符柱状图显示，报表可以导出。</p>
         </article>
       </div>
     </section>
 
-    <section class="pe-section" id="architecture" data-reading-anchor>
-      <div class="pe-section-head">
-        <h2>本地文件分布与链表实现</h2>
-        <p class="pe-section-intro">作为数据结构大作业，项目刻意绕开了 STL 容器，直接用裸指针单向链表与五类物理文件完成全部持久化和统计。</p>
+    <section class="work-section" id="terminal-demo" data-reading-anchor>
+      <h2>退车结算收据</h2>
+      <div class="rental-example">
+        <p>以程序里的第 1019 号订单为例。7 月 10 日租车，原定 13 日归还，实际 15 日还车。前三天按日租金 320 元结算，超出的两天按双倍日租金计费。押金另行全额退还。</p>
+        <table><tbody>
+            <tr><th scope="row">正常天数</th><td>3 天 × 320 元</td><td>960 元</td></tr>
+            <tr><th scope="row">超期费用</th><td>2 天 × 640 元</td><td>1,280 元</td></tr>
+            <tr><th scope="row">退还押金</th><td>全额退还</td><td>2,000 元</td></tr>
+            <tr><th scope="row">实收租金</th><td></td><td>2,240 元</td></tr>
+          </tbody></table>
       </div>
-
-      <div class="pe-file-blocks" aria-label="本地磁盘持久化文件">
-        <div class="pe-file-block">
-          <code>vehicle.dat</code>
-          <strong>车辆主档</strong>
-          <span>定长 struct 二进制块</span>
-        </div>
-        <div class="pe-file-block">
-          <code>renter.dat</code>
-          <strong>客户档案</strong>
-          <span>定长 struct 二进制块</span>
-        </div>
-        <div class="pe-file-block">
-          <code>rent.dat</code>
-          <strong>租借订单</strong>
-          <span>定长 struct 二进制块</span>
-        </div>
-        <div class="pe-file-block">
-          <code>pwd.dat</code>
-          <strong>登录口令</strong>
-          <span>XOR 异或加密存储</span>
-        </div>
-        <div class="pe-file-block">
-          <code>log.txt</code>
-          <strong>操作审计</strong>
-          <span>纯文本追加记录</span>
-        </div>
-      </div>
-
-      <div class="pe-split" style="margin-top:2rem;">
-        <div class="pe-prose">
-          <h3>手写链表与单翻译单元组织</h3>
-          <p>车辆（VehicleNode）、租客（RenterNode）和订单（RentNode）三条链表全部由 new / delete 动态管理，启动时按结构体块还原，退出时写回。</p>
-          <p>main.cpp 引入核心实现 car_rent.cpp，再按业务顺序拼接 menu1 至 menu7 七个子模块，配合 .clangd 配置保持良好的代码补全体验。</p>
-        </div>
-
-        <div class="pe-terminal">
-          <div class="pe-terminal-head">
-            <div class="pe-dots"><span></span><span></span><span></span></div>
-            <span class="pe-terminal-title">src/car_rent.cpp</span>
-          </div>
-          <pre class="pe-terminal-body"><span class="pe-t-dim">// 三条独立单向链表节点与全局头指针</span>
-<span class="pe-t-accent">struct</span> VehicleNode { Vehicle data; VehicleNode* next; };
-<span class="pe-t-accent">struct</span> RenterNode  { Renter  data; RenterNode*  next; };
-<span class="pe-t-accent">struct</span> RentNode    { RentRecord data; RentNode* next; };
-
-VehicleNode* vehicleHead = <span class="pe-t-warn">nullptr</span>;
-RenterNode*  renterHead  = <span class="pe-t-warn">nullptr</span>;
-RentNode*    rentHead    = <span class="pe-t-warn">nullptr</span>;
-
-<span class="pe-t-dim">// 无图形库条件下按最大值比例缩放绘制 ASCII 柱状图</span>
-<span class="pe-t-accent">void</span> drawBarChart(<span class="pe-t-accent">char</span> labels[][32], <span class="pe-t-accent">int</span> values[], <span class="pe-t-accent">int</span> n) {
-    <span class="pe-t-accent">int</span> mx = 0;
-    <span class="pe-t-accent">for</span> (<span class="pe-t-accent">int</span> i = 0; i &lt; n; i++)
-        <span class="pe-t-accent">if</span> (values[i] &gt; mx) mx = values[i];
-    <span class="pe-t-accent">for</span> (<span class="pe-t-accent">int</span> i = 0; i &lt; n; i++) {
-        printf(<span class="pe-t-ok">"  %-10s [%3d] "</span>, labels[i], values[i]);
-        <span class="pe-t-accent">int</span> bar = mx &gt; 0 ? values[i] * 30 / mx : 0;
-        <span class="pe-t-accent">for</span> (<span class="pe-t-accent">int</span> j = 0; j &lt; bar; j++) printf(<span class="pe-t-ok">"#"</span>);
-        printf(<span class="pe-t-ok">"\n"</span>);
-    }
-}</pre>
-        </div>
+      <div class="work-example">
+        <h3>如果 13 日当天还车</h3>
+        <p>按时还车只收 960 元。多用两天的 1,280 元加上这笔租金，才是收据最下一行的 2,240 元。押金是取车时另交的一笔钱，退车时原数退回，既不算租金，也不会再从 2,240 元里扣一次。</p>
       </div>
     </section>
 
-    <aside class="pe-footnote">
-      说明：本地单机命令行课程设计，数据保存在工作目录的二进制文件中，未实现网络并发或多人同时读写；源码仓库目前为私有。
-    </aside>
+    <section class="work-section" id="fleet" data-reading-anchor>
+      <h2>柜台另一边的经营账</h2>
+      <div class="rental-example"><div><p>下面这组数字取自程序的统计示例。门店登记了 12 辆车、8 名租客，一共办过 19 笔租车，其中 4 笔还在进行。登记车辆总数和今天能租的数量分开显示，店员答复客户时可以直接查后者。</p>
+          <p>命令行里没有图表窗口，程序用一行行井号画柱状图。数量最多的品牌占满 30 格，其他品牌按比例缩短。比如 4 辆比亚迪和 2 辆丰田，后者那行刚好只有前者的一半长。换到月度统计，同样的画法也能看出哪个月业务更忙。</p></div>
+        <figure class="work-fleet">
+          <figcaption>示例车队按品牌分布，共 12 辆</figcaption>
+          <ul>
+            <li><span>BYD</span><meter min="0" max="4" value="4" aria-label="BYD">4</meter><span>4</span></li>
+            <li><span>Porsche</span><meter min="0" max="4" value="3" aria-label="Porsche">3</meter><span>3</span></li>
+            <li><span>Mercedes</span><meter min="0" max="4" value="3" aria-label="Mercedes">3</meter><span>3</span></li>
+            <li><span>Toyota</span><meter min="0" max="4" value="2" aria-label="Toyota">2</meter><span>2</span></li>
+          </ul>
+        </figure>
+      </div>
+    </section>
+
+    <section class="work-section" id="architecture" data-reading-anchor>
+      <h2>为什么同一辆车能查到多次租借</h2>
+      <p>这也是我做链表练习时要解决的问题。租客会再来，车还回去也会再租出去。要是每次都覆盖上一次的去向，月底就没法核对旧单了。程序把车辆、租客和每一次租借分别存成三份清单，各自用一条链表串起来。</p>
+      <p>第 1019 号订单结清后，车辆回到可租名单里，旧收据对应的日期和金额还留在订单记录中。下次启动程序，三份清单从本机文件重新读入。若要核对这笔账，还能在操作日志里找到 7 月 15 日的退车时间、订单号和实收金额。</p>
+    </section>
+
+    <p class="work-note">车辆、客户和订单分别保存在本机。系统供单机使用，源码仓库目前为私有。</p>
 
     <nav class="bottombar project-navigation" aria-label="浏览项目">
       <a class="story-neighbor" rel="prev" href="PetSnap.html">
@@ -299,10 +187,60 @@ RentNode*    rentHead    = <span class="pe-t-warn">nullptr</span>;
     </nav>
   </main>
 
-  <div id="site-footer"></div>
-  <script src="/static/js/footer.js"></script>
+  <!-- site-directory -->
+  <footer class="footer" id="site-footer">
+    <div class="container">
+      <div class="footer-content">
+        <div>
+          <a href="/index.html" class="footer-logo">Ray Chen</a>
+          <p class="footer-description">Ray汐 · 清霁Ray · Rayawa</p>
+          <div class="footer-social">
+            <a href="https://github.com/Rayawa" target="_blank" rel="noopener" class="footer-social-link" aria-label="GitHub" title="GitHub"><i class="fab fa-github" aria-hidden="true"></i></a>
+            <a href="https://space.bilibili.com/3546835039815692" target="_blank" rel="noopener" class="footer-social-link" aria-label="Bilibili (Rayawa)" title="Bilibili (Rayawa)"><i class="fab fa-bilibili" aria-hidden="true"></i></a>
+            <a href="https://space.bilibili.com/524181098" target="_blank" rel="noopener" class="footer-social-link" aria-label="Bilibili (Ray汐)" title="Bilibili (Ray汐)"><i class="fab fa-bilibili" aria-hidden="true"></i></a>
+            <a href="https://www.xiaohongshu.com/user/profile/67468e02000000001d02f990" target="_blank" rel="noopener" class="footer-social-link" aria-label="Xiaohongshu" title="Xiaohongshu"><i class="fas fa-camera" aria-hidden="true"></i></a>
+          </div>
+        </div>
+        <div>
+          <h2 class="footer-heading">项目</h2>
+          <ul class="footer-links">
+            <li><a href="/projects/Dashboard.html">华为应用市场看板</a></li>
+            <li><a href="/projects/AstraPlusCar.html">AstraPlus智能小车</a></li>
+            <li><a href="/projects/WeakSignal.html">光杠杆微弱电信号测量</a></li>
+            <li><a href="/projects/ElvaCos.html">绮秀 ElvaCos</a></li>
+            <li><a href="/projects/QiZhi01.html">QiZhi01</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2 class="footer-heading">生活</h2>
+          <ul class="footer-links">
+            <li><a href="/index.html#gallery">摄影与生活</a></li>
+            <li><a href="/life/piano.html">钢琴</a></li>
+            <li><a href="/life/books.html">书单</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-actions">
+        <a href="/thanks.html">致谢</a>
+        <div class="home-footer-langs" role="group" aria-label="切换语言">
+          <a href="/projects/CarRent.html" lang="zh-CN" hreflang="zh-CN" aria-label="中文" aria-current="page">中文</a>
+          <a href="/en/projects/CarRent.html" lang="en" hreflang="en" aria-label="EN · English">EN</a>
+          <a href="/fr/projects/CarRent.html" lang="fr" hreflang="fr" aria-label="FR · Français">FR</a>
+        </div>
+        <button class="footer-share" type="button" hidden data-share="分享本页" data-copy="复制链接" data-copied="链接已复制" data-manual="请选择并复制下方链接">
+          <i class="fas fa-link" aria-hidden="true"></i> <span>复制链接</span>
+        </button>
+        <a href="#site-navbar" class="footer-top">返回顶部 <span aria-hidden="true">↑</span></a>
+      </div>
+      <div class="share-result" role="status"></div>
+      <div class="copyright">
+        <p>© 2026 Ray Chen. All Rights Reserved.</p>
+        <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener" class="icp-link">京ICP备2025153453号</a>
+      </div>
+    </div>
+  </footer>
+  <!-- /site-directory -->
   <script src="/static/vendor/particles.js/particles.min.js"></script>
-  <script src="/static/js/common.js?v=20261226"></script>
-  <script src="/static/js/project-editorial.js"></script>
+  <script src="/static/js/common.js?v=20261230"></script>
 </body>
 </html>

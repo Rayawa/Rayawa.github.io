@@ -13,41 +13,6 @@
   <meta name="application-name" content="Ray Chen’s Portfolio">
   <meta name="theme-color" content="#090a0b">
   <meta name="color-scheme" content="dark">
-  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
-  <script>addEventListener('pagereveal', function revealRoute(event) {
-    const transition = event.viewTransition;
-    if (!transition) return;
-    const motion = matchMedia('(prefers-reduced-motion: reduce)');
-    const page = url => new URL(url).pathname.replace(/^\/(en|fr)\//, '/').replace(/\/index\.html$/, '/');
-    const to = page(location.href);
-    function skip() {
-        // Skipping before the snapshot intentionally rejects ready, not finished.
-        transition.ready.catch(error => {
-            if (error.name !== 'AbortError') throw error;
-        });
-        transition.skipTransition();
-    }
-    // A deep article link can still be positioning its sticky chapter bar.
-    // Let the browser expose the actual target and its controls immediately.
-    if (motion.matches || (location.hash && to !== '/')) {
-        skip();
-        return;
-    }
-    const activation = window.navigation?.activation;
-    if (!activation?.from?.url) return;
-    const from = page(activation.from.url);
-    const root = document.documentElement;
-    if (from === to) root.dataset.route = 'translate';
-    else if (to === '/') root.dataset.route = 'return';
-    else if (from === '/') root.dataset.route = 'enter';
-    else root.dataset.route = activation.from.index > activation.entry.index ? 'previous' : 'next';
-    const update = () => { if (motion.matches) skip(); };
-    motion.addEventListener('change', update);
-    transition.finished.then(() => {
-        motion.removeEventListener('change', update);
-        delete root.dataset.route;
-    });
-});</script>
 
   <link rel="canonical" href="https://rayawa.top/en/projects/SchoolPapers.html">
   <link rel="alternate" hreflang="zh-CN" href="https://rayawa.top/projects/SchoolPapers.html">
@@ -80,6 +45,10 @@
   <meta name="twitter:description" content="Eight course papers and lab reports by Ray Chen, grouped by telecommunications, HarmonyOS applications and embedded systems on Hi3861 boards.">
   <meta name="twitter:image" content="https://rayawa.top/static/resources/social/en/SchoolPapers.jpg">
   <meta name="twitter:image:alt" content="Course Papers and Lab Reports — Course papers grouped by subject and number of reports">
+  <link rel="image_src" href="https://rayawa.top/static/resources/social/en/SchoolPapers.jpg">
+  <meta name="thumbnail" content="https://rayawa.top/static/resources/social/en/SchoolPapers.jpg">
+  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+  <script src="/static/js/route.js" async blocking="render"></script>
 
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"CollectionPage","@id":"https://rayawa.top/en/projects/SchoolPapers.html#webpage","url":"https://rayawa.top/en/projects/SchoolPapers.html","name":"Course Papers and Lab Reports | Ray Chen","description":"Eight course papers and lab reports by Ray Chen, grouped by telecommunications, HarmonyOS applications and embedded systems on Hi3861 boards.","inLanguage":"en","isPartOf":{"@type":"WebSite","@id":"https://rayawa.top/#website","name":"Ray Chen's Website","url":"https://rayawa.top/"},"author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://rayawa.top/static/resources/social/en/SchoolPapers.jpg","width":1200,"height":630,"encodingFormat":"image/jpeg","caption":"Course Papers and Lab Reports — Course papers grouped by subject and number of reports"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://rayawa.top/en/"},{"@type":"ListItem","position":2,"name":"Course Papers and Lab Reports","item":"https://rayawa.top/en/projects/SchoolPapers.html"}]},"mainEntity":{"@type":"ItemList","name":"Course Papers and Lab Reports","numberOfItems":8,"itemListElement":[{"@type":"ListItem","position":1,"name":"Introduction to Telecommunications Engineering — Practice Summary Report"},{"@type":"ListItem","position":2,"name":"Introduction to Telecommunications Engineering — Research Report"},{"@type":"ListItem","position":3,"name":"OpenAtom Competition App Dashboard Introduction Document"},{"@type":"ListItem","position":4,"name":"\"HarmonyOS Application Software Development\" Course Design Report"},{"@type":"ListItem","position":5,"name":"Embedded Smart Transportation Terminal Based on Hi3861"},{"@type":"ListItem","position":6,"name":"Embedded Smart Home Terminal Based on Hi3861"},{"@type":"ListItem","position":7,"name":"Embedded Smart Agriculture Terminal Based on Hi3861"},{"@type":"ListItem","position":8,"name":"Embedded Smart Healthcare Terminal Based on Hi3861"}]}}
@@ -87,126 +56,197 @@
   <!-- /site-meta -->
 
   <link rel="preload" as="font" href="/static/vendor/inter/inter-latin-wght-normal.woff2" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/static/vendor/fontawesome/css/all.min.css">
+  <link rel="stylesheet" href="/static/css/icons.css">
   <link rel="stylesheet" href="/static/css/common.css">
-  <link rel="stylesheet" href="/static/css/subpage.css">
-  <link rel="stylesheet" href="/static/css/project-layout.css">
   <link rel="stylesheet" href="/static/css/portfolio.css">
+  <link rel="stylesheet" href="/static/css/project-stories.css">
 </head>
-<body class="portfolio page-schoolpapers">
-  <div id="site-navbar"></div>
-  <script src="/static/js/navbar.js"></script>
+<body class="portfolio page-schoolpapers work-view">
+  <!-- site-navigation -->
+  <div id="site-navbar" tabindex="-1">
+    <a class="home-skip" href="#main-content">Skip to content</a>
+    <nav class="navbar is-visible home-nav" id="navbar" aria-label="Main navigation">
+      <div class="home-nav-inner">
+        <a class="home-wordmark" href="/en/index.html">Ray Chen<span aria-hidden="true">.</span></a>
+        <button class="home-menu-button" id="home-menu-button" type="button" aria-label="Menu" aria-expanded="false" aria-controls="home-nav-links">
+          <span class="home-menu-icon" aria-hidden="true"></span>
+        </button>
+        <ul class="home-nav-links" id="home-nav-links">
+          <li><a href="/en/index.html">Home</a></li>
+          <li><a href="/en/index.html#about">About Me</a></li>
+          <li><a href="/en/index.html#projects" class="is-active" aria-current="location">Projects</a></li>
+          <li><a href="/en/index.html#gallery">Gallery &amp; Life</a></li>
+          <li><a href="/en/index.html#contact" class="home-nav-contact">Contact Me</a></li>
+          <li class="mobile-tools" hidden>
+            <div class="fab-tools">
+              <button type="button" class="fab-btn fab-refresh"><i class="fas fa-rotate-right" aria-hidden="true"></i><span class="fab-tooltip">Refresh page</span></button>
+              <button type="button" class="fab-btn fab-top is-hidden" id="homeBackTop" inert>
+                <i class="fas fa-arrow-up" aria-hidden="true"></i><span class="fab-tooltip">Back to top</span>
+                <svg class="fab-progress" viewBox="0 0 36 36" aria-hidden="true"><circle class="fab-progress-bar" cx="18" cy="18" r="16" pathLength="100"/></svg>
+              </button>
+            </div>
+          </li>
+        </ul>
+        <div class="home-languages" role="group" aria-label="Language">
+          <a href="/projects/SchoolPapers.html" lang="zh-CN" hreflang="zh-CN" aria-label="中文">中文</a>
+          <a href="/en/projects/SchoolPapers.html" lang="en" hreflang="en" aria-label="EN · English" aria-current="page">EN</a>
+          <a href="/fr/projects/SchoolPapers.html" lang="fr" hreflang="fr" aria-label="FR · Français">FR</a>
+        </div>
+      </div>
+    </nav>
+    <div class="home-menu-scrim" id="home-menu-overlay" aria-hidden="true"></div>
+  </div>
+  <!-- /site-navigation -->
   <div id="particles-js" aria-hidden="true"></div>
-  <main class="page project-page pe-page">
+
+  <main class="page project-page work" id="main-content" tabindex="-1">
     <nav class="story-trail" aria-label="Breadcrumb">
       <a href="../index.html#projects"><span aria-hidden="true">←</span> Projects</a><span class="folio-number" aria-hidden="true">15 / 25</span>
     </nav>
-
-    <header class="story-hero text-only" data-title="short">
+    <header class="story-hero with-media" data-size="short">
       <div class="story-copy">
-      <h1>Academic Papers</h1>
-      <p>Course papers and lab reports from three directions — communications engineering, HarmonyOS development and embedded systems — grouped by direction, eight in total, tracing the path from coursework to engineering practice.</p>
-    </div>
+        <h1>Academic Papers</h1>
+        <p class="work-intro">Eight papers and lab reports from my telecommunications, HarmonyOS and OpenHarmony courses. They follow projects from soldering a drone controller to entering Dashboard in a competition and modelling a crossroads. Each entry includes its complete abstract.</p>
+        <div class="work-links work-actions">
+          <a href="#comm-papers">Telecommunications</a>
+          <a href="#harmony-papers">HarmonyOS apps</a>
+          <a href="#embedded-papers">Embedded systems</a>
+          <a href="/static/resources/papers/abstracts.pdf#page=9" target="_blank" rel="noopener">View collected abstracts · PDF<span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+      <figure class="work-image work-book">
+        <a href="/static/resources/papers/abstracts.pdf#page=9" target="_blank" rel="noopener"><img src="/static/resources/papers/abstracts-en.webp" width="841" height="960" alt="Preview the abstracts, starting with the drone controller report"></a>
+        <figcaption>Collected abstracts · Eight pages each in Chinese, English and French.</figcaption>
+      </figure>
     </header>
 
-    <section class="thesis-archive" id="comm-papers" data-reading-anchor>
-      <div class="section-header">
-        <h2>Professional Course Papers</h2>
-        <p>Practice summaries and research reports from the Introduction to Telecommunications Engineering course.</p>
-      </div>
-      <div class="thesis-grid">
-        <article class="thesis-card thesis-published">
-          <div class="thesis-body">
-            <div class="thesis-header">
-              <span class="thesis-badge">Comms Eng.</span>
+    <section class="work-section" id="comm-papers" data-reading-anchor>
+      <h2>Professional Course Papers</h2>
+      <div class="work-papers">
+        <article class="thesis-card" id="paper-radio">
+          <div class="paper-context">
+            <h3>Introduction to Telecommunications Engineering — Practice Summary Report</h3>
+            <p>How does a movement on a controller reach a drone? The practical report follows the build from a soldered circuit to a working radio link.</p>
+          </div>
+          <div class="paper-text">
+            <p class="paper-label">Abstract</p>
+            <p class="pe-pub-abstract thesis-abstract">This report documents the entire process from basic soldering to Arduino programming, and finally integrating the nRF24L01 wireless module to implement a drone remote control system. Through the progressive training of &quot;solder, program, control,&quot; the basic skills of embedded hardware-software co-development were mastered, and a preliminary practical understanding of systematic engineering thinking in telecommunications was gained.</p>
+            <div class="work-links">
+              <a href="/static/resources/papers/abstracts.pdf#page=9" target="_blank" rel="noopener">Abstracts · p. 9<span aria-hidden="true">↗</span></a>
             </div>
-            <h3 class="project-title">Introduction to Telecommunications Engineering — Practice Summary Report</h3>
-            <p class="thesis-abstract">This report documents the entire process from basic soldering to Arduino programming, and finally integrating the nRF24L01 wireless module to implement a drone remote control system. Through the progressive training of "solder, program, control," the basic skills of embedded hardware-software co-development were mastered, and a preliminary practical understanding of systematic engineering thinking in telecommunications was gained.</p>
           </div>
         </article>
-        <article class="thesis-card thesis-published">
-          <div class="thesis-body">
-            <div class="thesis-header">
-              <span class="thesis-badge">Comms Eng.</span>
-            </div>
-            <h3 class="project-title">Introduction to Telecommunications Engineering — Research Report</h3>
-            <p class="thesis-abstract">This paper systematically discusses the disciplinary connotation and training system of telecommunications engineering, with a focus on cutting-edge technological advances such as AI-RAN and 6G, as well as interdisciplinary application trends. Combined with personal development planning, it emphasizes the core value of teamwork and lifelong learning for the professional competence of future telecommunications engineers in an era of rapid technological iteration.</p>
+        <article class="thesis-card" id="paper-telecom">
+          <div class="paper-context">
+            <h3>Introduction to Telecommunications Engineering — Research Report</h3>
+            <p>Where can a telecommunications degree lead? I connected my coursework with changes in mobile networks and considered what to study next.</p>
           </div>
-        </article>
-      </div>
-    </section>
-
-    <section class="thesis-archive" id="harmony-papers" data-reading-anchor>
-      <div class="section-header">
-        <h2>HarmonyOS Course &amp; Competition Papers</h2>
-        <p>Course design reports and documentation for the HarmonyOS application development project.</p>
-      </div>
-      <div class="thesis-grid">
-        <article class="thesis-card thesis-published">
-          <div class="thesis-body">
-            <div class="thesis-header">
-              <span class="thesis-badge">HarmonyOS</span>
+          <div class="paper-text">
+            <p class="paper-label">Abstract</p>
+            <p class="pe-pub-abstract thesis-abstract">This paper systematically discusses the disciplinary connotation and training system of telecommunications engineering, with a focus on cutting-edge technological advances such as AI-RAN and 6G, as well as interdisciplinary application trends. Combined with personal development planning, it emphasizes the core value of teamwork and lifelong learning for the professional competence of future telecommunications engineers in an era of rapid technological iteration.</p>
+            <div class="work-links">
+              <a href="/static/resources/papers/abstracts.pdf#page=10" target="_blank" rel="noopener">Abstracts · p. 10<span aria-hidden="true">↗</span></a>
             </div>
-            <h3 class="project-title">OpenAtom Competition App Dashboard Introduction Document</h3>
-            <p class="thesis-abstract">This document provides a detailed introduction to the App Dashboard — a HarmonyOS productivity tool developed with ArkTS. The system integrates app launching, system status monitoring, and personalized widgets through a card-based layout, utilizing LocalStorage for data persistence, aiming to provide users with a highly customizable and convenient desktop aggregation workstation.</p>
-          </div>
-        </article>
-        <article class="thesis-card thesis-published">
-          <div class="thesis-body">
-            <div class="thesis-header">
-              <span class="thesis-badge">HarmonyOS</span>
-            </div>
-            <h3 class="project-title">"HarmonyOS Application Software Development" Course Design Report</h3>
-            <p class="thesis-abstract">This report documents the complete development process of the App Dashboard application. The project adopts the MVVM architecture, implementing application category management, dynamic UI rendering, and interactive features. Through research on the Stage model and declarative development, it verifies the technical advantages and engineering practice value of HarmonyOS in cross-device flow and efficient resource scheduling.</p>
           </div>
         </article>
       </div>
     </section>
 
-    <section class="thesis-archive" id="embedded-papers" data-reading-anchor>
-      <div class="section-header">
-        <h2>OpenHarmony Embedded Development Papers</h2>
-        <p>Smart scenario terminal implementations based on the Hi3861 controller, covering transportation, home, agriculture, and healthcare.</p>
-      </div>
-      <div class="thesis-grid">
-        <article class="thesis-card thesis-published">
-          <div class="thesis-body">
-            <div class="thesis-header">
-              <span class="thesis-badge">Embedded · Traffic</span>
+    <section class="work-section" id="harmony-papers" data-reading-anchor>
+      <h2>HarmonyOS Course & Competition Papers</h2>
+      <div class="work-papers">
+        <article class="thesis-card" id="paper-openatom">
+          <div class="paper-context">
+            <h3>OpenAtom Competition App Dashboard Introduction Document</h3>
+            <p>What’s new in the HarmonyOS app store? The competition entry shows how a set of cards brings new listings and changes together on a phone or desktop.</p>
+          </div>
+          <div class="paper-text">
+            <p class="paper-label">Abstract</p>
+            <p class="pe-pub-abstract thesis-abstract">This document provides a detailed introduction to the App Dashboard — a HarmonyOS productivity tool developed with ArkTS. The system integrates app launching, system status monitoring, and personalized widgets through a card-based layout, utilizing LocalStorage for data persistence, aiming to provide users with a highly customizable and convenient desktop aggregation workstation.</p>
+            <div class="work-links">
+              <a href="/static/resources/papers/abstracts.pdf#page=11" target="_blank" rel="noopener">Abstracts · p. 11<span aria-hidden="true">↗</span></a>
+              <a href="Dashboard.html">Explore Dashboard</a>
             </div>
-            <h3 class="project-title">Embedded Smart Transportation Terminal Based on Hi3861</h3>
-            <p class="thesis-abstract">Based on the Hi3861 controller and traffic light expansion board, this project implements traffic light logic switching and honking detection. Through PWM-controlled signal light timing and integrated buzzer for traffic violation alerts, it verifies OpenHarmony's hardware scheduling capability in digital traffic management and real-time monitoring scenarios.</p>
           </div>
         </article>
-        <article class="thesis-card thesis-published">
-          <div class="thesis-body">
-            <div class="thesis-header">
-              <span class="thesis-badge">Embedded · Home</span>
-            </div>
-            <h3 class="project-title">Embedded Smart Home Terminal Based on Hi3861</h3>
-            <p class="thesis-abstract">This experiment designs a smart home control system using the Hi3861 connected to environmental sensors and actuators. The system supports real-time display of indoor temperature and humidity via an OLED screen, and automatically adjusts lighting and fan status based on environmental parameters, demonstrating the application potential of the HarmonyOS ecosystem in whole-home smart device interconnection.</p>
+        <article class="thesis-card" id="paper-dashboard">
+          <div class="paper-context">
+            <h3>&quot;HarmonyOS Application Software Development&quot; Course Design Report</h3>
+            <p>Can you pick up the same dashboard on another device? This report traces how we grouped apps, updated the cards and supported handoff.</p>
           </div>
-        </article>
-        <article class="thesis-card thesis-published">
-          <div class="thesis-body">
-            <div class="thesis-header">
-              <span class="thesis-badge">Embedded · Agriculture</span>
+          <div class="paper-text">
+            <p class="paper-label">Abstract</p>
+            <p class="pe-pub-abstract thesis-abstract">This report documents the complete development process of the App Dashboard application. The project adopts the MVVM architecture, implementing application category management, dynamic UI rendering, and interactive features. Through research on the Stage model and declarative development, it verifies the technical advantages and engineering practice value of HarmonyOS in cross-device flow and efficient resource scheduling.</p>
+            <div class="work-links">
+              <a href="/static/resources/papers/abstracts.pdf#page=12" target="_blank" rel="noopener">Abstracts · p. 12<span aria-hidden="true">↗</span></a>
+              <a href="Dashboard.html">Explore Dashboard</a>
             </div>
-            <h3 class="project-title">Embedded Smart Agriculture Terminal Based on Hi3861</h3>
-            <p class="thesis-abstract">This report explores the application of OpenHarmony in precision agriculture, collecting soil moisture and ambient light data in real time via Hi3861. The system configures automatic irrigation and supplemental lighting logic, utilizing low-power wireless communication for remote monitoring, providing a hardware prototype reference for intelligent and automated agricultural management.</p>
-          </div>
-        </article>
-        <article class="thesis-card thesis-published">
-          <div class="thesis-body">
-            <div class="thesis-header">
-              <span class="thesis-badge">Embedded · Health</span>
-            </div>
-            <h3 class="project-title">Embedded Smart Healthcare Terminal Based on Hi3861</h3>
-            <p class="thesis-abstract">Focusing on non-contact health monitoring, this project integrates human presence sensing and blood oxygen/heart rate simulation sensors with the Hi3861. The system can alert on abnormal vital signs and upload data via Wi-Fi, demonstrating the high-reliability development advantages of OpenHarmony in personal health assurance and remote medical assistance systems.</p>
           </div>
         </article>
       </div>
     </section>
+
+    <section class="work-section" id="embedded-papers" data-reading-anchor>
+      <h2>OpenHarmony Embedded Development Papers</h2>
+      <div class="work-papers">
+        <article class="thesis-card" id="paper-traffic">
+          <div class="paper-context">
+            <h3>Embedded Smart Transportation Terminal Based on Hi3861</h3>
+            <p>How can a model crossing signal a horn in a quiet zone while the lights keep changing? LEDs show the traffic cycle and a buzzer gives the warning.</p>
+          </div>
+          <div class="paper-text">
+            <p class="paper-label">Abstract</p>
+            <p class="pe-pub-abstract thesis-abstract">Based on the Hi3861 controller and traffic light expansion board, this project implements traffic light logic switching and honking detection. Through PWM-controlled signal light timing and integrated buzzer for traffic violation alerts, it verifies OpenHarmony's hardware scheduling capability in digital traffic management and real-time monitoring scenarios.</p>
+            <div class="work-links">
+              <a href="/static/resources/papers/abstracts.pdf#page=13" target="_blank" rel="noopener">Abstracts · p. 13<span aria-hidden="true">↗</span></a>
+              <a href="Hi3861.html">Related lab · Traffic lights</a>
+            </div>
+          </div>
+        </article>
+        <article class="thesis-card" id="paper-home">
+          <div class="paper-context">
+            <h3>Embedded Smart Home Terminal Based on Hi3861</h3>
+            <p>What happens when the room changes? A small screen shows temperature and humidity while the light and fan respond to the selected settings.</p>
+          </div>
+          <div class="paper-text">
+            <p class="paper-label">Abstract</p>
+            <p class="pe-pub-abstract thesis-abstract">This experiment designs a smart home control system using the Hi3861 connected to environmental sensors and actuators. The system supports real-time display of indoor temperature and humidity via an OLED screen, and automatically adjusts lighting and fan status based on environmental parameters, demonstrating the application potential of the HarmonyOS ecosystem in whole-home smart device interconnection.</p>
+            <div class="work-links">
+              <a href="/static/resources/papers/abstracts.pdf#page=14" target="_blank" rel="noopener">Abstracts · p. 14<span aria-hidden="true">↗</span></a>
+              <a href="Hi3861.html">Related lab · Home automation</a>
+            </div>
+          </div>
+        </article>
+        <article class="thesis-card" id="paper-agriculture">
+          <div class="paper-context">
+            <h3>Embedded Smart Agriculture Terminal Based on Hi3861</h3>
+            <p>Dry soil calls for water and dim light calls for a lamp. This prototype connects each reading to a different action and sends the measurements to a remote display.</p>
+          </div>
+          <div class="paper-text">
+            <p class="paper-label">Abstract</p>
+            <p class="pe-pub-abstract thesis-abstract">This report explores the application of OpenHarmony in precision agriculture, collecting soil moisture and ambient light data in real time via Hi3861. The system configures automatic irrigation and supplemental lighting logic, utilizing low-power wireless communication for remote monitoring, providing a hardware prototype reference for intelligent and automated agricultural management.</p>
+            <div class="work-links">
+              <a href="/static/resources/papers/abstracts.pdf#page=15" target="_blank" rel="noopener">Abstracts · p. 15<span aria-hidden="true">↗</span></a>
+              <a href="SmartShed.html">Related project · SmartShed</a>
+            </div>
+          </div>
+        </article>
+        <article class="thesis-card" id="paper-health">
+          <div class="paper-context">
+            <h3>Embedded Smart Healthcare Terminal Based on Hi3861</h3>
+            <p>Who gets the alert when a reading changes? The demonstration uses simulated pulse and oxygen readings to show the local warning and the record sent over Wi-Fi.</p>
+          </div>
+          <div class="paper-text">
+            <p class="paper-label">Abstract</p>
+            <p class="pe-pub-abstract thesis-abstract">Focusing on non-contact health monitoring, this project integrates human presence sensing and blood oxygen/heart rate simulation sensors with the Hi3861. The system can alert on abnormal vital signs and upload data via Wi-Fi, demonstrating the high-reliability development advantages of OpenHarmony in personal health assurance and remote medical assistance systems.</p>
+            <div class="work-links">
+              <a href="/static/resources/papers/abstracts.pdf#page=16" target="_blank" rel="noopener">Abstracts · p. 16<span aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
     <nav class="bottombar project-navigation" aria-label="Browse projects">
       <a class="story-neighbor" rel="prev" href="YoloSecurityPlatform.html">
         <span>← Previous project</span>
@@ -219,9 +259,61 @@
       </a>
     </nav>
   </main>
-    <div id="site-footer"></div>
-<script src="/static/js/footer.js"></script>
-    <script src="/static/vendor/particles.js/particles.min.js"></script>
-<script src="/static/js/common.js?v=20261226"></script>
+
+  <!-- site-directory -->
+  <footer class="footer" id="site-footer">
+    <div class="container">
+      <div class="footer-content">
+        <div>
+          <a href="/en/index.html" class="footer-logo">Ray Chen</a>
+          <p class="footer-description">Ray汐 · 清霁Ray · Rayawa</p>
+          <div class="footer-social">
+            <a href="https://github.com/Rayawa" target="_blank" rel="noopener" class="footer-social-link" aria-label="GitHub" title="GitHub"><i class="fab fa-github" aria-hidden="true"></i></a>
+            <a href="https://space.bilibili.com/3546835039815692" target="_blank" rel="noopener" class="footer-social-link" aria-label="Bilibili (Rayawa)" title="Bilibili (Rayawa)"><i class="fab fa-bilibili" aria-hidden="true"></i></a>
+            <a href="https://space.bilibili.com/524181098" target="_blank" rel="noopener" class="footer-social-link" aria-label="Bilibili (Ray汐)" title="Bilibili (Ray汐)"><i class="fab fa-bilibili" aria-hidden="true"></i></a>
+            <a href="https://www.xiaohongshu.com/user/profile/67468e02000000001d02f990" target="_blank" rel="noopener" class="footer-social-link" aria-label="Xiaohongshu" title="Xiaohongshu"><i class="fas fa-camera" aria-hidden="true"></i></a>
+          </div>
+        </div>
+        <div>
+          <h2 class="footer-heading">Projects</h2>
+          <ul class="footer-links">
+            <li><a href="/en/projects/Dashboard.html">Dashboard · App Market</a></li>
+            <li><a href="/en/projects/AstraPlusCar.html">AstraPlus Smart Vehicle</a></li>
+            <li><a href="/en/projects/WeakSignal.html">Weak Signal Measurement</a></li>
+            <li><a href="/en/projects/ElvaCos.html">ElvaCos · Cosplay Planner</a></li>
+            <li><a href="/en/projects/QiZhi01.html">QiZhi01</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2 class="footer-heading">Life</h2>
+          <ul class="footer-links">
+            <li><a href="/en/index.html#gallery">Photography</a></li>
+            <li><a href="/en/life/piano.html">Piano</a></li>
+            <li><a href="/en/life/books.html">Books</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-actions">
+        <a href="/en/thanks.html">Credits</a>
+        <div class="home-footer-langs" role="group" aria-label="Language">
+          <a href="/projects/SchoolPapers.html" lang="zh-CN" hreflang="zh-CN" aria-label="中文">中文</a>
+          <a href="/en/projects/SchoolPapers.html" lang="en" hreflang="en" aria-label="EN · English" aria-current="page">EN</a>
+          <a href="/fr/projects/SchoolPapers.html" lang="fr" hreflang="fr" aria-label="FR · Français">FR</a>
+        </div>
+        <button class="footer-share" type="button" hidden data-share="Share this page" data-copy="Copy link" data-copied="Link copied" data-manual="Select and copy this link">
+          <i class="fas fa-link" aria-hidden="true"></i> <span>Copy link</span>
+        </button>
+        <a href="#site-navbar" class="footer-top">Back to top <span aria-hidden="true">↑</span></a>
+      </div>
+      <div class="share-result" role="status"></div>
+      <div class="copyright">
+        <p>© 2026 Ray Chen. All Rights Reserved.</p>
+        <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener" class="icp-link">京ICP备2025153453号</a>
+      </div>
+    </div>
+  </footer>
+  <!-- /site-directory -->
+  <script src="/static/vendor/particles.js/particles.min.js"></script>
+  <script src="/static/js/common.js?v=20261230"></script>
 </body>
 </html>

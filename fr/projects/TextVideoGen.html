@@ -13,41 +13,6 @@
   <meta name="application-name" content="Portfolio de Ray Chen">
   <meta name="theme-color" content="#090a0b">
   <meta name="color-scheme" content="dark">
-  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
-  <script>addEventListener('pagereveal', function revealRoute(event) {
-    const transition = event.viewTransition;
-    if (!transition) return;
-    const motion = matchMedia('(prefers-reduced-motion: reduce)');
-    const page = url => new URL(url).pathname.replace(/^\/(en|fr)\//, '/').replace(/\/index\.html$/, '/');
-    const to = page(location.href);
-    function skip() {
-        // Skipping before the snapshot intentionally rejects ready, not finished.
-        transition.ready.catch(error => {
-            if (error.name !== 'AbortError') throw error;
-        });
-        transition.skipTransition();
-    }
-    // A deep article link can still be positioning its sticky chapter bar.
-    // Let the browser expose the actual target and its controls immediately.
-    if (motion.matches || (location.hash && to !== '/')) {
-        skip();
-        return;
-    }
-    const activation = window.navigation?.activation;
-    if (!activation?.from?.url) return;
-    const from = page(activation.from.url);
-    const root = document.documentElement;
-    if (from === to) root.dataset.route = 'translate';
-    else if (to === '/') root.dataset.route = 'return';
-    else if (from === '/') root.dataset.route = 'enter';
-    else root.dataset.route = activation.from.index > activation.entry.index ? 'previous' : 'next';
-    const update = () => { if (motion.matches) skip(); };
-    motion.addEventListener('change', update);
-    transition.finished.then(() => {
-        motion.removeEventListener('change', update);
-        delete root.dataset.route;
-    });
-});</script>
 
   <link rel="canonical" href="https://rayawa.top/fr/projects/TextVideoGen.html">
   <link rel="alternate" hreflang="zh-CN" href="https://rayawa.top/projects/TextVideoGen.html">
@@ -80,6 +45,10 @@
   <meta name="twitter:description" content="TextVideoGen organise textes, voix et storyboards en local avec OpenCode. Suivez le rendu des scènes dans le navigateur puis le montage avec FFmpeg.">
   <meta name="twitter:image" content="https://rayawa.top/static/resources/social/fr/TextVideoGen.jpg">
   <meta name="twitter:image:alt" content="TextVideoGen · Création vidéo en local — Images du début et du milieu de la vidéo de démonstration">
+  <link rel="image_src" href="https://rayawa.top/static/resources/social/fr/TextVideoGen.jpg">
+  <meta name="thumbnail" content="https://rayawa.top/static/resources/social/fr/TextVideoGen.jpg">
+  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+  <script src="/static/js/route.js" async blocking="render"></script>
 
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"WebPage","@id":"https://rayawa.top/fr/projects/TextVideoGen.html#webpage","url":"https://rayawa.top/fr/projects/TextVideoGen.html","name":"TextVideoGen · Création vidéo en local | Ray Chen","description":"TextVideoGen organise textes, voix et storyboards en local avec OpenCode. Suivez le rendu des scènes dans le navigateur puis le montage avec FFmpeg.","inLanguage":"fr","isPartOf":{"@type":"WebSite","@id":"https://rayawa.top/#website","name":"Ray Chen's Website","url":"https://rayawa.top/"},"author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://rayawa.top/static/resources/social/fr/TextVideoGen.jpg","width":1200,"height":630,"encodingFormat":"image/jpeg","caption":"TextVideoGen · Création vidéo en local — Images du début et du milieu de la vidéo de démonstration"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Accueil","item":"https://rayawa.top/fr/"},{"@type":"ListItem","position":2,"name":"TextVideoGen · Création vidéo en local","item":"https://rayawa.top/fr/projects/TextVideoGen.html"}]}}
@@ -87,106 +56,114 @@
   <!-- /site-meta -->
 
   <link rel="preload" as="font" href="/static/vendor/inter/inter-latin-wght-normal.woff2" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/static/vendor/fontawesome/css/all.min.css">
+  <link rel="stylesheet" href="/static/css/icons.css">
   <link rel="stylesheet" href="/static/css/common.css">
-  <link rel="stylesheet" href="/static/css/subpage.css">
-  <link rel="stylesheet" href="/static/css/project-showcase.css">
-  <link rel="stylesheet" href="/static/css/project-layout.css">
   <link rel="stylesheet" href="/static/css/portfolio.css">
+  <link rel="stylesheet" href="/static/css/project-stories.css">
 </head>
-<body class="project-showcase video-project portfolio page-video">
-  <div id="site-navbar"></div>
-  <script src="/static/js/navbar.js"></script>
+<body class="portfolio page-video work-view">
+  <!-- site-navigation -->
+  <div id="site-navbar" tabindex="-1">
+    <a class="home-skip" href="#main-content">Aller au contenu</a>
+    <nav class="navbar is-visible home-nav" id="navbar" aria-label="Navigation principale">
+      <div class="home-nav-inner">
+        <a class="home-wordmark" href="/fr/index.html">Ray Chen<span aria-hidden="true">.</span></a>
+        <button class="home-menu-button" id="home-menu-button" type="button" aria-label="Menu" aria-expanded="false" aria-controls="home-nav-links">
+          <span class="home-menu-icon" aria-hidden="true"></span>
+        </button>
+        <ul class="home-nav-links" id="home-nav-links">
+          <li><a href="/fr/index.html">Accueil</a></li>
+          <li><a href="/fr/index.html#about">À propos de moi</a></li>
+          <li><a href="/fr/index.html#projects" class="is-active" aria-current="location">Projets</a></li>
+          <li><a href="/fr/index.html#gallery">Galerie et vie</a></li>
+          <li><a href="/fr/index.html#contact" class="home-nav-contact">Me contacter</a></li>
+          <li class="mobile-tools" hidden>
+            <div class="fab-tools">
+              <button type="button" class="fab-btn fab-refresh"><i class="fas fa-rotate-right" aria-hidden="true"></i><span class="fab-tooltip">Actualiser la page</span></button>
+              <button type="button" class="fab-btn fab-top is-hidden" id="homeBackTop" inert>
+                <i class="fas fa-arrow-up" aria-hidden="true"></i><span class="fab-tooltip">Retour en haut</span>
+                <svg class="fab-progress" viewBox="0 0 36 36" aria-hidden="true"><circle class="fab-progress-bar" cx="18" cy="18" r="16" pathLength="100"/></svg>
+              </button>
+            </div>
+          </li>
+        </ul>
+        <div class="home-languages" role="group" aria-label="Langue">
+          <a href="/projects/TextVideoGen.html" lang="zh-CN" hreflang="zh-CN" aria-label="中文">中文</a>
+          <a href="/en/projects/TextVideoGen.html" lang="en" hreflang="en" aria-label="EN · English">EN</a>
+          <a href="/fr/projects/TextVideoGen.html" lang="fr" hreflang="fr" aria-label="FR · Français" aria-current="page">FR</a>
+        </div>
+      </div>
+    </nav>
+    <div class="home-menu-scrim" id="home-menu-overlay" aria-hidden="true"></div>
+  </div>
+  <!-- /site-navigation -->
   <div id="particles-js" aria-hidden="true"></div>
 
-  <main class="page project-page pe-page">
+  <main class="page project-page work" id="main-content" tabindex="-1">
     <nav class="story-trail" aria-label="Fil d’Ariane">
       <a href="../index.html#projects"><span aria-hidden="true">←</span> Projets</a><span class="folio-number" aria-hidden="true">13 / 25</span>
     </nav>
-
-    <header class="story-hero with-media" data-title="short">
-      <div class="ps-hero-copy story-copy">
-        <span class="ps-eyebrow"><i class="fas fa-clapperboard"></i> Local · Reproductible · Vérifiable</span>
+    <header class="story-hero with-media" data-size="short">
+      <div class="story-copy">
         <h1>TextVideoGen</h1>
-        <p>TextVideoGen est mon espace local de création vidéo dans OpenCode. Textes, voix, storyboards et ressources sont conservés par étape. Le navigateur rend les animations, puis FFmpeg compose la vidéo ; chaque scène peut être révisée.</p>
-        <div class="ps-actions">
-          <a class="ps-button" href="https://github.com/Rayawa/TextVideoGen" target="_blank" rel="noopener"><i class="fab fa-github"></i> Dépôt GitHub</a>
-          <a class="ps-button is-ghost" href="https://github.com/Rayawa/TextVideoGen/releases" target="_blank" rel="noopener"><i class="fas fa-box-open"></i> Version v0.1.0</a>
-          <a class="ps-button is-ghost" href="#pipeline"><i class="fas fa-route"></i> Explorer le pipeline</a>
+        <p class="work-intro">Avec TextVideoGen, je transforme un texte en vidéo explicative verticale sur mon ordinateur. Dans OpenCode, je peux écouter la narration, vérifier les sous-titres et retoucher chaque scène. Pour l’exemple de 18 scènes ci-dessous, j’ai pu reprendre une partie en conservant les plans inchangés.</p>
+        <div class="work-links work-actions">
+          <a href="https://github.com/Rayawa/TextVideoGen/releases" target="_blank" rel="noopener">Version 0.1.0<span aria-hidden="true">↗</span></a>
+          <a href="#pipeline">Pipeline de production</a>
+          <a href="https://github.com/Rayawa/TextVideoGen" target="_blank" rel="noopener">Code sur GitHub<span aria-hidden="true">↗</span></a>
         </div>
       </div>
-      <div class="ps-hero-visual is-vertical story-visual">
-        <img src="../../static/resources/textvideogen/first-screen.png" alt="Image verticale générée par TextVideoGen" fetchpriority="high" decoding="async">
-      </div>
+      <figure class="work-image work-portrait">
+        <img src="/static/resources/main_page/textvideogen.webp" width="1080" height="1920" alt="Extrait de la vidéo d’initiation à l’anglais" decoding="async" fetchpriority="high">
+      </figure>
     </header>
 
-    <section class="ps-section"><div class="ps-section-head"><h2>Fonctionnement</h2></div><p class="ps-note">Des agents et skills dans OpenCode exécutent 13 étapes. Voicebox produit la voix, WhisperX aligne les horaires, Playwright rend les scènes HTML/SVG et FFmpeg compose la vidéo. JSON Schema et journaux décrivent les sorties et aident à déterminer les scènes à refaire.</p></section>
-    <section class="ps-section"><div class="ps-section-head"><h2>État actuel</h2></div><p class="ps-note">Compatible actuellement avec macOS Apple Silicon, avec une version source v0.1.0. La production passe par OpenCode ; aucune API de production autonome en un clic n’est implémentée. Le paquet exclut projets privés, modèles et environnement d’exécution. L’exemple ci-dessous est une archive.</p></section>
-
-    <section class="ps-section" id="pipeline" data-reading-anchor>
-      <div class="ps-section-head">
-        <h2>Pipeline de production</h2>
-        <p>GPT assure la création, la direction, le périmètre de reprise et la validation finale ; DeepSeek assure la mise en forme, les métadonnées et les vérifications préliminaires, dont les résultats doivent être revus.</p>
+    <section class="work-section" id="sample" data-reading-anchor>
+      <h2>Sortie d’un exemple archivé</h2>
+      <p>« Les quatre étapes de l’apprentissage de l’anglais » est une vidéo verticale destinée aux parents. Elle commence par les dessins animés que les enfants regardent pour exercer leur oreille, puis présente quatre étapes. Quand la narration explique que la compréhension précède l’expression, deux wagons apparaissent, l’un pour l’écoute et l’autre pour la lecture. Quatre cercles sur la gauche indiquent la progression.</p>
+      <p>La vidéo comptait 18 scènes, au format 1080 × 1920 pixels et à 30 images par seconde. Lors de la préparation du code source, le projet d’exemple a été ramené au stade du texte. La vidéo et les fichiers intermédiaires ont été supprimés. L’image en haut de page montre la scène 4. Voici trois autres images conservées du montage final.</p>
+      <div class="work-pictures">
+        <figure>
+          <a href="/static/resources/textvideogen/first-screen.png" target="_blank" rel="noopener"><img src="/static/resources/textvideogen/first-screen.png" alt="Ouverture de la vidéo" loading="lazy" width="1080" height="1920" decoding="async" srcset="/static/resources/responsive/first-screen-540.webp 540w, /static/resources/responsive/first-screen-1080.webp 1080w" sizes="auto, (max-width: 760px) 90vw, 390px"></a>
+          <figcaption>Scène 1. Les dessins animés servent de point de départ pour parler de compréhension orale.</figcaption>
+        </figure>
+        <figure>
+          <a href="/static/resources/textvideogen/mid-scene.png" target="_blank" rel="noopener"><img src="/static/resources/textvideogen/mid-scene.png" alt="Scène centrale de la vidéo" loading="lazy" width="1080" height="1920" decoding="async" srcset="/static/resources/responsive/mid-scene-540.webp 540w, /static/resources/responsive/mid-scene-1080.webp 1080w" sizes="auto, (max-width: 760px) 90vw, 390px"></a>
+          <figcaption>Scène 7. Deux wagons représentent la compréhension orale et la lecture.</figcaption>
+        </figure>
+        <figure>
+          <a href="/static/resources/textvideogen/end-card.png" target="_blank" rel="noopener"><img src="/static/resources/textvideogen/end-card.png" alt="Carte de fin de la vidéo" loading="lazy" width="1080" height="1920" decoding="async" srcset="/static/resources/responsive/end-card-540.webp 540w, /static/resources/responsive/end-card-1080.webp 1080w" sizes="auto, (max-width: 760px) 90vw, 390px"></a>
+          <figcaption>Scène 18. Le carton de fin reste au centre de l’image et la quatrième étape est en surbrillance.</figcaption>
+        </figure>
       </div>
-      <div class="ps-stage-list">
-        <article class="ps-stage"><span>01—02</span><strong>Script + Voix</strong><p>Script structuré et narration Voicebox locale.</p></article>
-        <article class="ps-stage"><span>03—04</span><strong>Aligner + Créer</strong><p>Alignement WhisperX puis traitements créatifs des agents.</p></article>
-        <article class="ps-stage"><span>05—06</span><strong>Diriger + Storyboard</strong><p>Direction et storyboard liés au texte et aux médias.</p></article>
-        <article class="ps-stage"><span>07—08</span><strong>Médias + Rendu</strong><p>Ressources de scène enregistrées et rendu image par image.</p></article>
-        <article class="ps-stage"><span>09—10</span><strong>Composer + QA</strong><p>Assemblage par un seul filter graph et QA technique.</p></article>
-        <article class="ps-stage"><span>11—13</span><strong>Valider + Réviser + Livrer</strong><p>Validation humaine, reprise ciblée et livraison atomique.</p></article>
-      </div>
+      <p>Dans la scène 7, le schéma indique déjà « Comprendre → S’exprimer » alors que le sous-titre dit encore « Et remarquez bien… ». Un schéma doit rester assez longtemps à l’écran pour être lu. Les sous-titres, eux, suivent le débit de la voix. Dans une même scène, chacun a donc son propre rythme.</p>
     </section>
 
-    <section class="ps-section" id="rendering" data-reading-anchor>
-      <div class="ps-section-head">
-        <h2>De HTML Motion à la vidéo</h2>
-        <p>Le rendu navigateur et la chaîne média FFmpeg combinent animation expressive et timing précis ; le moteur de rendu partagé est à 30 fps par défaut et passe à 60 fps pour les mouvements rapides.</p>
-      </div>
-      <div class="ps-flow">
-        <article class="ps-flow-step"><small>01 · Scène</small><h3>Contrat de scène</h3><p>Sous-titres, médias et signature visuelle.</p></article>
-        <article class="ps-flow-step"><small>02 · Navigateur</small><h3>Playwright</h3><p>Les scènes HTML / SVG deviennent un flux JPEG.</p></article>
-        <article class="ps-flow-step"><small>03 · Encoder</small><h3>FFmpeg</h3><p>image2pipe évite des milliers de fichiers.</p></article>
-        <article class="ps-flow-step"><small>04 · Composer</small><h3>Assemblage exact</h3><p>Un filter graph recale, joint et mixe l’audio.</p></article>
-        <article class="ps-flow-step"><small>05 · Vérifier</small><h3>QA automatisée</h3><p>Décodage, noir, gel, silence et durée A/V.</p></article>
-      </div>
+    <section class="work-section" id="pipeline" data-reading-anchor>
+      <h2>Pipeline de production</h2>
+      <p>Le travail commence par un texte découpé en passages à lire. Voicebox produit la voix off en local. WhisperX retrouve ensuite le moment où chaque mot est prononcé. Une pause ou une phrase dite rapidement peut ainsi guider le minutage des sous-titres et la durée du plan.</p>
+      <p>Ce minutage aide à choisir les passages à illustrer et les moments où changer de plan. Le storyboard associe à chaque scène son texte, ses sous-titres et ses éléments visuels. Le trait rouge qui barre le mot « talent » dans la scène 4 et le petit train de la scène 7 correspondent chacun à un passage précis du commentaire.</p>
+      <p>OpenCode organise le travail en 13 étapes, de la préparation du texte et de la voix au montage, à la relecture et à la livraison. Par défaut, GPT participe à la conception et au storyboard. DeepSeek classe les ressources et effectue de premiers contrôles. Chaque étape conserve ses résultats et ses modifications en local pour pouvoir reprendre le travail au bon endroit.</p>
     </section>
 
-    <section class="ps-section" id="sample" data-reading-anchor>
-      <div class="ps-section-head">
-        <h2>Sortie d’un exemple archivé</h2>
-        <p>Un exemple antérieur, « Les quatre étapes de l’apprentissage de l’anglais » : 1080 × 1920, 30 fps, 18 scènes. Ses artefacts de génération ont été supprimés lors du rangement et le projet est revenu à l’étape script ; les images et données de vérification ci-dessous constituent donc un enregistrement d’archive.</p>
-      </div>
-      <div class="ps-gallery">
-        <figure><img src="../../static/resources/textvideogen/first-screen.png" alt="Ouverture de la vidéo" loading="lazy"><figcaption>L’ouverture établit la hiérarchie et le système visuel.</figcaption></figure>
-        <figure><img src="../../static/resources/textvideogen/mid-scene.png" alt="Scène centrale de la vidéo" loading="lazy"><figcaption>Le motion design explique l’ordre entrée-vers-sortie.</figcaption></figure>
-        <figure><img src="../../static/resources/textvideogen/end-card.png" alt="Carte de fin de la vidéo" loading="lazy"><figcaption>Une carte finale stable conserve la pause prévue.</figcaption></figure>
-      </div>
-      <div class="ps-note"><strong>Preuves QA (archivées) :</strong> les 18 scènes sont présentes et ordonnées ; l’écart vidéo/audio est de 0,011667 s ; aucune erreur de décodage, image noire ou pause audio supérieure à 0,8 s ; neuf scènes modifiées ont été recalculées et neuf autres vérifiées par empreinte.</div>
+    <section class="work-section" id="rendering" data-reading-anchor>
+      <h2>De HTML Motion à la vidéo</h2>
+      <p>Les titres, les sous-titres, les wagons et les repères se placent séparément, comme les éléments d’une page web. Le navigateur dessine l’animation HTML et SVG image par image et transmet chaque image à FFmpeg pour l’encodage. On évite ainsi d’écrire des milliers de fichiers sur le disque. Chaque scène est produite séparément, puis les scènes sont assemblées et la voix off est ajoutée.</p>
+      <p>Imaginons qu’un wagon entre dans le cadre en une demi-seconde. À la cadence habituelle de 30 images par seconde, on dispose de 15 images pour décrire le mouvement. À 60, on peut représenter 30 positions dans le même intervalle. Le mouvement gagne en fluidité sans changer le rythme de la voix off.</p>
     </section>
 
-    <section class="ps-section" id="cli" data-reading-anchor>
-      <div class="ps-section-head">
-        <h2>Prise en main et commandes courantes</h2>
-        <p>Tous les points d’entrée sont regroupés dans bin/, avec des commandes distinctes pour l’installation, les projets, les journaux, la livraison et le paquetage.</p>
+    <section class="work-section" id="revision" data-reading-anchor>
+      <span class="work-alias" id="cli"></span>
+      <h2>Reprendre une partie du montage</h2>
+      <div class="work-example">
+        <h3>Deux retouches possibles de la scène 7</h3>
+        <p>Sur l’image, la flèche et ses deux mots sont très proches du sous-titre placé au-dessus. Pour les descendre un peu, il suffirait de refaire le rendu de cette scène en gardant la voix et le minutage. Si l’on ajoutait une phrase à la narration, il faudrait refaire ce passage et vérifier les sous-titres, l’entrée des wagons et le raccord avec la scène suivante.</p>
       </div>
-      <div class="ps-grid-3">
-        <article class="ps-card"><span class="ps-card-icon"><i class="fas fa-download"></i></span><h3>Préparer l’environnement</h3><p><code>./bin/setup</code> installe l’environnement d’exécution, les dépendances, le navigateur et les modèles dans .videoenv ; <code>./bin/check-environment</code> se contente d’inspecter, sans inférence.</p></article>
-        <article class="ps-card"><span class="ps-card-icon"><i class="fas fa-folder-plus"></i></span><h3>Créer et produire</h3><p><code>./bin/new-project my-video "Titre"</code> crée la structure du projet, puis <code>./bin/opencode-video</code> confie la fabrication aux agents.</p></article>
-        <article class="ps-card"><span class="ps-card-icon"><i class="fas fa-clipboard-check"></i></span><h3>Journaliser et vérifier</h3><p><code>./bin/video-log</code> consigne les événements d’étape, et <code>./bin/pnpm-video check</code> regroupe les contrôles de types, d’environnement isolé et de Voicebox.</p></article>
-      </div>
+      <p>Les archives gardent la trace d’une révision effective de cette vidéo. Après vérification des ressources et des réglages de chaque scène, neuf rendus ont été conservés et neuf autres refaits. Les 18 scènes se suivaient dans le bon ordre. Les durées du son et de l’image différaient d’environ 0,012 seconde, sans image noire, erreur de décodage ni silence anormal de plus de 0,8 seconde.</p>
+      <p>Ces contrôles permettent de repérer un passage manquant. Il reste à visionner le montage pour juger si un texte est trop serré ou si un schéma disparaît trop vite.</p>
     </section>
 
-
-
-
-
-    <section class="ps-section">
-      <div class="ps-section-head"><h2>Technologies</h2><p>Modèles locaux, rendu navigateur et traitement média dans un même espace.</p></div>
-      <div class="ps-stack">
-        <span class="ps-tag">OpenCode</span><span class="ps-tag">TypeScript</span><span class="ps-tag">Node.js</span><span class="ps-tag">Python</span><span class="ps-tag">pnpm</span><span class="ps-tag">uv</span><span class="ps-tag">Voicebox</span><span class="ps-tag">WhisperX</span><span class="ps-tag">Playwright</span><span class="ps-tag">HTML / SVG Motion</span><span class="ps-tag">FFmpeg</span><span class="ps-tag">JSON Schema</span><span class="ps-tag">H.264 + AAC</span><span class="ps-tag">macOS arm64</span>
-      </div>
-    </section>
+    <p class="work-note">La version source 0.1.0 vise les Mac à puce Apple. La production demande encore des interventions dans OpenCode et il n’existe pas d’interface autonome pour tout automatiser. Les projets privés, les modèles locaux et l’environnement d’exécution ne sont pas fournis.</p>
 
     <nav class="bottombar project-navigation" aria-label="Parcourir les projets">
       <a class="story-neighbor" rel="prev" href="RockPaperScissors.html">
@@ -201,9 +178,60 @@
     </nav>
   </main>
 
-  <div id="site-footer"></div>
-  <script src="/static/js/footer.js"></script>
+  <!-- site-directory -->
+  <footer class="footer" id="site-footer">
+    <div class="container">
+      <div class="footer-content">
+        <div>
+          <a href="/fr/index.html" class="footer-logo">Ray Chen</a>
+          <p class="footer-description">Ray汐 · 清霁Ray · Rayawa</p>
+          <div class="footer-social">
+            <a href="https://github.com/Rayawa" target="_blank" rel="noopener" class="footer-social-link" aria-label="GitHub" title="GitHub"><i class="fab fa-github" aria-hidden="true"></i></a>
+            <a href="https://space.bilibili.com/3546835039815692" target="_blank" rel="noopener" class="footer-social-link" aria-label="Bilibili (Rayawa)" title="Bilibili (Rayawa)"><i class="fab fa-bilibili" aria-hidden="true"></i></a>
+            <a href="https://space.bilibili.com/524181098" target="_blank" rel="noopener" class="footer-social-link" aria-label="Bilibili (Ray汐)" title="Bilibili (Ray汐)"><i class="fab fa-bilibili" aria-hidden="true"></i></a>
+            <a href="https://www.xiaohongshu.com/user/profile/67468e02000000001d02f990" target="_blank" rel="noopener" class="footer-social-link" aria-label="Xiaohongshu" title="Xiaohongshu"><i class="fas fa-camera" aria-hidden="true"></i></a>
+          </div>
+        </div>
+        <div>
+          <h2 class="footer-heading">Projets</h2>
+          <ul class="footer-links">
+            <li><a href="/fr/projects/Dashboard.html">Dashboard · Marché des applications</a></li>
+            <li><a href="/fr/projects/AstraPlusCar.html">AstraPlus Voiture intelligente</a></li>
+            <li><a href="/fr/projects/WeakSignal.html">Mesure de signaux faibles</a></li>
+            <li><a href="/fr/projects/ElvaCos.html">ElvaCos · Organisation cosplay</a></li>
+            <li><a href="/fr/projects/QiZhi01.html">QiZhi01</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2 class="footer-heading">Vie</h2>
+          <ul class="footer-links">
+            <li><a href="/fr/index.html#gallery">Photographie</a></li>
+            <li><a href="/fr/life/piano.html">Piano</a></li>
+            <li><a href="/fr/life/books.html">Livres</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-actions">
+        <a href="/fr/thanks.html">Crédits</a>
+        <div class="home-footer-langs" role="group" aria-label="Langue">
+          <a href="/projects/TextVideoGen.html" lang="zh-CN" hreflang="zh-CN" aria-label="中文">中文</a>
+          <a href="/en/projects/TextVideoGen.html" lang="en" hreflang="en" aria-label="EN · English">EN</a>
+          <a href="/fr/projects/TextVideoGen.html" lang="fr" hreflang="fr" aria-label="FR · Français" aria-current="page">FR</a>
+        </div>
+        <button class="footer-share" type="button" hidden data-share="Partager la page" data-copy="Copier le lien" data-copied="Lien copié" data-manual="Sélectionnez et copiez ce lien">
+          <i class="fas fa-link" aria-hidden="true"></i> <span>Copier le lien</span>
+        </button>
+        <a href="#site-navbar" class="footer-top">Retour en haut <span aria-hidden="true">↑</span></a>
+      </div>
+      <div class="share-result" role="status"></div>
+      <div class="copyright">
+        <p>© 2026 Ray Chen. Tous droits réservés.</p>
+        <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener" class="icp-link">京ICP备2025153453号</a>
+      </div>
+    </div>
+  </footer>
+  <!-- /site-directory -->
   <script src="/static/vendor/particles.js/particles.min.js"></script>
-  <script src="/static/js/common.js?v=20261226"></script>
+  <script src="/static/js/common.js?v=20261230"></script>
 </body>
 </html>

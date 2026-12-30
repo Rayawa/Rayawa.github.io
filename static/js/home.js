@@ -39,21 +39,20 @@
     }
     const saved = history.state?.portfolio || transferredView() || returningView();
     const view = { ...saved };
+    let projectBrowser;
     document.addEventListener('click', event => {
         const link = event.target.closest('a[href]');
         if (!link || link.origin !== location.origin || link.pathname === location.pathname ||
             link.target || event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-        view.open = Array.from(document.querySelectorAll('details'), (item, i) => item.open ? i : -1).filter(i => i >= 0);
-        view.drawers = Array.from(document.querySelectorAll('.home-drawer-toggle[aria-expanded="true"]'), el => el.id);
         if (link.hreflang) {
-            const { profile, tab, layout, album, slide, automatic, open, drawers } = view;
-            const state = { profile, tab, layout, album, slide, automatic, open, drawers };
+            const { tab, layout, slide } = view;
+            const state = { tab, layout, slide };
             try {
                 sessionStorage.setItem(languageKey, JSON.stringify({ url: link.href, time: Date.now(), state }));
             } catch (_) { /* Optional. */ }
         }
         // The wide preview is sticky. Restore the corresponding row, not the pinned image.
-        const row = link.closest('.project-frames') && byId('main-projects-list').querySelector('.is-previewed h4 a');
+        const row = link.closest('.project-exhibit') && byId('main-projects-list').querySelector('.is-previewed h4 a');
         view.project = row || link.closest('#projects article') ? link.pathname : null;
         if (view.project) {
             const { project, tab, layout } = view;
@@ -61,49 +60,89 @@
                 sessionStorage.setItem(workKey, JSON.stringify({ project, tab, layout, time: Date.now() }));
             } catch (_) { /* History traversal still works without session storage. */ }
         }
+        // WebKit can reapply a stale fragment on Back. Local pages such as
+        // Credits, Piano and Books need the source position just as translations do.
+        const landmark = link.hreflang
+            ? byId(link.hash.slice(1) || 'home')
+            : !view.project && link.closest('main [id], footer[id]');
+        view.landmark = landmark?.id;
         view.cover = !row && link.matches('.home-project-media');
-        view.linkTop = (row || link).getBoundingClientRect().top;
+        view.linkTop = (row || landmark || link).getBoundingClientRect().top;
         try { history.replaceState({ ...history.state, portfolio: view }, ''); } catch (_) { /* Storage disabled. */ }
     });
+    function untilInput() {
+        const input = new AbortController();
+        for (const type of ['wheel', 'pointerdown', 'touchstart', 'keydown', 'hashchange', 'pagehide']) {
+            addEventListener(type, () => input.abort(), {passive: true, signal: input.signal});
+        }
+        return input;
+    }
     // Align before the incoming snapshot. Also check after native fragment
     // restoration, which can run one frame later in WebKit.
-    function restoreCard(event) {
+    function restorePosition(event) {
         const entry = history.state?.portfolio;
-        if (!entry?.project || !Number.isFinite(entry.linkTop)) return;
+        if ((!entry?.project && !entry?.landmark) || !Number.isFinite(entry.linkTop)) return;
         if (!event.persisted && window.navigation?.activation?.navigationType !== 'traverse' &&
             performance.getEntriesByType('navigation')[0]?.type !== 'back_forward') return;
-        const links = Array.from(document.querySelectorAll('#projects article a')).filter(a => a.pathname === entry.project);
-        const link = (entry.cover && links.find(a => a.matches('.home-project-media'))) || links.find(a => a.matches('h4 a'));
-        if (!link) return;
-        function alignCard() {
-            if (history.state?.portfolio?.project !== entry.project) return;
-            const rect = link.getBoundingClientRect();
+        let target = entry.landmark && byId(entry.landmark);
+        if (entry.project) {
+            const links = Array.from(document.querySelectorAll('#projects article a')).filter(a => a.pathname === entry.project);
+            target = (entry.cover && links.find(a => a.matches('.home-project-media'))) || links.find(a => a.matches('h4 a'));
+        }
+        if (!target) return;
+        function align() {
+            const current = history.state?.portfolio;
+            if (current?.project !== entry.project || current?.landmark !== entry.landmark) return;
+            const rect = target.getBoundingClientRect();
             if (!rect.height) return;
-            const top = entry.linkTop > innerHeight - 40 ? innerHeight / 3 : entry.linkTop;
+            // A one-line link can fit in the last 30 pixels. Recenter only
+            // if a resized viewport no longer has room for the saved link.
+            const fits = entry.linkTop + Math.min(rect.height, 40) <= innerHeight + 1 && entry.linkTop + rect.height > 0;
+            const top = fits || entry.landmark ? entry.linkTop : innerHeight / 3;
             const delta = rect.top - top;
             if (Math.abs(delta) > 2) scrollBy({top: delta, behavior: 'instant'});
+            if (entry.project) projectBrowser?.restore(target);
         }
-        if (event.type === 'pagereveal') alignCard();
-        else requestAnimationFrame(() => requestAnimationFrame(alignCard));
+        if (event.type === 'pagereveal') return align();
+        const input = untilInput();
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+            if (input.signal.aborted) return;
+            input.abort();
+            align();
+        }));
     }
-    addEventListener('pagereveal', restoreCard);
-    addEventListener('pageshow', restoreCard);
+    addEventListener('pagereveal', restorePosition);
+    addEventListener('pageshow', restorePosition);
+
+    // Avoid laying out the entire archive in a temporary typeface. A direct
+    // fragment, history navigation or an input always gets real section heights.
+    function prepareFirstView() {
+        if (location.hash || saved || performance.getEntriesByType('navigation')[0]?.type !== 'navigate') return;
+        if (!CSS.supports('content-visibility', 'auto')) return;
+        const input = new AbortController();
+        function finish() {
+            input.abort();
+            document.body.classList.remove('fonts-loading');
+        }
+        document.body.classList.add('fonts-loading');
+        for (const type of ['scroll', 'pointerdown', 'keydown', 'focusin', 'hashchange', 'pagehide']) {
+            addEventListener(type, finish, {passive: true, signal: input.signal});
+        }
+        requestAnimationFrame(() => document.fonts.ready.then(finish));
+    }
 
     // On a language change the browser may place the fragment before the
     // translated layout and local fonts are ready. Do not move the page once
     // the reader has taken control, or on history traversal.
     function alignInitialSection() {
+        if (!location.hash) return;
         const target = byId(location.hash.slice(1));
         if (!target || performance.getEntriesByType('navigation')[0]?.type !== 'navigate') return;
-        const input = new AbortController();
-        const cancel = () => input.abort();
-        for (const type of ['wheel', 'pointerdown', 'touchstart', 'keydown', 'hashchange', 'pagehide']) {
-            addEventListener(type, cancel, {passive: true, signal: input.signal});
-        }
+        const input = untilInput();
         addEventListener('pageshow', () => {
             document.fonts.ready.then(() => requestAnimationFrame(() => {
                 if (input.signal.aborted) return;
-                cancel();
+                input.abort();
                 if (target.getClientRects().length) target.scrollIntoView({behavior: 'instant', block: 'start'});
             }));
         }, {once: true, signal: input.signal});
@@ -111,10 +150,8 @@
 
     function initSectionLinks(selector, chapter = false) {
         const links = Array.from(document.querySelectorAll(selector));
-        const sections = links.map(link => byId(link.hash.slice(1)));
-        // Each photograph is the opening of the chapter that follows it.
-        const starts = sections.map(section => chapter
-            ? byId(`bridge-${section.id}`) || byId('overview') : section);
+        if (!links.length) return;
+        const starts = links.map(link => byId(link.hash.slice(1)));
         const group = links[0].closest('nav');
         let current, pending = -1, frame, idle;
         function select(index) {
@@ -129,10 +166,14 @@
         function update() {
             frame = 0;
             if (pending >= 0) return;
-            const line = innerHeight * (chapter ? .42 : .32);
+            // Highlight Home without measuring offscreen chapters during font loading.
+            if (scrollY <= 0) return select(chapter ? 0 : -1);
+            const line = Math.max(byId('navbar').offsetHeight + 18, innerHeight * (chapter ? .42 : .32));
             let index = -1;
             for (const [i, start] of starts.entries()) {
-                if (start.getBoundingClientRect().top <= line) index = i;
+                if (!start) continue;
+                if (start.getBoundingClientRect().top > line) break;
+                index = i;
             }
             select(index);
         }
@@ -161,388 +202,276 @@
         addEventListener('resize', request);
         addEventListener('pageshow', release);
         if (window.ResizeObserver) new ResizeObserver(request).observe(document.body);
-        update();
+        else request();
     }
 
-    // Native y proximity held the viewport at chapter edges on a short reverse
-    // wheel gesture. Align only a nearby edge still ahead of a finished gesture.
-    function initChapterSnap() {
-        const chapters = [...document.querySelectorAll('main > .home-page')];
-        let origin, timer, touching = false;
-        let previousY = scrollY;
+    // A chapter occupies [top, bottom - viewport] in the document. Only the
+    // one-screen gap between that interval and the next chapter is a page turn.
+    // Read the actual edges after filters, layout changes, resize and history jumps.
+    function initSectionScroll() {
+        const sections = [...document.querySelectorAll('main > section')];
+        const stops = sections.slice(1, sections.indexOf(byId('contact')) + 1);
+        if (!stops.length) return;
+        const menu = byId('home-nav-links');
+        const viewer = document.querySelector('.gallery-lightbox');
+        let ranges, turn, gesture, touch, timer;
 
-        function cancel() {
-            clearTimeout(timer);
-            origin = undefined;
-            touching = false;
+        function nativeInput(e) {
+            return viewer?.open || sectionInput.nativeInput(e);
         }
-        function settle() {
-            if (touching || origin === undefined) return;
-            const travel = scrollY - origin;
-            cancel();
-            if (motion.matches || document.hidden || Math.abs(travel) < 64 ||
-                window.visualViewport?.scale > 1 || document.querySelector('dialog[open], .home-nav-links.is-open')) return;
-            const reach = Math.min(56, innerHeight * .07, Math.abs(travel) / 3);
-            const inset = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
-            for (const section of chapters) {
-                const top = section.getBoundingClientRect().top;
-                if (Math.abs(top) > reach + inset) continue;
-                const delta = section.id === 'home' ? top : top - inset - parseFloat(getComputedStyle(section).scrollMarginTop);
-                if (Math.abs(delta) < 2 || Math.abs(delta) > reach || delta * travel <= 0) continue;
-                scrollBy({top: delta, behavior: 'smooth'});
-                break;
+        function measure() {
+            const y = scrollY;
+            const max = document.documentElement.scrollHeight - innerHeight;
+            let start = 0;
+            ranges = stops.map(section => {
+                const bottom = Math.round(y + section.getBoundingClientRect().top);
+                // On very tall displays contact and footer can share less than
+                // one screen. Clamp the landing, not the gallery's reading space.
+                const range = { start, end: Math.max(start, bottom - innerHeight), next: Math.min(max, bottom) };
+                start = range.next;
+                return range;
+            });
+        }
+        const observer = window.ResizeObserver && new ResizeObserver(measure);
+        for (const section of sections) observer?.observe(section);
+        observer?.observe(document.body);
+        function route(y, sign) {
+            if (!ranges || !observer) measure();
+            // Count a shared edge on the side toward which we are travelling.
+            const before = edge => sign > 0 ? y < edge - 1 : y <= edge + 1;
+            for (const { start, end, next } of ranges) {
+                if (before(end)) return { limit: sign > 0 ? end : start };
+                if (before(next)) return sign > 0 ? { from: end, to: next } : { from: next, to: end };
             }
+            return { free: true, limit: ranges.at(-1).next };
         }
-        function schedule(delay = 145) {
-            if (origin === undefined || touching) return;
+        function cancel() {
+            if (turn) cancelAnimationFrame(turn.frame);
+            turn = gesture = touch = null;
             clearTimeout(timer);
-            timer = setTimeout(settle, delay);
         }
-        function begin(event) {
-            if (motion.matches || event.defaultPrevented || event.ctrlKey || event.shiftKey ||
-                event.target.closest?.('form, dialog, .home-nav, .home-project-filters') ||
-                (event.touches ? event.touches.length !== 1 : Math.abs(event.deltaY) <= Math.abs(event.deltaX))) {
-                cancel();
+        function move(from, to) {
+            if (turn) cancelAnimationFrame(turn.frame);
+            const start = scrollY;
+            const distance = to - start;
+            if (Math.abs(distance) < 1) {
+                turn = null;
                 return;
             }
-            touching = !!event.touches;
-            // Chrome and WebKit can apply the delta before delivering the passive
-            // wheel event. The previous scroll sample works in either event order.
-            if (touching || origin === undefined || (previousY - origin) * event.deltaY < 0) origin = previousY;
-            schedule();
+            const duration = Math.min(sectionInput.turnMs, 170 + 300 * Math.abs(distance) / innerHeight);
+            const time = performance.now();
+            let last = start;
+            turn = { from, to };
+            function step(now) {
+                // The scrollbar, a focus change or a browser jump takes priority.
+                if (Math.abs(scrollY - last) > 2) return cancel();
+                const t = Math.max(0, Math.min(1, (now - time) / duration));
+                last = Math.round(start + distance * t * t * (3 - 2 * t));
+                // Release the key as soon as the target pixel is displayed.
+                if (Math.abs(to - last) <= 1) {
+                    last = to;
+                    turn = null;
+                    if (gesture?.continued && gesture.sign === Math.sign(distance)) gesture.restUntil = now + sectionInput.restMs;
+                } else turn.frame = requestAnimationFrame(step);
+                scrollTo({ top: last, behavior: 'instant' });
+            }
+            turn.frame = requestAnimationFrame(step);
         }
-        addEventListener('wheel', begin, {passive: true});
-        addEventListener('touchstart', begin, {passive: true});
-        addEventListener('touchend', () => { touching = false; schedule(); }, {passive: true});
-        addEventListener('scroll', () => { previousY = scrollY; schedule(); }, {passive: true});
-        addEventListener('scrollend', () => schedule(64));
-        for (const event of ['keydown', 'pointerdown', 'touchcancel', 'click', 'focusin', 'hashchange', 'pagehide', 'resize']) {
-            addEventListener(event, cancel, {passive: true});
+
+        // Keep fractional trackpad travel inside the chapter. Never carry an
+        // overshoot into the next one, even if the browser coalesces wheel events.
+        addEventListener('wheel', e => {
+            touch = null;
+            let dy = sectionInput.wheelPixels(e);
+            if (!dy || nativeInput(e)) return;
+            const sign = Math.sign(dy);
+            const y = scrollY;
+            let project = !turn && projectBrowser?.route(y, sign, dy);
+            if (project?.remaining !== undefined) {
+                dy = project.remaining;
+                if (!dy || motion.matches) {
+                    e.preventDefault();
+                    if (dy) scrollBy({top: dy, behavior: 'instant'});
+                    return;
+                }
+                project = null;
+            }
+            const settling = gesture?.sign === sign && gesture.restUntil > performance.now();
+            if (motion.matches && !project && !settling) return;
+            const path = turn ? { from: turn.to, to: turn.from } : project || route(y, sign);
+            // Contact and footer are native. Only catch a return across their top.
+            if (path.free && (sign > 0 || y + dy >= path.limit)) return;
+            e.preventDefault();
+            const advancing = turn && sign === Math.sign(turn.to - turn.from);
+            gesture = sectionInput.chargeWheel(gesture, dy, e.timeStamp, {
+                blocked: advancing || settling, atEdge: path.to !== undefined
+            });
+            if (!gesture.ready) return;
+            if (gesture.spent) return move(path.from, path.to);
+            // At the last project rows the same gesture keeps moving the
+            // selection. Only chapter boundaries consume the rest of a flick.
+            const travel = dy + gesture.remainder;
+            if (path.step) {
+                const carry = gesture.previewCarry;
+                gesture.remainder = gesture.previewCarry = 0;
+                return path.step(travel, carry);
+            }
+            const proposed = y + travel;
+            const clamped = sign > 0 ? Math.min(path.limit, proposed) : Math.max(path.limit, proposed);
+            const target = Math.round(clamped);
+            gesture.remainder = clamped - target;
+            gesture.previewCarry = project ? proposed - clamped : 0;
+            gesture.spent = !project && target === path.limit;
+            scrollTo({ top: target, behavior: 'instant' });
+        }, { passive: false });
+
+        addEventListener('keydown', e => {
+            gesture = touch = null;
+            const sign = sectionInput.keyDirection(e);
+            if (!sign || nativeInput(e) || (e.key === ' ' && e.target.closest?.('a'))) return cancel();
+            const arrow = e.key === 'ArrowDown' || e.key === 'ArrowUp';
+            const project = !turn && projectBrowser?.route(scrollY, sign);
+            if (project?.step) {
+                e.preventDefault();
+                return project.step();
+            }
+            if (arrow || motion.matches) {
+                if (project) {
+                    e.preventDefault();
+                    const distance = Math.min(arrow ? 40 : innerHeight * .78, Math.abs(project.limit - scrollY));
+                    scrollBy({top: sign * distance, behavior: 'instant'});
+                }
+                return cancel();
+            }
+            if (turn) {
+                e.preventDefault();
+                if (sign !== Math.sign(turn.to - turn.from)) move(turn.to, turn.from);
+                return;
+            }
+            const path = project || route(scrollY, sign);
+            if (path.free) return;
+            e.preventDefault();
+            if (path.to !== undefined) return move(path.from, path.to);
+            let step = innerHeight * .78;
+            // A keyboard page must leave the next row below the pinned controls.
+            const projects = byId('projects');
+            const bounds = projects.getBoundingClientRect();
+            if (bounds.top <= 1 && bounds.bottom >= innerHeight - 1) {
+                const inset = byId('navbar').offsetHeight + parseFloat(getComputedStyle(byId('projects-scroll-pane')).scrollMarginTop);
+                step = Math.min(step, Math.max(1, innerHeight - inset));
+            }
+            move(scrollY, scrollY + sign * Math.min(step, Math.abs(path.limit - scrollY)));
+        });
+
+        // Touch keeps native panning and momentum. After the finger lifts,
+        // close only a short remaining gap in the direction of the last drag.
+        const passive = { passive: true };
+        addEventListener('touchstart', e => {
+            cancel();
+            if (motion.matches || nativeInput(e) || e.touches.length !== 1 || e.target.closest?.('.gallery-track')) return;
+            touch = { y: e.touches[0].clientY, start: scrollY };
+        }, passive);
+        addEventListener('touchmove', e => {
+            if (!touch || e.touches.length !== 1) return;
+            const y = e.touches[0].clientY;
+            if (Math.abs(touch.y - y) < 2) return;
+            const sign = Math.sign(touch.y - y);
+            if (touch.sign && sign !== touch.sign) touch.start = scrollY;
+            touch.sign = sign;
+            touch.y = y;
+        }, passive);
+        function settle() {
+            if (!touch?.ended) return;
+            clearTimeout(timer);
+            timer = setTimeout(() => {
+                if (!touch) return;
+                const { start, sign } = touch;
+                touch = null;
+                const distance = (scrollY - start) * sign;
+                if (distance < sectionInput.swipeDistance || window.visualViewport?.scale > 1) return;
+                const path = route(scrollY, sign);
+                const gap = (path.to ?? path.limit) - scrollY;
+                if (!path.free && gap * sign > 1 && gap * sign <= Math.min(48, innerHeight * .06, distance / 3)) {
+                    scrollBy({ top: gap, behavior: 'smooth' });
+                }
+            }, 180);
+        }
+        addEventListener('touchend', () => {
+            if (touch?.sign) touch.ended = true;
+            settle();
+        }, passive);
+        // WebKit can adjust scrollY for the new viewport before firing resize.
+        // Compare the previous chapter boundaries with the last scroll event.
+        let lastScrollY = scrollY;
+        addEventListener('scroll', () => {
+            lastScrollY = scrollY;
+            settle();
+        }, passive);
+        // A resized full-height photograph changes every subsequent offset.
+        // Preserve an aligned edge only, never pull a reader out of mid-page.
+        addEventListener('resize', () => {
+            if (!ranges) return; // No previous edge to preserve on the initial resize.
+            const old = ranges;
+            const y = lastScrollY;
+            const busy = turn || touch?.sign || viewer?.open || menu?.classList.contains('is-open') ||
+                window.visualViewport?.scale > 1 || document.activeElement?.matches('input, select, textarea, [contenteditable]');
+            cancel();
+            measure();
+            if (busy) return;
+            const index = old.findIndex(({ start, end }) => Math.abs(y - start) <= 1 || Math.abs(y - end) <= 1);
+            if (index < 0) return;
+            const edge = Math.abs(y - old[index].start) <= 1 ? 'start' : 'end';
+            scrollTo({ top: ranges[index][edge], behavior: 'instant' });
+        });
+        for (const type of ['pointerdown', 'touchcancel', 'hashchange', 'popstate', 'pagehide']) {
+            addEventListener(type, cancel, passive);
         }
         motion.addEventListener('change', cancel);
     }
 
-    function initProfile() {
-        const list = document.querySelector('.profile-tabs');
-        const tabs = [...list.querySelectorAll('button')];
-        const photos = document.querySelectorAll('[data-profile]');
-        function select(index) {
-            view.profile = index;
-            tabs.forEach((tab, i) => {
-                const active = i === index;
-                tab.tabIndex = active ? 0 : -1;
-                tab.setAttribute('aria-selected', String(active));
-                byId(tab.getAttribute('aria-controls')).hidden = !active;
-                photos[i].classList.toggle('is-current', active);
-            });
-        }
-        tabs.forEach((tab, index) => tab.addEventListener('click', () => select(index)));
-        list.addEventListener('keydown', event => {
-            const current = tabs.indexOf(event.target);
-            const directions = {
-                ArrowLeft: (current + tabs.length - 1) % tabs.length,
-                ArrowRight: (current + 1) % tabs.length,
-                Home: 0,
-                End: tabs.length - 1
-            };
-            if (!Object.hasOwn(directions, event.key)) return;
-            event.preventDefault();
-            select(directions[event.key]);
-            tabs[directions[event.key]].focus();
+    function initScrollCues() {
+        if (!window.IntersectionObserver) return;
+        const observer = new IntersectionObserver(entries => {
+            for (const {target, isIntersecting} of entries) target.classList.toggle('cue-idle', !isIntersecting);
         });
-        select(tabs[saved?.profile] ? saved.profile : 0);
+        document.querySelectorAll('.home-scroll-cue').forEach(cue => observer.observe(cue));
     }
 
-    function initDescriptions() {
-        const toggle = byId('project-descriptions');
-        const label = toggle.textContent;
-        const descriptions = [...document.querySelectorAll('.project-briefing')];
-        function updateToggle() {
-            const visible = descriptions.filter(item => !item.closest('[hidden]'));
-            const expanded = visible.length > 0 && visible.every(item => item.open);
-            toggle.setAttribute('aria-pressed', String(expanded));
-            toggle.textContent = expanded ? toggle.dataset.collapse : label;
-        }
-        toggle.addEventListener('click', () => {
-            const expanded = toggle.getAttribute('aria-pressed') !== 'true';
-            descriptions.forEach(item => { item.open = expanded; });
-            updateToggle();
-        });
-        for (const item of descriptions) item.addEventListener('toggle', updateToggle);
-        return updateToggle;
-    }
-
-    function initDisclosures() {
-        for (const button of document.querySelectorAll('.home-drawer-toggle')) {
-            const panel = byId(button.getAttribute('aria-controls'));
-            const label = button.firstElementChild;
-            const openText = label.textContent;
-            const setOpen = open => {
-                panel.hidden = !open;
-                button.setAttribute('aria-expanded', String(open));
-                label.textContent = open ? button.dataset.close : openText;
-                button.lastElementChild.textContent = open ? '−' : '+';
-            };
-            button.addEventListener('click', () => setOpen(panel.hidden));
-            function revealTarget() {
-                const target = byId(location.hash.slice(1));
-                if (target && panel.contains(target)) {
-                    setOpen(true);
-                    target.scrollIntoView({ behavior: 'instant' });
-                }
-            }
-            setOpen(saved?.drawers?.includes(button.id) || false);
-            revealTarget();
-            addEventListener('hashchange', revealTarget);
-            panel.addEventListener('beforematch', () => setOpen(true));
-        }
-    }
-
-    // The index reuses the original cover links. On touch screens, short windows
-    // and in the grid, each image stays with its title and disclosure.
-    function initProjectLayout(main, projects) {
-        const section = byId('projects');
-        const frames = main.querySelector('.project-frames');
-        const modes = [...section.querySelectorAll('[data-project-layout]')];
-        const wide = matchMedia('(min-width: 960px) and (min-height: 580px) and (hover: hover)');
-        const items = projects.map(card => ({
-            card,
-            cover: card.querySelector('.home-project-media'),
-            title: card.querySelector('h4 a').firstChild.textContent.trim()
-        }));
-        let showing = [], active, frame, observer;
-        const number = n => String(n).padStart(2, '0');
-        function highlight(item) {
-            if (active === item) return;
-            active?.card.classList.remove('is-previewed');
-            active?.cover.classList.remove('is-previewed');
-            active = item;
-            if (!item) return;
-            item.card.classList.add('is-previewed');
-            item.cover.classList.add('is-previewed');
-            const ordinal = showing.indexOf(item) + 1;
-            main.querySelector('.project-position').textContent = number(ordinal);
-            main.querySelector('.project-current-name').textContent = item.title;
-            main.style.setProperty('--work-progress', ordinal / showing.length);
-        }
-        function track() {
-            frame = 0;
-            if (!showing.length) return;
-            const rect = main.getBoundingClientRect();
-            if (rect.top >= innerHeight || rect.bottom <= 0) return;
-            // A keyboard reader stays in control even while Tab scrolls the link into view.
-            const focused = showing.find(({card}) => card.querySelector(':focus-visible'));
-            const line = innerHeight * .4;
-            highlight(focused || showing.find(({card}) => card.getBoundingClientRect().bottom > line) || showing.at(-1));
-        }
-        function queue() {
-            if (showing.length && !frame) frame = requestAnimationFrame(track);
-        }
-        // Scrollama's sticky-side pattern, adapted to rows of different heights.
-        // Observe the reading line, not the entire list on every scroll frame.
-        function watchRows() {
-            observer?.disconnect();
-            if (!showing.length) return;
-            if (window.IntersectionObserver) {
-                const top = Math.round(innerHeight * .4);
-                const bottom = innerHeight - top - 2;
-                observer = new IntersectionObserver(queue, {rootMargin: `-${top}px 0px -${bottom}px`});
-                showing.forEach(item => observer.observe(item.card));
-            }
-            queue();
-        }
-        function refresh() {
-            const paired = wide.matches && view.layout === 'index' && !main.hidden;
-            const changed = main.classList.contains('has-exhibit') !== paired;
-            main.classList.toggle('has-exhibit', paired);
-            highlight(null);
-            if (changed) {
-                for (const {cover, card} of items) {
-                    if (paired) frames.append(cover);
-                    else card.prepend(cover);
-                }
-            }
-            showing = paired ? items.filter(({card}) => !card.hidden) : [];
-            main.querySelector('.project-total').textContent = number(showing.length);
-            highlight(showing[0]);
-            watchRows();
-        }
-        function select(layout) {
-            view.layout = layout;
-            section.dataset.layout = layout;
-            for (const button of modes) {
-                button.setAttribute('aria-pressed', String(button.dataset.projectLayout === layout));
-            }
-            refresh();
-        }
-        for (const button of modes) {
-            button.addEventListener('click', () => select(button.dataset.projectLayout));
-        }
-        for (const item of items) {
-            const preview = () => {
-                if (showing.includes(item)) highlight(item);
-            };
-            item.card.addEventListener('pointermove', preview, {passive: true});
-            item.card.addEventListener('focusin', preview);
-        }
-        wide.addEventListener('change', refresh);
-        if (!window.IntersectionObserver) addEventListener('scroll', queue, {passive: true});
-        addEventListener('resize', watchRows);
-        addEventListener('pageshow', queue);
-        select(saved?.layout === 'grid' ? 'grid' : 'index');
-        return refresh;
-    }
-
-    function initProjectTabs() {
-        const main = byId('main-projects-group');
-        const archive = byId('archive-projects-group');
-        const list = byId('main-projects-list');
-        const status = byId('home-project-count');
-        const tabs = [...document.querySelectorAll('[data-project-tab]')];
-        const projects = [...list.querySelectorAll('[data-project-card]')];
-        const archiveCount = archive.querySelectorAll('article').length;
-        const more = byId('projects-show-all');
-        const updateDescriptions = initDescriptions();
-        const refreshLayout = initProjectLayout(main, projects);
-        // Measure actual translated button widths. A native selector makes even
-        // the last category visible without horizontal scrolling or clipped text.
-        const rail = tabs[0].parentElement;
-        const picker = document.createElement('label');
-        const selectedName = document.createElement('span');
-        const select = document.createElement('select');
-        picker.className = 'project-picker';
-        selectedName.setAttribute('aria-hidden', 'true');
-        select.setAttribute('aria-label', rail.getAttribute('aria-label'));
-        for (const tab of tabs) select.add(new Option(tab.textContent, tab.dataset.projectTab));
-        picker.append(selectedName, select);
-        rail.after(picker);
-        function measure() {
-            const compact = rail.scrollWidth > rail.clientWidth + 1;
-            rail.classList.toggle('is-compact', compact);
-            picker.hidden = !compact;
-        }
-        if (window.ResizeObserver) new ResizeObserver(measure).observe(rail);
-        else addEventListener('resize', measure);
-        document.fonts.ready.then(measure);
-        const moreText = more.firstChild.textContent.trim();
-        const featuredText = status.textContent;
-        const labels = {
-            zh: {
-                main: n => `当前展示全部 ${n} 个主要项目`,
-                filtered: n => `当前筛选显示 ${n} 个主要项目`,
-                archive: `当前展示 ${archiveCount} 项课程项目与个人创作`,
-                all: `当前展示全部 ${projects.length + archiveCount} 个项目（${projects.length} 主要项目 · ${archiveCount} 课程与创作）`,
-                less: '收起至精选代表 (6)'
-            },
-            en: {
-                main: n => `Showing all ${n} main projects`,
-                filtered: n => `${n} projects in this category`,
-                archive: `Showing ${archiveCount} other projects`,
-                all: `Showing all ${projects.length + archiveCount} projects`,
-                less: 'Back to featured (6)'
-            },
-            fr: {
-                main: n => `Les ${n} projets principaux`,
-                filtered: n => `${n} projets dans cette catégorie`,
-                archive: `${archiveCount} autres projets`,
-                all: `Les ${projects.length + archiveCount} projets`,
-                less: 'Retour à la sélection (6)'
-            }
-        }[language];
-
-        let lastTab;
-        function apply(tab) {
-            if (tab === lastTab) return;
-            const animate = lastTab && !motion.matches && typeof list.animate === 'function';
-            lastTab = tab;
-            view.tab = tab;
-            const all = tab === 'all';
-            main.hidden = tab === 'archive';
-            archive.hidden = !all && !main.hidden;
-            archive.classList.toggle('is-solo', main.hidden);
-            tabs.forEach(button => {
-                const selected = button.dataset.projectTab === tab;
-                button.classList.toggle('is-active', selected);
-                button.setAttribute('aria-pressed', String(selected));
-            });
-            let visible = 0;
-            for (const card of projects) {
-                const matches = all || tab === 'all-main' || (tab === 'featured'
-                    ? card.dataset.featured === 'true'
-                    : card.dataset.categories.split(' ').includes(tab));
-                card.hidden = !matches;
-                if (matches) visible++;
-            }
-            const messages = {
-                featured: featuredText,
-                archive: labels.archive,
-                'all-main': labels.main(visible),
-                all: labels.all
-            };
-            status.textContent = messages[tab] || labels.filtered(visible);
-            refreshLayout();
-            select.value = tab;
-            selectedName.textContent = select.selectedOptions[0].text;
-            if (animate) {
-                const group = main.hidden ? archive : list;
-                group.getAnimations().forEach(effect => effect.cancel());
-                group.animate([{opacity: .55, transform: 'translateY(6px)'}, {opacity: 1, transform: 'none'}],
-                    { duration: 210, easing: 'cubic-bezier(.22,1,.36,1)' });
-            }
-            updateDescriptions();
-            more.setAttribute('aria-expanded', String(all));
-            more.firstChild.textContent = (all ? labels.less : moreText) + ' ';
-            more.lastElementChild.textContent = all ? '↑' : '→';
-        }
-
-        select.addEventListener('change', () => apply(select.value));
-        tabs.forEach(button => button.addEventListener('click', () => apply(button.dataset.projectTab)));
-        more.addEventListener('click', () => {
-            const collapse = more.getAttribute('aria-expanded') === 'true';
-            apply(collapse ? 'featured' : 'all');
-            (picker.hidden ? tabs.find(button => button.dataset.projectTab === lastTab) : select).focus({preventScroll: true});
-            byId('projects').scrollIntoView({ behavior: motion.matches ? 'instant' : 'smooth' });
-        });
-        apply(tabs.some(button => button.dataset.projectTab === saved?.tab) ? saved.tab : 'featured');
-        measure();
-    }
-
-    // Both collections and the larger viewer share one accessible stage.
+    // The page and the larger viewer share one sequence of photographs.
     function initGallery() {
         const carousel = byId('galleryCarousel');
         const track = carousel.querySelector('.gallery-track');
-        const library = [...track.querySelectorAll('.gallery-slide')];
-        const collections = document.querySelectorAll('.gallery-collections button');
-        let slides = [];
-        let buttons = [];
+        const slides = [...track.querySelectorAll('.gallery-slide')];
+        const buttons = slides.map(thumbnail);
         const count = byId('home-photo-count');
         const caption = byId('home-photo-caption');
         const dialog = document.querySelector('.gallery-lightbox');
         const expand = carousel.querySelector('.gallery-expand');
-        const play = carousel.querySelector('.gallery-play');
         const dots = byId('galleryDots');
         const stageParent = carousel.parentNode;
         const format = value => String(value).padStart(2, '0');
         let current = 0;
-        let automatic = !motion.matches && saved?.automatic !== false;
         let visible = false;
+        let focusPaused = false;
         let timer;
         let startPoint;
         let displayed;
         let pendingPhoto = 0;
 
         // Hold the previous photograph until the next one is decoded, even on a slow connection.
-        // Only the most recent selection may paint after rapid key presses or a collection change.
+        // Only the most recent selection may paint after rapid key presses.
         function displayPhoto(next, image) {
             const ticket = ++pendingPhoto;
             function paint() {
                 if (ticket !== pendingPhoto || next === displayed) return;
                 const previous = displayed;
+                const moveFocus = previous?.contains(document.activeElement);
                 displayed = next;
                 next.hidden = false;
                 next.inert = false;
                 next.classList.add('active');
                 if (!previous) return;
+                if (moveFocus) next.querySelector('a')?.focus({ preventScroll: true });
                 previous.inert = true;
                 previous.classList.remove('active');
                 const finish = () => { if (displayed !== previous) previous.hidden = true; };
@@ -559,30 +488,26 @@
 
         function schedule() {
             clearInterval(timer);
-            view.automatic = automatic;
-            play.classList.toggle('is-paused', !automatic);
-            const label = automatic ? play.dataset.pause : play.dataset.play;
-            play.setAttribute('aria-label', label);
-            play.title = label;
-            if (!automatic || !visible || document.hidden) return;
-            if (carousel.matches(':hover') && !play.matches(':hover')) return;
+            if (motion.matches || !visible || document.hidden || dialog.open || focusPaused) return;
+            if (carousel.matches(':hover')) return;
             timer = setInterval(() => show(current + 1), 5200);
         }
 
         function show(index, manual = false) {
-            current = (index + slides.length) % slides.length;
+            if (!slides.length) return;
+            current = (((Number(index) || 0) % slides.length) + slides.length) % slides.length;
             view.slide = current;
             const image = slides[current].querySelector('img');
             if (manual || visible) image.loading = 'eager';
-            if (manual) automatic = false;
             carousel.querySelector('.home-gallery-meta').setAttribute('aria-live', manual ? 'polite' : 'off');
             displayPhoto(slides[current], image);
             buttons.forEach((button, i) => {
+                button.tabIndex = i === current ? 0 : -1;
                 button.classList.toggle('active', i === current);
                 button.setAttribute('aria-pressed', String(i === current));
             });
             count.textContent = `${format(current + 1)} / ${format(slides.length)}`;
-            caption.textContent = image.dataset.caption || image.alt;
+            caption.textContent = image.alt;
             if (manual) schedule();
         }
 
@@ -592,7 +517,7 @@
             button.type = 'button';
             button.className = 'gallery-dot';
             const label = language === 'zh' ? `第 ${i + 1} 张` : `Photo ${i + 1}`;
-            button.setAttribute('aria-label', `${label} · ${img.dataset.caption || img.alt}`);
+            button.setAttribute('aria-label', `${label} · ${img.alt}`);
             const thumb = new Image();
             thumb.alt = '';
             thumb.loading = 'lazy';
@@ -603,36 +528,31 @@
             return button;
         }
 
-        function selectCollection(collection, manual) {
-            view.album = collection;
-            for (const button of collections) {
-                button.setAttribute('aria-pressed', String(button.dataset.collection === collection));
-            }
-            library.forEach(slide => {
-                if (slide === displayed) return;
-                slide.hidden = true;
-                slide.inert = true;
-                slide.classList.remove('active');
-            });
-            slides = library.filter(slide => (slide.dataset.collection || 'selected') === collection);
-            buttons = slides.map(thumbnail);
-            dots.dataset.collection = collection;
-            dots.replaceChildren(...buttons);
-            show(manual ? 0 : saved?.slide || 0, manual);
-        }
-        collections.forEach(button => button.addEventListener('click', () => {
-            if (button.getAttribute('aria-pressed') !== 'true') selectCollection(button.dataset.collection, true);
-        }));
-
         carousel.querySelector('.prev').addEventListener('click', () => show(current - 1, true));
         carousel.querySelector('.next').addEventListener('click', () => show(current + 1, true));
+        // Read the rendered column count after any change in viewport size.
+        function adjacentRow(index, direction) {
+            const columns = buttons.findIndex(button => button.offsetTop !== buttons[0].offsetTop);
+            const next = index + direction * columns;
+            return columns > 0 && buttons[next] ? next : index;
+        }
         carousel.addEventListener('keydown', event => {
             if (event.altKey || event.ctrlKey || event.metaKey) return;
-            const delta = event.key === 'ArrowLeft' ? -1 : event.key === 'ArrowRight' ? 1 : 0;
-            if (!delta) return;
+            const onThumbnail = dots.contains(event.target);
+            let next;
+            if (event.key === 'ArrowLeft') next = current - 1;
+            else if (event.key === 'ArrowRight') next = current + 1;
+            else if (onThumbnail && event.key === 'ArrowUp') next = adjacentRow(current, -1);
+            else if (onThumbnail && event.key === 'ArrowDown') next = adjacentRow(current, 1);
+            else if (onThumbnail && event.key === 'Home') next = 0;
+            else if (onThumbnail && event.key === 'End') next = slides.length - 1;
+            else return;
             event.preventDefault();
-            show(current + delta, true);
-            if (dots.contains(event.target)) buttons[current].focus({ preventScroll: true });
+            show(next, true);
+            if (onThumbnail) {
+                buttons[current].focus({ preventScroll: true });
+                buttons[current].scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
+            }
         });
 
         // Reparent the original carousel. Reserve its place so opening the viewer never shifts the page.
@@ -643,12 +563,13 @@
             return { x: box.left + box.width / 2, y: box.top + box.height / 2, fit };
         }
         function setViewer(open) {
-            expand.setAttribute('aria-label', open ? expand.dataset.close : expand.dataset.open);
+            const label = open ? expand.dataset.close : expand.dataset.open;
+            expand.setAttribute('aria-label', label);
+            expand.title = label;
             const photo = displayed.querySelector('img');
             const before = open && pictureRect(photo);
             if (open) {
-                automatic = false;
-                schedule();
+                clearInterval(timer);
                 dialog.before(placeholder);
                 placeholder.style.height = `${carousel.offsetHeight}px`;
                 dialog.append(carousel);
@@ -665,21 +586,24 @@
                 track.querySelectorAll('img').forEach(img => img.getAnimations?.().forEach(a => a.cancel()));
                 placeholder.replaceWith(carousel);
                 stageParent.insertBefore(dialog, carousel);
+                schedule();
             }
             expand.focus({ preventScroll: true });
         }
         const placeholder = document.createElement('div');
         expand.addEventListener('click', () => dialog.open ? dialog.close() : setViewer(true));
         dialog.addEventListener('close', () => setViewer(false));
-        play.addEventListener('click', () => {
-            automatic = !automatic;
-            schedule();
-        });
         carousel.addEventListener('mouseenter', () => clearInterval(timer));
         carousel.addEventListener('mouseleave', schedule);
         carousel.addEventListener('focusin', event => {
-            if (event.target !== play && event.target.matches(':focus-visible')) {
-                automatic = false;
+            if (event.target.matches(':focus-visible')) {
+                focusPaused = true;
+                schedule();
+            }
+        });
+        carousel.addEventListener('focusout', event => {
+            if (!carousel.contains(event.relatedTarget)) {
+                focusPaused = false;
                 schedule();
             }
         });
@@ -701,10 +625,7 @@
             startPoint = null;
             schedule();
         }, { passive: true });
-        motion.addEventListener('change', () => {
-            if (motion.matches) automatic = false;
-            schedule();
-        });
+        motion.addEventListener('change', schedule);
         document.addEventListener('visibilitychange', schedule);
         if ('IntersectionObserver' in window) {
             new IntersectionObserver(([entry]) => {
@@ -712,20 +633,26 @@
                 schedule();
             }).observe(carousel);
         } else visible = true;
-        selectCollection(saved?.album === 'journeys' ? 'journeys' : 'selected', false);
+        for (const slide of slides) {
+            slide.hidden = true;
+            slide.inert = true;
+            slide.classList.remove('active');
+        }
+        dots.replaceChildren(...buttons);
+        show(saved?.slide);
         schedule();
     }
 
-    if (saved?.open) {
-        document.querySelectorAll('details').forEach((item, i) => { item.open = saved.open.includes(i); });
+    for (const init of [
+        prepareFirstView,
+        initSectionScroll,
+        initScrollCues,
+        () => { projectBrowser = initProjectBrowser({ byId, language, motion, view }); },
+        initGallery,
+        () => initSectionLinks('.home-nav-links a', true),
+        alignInitialSection
+    ]) {
+        try { init(); } catch (err) { console.error(err); }
     }
-    initProfile();
-    initDisclosures();
-    initProjectTabs();
-    initGallery();
-    initChapterSnap();
-    initSectionLinks('.home-nav-links a', true);
-    initSectionLinks('.home-subnav a');
     document.body.classList.add('home-ready');
-    alignInitialSection();
 })();

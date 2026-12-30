@@ -13,41 +13,6 @@
   <meta name="application-name" content="Portfolio de Ray Chen">
   <meta name="theme-color" content="#090a0b">
   <meta name="color-scheme" content="dark">
-  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
-  <script>addEventListener('pagereveal', function revealRoute(event) {
-    const transition = event.viewTransition;
-    if (!transition) return;
-    const motion = matchMedia('(prefers-reduced-motion: reduce)');
-    const page = url => new URL(url).pathname.replace(/^\/(en|fr)\//, '/').replace(/\/index\.html$/, '/');
-    const to = page(location.href);
-    function skip() {
-        // Skipping before the snapshot intentionally rejects ready, not finished.
-        transition.ready.catch(error => {
-            if (error.name !== 'AbortError') throw error;
-        });
-        transition.skipTransition();
-    }
-    // A deep article link can still be positioning its sticky chapter bar.
-    // Let the browser expose the actual target and its controls immediately.
-    if (motion.matches || (location.hash && to !== '/')) {
-        skip();
-        return;
-    }
-    const activation = window.navigation?.activation;
-    if (!activation?.from?.url) return;
-    const from = page(activation.from.url);
-    const root = document.documentElement;
-    if (from === to) root.dataset.route = 'translate';
-    else if (to === '/') root.dataset.route = 'return';
-    else if (from === '/') root.dataset.route = 'enter';
-    else root.dataset.route = activation.from.index > activation.entry.index ? 'previous' : 'next';
-    const update = () => { if (motion.matches) skip(); };
-    motion.addEventListener('change', update);
-    transition.finished.then(() => {
-        motion.removeEventListener('change', update);
-        delete root.dataset.route;
-    });
-});</script>
 
   <link rel="canonical" href="https://rayawa.top/fr/projects/GaokaoQuery.html">
   <link rel="alternate" hreflang="zh-CN" href="https://rayawa.top/projects/GaokaoQuery.html">
@@ -80,6 +45,10 @@
   <meta name="twitter:description" content="Présentation d’un ancien outil en Python et Playwright qui regroupait les résultats d’admission universitaire, les filières et les statuts dans Excel.">
   <meta name="twitter:image" content="https://rayawa.top/static/resources/social/fr/GaokaoQuery.jpg">
   <meta name="twitter:image:alt" content="Résultats d’admission · Archives Python — Silhouette urbaine sous les nuages">
+  <link rel="image_src" href="https://rayawa.top/static/resources/social/fr/GaokaoQuery.jpg">
+  <meta name="thumbnail" content="https://rayawa.top/static/resources/social/fr/GaokaoQuery.jpg">
+  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+  <script src="/static/js/route.js" async blocking="render"></script>
 
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"WebPage","@id":"https://rayawa.top/fr/projects/GaokaoQuery.html#webpage","url":"https://rayawa.top/fr/projects/GaokaoQuery.html","name":"Résultats d’admission · Archives Python | Ray Chen","description":"Présentation d’un ancien outil en Python et Playwright qui regroupait les résultats d’admission universitaire, les filières et les statuts dans Excel.","inLanguage":"fr","isPartOf":{"@type":"WebSite","@id":"https://rayawa.top/#website","name":"Ray Chen's Website","url":"https://rayawa.top/"},"author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://rayawa.top/static/resources/social/fr/GaokaoQuery.jpg","width":1200,"height":630,"encodingFormat":"image/jpeg","caption":"Résultats d’admission · Archives Python — Silhouette urbaine sous les nuages"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Accueil","item":"https://rayawa.top/fr/"},{"@type":"ListItem","position":2,"name":"Résultats d’admission · Archives Python","item":"https://rayawa.top/fr/projects/GaokaoQuery.html"}]}}
@@ -87,33 +56,107 @@
   <!-- /site-meta -->
 
   <link rel="preload" as="font" href="/static/vendor/inter/inter-latin-wght-normal.woff2" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/static/vendor/fontawesome/css/all.min.css">
+  <link rel="stylesheet" href="/static/css/icons.css">
   <link rel="stylesheet" href="/static/css/common.css">
-  <link rel="stylesheet" href="/static/css/subpage.css">
-  <link rel="stylesheet" href="/static/css/project-showcase.css">
-  <link rel="stylesheet" href="/static/css/project-layout.css">
   <link rel="stylesheet" href="/static/css/portfolio.css">
+  <link rel="stylesheet" href="/static/css/project-stories.css">
 </head>
-<body class="portfolio page-gaokaoquery">
-  <div id="site-navbar"></div>
-  <script src="/static/js/navbar.js"></script>
+<body class="portfolio page-gaokaoquery work-view">
+  <!-- site-navigation -->
+  <div id="site-navbar" tabindex="-1">
+    <a class="home-skip" href="#main-content">Aller au contenu</a>
+    <nav class="navbar is-visible home-nav" id="navbar" aria-label="Navigation principale">
+      <div class="home-nav-inner">
+        <a class="home-wordmark" href="/fr/index.html">Ray Chen<span aria-hidden="true">.</span></a>
+        <button class="home-menu-button" id="home-menu-button" type="button" aria-label="Menu" aria-expanded="false" aria-controls="home-nav-links">
+          <span class="home-menu-icon" aria-hidden="true"></span>
+        </button>
+        <ul class="home-nav-links" id="home-nav-links">
+          <li><a href="/fr/index.html">Accueil</a></li>
+          <li><a href="/fr/index.html#about">À propos de moi</a></li>
+          <li><a href="/fr/index.html#projects" class="is-active" aria-current="location">Projets</a></li>
+          <li><a href="/fr/index.html#gallery">Galerie et vie</a></li>
+          <li><a href="/fr/index.html#contact" class="home-nav-contact">Me contacter</a></li>
+          <li class="mobile-tools" hidden>
+            <div class="fab-tools">
+              <button type="button" class="fab-btn fab-refresh"><i class="fas fa-rotate-right" aria-hidden="true"></i><span class="fab-tooltip">Actualiser la page</span></button>
+              <button type="button" class="fab-btn fab-top is-hidden" id="homeBackTop" inert>
+                <i class="fas fa-arrow-up" aria-hidden="true"></i><span class="fab-tooltip">Retour en haut</span>
+                <svg class="fab-progress" viewBox="0 0 36 36" aria-hidden="true"><circle class="fab-progress-bar" cx="18" cy="18" r="16" pathLength="100"/></svg>
+              </button>
+            </div>
+          </li>
+        </ul>
+        <div class="home-languages" role="group" aria-label="Langue">
+          <a href="/projects/GaokaoQuery.html" lang="zh-CN" hreflang="zh-CN" aria-label="中文">中文</a>
+          <a href="/en/projects/GaokaoQuery.html" lang="en" hreflang="en" aria-label="EN · English">EN</a>
+          <a href="/fr/projects/GaokaoQuery.html" lang="fr" hreflang="fr" aria-label="FR · Français" aria-current="page">FR</a>
+        </div>
+      </div>
+    </nav>
+    <div class="home-menu-scrim" id="home-menu-overlay" aria-hidden="true"></div>
+  </div>
+  <!-- /site-navigation -->
   <div id="particles-js" aria-hidden="true"></div>
-  <main class="page project-page pe-page">
+
+  <main class="page project-page work" id="main-content" tabindex="-1">
     <nav class="story-trail" aria-label="Fil d’Ariane">
       <a href="../index.html#projects"><span aria-hidden="true">←</span> Projets</a><span class="folio-number" aria-hidden="true">23 / 25</span>
     </nav>
-
-    <header class="story-hero text-only" data-title="mid">
+    <header class="story-hero text-only" data-size="long">
       <div class="story-copy">
-
-      <span class="project-category">Python</span>
-      <h1>Consultation des résultats d’admission</h1>
-      <p>Un ancien script de consultation des admissions. Il lit une liste Excel, utilise Playwright pour consulter les résultats et inscrit établissement, spécialité, session et état de requête dans le tableau. Le projet est désormais archivé.</p>
-    </div>
+        <h1>Consultation des résultats d’admission</h1>
+        <p class="work-intro">Un ancien script de consultation des admissions. Il lit une liste Excel, utilise Playwright pour consulter les résultats et inscrit établissement, spécialité, session et état de requête dans le tableau. Le projet est désormais archivé.</p>
+      </div>
     </header>
 
-    <section class="ps-section" id="dataflow" data-reading-anchor><div class="ps-section-head"><h2>Déroulement</h2></div><div class="ps-grid-2"><article class="ps-card"><h3>Lire la liste</h3><p>Lire les entrées Excel, ignorer les résultats existants, reprendre à une ligne choisie ou relancer les requêtes non abouties.</p></article><article class="ps-card"><h3>Consulter et comparer</h3><p>Consulter les admissions dans un navigateur, comparer les noms et consigner résultats absents, spécialités vides ou informations différentes.</p></article><article class="ps-card"><h3>Enregistrer et sauvegarder</h3><p>Inscrire établissements, spécialités, sessions et états dans Excel, enregistrer régulièrement et sauvegarder avant et après chaque exécution.</p></article><article class="ps-card"><h3>Utilisation des données</h3><p>Les requêtes transmettent les informations nécessaires du candidat au site officiel. Listes, résultats et journaux sont conservés localement.</p></article></div></section>
-    <section class="ps-section"><div class="ps-section-head"><h2>Projet archivé</h2></div><p class="ps-note">Cet outil est historique. Le point d’accès et les sélecteurs de page n’ont pas été revérifiés et doivent être contrôlés avant réutilisation. Cette page décrit l’ancienne implémentation.</p></section>
+    <section class="work-section" id="dataflow" data-reading-anchor>
+      <h2>De la liste aux résultats d’admission</h2>
+      <p>Une même liste peut réunir des admissions complètes, des réponses en attente et des établissements affichés sans spécialité. Si l’on perd cette distinction, il faut tout relire au passage suivant. L’outil conservait donc aussi l’état de chaque recherche dans le classeur.</p>
+      <div class="work-grid">
+        <article>
+          <h3>Lire la liste</h3>
+          <p>Le programme lit les lignes du classeur, ignore les résultats existants et peut reprendre à une ligne précise ou revoir les entrées en attente.</p>
+        </article>
+        <article>
+          <h3>Vérifier la réponse</h3>
+          <p>La consultation se déroule dans une fenêtre visible. L’utilisateur peut répondre à une demande de vérification. Le nom de la réponse est ensuite comparé au nom de la liste.</p>
+        </article>
+        <article>
+          <h3>Compléter le classeur</h3>
+          <p>Si les noms correspondent, l’établissement, la spécialité et la session sont inscrits sur la même ligne. Les résultats absents, les écarts de nom et les spécialités manquantes sont signalés pour vérification.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="work-section" id="sample" data-reading-anchor>
+      <h2>Quelles lignes restent à vérifier ?</h2>
+      <p>Ces quatre lignes fictives montrent comment interpréter les réponses du site. Elles ne contiennent aucune donnée d’identité.</p>
+      <div class="pe-table-wrap work-data">
+        <table class="pe-table" data-stack>
+          <thead><tr><th scope="col">Ligne</th><th scope="col">Réponse du site</th><th scope="col">À consigner</th><th scope="col">Suite</th></tr></thead>
+          <tbody>
+            <tr><td><strong>12</strong></td><td>Identité confirmée, école et spécialité présentes</td><td>Inscrire école, spécialité et session à la ligne 12</td><td>Dossier complet, passer à la suite</td></tr>
+            <tr><td><strong>13</strong></td><td>Aucun résultat disponible</td><td>Conserver en attente</td><td>Revoir cette ligne plus tard</td></tr>
+            <tr><td><strong>14</strong></td><td>École sans spécialité</td><td>Signaler la spécialité manquante</td><td>Revoir la spécialité</td></tr>
+            <tr><td><strong>15</strong></td><td>Identité différente</td><td>Signaler l’écart et suspendre la saisie</td><td>Vérifier la liste d’origine</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="work-example">
+        <h3>Une réponse encore attendue</h3>
+        <p>La ligne 13 indique seulement que le site n’affichait rien à cet instant. Elle ne préjuge pas de la décision. On pourra la revoir lors de la prochaine publication. Pour la ligne 15, il faut d’abord vérifier la liste d’origine.</p>
+      </div>
+    </section>
+
+    <section class="work-section" id="features" data-reading-anchor>
+      <h2>Données et sauvegardes</h2>
+      <p>L’outil transmettait les informations des candidats au site officiel des admissions. Les listes, les résultats, les sauvegardes et les journaux restaient sur l’ordinateur. La progression était enregistrée régulièrement, avec une copie datée avant et après chaque session.</p>
+      <p>Après une interruption, le dernier classeur enregistré permet de retrouver la progression. On passe les réponses confirmées et on reprend à la première ligne incomplète. En cas d’erreur de feuille, la sauvegarde initiale et les copies datées permettent de repérer les changements.</p>
+      <p>Cette page présente l’outil archivé à partir d’exemples fictifs. La consultation se faisait sur un poste autorisé. Les sauvegardes contiennent elles aussi les données du classeur.</p>
+    </section>
+
+    <p class="work-note">La version archivée correspond au site de l’époque. Son adresse et sa présentation ont pu changer.</p>
 
     <nav class="bottombar project-navigation" aria-label="Parcourir les projets">
       <a class="story-neighbor" rel="prev" href="CommChain.html">
@@ -127,9 +170,61 @@
       </a>
     </nav>
   </main>
-  <div id="site-footer"></div>
-  <script src="/static/js/footer.js"></script>
+
+  <!-- site-directory -->
+  <footer class="footer" id="site-footer">
+    <div class="container">
+      <div class="footer-content">
+        <div>
+          <a href="/fr/index.html" class="footer-logo">Ray Chen</a>
+          <p class="footer-description">Ray汐 · 清霁Ray · Rayawa</p>
+          <div class="footer-social">
+            <a href="https://github.com/Rayawa" target="_blank" rel="noopener" class="footer-social-link" aria-label="GitHub" title="GitHub"><i class="fab fa-github" aria-hidden="true"></i></a>
+            <a href="https://space.bilibili.com/3546835039815692" target="_blank" rel="noopener" class="footer-social-link" aria-label="Bilibili (Rayawa)" title="Bilibili (Rayawa)"><i class="fab fa-bilibili" aria-hidden="true"></i></a>
+            <a href="https://space.bilibili.com/524181098" target="_blank" rel="noopener" class="footer-social-link" aria-label="Bilibili (Ray汐)" title="Bilibili (Ray汐)"><i class="fab fa-bilibili" aria-hidden="true"></i></a>
+            <a href="https://www.xiaohongshu.com/user/profile/67468e02000000001d02f990" target="_blank" rel="noopener" class="footer-social-link" aria-label="Xiaohongshu" title="Xiaohongshu"><i class="fas fa-camera" aria-hidden="true"></i></a>
+          </div>
+        </div>
+        <div>
+          <h2 class="footer-heading">Projets</h2>
+          <ul class="footer-links">
+            <li><a href="/fr/projects/Dashboard.html">Dashboard · Marché des applications</a></li>
+            <li><a href="/fr/projects/AstraPlusCar.html">AstraPlus Voiture intelligente</a></li>
+            <li><a href="/fr/projects/WeakSignal.html">Mesure de signaux faibles</a></li>
+            <li><a href="/fr/projects/ElvaCos.html">ElvaCos · Organisation cosplay</a></li>
+            <li><a href="/fr/projects/QiZhi01.html">QiZhi01</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2 class="footer-heading">Vie</h2>
+          <ul class="footer-links">
+            <li><a href="/fr/index.html#gallery">Photographie</a></li>
+            <li><a href="/fr/life/piano.html">Piano</a></li>
+            <li><a href="/fr/life/books.html">Livres</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-actions">
+        <a href="/fr/thanks.html">Crédits</a>
+        <div class="home-footer-langs" role="group" aria-label="Langue">
+          <a href="/projects/GaokaoQuery.html" lang="zh-CN" hreflang="zh-CN" aria-label="中文">中文</a>
+          <a href="/en/projects/GaokaoQuery.html" lang="en" hreflang="en" aria-label="EN · English">EN</a>
+          <a href="/fr/projects/GaokaoQuery.html" lang="fr" hreflang="fr" aria-label="FR · Français" aria-current="page">FR</a>
+        </div>
+        <button class="footer-share" type="button" hidden data-share="Partager la page" data-copy="Copier le lien" data-copied="Lien copié" data-manual="Sélectionnez et copiez ce lien">
+          <i class="fas fa-link" aria-hidden="true"></i> <span>Copier le lien</span>
+        </button>
+        <a href="#site-navbar" class="footer-top">Retour en haut <span aria-hidden="true">↑</span></a>
+      </div>
+      <div class="share-result" role="status"></div>
+      <div class="copyright">
+        <p>© 2026 Ray Chen. Tous droits réservés.</p>
+        <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener" class="icp-link">京ICP备2025153453号</a>
+      </div>
+    </div>
+  </footer>
+  <!-- /site-directory -->
   <script src="/static/vendor/particles.js/particles.min.js"></script>
-  <script src="/static/js/common.js?v=20261226"></script>
+  <script src="/static/js/common.js?v=20261230"></script>
 </body>
 </html>

@@ -13,41 +13,6 @@
   <meta name="application-name" content="Ray Chen 的个人网站">
   <meta name="theme-color" content="#090a0b">
   <meta name="color-scheme" content="dark">
-  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
-  <script>addEventListener('pagereveal', function revealRoute(event) {
-    const transition = event.viewTransition;
-    if (!transition) return;
-    const motion = matchMedia('(prefers-reduced-motion: reduce)');
-    const page = url => new URL(url).pathname.replace(/^\/(en|fr)\//, '/').replace(/\/index\.html$/, '/');
-    const to = page(location.href);
-    function skip() {
-        // Skipping before the snapshot intentionally rejects ready, not finished.
-        transition.ready.catch(error => {
-            if (error.name !== 'AbortError') throw error;
-        });
-        transition.skipTransition();
-    }
-    // A deep article link can still be positioning its sticky chapter bar.
-    // Let the browser expose the actual target and its controls immediately.
-    if (motion.matches || (location.hash && to !== '/')) {
-        skip();
-        return;
-    }
-    const activation = window.navigation?.activation;
-    if (!activation?.from?.url) return;
-    const from = page(activation.from.url);
-    const root = document.documentElement;
-    if (from === to) root.dataset.route = 'translate';
-    else if (to === '/') root.dataset.route = 'return';
-    else if (from === '/') root.dataset.route = 'enter';
-    else root.dataset.route = activation.from.index > activation.entry.index ? 'previous' : 'next';
-    const update = () => { if (motion.matches) skip(); };
-    motion.addEventListener('change', update);
-    transition.finished.then(() => {
-        motion.removeEventListener('change', update);
-        delete root.dataset.route;
-    });
-});</script>
 
   <link rel="canonical" href="https://rayawa.top/projects/YoloSecurityPlatform.html">
   <link rel="alternate" hreflang="zh-CN" href="https://rayawa.top/projects/YoloSecurityPlatform.html">
@@ -80,6 +45,10 @@
   <meta name="twitter:description" content="校园智能安防远程监控课程项目，展示 YOLOv5 图像识别、Spring Boot 告警处理和 Web 与 HarmonyOS 客户端的协作流程。">
   <meta name="twitter:image" content="https://rayawa.top/static/resources/social/zh/YoloSecurityPlatform.jpg">
   <meta name="twitter:image:alt" content="校园智能安防远程监控平台 — 监控平台的网页界面">
+  <link rel="image_src" href="https://rayawa.top/static/resources/social/zh/YoloSecurityPlatform.jpg">
+  <meta name="thumbnail" content="https://rayawa.top/static/resources/social/zh/YoloSecurityPlatform.jpg">
+  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+  <script src="/static/js/route.js" async blocking="render"></script>
 
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"WebPage","@id":"https://rayawa.top/projects/YoloSecurityPlatform.html#webpage","url":"https://rayawa.top/projects/YoloSecurityPlatform.html","name":"校园智能安防远程监控平台 | Ray Chen","description":"校园智能安防远程监控课程项目，展示 YOLOv5 图像识别、Spring Boot 告警处理和 Web 与 HarmonyOS 客户端的协作流程。","inLanguage":"zh-CN","isPartOf":{"@type":"WebSite","@id":"https://rayawa.top/#website","name":"Ray Chen's Website","url":"https://rayawa.top/"},"author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://rayawa.top/static/resources/social/zh/YoloSecurityPlatform.jpg","width":1200,"height":630,"encodingFormat":"image/jpeg","caption":"校园智能安防远程监控平台 — 监控平台的网页界面"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://rayawa.top/"},{"@type":"ListItem","position":2,"name":"校园智能安防远程监控平台","item":"https://rayawa.top/projects/YoloSecurityPlatform.html"}]}}
@@ -87,19 +56,50 @@
   <!-- /site-meta -->
 
   <link rel="preload" as="font" href="/static/vendor/inter/inter-latin-wght-normal.woff2" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/static/vendor/fontawesome/css/all.min.css">
+  <link rel="stylesheet" href="/static/css/icons.css">
   <link rel="stylesheet" href="/static/css/common.css">
-  <link rel="stylesheet" href="/static/css/subpage.css">
-  <link rel="stylesheet" href="/static/css/project-layout.css">
-  <link rel="stylesheet" href="/static/css/project-editorial.css">
   <link rel="stylesheet" href="/static/css/portfolio.css">
+  <link rel="stylesheet" href="/static/css/project-stories.css">
 </head>
-<body class="project-editorial portfolio page-security">
-  <div id="site-navbar"></div>
-  <script src="/static/js/navbar.js"></script>
+<body class="portfolio page-security work-view">
+  <!-- site-navigation -->
+  <div id="site-navbar" tabindex="-1">
+    <a class="home-skip" href="#main-content">跳到主要内容</a>
+    <nav class="navbar is-visible home-nav" id="navbar" aria-label="主导航">
+      <div class="home-nav-inner">
+        <a class="home-wordmark" href="/index.html">Ray Chen<span aria-hidden="true">.</span></a>
+        <button class="home-menu-button" id="home-menu-button" type="button" aria-label="菜单" aria-expanded="false" aria-controls="home-nav-links">
+          <span class="home-menu-icon" aria-hidden="true"></span>
+        </button>
+        <ul class="home-nav-links" id="home-nav-links">
+          <li><a href="/index.html">首页</a></li>
+          <li><a href="/index.html#about">关于我</a></li>
+          <li><a href="/index.html#projects" class="is-active" aria-current="location">项目</a></li>
+          <li><a href="/index.html#gallery">摄影与生活</a></li>
+          <li><a href="/index.html#contact" class="home-nav-contact">联系我</a></li>
+          <li class="mobile-tools" hidden>
+            <div class="fab-tools">
+              <button type="button" class="fab-btn fab-refresh"><i class="fas fa-rotate-right" aria-hidden="true"></i><span class="fab-tooltip">刷新页面</span></button>
+              <button type="button" class="fab-btn fab-top is-hidden" id="homeBackTop" inert>
+                <i class="fas fa-arrow-up" aria-hidden="true"></i><span class="fab-tooltip">返回顶部</span>
+                <svg class="fab-progress" viewBox="0 0 36 36" aria-hidden="true"><circle class="fab-progress-bar" cx="18" cy="18" r="16" pathLength="100"/></svg>
+              </button>
+            </div>
+          </li>
+        </ul>
+        <div class="home-languages" role="group" aria-label="切换语言">
+          <a href="/projects/YoloSecurityPlatform.html" lang="zh-CN" hreflang="zh-CN" aria-label="中文" aria-current="page">中文</a>
+          <a href="/en/projects/YoloSecurityPlatform.html" lang="en" hreflang="en" aria-label="EN · English">EN</a>
+          <a href="/fr/projects/YoloSecurityPlatform.html" lang="fr" hreflang="fr" aria-label="FR · Français">FR</a>
+        </div>
+      </div>
+    </nav>
+    <div class="home-menu-scrim" id="home-menu-overlay" aria-hidden="true"></div>
+  </div>
+  <!-- /site-navigation -->
   <div id="particles-js" aria-hidden="true"></div>
 
-  <main class="page project-page pe-page">
+  <main class="page project-page work" id="main-content" tabindex="-1">
     <nav class="pe-breadcrumb story-trail" aria-label="面包屑导航">
       <a href="../index.html#projects">项目</a>
       <span>/</span>
@@ -107,151 +107,69 @@
       <span>/</span>
       <span>校园智能安防远程监控平台</span>
     <span class="folio-number" aria-hidden="true">14 / 25</span></nav>
-
-    <header class="story-hero with-media" data-title="mid">
-      <div class="pe-hero-main story-copy">
-        <span class="pe-category-label">AI 视觉 · 全栈工程 · 实时告警</span>
+    <header class="story-hero with-media" data-size="mid">
+      <div class="story-copy">
         <h1>校园智能安防远程监控平台</h1>
-        <p class="pe-lead">实训课程中的校园安防监控项目。前端大屏与移动客户端实时联动：FastAPI 驱动 YOLOv5 识别图片与视频抽帧，Spring Boot 将检测结果转换为业务告警落盘至 MySQL，并通过 WebSocket 广播到 Web 与 HarmonyOS 终端进行追踪与处置。</p>
-
-        <div class="pe-links-stack">
-          <div class="pe-actions">
-            <a class="pe-btn is-primary" href="#screens">查看系统界面</a>
-            <a class="pe-btn" href="#architecture">查看系统链路</a>
-          </div>
+        <p class="work-intro">实训课程中的校园安防监控项目。前端大屏与移动客户端实时联动，YOLOv5 识别图片和视频中的目标，安保人员可以在网页和 HarmonyOS 手机上查看和处理告警。</p>
+        <div class="work-links work-actions">
+          <a href="#screens">查看系统界面</a>
+          <a href="#architecture">告警如何传递</a>
         </div>
       </div>
-      <figure class="story-visual"><img src="/static/resources/main_page/security.webp" alt="" decoding="async"></figure>
+      <figure class="work-image">
+        <img src="/static/resources/main_page/security.webp" width="1200" height="658" alt="智能安防平台监控大屏" decoding="async" fetchpriority="high">
+      </figure>
     </header>
 
-    <section class="pe-overview-bar" aria-label="技术栈与标签纵览">
-      <div class="pe-tag-list">
-        <span class="pe-tag is-key">Spring Boot 3.3 / Java 17</span>
-        <span class="pe-tag is-key">YOLOv5 / FastAPI</span>
-        <span class="pe-tag is-key">Vue 3 / WebSocket</span>
-        <span class="pe-tag is-key">ArkTS / ArkWeb</span>
-        <span class="pe-tag">MyBatis-Plus</span>
-        <span class="pe-tag">MySQL 8</span>
-        <span class="pe-tag">OpenCV</span>
-        <span class="pe-tag">Docker Compose</span>
-        <span class="pe-tag">OpenAPI</span>
+    <section class="work-section" id="screens" data-reading-anchor>
+      <h2>平台界面与识别证据</h2>
+      <p>登录平台后，值班室里最先看到的是监控大屏。上方四个数字分别记录在线设备、待处置告警、累计告警和 AI 识别事件。对正在交班的人来说，先看红色的“待处置告警”，就知道还有多少条消息等着确认。</p>
+      <p>下面这张截图里，8 台设备有 7 台在线，15 条告警中有 5 条待处置。页首是同一天稍晚的画面，累计告警已经到了 23 条，等待处置的有 7 条。右侧的设备列表还能看到，西门和仓库的摄像头在线，停车场摄像头标着“离线”。</p>
+      <div class="work-pictures">
+        <figure>
+          <a href="/static/resources/security/dashboard.png" target="_blank" rel="noopener"><img src="/static/resources/security/dashboard.png" alt="监控大屏：在线设备、待处置告警与最新实时告警流" width="1600" height="1590" decoding="async" loading="lazy" srcset="/static/resources/responsive/security-dashboard-720.webp 720w, /static/resources/responsive/security-dashboard-1600.webp 1600w" sizes="auto, (max-width: 800px) 90vw, (max-width: 1456px) 85vw, 1240px"></a>
+          <figcaption>监控大屏，下方按时间列出最新告警。</figcaption>
+        </figure>
+        <figure>
+          <a href="/static/resources/security/login.png" target="_blank" rel="noopener"><img src="/static/resources/security/login.png" alt="平台登录页" width="1017" height="1200" decoding="async" loading="lazy" srcset="/static/resources/responsive/security-login-720.webp 720w, /static/resources/responsive/security-login-1017.webp 1017w" sizes="auto, (max-width: 800px) 90vw, (max-width: 1456px) 85vw, 1240px"></a>
+          <figcaption>平台登录页，使用平台账号进入管理端。</figcaption>
+        </figure>
       </div>
-      <span class="pe-meta-summary">5 管理端核心页面 · 6 类告警 · ≈ 2s 自动扫描 · 3 端协同</span>
-    </section>
-
-    <section class="pe-section" id="screens" data-reading-anchor>
-      <div class="pe-section-head">
-        <h2>平台界面与识别证据</h2>
-        <p class="pe-section-intro">管理端包含由 Spring Boot 托管的监控大屏与账号登录界面；AI 推理服务输出的检测框图片与视频多帧拼接图会随告警一同存档，便于人工复核模型判断。</p>
-      </div>
-
-      <div class="pe-stage" data-pe-stage>
-        <div class="pe-stage-bar">
-          <div class="pe-tabs" role="tablist" aria-label="平台界面视图切换">
-            <button type="button" class="pe-tab is-active" role="tab" aria-selected="true" data-target="dashboard">监控大屏</button>
-            <button type="button" class="pe-tab" role="tab" aria-selected="false" data-target="detection">识别证据拼图</button>
-            <button type="button" class="pe-tab" role="tab" aria-selected="false" data-target="hero-view">平台运营主图</button>
-            <button type="button" class="pe-tab" role="tab" aria-selected="false" data-target="login">平台登录页</button>
-          </div>
-          <span class="pe-meta-summary">Web · OpenAPI · HarmonyOS</span>
-        </div>
-
-        <div class="pe-stage-viewport">
-          <figure class="pe-stage-frame is-active" data-frame="dashboard" data-caption="监控大屏汇总在线设备、待处置告警、告警总数与 AI 识别事件，下方为 WebSocket 自动刷新的实时告警流，每条均带有识别类别与置信度。">
-            <img src="../static/resources/security/dashboard.png" alt="监控大屏：在线设备、待处置告警与最新实时告警流" fetchpriority="high">
-          </figure>
-          <figure class="pe-stage-frame" data-frame="detection" data-caption="视频均匀抽帧后的检测框拼接图：YOLO 双模型识别结果与标注图像作为证据随告警记录持久化保存，支持事后追溯核验。">
-            <img src="../static/resources/security/annotated-detection.jpg" alt="YOLO 对教室画面的人员检测结果">
-          </figure>
-          <figure class="pe-stage-frame" data-frame="hero-view" data-caption="校园智能安防平台整体态势视图：将现场视频分析、设备在线状态与多端处置工作台纳入统一监控闭环。">
-            <img src="../static/resources/main_page/security.webp" alt="智能安防平台监控大屏">
-          </figure>
-          <figure class="pe-stage-frame" data-frame="login" data-caption="平台登录页。通过账户认证后进入园区安防监控与告警处置工作台。">
-            <img src="../static/resources/security/login.png" alt="平台登录页">
-          </figure>
-        </div>
-        <div class="pe-stage-caption" data-stage-caption>
-          监控大屏汇总在线设备、待处置告警、告警总数与 AI 识别事件，下方为 WebSocket 自动刷新的实时告警流，每条均带有识别类别与置信度。
-        </div>
+      <div class="work-example">
+        <h3>11:22:23 的两条告警</h3>
+        <p>在“最新实时告警”里，同一秒有一条“物品异常”和一条“人员聚集”。前者列出了手提包和背包，后者列出多个人形检测结果。紧挨着 person 的 89% 表示模型对其中一个目标是人的把握。是否确实发生了需要处理的聚集，还要结合地点、时间和现场画面来判断。</p>
       </div>
     </section>
 
-    <section class="pe-section" id="architecture" data-reading-anchor>
-      <div class="pe-section-head">
-        <h2>告警如何传递</h2>
-        <p class="pe-section-intro">浏览器手动上传检测与 <code>ai-watch</code> 约 2 秒一轮的目录自动扫描共享同一条后端业务链路，确保数据落盘与推送顺序严格一致。</p>
-      </div>
-
-      <div class="pe-ribbon" aria-label="系统处理链路">
-        <div class="pe-ribbon-node">01 · Input 现场输入<small>图片 URL、上传或目录监控</small></div>
-        <span class="pe-ribbon-arrow"><i class="fas fa-arrow-right"></i></span>
-        <div class="pe-ribbon-node">02 · FastAPI + YOLO<small>视觉推理、画框与多帧汇总</small></div>
-        <span class="pe-ribbon-arrow"><i class="fas fa-arrow-right"></i></span>
-        <div class="pe-ribbon-node">03 · Spring Boot<small>规则映射、状态校验与事务</small></div>
-        <span class="pe-ribbon-arrow"><i class="fas fa-arrow-right"></i></span>
-        <div class="pe-ribbon-node">04 · MySQL 8<small>设备、告警与证据图像落盘</small></div>
-        <span class="pe-ribbon-arrow"><i class="fas fa-arrow-right"></i></span>
-        <div class="pe-ribbon-node">05 · WebSocket<small>向在线 Web 与移动终端广播</small></div>
-      </div>
+    <section class="work-section" id="architecture" data-reading-anchor>
+      <h2>告警如何传递</h2>
+      <p>以一段教室录像为例。值班人员可以从浏览器上传视频，也可以把文件放进平台定期查看的目录，由程序每隔约 2 秒检查一次有没有新文件。两种方式都会把录像交给同一个识别程序。单张照片还可以直接提交图片链接。</p>
+      <p>程序沿录像的时间线均匀选取最多 5 帧，在每一帧上标出找到的人和物，再把这些结果合在一起。通用模型负责识别人、车辆、动物和物品，另外还有一个模型专门识别烟雾和火焰。</p>
+      <p>接下来由平台按配置的规则把检测结果归到六类告警里，分别是人员聚集、人员闯入、车辆异常、动物进入、物品异常和烟火异常。比如模型输出的标签都是“人”，在告警列表上却可能显示为“人员聚集”或“人员闯入”。值班员能同时看到告警名称和背后的识别结果。</p>
+      <p>平台会先把告警和图片保存好，再通知已经连上的网页和手机。这样，值班室刚看到一条新消息，巡检人员就可以在手机上查到同一条记录和随附的图片。</p>
     </section>
 
-    <section class="pe-section" id="features" data-reading-anchor>
-      <div class="pe-section-head">
-        <h2>告警核心能力</h2>
-        <p class="pe-section-intro">从“视觉模型识别出了什么”到“安保人员处置关闭工单”，全流程保留状态校验与现场图像证据。</p>
-      </div>
-
-      <div class="pe-features">
-        <div class="pe-feature">
-          <h3>图片与视频抽帧识别</h3>
-          <p>同时兼容网络图片 URL、本地文件上传与视频分析；视频上传后最多均匀抽取 5 帧逐帧送检，并生成汇总告警记录。</p>
-        </div>
-        <div class="pe-feature">
-          <h3>YOLO 双模型协同推理</h3>
-          <p>联动 COCO 通用模型与烟火专用检测模型，覆盖现场人员、车辆、物品、动物以及烟雾和火焰等多种异常目标。</p>
-        </div>
-        <div class="pe-feature">
-          <h3>六类业务规则映射</h3>
-          <p>依据业务配置将原始检测类别转换为烟火异常、人员聚集、人员闯入、车辆异常、动物进入与物品异常六种标准化告警类型。</p>
-        </div>
-        <div class="pe-feature">
-          <h3>事务提交后广播</h3>
-          <p>严格等待数据库事务成功提交后再触发 WebSocket 广播推送，避免在线看板收到尚未正式落盘的短暂脏状态。</p>
-        </div>
-        <div class="pe-feature">
-          <h3>告警处置状态机</h3>
-          <p>工单严格按“待处置 → 处置中 → 已关闭”单向流转，后端拦截并阻止对已关闭记录发起的重复操作。</p>
-        </div>
-        <div class="pe-feature">
-          <h3>自动归档留证</h3>
-          <p>自动保存标有检测框的图片与多帧拼接图作为历史核验证据；目录自动识别结束后，将源文件规范归档至 <code>processed</code> 目录。</p>
-        </div>
-      </div>
+    <section class="work-section" id="features" data-reading-anchor>
+      <h2>告警核心能力</h2>
+      <p>下面是一次教室录像识别保留下来的五帧拼图。中间几帧可以看清成排的电脑和过道。有人坐在显示器后面，只露出头和肩膀，有人在过道上走动。同一个人可能在几帧里反复出现，因此不能把五张图上的方框加起来当作现场人数。</p>
+      <figure>
+        <a class="detection-frames" href="/static/resources/security/annotated-detection.jpg" target="_blank" rel="noopener">
+        <img src="/static/resources/security/annotated-detection.jpg" alt="YOLO 对教室画面的人员检测结果" width="9600" height="1080" decoding="async" loading="lazy" srcset="/static/resources/responsive/annotated-detection-1920.webp 1920w, /static/resources/responsive/annotated-detection-3840.webp 3840w" sizes="(max-width: 640px) 450vw, (max-width: 960px) 220vw, 94vw">
+        <img src="/static/resources/security/annotated-detection.jpg" alt="" width="9600" height="1080" decoding="async" loading="lazy" srcset="/static/resources/responsive/annotated-detection-1920.webp 1920w, /static/resources/responsive/annotated-detection-3840.webp 3840w" sizes="(max-width: 640px) 450vw, (max-width: 960px) 220vw, 94vw">
+        <img src="/static/resources/security/annotated-detection.jpg" alt="" width="9600" height="1080" decoding="async" loading="lazy" srcset="/static/resources/responsive/annotated-detection-1920.webp 1920w, /static/resources/responsive/annotated-detection-3840.webp 3840w" sizes="(max-width: 640px) 450vw, (max-width: 960px) 220vw, 94vw">
+        <img src="/static/resources/security/annotated-detection.jpg" alt="" width="9600" height="1080" decoding="async" loading="lazy" srcset="/static/resources/responsive/annotated-detection-1920.webp 1920w, /static/resources/responsive/annotated-detection-3840.webp 3840w" sizes="(max-width: 640px) 450vw, (max-width: 960px) 220vw, 94vw">
+        <img src="/static/resources/security/annotated-detection.jpg" alt="" width="9600" height="1080" decoding="async" loading="lazy" srcset="/static/resources/responsive/annotated-detection-1920.webp 1920w, /static/resources/responsive/annotated-detection-3840.webp 3840w" sizes="(max-width: 640px) 450vw, (max-width: 960px) 220vw, 94vw">
+      </a>
+        <figcaption>录像中五个不同时刻的检测结果。红框旁标有类别和置信度，可打开原图查看细节。</figcaption>
+      </figure>
+      <p>拼图可以帮助人快速判断教室里发生了什么，也有它看不到的部分。一个动作如果恰好落在两次抽帧之间，就可能没有出现在图里。平台把标注图和告警一起存档，便于日后回看当时程序究竟看到了哪些画面。</p>
+      <p>接手一条“待处置”告警时，工作人员将它改为“处置中”。核对过现场、处理完毕后再关闭，之后仍能在处置记录里回看。已经关闭的告警不能重复处理，值班室和巡检人员据此区分还有哪些事情需要跟进。</p>
     </section>
 
-    <section class="pe-section" id="harmonyos" data-reading-anchor>
-      <div class="pe-section-head">
-        <h2>HarmonyOS 客户端</h2>
-        <p class="pe-section-intro">移动客户端融合 ArkWeb 容器、设备端握持感知与鸿蒙分布式近场分享能力，满足日常巡检与演示需求。</p>
-      </div>
-
-      <div class="pe-ledger">
-        <div class="pe-ledger-row">
-          <span class="pe-ledger-num">01</span>
-          <span class="pe-ledger-title">ArkTS + ArkWeb</span>
-          <span class="pe-ledger-desc">输入同一局域网的平台地址即可接入；内置加载进度指示、页内返回导航以及演示账户快捷自动登录。</span>
-        </div>
-        <div class="pe-ledger-row">
-          <span class="pe-ledger-num">02</span>
-          <span class="pe-ledger-title">智感握持适应</span>
-          <span class="pe-ledger-desc">借助设备传感器识别左右手握持姿态，动态调整悬浮控制按钮布局位置，让单手查看和处理告警更自然。</span>
-        </div>
-        <div class="pe-ledger-row">
-          <span class="pe-ledger-num">03</span>
-          <span class="pe-ledger-title">HarmonyShare</span>
-          <span class="pe-ledger-desc">支持碰一碰分享与隔空抓取交互，能够把当前受控的演示会话快速流转并传递至附近鸿蒙设备。</span>
-        </div>
-      </div>
+    <section class="work-section" id="harmonyos" data-reading-anchor>
+      <h2>HarmonyOS 客户端</h2>
+      <p>巡检人员在同一局域网内用手机接入平台，可以从告警列表进入记录，再返回列表查看下一条。边走边查时，客户端会根据手机握在左手还是右手，调整悬浮按钮的位置，让拇指更容易够到。</p>
+      <p>课程演示还保留了设备之间的分享功能。使用 HarmonyShare 的碰一碰或隔空抓取，可以把当前演示会话传给附近的鸿蒙设备，另一台设备就能接着展示平台。</p>
     </section>
 
     <nav class="bottombar project-navigation" aria-label="浏览项目">
@@ -267,10 +185,60 @@
     </nav>
   </main>
 
-  <div id="site-footer"></div>
-  <script src="/static/js/footer.js"></script>
+  <!-- site-directory -->
+  <footer class="footer" id="site-footer">
+    <div class="container">
+      <div class="footer-content">
+        <div>
+          <a href="/index.html" class="footer-logo">Ray Chen</a>
+          <p class="footer-description">Ray汐 · 清霁Ray · Rayawa</p>
+          <div class="footer-social">
+            <a href="https://github.com/Rayawa" target="_blank" rel="noopener" class="footer-social-link" aria-label="GitHub" title="GitHub"><i class="fab fa-github" aria-hidden="true"></i></a>
+            <a href="https://space.bilibili.com/3546835039815692" target="_blank" rel="noopener" class="footer-social-link" aria-label="Bilibili (Rayawa)" title="Bilibili (Rayawa)"><i class="fab fa-bilibili" aria-hidden="true"></i></a>
+            <a href="https://space.bilibili.com/524181098" target="_blank" rel="noopener" class="footer-social-link" aria-label="Bilibili (Ray汐)" title="Bilibili (Ray汐)"><i class="fab fa-bilibili" aria-hidden="true"></i></a>
+            <a href="https://www.xiaohongshu.com/user/profile/67468e02000000001d02f990" target="_blank" rel="noopener" class="footer-social-link" aria-label="Xiaohongshu" title="Xiaohongshu"><i class="fas fa-camera" aria-hidden="true"></i></a>
+          </div>
+        </div>
+        <div>
+          <h2 class="footer-heading">项目</h2>
+          <ul class="footer-links">
+            <li><a href="/projects/Dashboard.html">华为应用市场看板</a></li>
+            <li><a href="/projects/AstraPlusCar.html">AstraPlus智能小车</a></li>
+            <li><a href="/projects/WeakSignal.html">光杠杆微弱电信号测量</a></li>
+            <li><a href="/projects/ElvaCos.html">绮秀 ElvaCos</a></li>
+            <li><a href="/projects/QiZhi01.html">QiZhi01</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2 class="footer-heading">生活</h2>
+          <ul class="footer-links">
+            <li><a href="/index.html#gallery">摄影与生活</a></li>
+            <li><a href="/life/piano.html">钢琴</a></li>
+            <li><a href="/life/books.html">书单</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-actions">
+        <a href="/thanks.html">致谢</a>
+        <div class="home-footer-langs" role="group" aria-label="切换语言">
+          <a href="/projects/YoloSecurityPlatform.html" lang="zh-CN" hreflang="zh-CN" aria-label="中文" aria-current="page">中文</a>
+          <a href="/en/projects/YoloSecurityPlatform.html" lang="en" hreflang="en" aria-label="EN · English">EN</a>
+          <a href="/fr/projects/YoloSecurityPlatform.html" lang="fr" hreflang="fr" aria-label="FR · Français">FR</a>
+        </div>
+        <button class="footer-share" type="button" hidden data-share="分享本页" data-copy="复制链接" data-copied="链接已复制" data-manual="请选择并复制下方链接">
+          <i class="fas fa-link" aria-hidden="true"></i> <span>复制链接</span>
+        </button>
+        <a href="#site-navbar" class="footer-top">返回顶部 <span aria-hidden="true">↑</span></a>
+      </div>
+      <div class="share-result" role="status"></div>
+      <div class="copyright">
+        <p>© 2026 Ray Chen. All Rights Reserved.</p>
+        <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener" class="icp-link">京ICP备2025153453号</a>
+      </div>
+    </div>
+  </footer>
+  <!-- /site-directory -->
   <script src="/static/vendor/particles.js/particles.min.js"></script>
-  <script src="/static/js/common.js?v=20261226"></script>
-  <script src="/static/js/project-editorial.js"></script>
+  <script src="/static/js/common.js?v=20261230"></script>
 </body>
 </html>

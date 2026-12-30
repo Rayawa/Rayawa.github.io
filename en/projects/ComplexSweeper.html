@@ -13,41 +13,6 @@
   <meta name="application-name" content="Ray Chen’s Portfolio">
   <meta name="theme-color" content="#090a0b">
   <meta name="color-scheme" content="dark">
-  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
-  <script>addEventListener('pagereveal', function revealRoute(event) {
-    const transition = event.viewTransition;
-    if (!transition) return;
-    const motion = matchMedia('(prefers-reduced-motion: reduce)');
-    const page = url => new URL(url).pathname.replace(/^\/(en|fr)\//, '/').replace(/\/index\.html$/, '/');
-    const to = page(location.href);
-    function skip() {
-        // Skipping before the snapshot intentionally rejects ready, not finished.
-        transition.ready.catch(error => {
-            if (error.name !== 'AbortError') throw error;
-        });
-        transition.skipTransition();
-    }
-    // A deep article link can still be positioning its sticky chapter bar.
-    // Let the browser expose the actual target and its controls immediately.
-    if (motion.matches || (location.hash && to !== '/')) {
-        skip();
-        return;
-    }
-    const activation = window.navigation?.activation;
-    if (!activation?.from?.url) return;
-    const from = page(activation.from.url);
-    const root = document.documentElement;
-    if (from === to) root.dataset.route = 'translate';
-    else if (to === '/') root.dataset.route = 'return';
-    else if (from === '/') root.dataset.route = 'enter';
-    else root.dataset.route = activation.from.index > activation.entry.index ? 'previous' : 'next';
-    const update = () => { if (motion.matches) skip(); };
-    motion.addEventListener('change', update);
-    transition.finished.then(() => {
-        motion.removeEventListener('change', update);
-        delete root.dataset.route;
-    });
-});</script>
 
   <link rel="canonical" href="https://rayawa.top/en/projects/ComplexSweeper.html">
   <link rel="alternate" hreflang="zh-CN" href="https://rayawa.top/projects/ComplexSweeper.html">
@@ -80,6 +45,10 @@
   <meta name="twitter:description" content="ComplexSweeper adapts Qingyuexiao’s puzzle to HarmonyOS, Android and Apple devices. Compare the two number systems, themes and native clients.">
   <meta name="twitter:image" content="https://rayawa.top/static/resources/social/en/ComplexSweeper.jpg">
   <meta name="twitter:image:alt" content="ComplexSweeper · Native Minesweeper Ports — A minesweeper board">
+  <link rel="image_src" href="https://rayawa.top/static/resources/social/en/ComplexSweeper.jpg">
+  <meta name="thumbnail" content="https://rayawa.top/static/resources/social/en/ComplexSweeper.jpg">
+  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+  <script src="/static/js/route.js" async blocking="render"></script>
 
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"WebPage","@id":"https://rayawa.top/en/projects/ComplexSweeper.html#webpage","url":"https://rayawa.top/en/projects/ComplexSweeper.html","name":"ComplexSweeper · Native Minesweeper Ports | Ray Chen","description":"ComplexSweeper adapts Qingyuexiao’s puzzle to HarmonyOS, Android and Apple devices. Compare the two number systems, themes and native clients.","inLanguage":"en","isPartOf":{"@type":"WebSite","@id":"https://rayawa.top/#website","name":"Ray Chen's Website","url":"https://rayawa.top/"},"author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://rayawa.top/static/resources/social/en/ComplexSweeper.jpg","width":1200,"height":630,"encodingFormat":"image/jpeg","caption":"ComplexSweeper · Native Minesweeper Ports — A minesweeper board"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://rayawa.top/en/"},{"@type":"ListItem","position":2,"name":"ComplexSweeper · Native Minesweeper Ports","item":"https://rayawa.top/en/projects/ComplexSweeper.html"}]}}
@@ -87,47 +56,117 @@
   <!-- /site-meta -->
 
   <link rel="preload" as="font" href="/static/vendor/inter/inter-latin-wght-normal.woff2" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/static/vendor/fontawesome/css/all.min.css">
+  <link rel="stylesheet" href="/static/css/icons.css">
   <link rel="stylesheet" href="/static/css/common.css">
-  <link rel="stylesheet" href="/static/css/subpage.css">
-  <link rel="stylesheet" href="/static/css/project-showcase.css">
-  <link rel="stylesheet" href="/static/css/project-layout.css">
-  <link rel="stylesheet" href="/static/css/app-projects.css">
   <link rel="stylesheet" href="/static/css/portfolio.css">
+  <link rel="stylesheet" href="/static/css/project-stories.css">
 </head>
-<body class="project-showcase complexsweeper-project portfolio page-sweeper">
-  <div id="site-navbar"></div>
-  <script src="/static/js/navbar.js"></script>
+<body class="portfolio page-sweeper work-view">
+  <!-- site-navigation -->
+  <div id="site-navbar" tabindex="-1">
+    <a class="home-skip" href="#main-content">Skip to content</a>
+    <nav class="navbar is-visible home-nav" id="navbar" aria-label="Main navigation">
+      <div class="home-nav-inner">
+        <a class="home-wordmark" href="/en/index.html">Ray Chen<span aria-hidden="true">.</span></a>
+        <button class="home-menu-button" id="home-menu-button" type="button" aria-label="Menu" aria-expanded="false" aria-controls="home-nav-links">
+          <span class="home-menu-icon" aria-hidden="true"></span>
+        </button>
+        <ul class="home-nav-links" id="home-nav-links">
+          <li><a href="/en/index.html">Home</a></li>
+          <li><a href="/en/index.html#about">About Me</a></li>
+          <li><a href="/en/index.html#projects" class="is-active" aria-current="location">Projects</a></li>
+          <li><a href="/en/index.html#gallery">Gallery &amp; Life</a></li>
+          <li><a href="/en/index.html#contact" class="home-nav-contact">Contact Me</a></li>
+          <li class="mobile-tools" hidden>
+            <div class="fab-tools">
+              <button type="button" class="fab-btn fab-refresh"><i class="fas fa-rotate-right" aria-hidden="true"></i><span class="fab-tooltip">Refresh page</span></button>
+              <button type="button" class="fab-btn fab-top is-hidden" id="homeBackTop" inert>
+                <i class="fas fa-arrow-up" aria-hidden="true"></i><span class="fab-tooltip">Back to top</span>
+                <svg class="fab-progress" viewBox="0 0 36 36" aria-hidden="true"><circle class="fab-progress-bar" cx="18" cy="18" r="16" pathLength="100"/></svg>
+              </button>
+            </div>
+          </li>
+        </ul>
+        <div class="home-languages" role="group" aria-label="Language">
+          <a href="/projects/ComplexSweeper.html" lang="zh-CN" hreflang="zh-CN" aria-label="中文">中文</a>
+          <a href="/en/projects/ComplexSweeper.html" lang="en" hreflang="en" aria-label="EN · English" aria-current="page">EN</a>
+          <a href="/fr/projects/ComplexSweeper.html" lang="fr" hreflang="fr" aria-label="FR · Français">FR</a>
+        </div>
+      </div>
+    </nav>
+    <div class="home-menu-scrim" id="home-menu-overlay" aria-hidden="true"></div>
+  </div>
+  <!-- /site-navigation -->
   <div id="particles-js" aria-hidden="true"></div>
-  <main class="page project-page pe-page">
+
+  <main class="page project-page work" id="main-content" tabindex="-1">
     <nav class="story-trail" aria-label="Breadcrumb">
       <a href="../index.html#projects"><span aria-hidden="true">←</span> Projects</a><span class="folio-number" aria-hidden="true">10 / 25</span>
     </nav>
-
-    <header class="story-hero with-media" data-title="mid">
-      <div class="ps-hero-copy story-copy">
-        <span class="project-category">Game port</span>
-        <span class="ps-eyebrow">Complex Mines · Native Ports</span>
+    <header class="story-hero with-media" data-size="long">
+      <div class="story-copy">
         <h1>ComplexSweeper · Complex Mines</h1>
-        <p>Native ports of Qingyuexiao’s complex Minesweeper with circular and Minkowski modes, colour / monochrome themes, and public HarmonyOS, Android and Apple sources in one repository.</p>
-        <div class="ps-actions"><a class="ps-button" href="https://github.com/Rayawa/ComplexSweeper" target="_blank" rel="noopener"><i class="fab fa-github"></i> GitHub repository</a><a class="ps-button is-ghost" href="#platforms">Three platforms, one set of rules</a></div>
+        <p class="work-intro">ComplexSweeper brings Qingyuexiao’s puzzle to phones, tablets and Mac. The goal is familiar from Minesweeper. Reveal every safe square without hitting a mine. Here mines come in four types, and two of them can cancel each other out, leaving a clue of 0.</p>
+        <div class="work-links work-actions">
+          <a href="https://github.com/Rayawa/ComplexSweeper/releases/tag/v1.2.0" target="_blank" rel="noopener">Release v1.2.0<span aria-hidden="true">↗</span></a>
+          <a href="https://github.com/Rayawa/ComplexSweeper" target="_blank" rel="noopener">GitHub repository<span aria-hidden="true">↗</span></a>
+          <a href="https://github.com/Yueqing-Chen/complexweeper-A-minesweeper-game" target="_blank" rel="noopener">Original game<span aria-hidden="true">↗</span></a>
+        </div>
       </div>
-      <div class="ps-hero-visual project-cover story-visual">
+      <figure class="work-image">
         <img src="/static/resources/main_page/complexsweeper.webp" alt="Minimal illustration of a puzzle board with four flag colours and complex-number clues" width="1024" height="576" fetchpriority="high" decoding="async">
-      </div>
+      </figure>
     </header>
-    <section class="ps-section" id="modes" data-reading-anchor>
-      <div class="ps-section-head"><h2>Two modes, two kinds of clues</h2></div>
-      <div class="ps-grid-3">
-        <article class="ps-card"><h3>Circular · 24 display values</h3><p>The four mines are +1, −1, +i and −i. A neighbourhood sum a+bi displays √(a²+b²); +1 and −i give √2. Expansion requires the correct flag count and the true real/imaginary ratio or its reciprocal.</p></article>
-        <article class="ps-card"><h3>Minkowski · 39 display values</h3><p>The hyperbolic unit satisfies j² = +1, with mines +1, −1, +j and −j. A sum a+bj displays √(a²−b²), using imaginary values for negative results. Strict expansion requires the correct count and matching absolute real and j components separately.</p></article>
-        <article class="ps-card"><h3>Zero is not empty</h3><p>Cancellation can produce 0 in either mode; +1 and +j also give 0 in Minkowski mode. Only genuinely empty neighbourhoods spread automatically. Reveal all non-mine cells to win.</p></article>
+
+    <section class="work-section" id="first-move" data-reading-anchor>
+      <h2>The first move and the first zero</h2>
+      <p>Start with the beginner board, a 9 by 9 grid hiding 10 mines. Your first square and its neighbours are safe. Follow the blank area that opens automatically to its edge. Each clue there describes only the mines immediately around it. Check the four sides and the four diagonals, up to eight neighbours in all.</p>
+      <p>In classic Minesweeper a 2 tells you there are two mines nearby. Here each mine has a direction. Think of +1 as a step to the right and −1 as a step to the left. Two +1 mines give 2. A +1 mine and a −1 mine bring you back to the starting point. There are still two mines, yet the clue reads 0.</p>
+      <div class="work-example">
+        <h3>When only two neighbours are covered</h3>
+        <p>Suppose six neighbours of a 0 are already open. A clue farther along the edge tells you one of the two covered neighbours is a mine. A single mine cannot give 0, so the other covered neighbour must be a mine too. Leave both covered and use nearby clues to work out their types. Automatic spreading happens only around genuinely mine-free squares.</p>
       </div>
-      <p class="ps-note">On touchscreens, tap to cycle flags and hold for 400 ms to clear that cell’s flag and reveal it; flood expansion still skips other flags. On macOS, left-click reveals and right-click flags or expands a number. The first cell and its eight neighbours are safe. Difficulties: 9×9 / 10, 16×16 / 40 and 30×16 / 99 mines.</p>
     </section>
-    <section class="ps-section" id="platforms" data-reading-anchor><div class="ps-section-head"><h2>Three platforms, one set of rules</h2></div><p class="ps-note">HarmonyOS, Android and Apple projects share one repository, using ArkTS / ArkUI, Kotlin / Compose and Swift / SwiftUI respectively. Integer rules and identical-seed fingerprints check consistency; each platform implements its own native interface, audio and haptics.</p><div class="ps-actions"><a class="ps-button is-ghost" href="https://github.com/Rayawa/ComplexSweeper/tree/main/HarmonyOS" target="_blank" rel="noopener">HarmonyOS <i class="fas fa-arrow-up-right-from-square"></i></a><a class="ps-button is-ghost" href="https://github.com/Rayawa/ComplexSweeper/tree/main/Android" target="_blank" rel="noopener">Android <i class="fas fa-arrow-up-right-from-square"></i></a><a class="ps-button is-ghost" href="https://github.com/Rayawa/ComplexSweeper/tree/main/Apple%20Platform" target="_blank" rel="noopener">Apple <i class="fas fa-arrow-up-right-from-square"></i></a></div></section>
-    <section class="ps-section"><div class="ps-section-head"><h2>Version & porting scope</h2></div><p class="ps-note">As of 18 October 2026, the port is version 1.2.0, aligned with upstream f6b80bb (source version 1.3.0). Both modes keep separate best times and win/loss records. Colour / monochrome switching preserves the game and saves the preference. Custom boards, specified mine proportions, a sound toggle and a separate records window remain unported.</p><a class="app-repo-link" href="https://github.com/Rayawa/ComplexSweeper/releases/tag/v1.2.0" target="_blank" rel="noopener">v1.2.0 <i class="fas fa-arrow-up-right-from-square"></i></a></section>
-    <section class="ps-section"><div class="ps-section-head"><h2>Qingyuexiao / Rayawa</h2></div><p class="ps-note">Qingyuexiao (Yueqing-Chen) created the Zig / Win32 original, rules, atlas and audio; Rayawa maintains the three native ports. Port code is GPL-3.0. Original classic Minesweeper images belong to Microsoft; additions and audio retain their upstream licences, documented in the repository.</p><a class="app-repo-link" href="https://github.com/Yueqing-Chen/complexweeper-A-minesweeper-game" target="_blank" rel="noopener">Complexweeper · Zig / Win32 <i class="fas fa-arrow-up-right-from-square"></i></a></section>
+
+    <section class="work-section" id="modes" data-reading-anchor>
+      <h2>Two modes, two kinds of clues</h2>
+      <p>Both modes keep the left and right directions and add a second pair of opposites. Cancel each +1 against a −1 and count how many are left. Do the same for the second pair. The modes differ in how they turn those two counts into a single clue.</p>
+      <div class="work-grid">
+        <article>
+          <h3>Circular · 24 display values</h3>
+          <p>The other two mines, +i and −i, are steps up and down. Square each count, add the squares and take the square root. One +1 and one +i take you a step right and a step up. The straight-line distance from the start is √2. Two +1 mines and one +i give √5.</p>
+        </article>
+        <article>
+          <h3>Minkowski · 39 display values</h3>
+          <p>The second pair becomes +j and −j. Subtract the second square from the first before taking the square root. A +1 mine and a +j mine leave one in each group. One minus one gives 0 again. A lone +j gives the square root of −1, shown on the board as i.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="work-section" id="flags" data-reading-anchor>
+      <h2>Flags and quick reveals</h2>
+      <p>Each mine type has its own flag. Mark a suspected mine with the type you have deduced. To reveal the remaining neighbours in one move, the game checks the total flag count and the two components. Getting the same displayed clue alone may still leave the neighbours covered.</p>
+      <p>Circular mode accepts the true ratio of the real and imaginary parts or its reciprocal. In the √5 example, swapping two steps along one axis and one along the other preserves the distance. Minkowski mode checks the absolute values of the real and j components separately.</p>
+    </section>
+
+    <section class="work-section" id="platforms" data-reading-anchor>
+      <span class="work-alias" id="screens"></span>
+      <h2>Three platforms, one set of rules</h2>
+      <p>HarmonyOS, Android and Apple editions share the rules. Tap to cycle flags. Hold for 400 ms to clear the current flag and reveal that square. Automatic spreading skips other flags. On Mac, left-click to reveal and right-click to flag or expand a clue.</p>
+      <p>After the beginner board, try 16×16 with 40 mines or 30×16 with 99. Each mode tracks best times, wins and losses separately. Version 1.2.0 lets you switch between colour and classic Win 3.1 monochrome graphics without interrupting play or the timer. Custom boards, mine proportions, the sound switch and a separate records window remain unported.</p>
+    </section>
+
+    <aside class="work-resources" id="resources">
+      <h2>Platform sources</h2>
+      <div class="work-links">
+        <a href="https://github.com/Rayawa/ComplexSweeper/tree/main/HarmonyOS" target="_blank" rel="noopener">HarmonyOS<span aria-hidden="true">↗</span></a>
+        <a href="https://github.com/Rayawa/ComplexSweeper/tree/main/Android" target="_blank" rel="noopener">Android<span aria-hidden="true">↗</span></a>
+        <a href="https://github.com/Rayawa/ComplexSweeper/tree/main/Apple%20Platform" target="_blank" rel="noopener">Apple<span aria-hidden="true">↗</span></a>
+      </div>
+    </aside>
+
+    <p class="work-note">Qingyuexiao (Yueqing-Chen) created the original game, rules, artwork and sounds. Rayawa maintains the three ports under GPL-3.0. Release 1.2.0 follows original version 1.3.0. Microsoft owns the classic Minesweeper images. The repository lists licences for the other artwork and audio.</p>
+
     <nav class="bottombar project-navigation" aria-label="Browse projects">
       <a class="story-neighbor" rel="prev" href="SPM.html">
         <span>← Previous project</span>
@@ -140,10 +179,61 @@
       </a>
     </nav>
   </main>
-  <div id="site-footer"></div>
-  <script src="/static/js/footer.js"></script>
+
+  <!-- site-directory -->
+  <footer class="footer" id="site-footer">
+    <div class="container">
+      <div class="footer-content">
+        <div>
+          <a href="/en/index.html" class="footer-logo">Ray Chen</a>
+          <p class="footer-description">Ray汐 · 清霁Ray · Rayawa</p>
+          <div class="footer-social">
+            <a href="https://github.com/Rayawa" target="_blank" rel="noopener" class="footer-social-link" aria-label="GitHub" title="GitHub"><i class="fab fa-github" aria-hidden="true"></i></a>
+            <a href="https://space.bilibili.com/3546835039815692" target="_blank" rel="noopener" class="footer-social-link" aria-label="Bilibili (Rayawa)" title="Bilibili (Rayawa)"><i class="fab fa-bilibili" aria-hidden="true"></i></a>
+            <a href="https://space.bilibili.com/524181098" target="_blank" rel="noopener" class="footer-social-link" aria-label="Bilibili (Ray汐)" title="Bilibili (Ray汐)"><i class="fab fa-bilibili" aria-hidden="true"></i></a>
+            <a href="https://www.xiaohongshu.com/user/profile/67468e02000000001d02f990" target="_blank" rel="noopener" class="footer-social-link" aria-label="Xiaohongshu" title="Xiaohongshu"><i class="fas fa-camera" aria-hidden="true"></i></a>
+          </div>
+        </div>
+        <div>
+          <h2 class="footer-heading">Projects</h2>
+          <ul class="footer-links">
+            <li><a href="/en/projects/Dashboard.html">Dashboard · App Market</a></li>
+            <li><a href="/en/projects/AstraPlusCar.html">AstraPlus Smart Vehicle</a></li>
+            <li><a href="/en/projects/WeakSignal.html">Weak Signal Measurement</a></li>
+            <li><a href="/en/projects/ElvaCos.html">ElvaCos · Cosplay Planner</a></li>
+            <li><a href="/en/projects/QiZhi01.html">QiZhi01</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2 class="footer-heading">Life</h2>
+          <ul class="footer-links">
+            <li><a href="/en/index.html#gallery">Photography</a></li>
+            <li><a href="/en/life/piano.html">Piano</a></li>
+            <li><a href="/en/life/books.html">Books</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-actions">
+        <a href="/en/thanks.html">Credits</a>
+        <div class="home-footer-langs" role="group" aria-label="Language">
+          <a href="/projects/ComplexSweeper.html" lang="zh-CN" hreflang="zh-CN" aria-label="中文">中文</a>
+          <a href="/en/projects/ComplexSweeper.html" lang="en" hreflang="en" aria-label="EN · English" aria-current="page">EN</a>
+          <a href="/fr/projects/ComplexSweeper.html" lang="fr" hreflang="fr" aria-label="FR · Français">FR</a>
+        </div>
+        <button class="footer-share" type="button" hidden data-share="Share this page" data-copy="Copy link" data-copied="Link copied" data-manual="Select and copy this link">
+          <i class="fas fa-link" aria-hidden="true"></i> <span>Copy link</span>
+        </button>
+        <a href="#site-navbar" class="footer-top">Back to top <span aria-hidden="true">↑</span></a>
+      </div>
+      <div class="share-result" role="status"></div>
+      <div class="copyright">
+        <p>© 2026 Ray Chen. All Rights Reserved.</p>
+        <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener" class="icp-link">京ICP备2025153453号</a>
+      </div>
+    </div>
+  </footer>
+  <!-- /site-directory -->
   <script src="/static/vendor/particles.js/particles.min.js"></script>
-  <script src="/static/js/common.js?v=20261226"></script>
+  <script src="/static/js/common.js?v=20261230"></script>
 </body>
 </html>
-

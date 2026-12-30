@@ -13,41 +13,6 @@
   <meta name="application-name" content="Portfolio de Ray Chen">
   <meta name="theme-color" content="#090a0b">
   <meta name="color-scheme" content="dark">
-  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
-  <script>addEventListener('pagereveal', function revealRoute(event) {
-    const transition = event.viewTransition;
-    if (!transition) return;
-    const motion = matchMedia('(prefers-reduced-motion: reduce)');
-    const page = url => new URL(url).pathname.replace(/^\/(en|fr)\//, '/').replace(/\/index\.html$/, '/');
-    const to = page(location.href);
-    function skip() {
-        // Skipping before the snapshot intentionally rejects ready, not finished.
-        transition.ready.catch(error => {
-            if (error.name !== 'AbortError') throw error;
-        });
-        transition.skipTransition();
-    }
-    // A deep article link can still be positioning its sticky chapter bar.
-    // Let the browser expose the actual target and its controls immediately.
-    if (motion.matches || (location.hash && to !== '/')) {
-        skip();
-        return;
-    }
-    const activation = window.navigation?.activation;
-    if (!activation?.from?.url) return;
-    const from = page(activation.from.url);
-    const root = document.documentElement;
-    if (from === to) root.dataset.route = 'translate';
-    else if (to === '/') root.dataset.route = 'return';
-    else if (from === '/') root.dataset.route = 'enter';
-    else root.dataset.route = activation.from.index > activation.entry.index ? 'previous' : 'next';
-    const update = () => { if (motion.matches) skip(); };
-    motion.addEventListener('change', update);
-    transition.finished.then(() => {
-        motion.removeEventListener('change', update);
-        delete root.dataset.route;
-    });
-});</script>
 
   <link rel="canonical" href="https://rayawa.top/fr/projects/Hi3861.html">
   <link rel="alternate" hreflang="zh-CN" href="https://rayawa.top/projects/Hi3861.html">
@@ -82,6 +47,10 @@
   <meta name="twitter:description" content="Quatre projets OpenHarmony sur la carte Hi3861 présentent les feux de circulation, les LED colorées, la surveillance de l’environnement et les commandes AT.">
   <meta name="twitter:image" content="https://rayawa.top/static/resources/social/fr/Hi3861.jpg">
   <meta name="twitter:image:alt" content="Hi3861 · Projets embarqués sous OpenHarmony — Logo OpenHarmony">
+  <link rel="image_src" href="https://rayawa.top/static/resources/social/fr/Hi3861.jpg">
+  <meta name="thumbnail" content="https://rayawa.top/static/resources/social/fr/Hi3861.jpg">
+  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+  <script src="/static/js/route.js" async blocking="render"></script>
 
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"WebPage","@id":"https://rayawa.top/fr/projects/Hi3861.html#webpage","url":"https://rayawa.top/fr/projects/Hi3861.html","name":"Hi3861 · Projets embarqués sous OpenHarmony | Ray Chen","description":"Quatre projets OpenHarmony sur la carte Hi3861 présentent les feux de circulation, les LED colorées, la surveillance de l’environnement et les commandes AT.","inLanguage":"fr","isPartOf":{"@type":"WebSite","@id":"https://rayawa.top/#website","name":"Ray Chen's Website","url":"https://rayawa.top/"},"author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://rayawa.top/static/resources/social/fr/Hi3861.jpg","width":1200,"height":630,"encodingFormat":"image/jpeg","caption":"Hi3861 · Projets embarqués sous OpenHarmony — Logo OpenHarmony"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Accueil","item":"https://rayawa.top/fr/"},{"@type":"ListItem","position":2,"name":"Hi3861 · Projets embarqués sous OpenHarmony","item":"https://rayawa.top/fr/projects/Hi3861.html"}]},"mainEntity":{"@type":"TechArticle","headline":"Hi3861 · Projets embarqués sous OpenHarmony","image":"https://rayawa.top/static/resources/social/fr/Hi3861.jpg","description":"Quatre projets OpenHarmony sur la carte Hi3861 présentent les feux de circulation, les LED colorées, la surveillance de l’environnement et les commandes AT.","author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"inLanguage":"fr","mainEntityOfPage":"https://rayawa.top/fr/projects/Hi3861.html"}}
@@ -89,207 +58,106 @@
   <!-- /site-meta -->
 
   <link rel="preload" as="font" href="/static/vendor/inter/inter-latin-wght-normal.woff2" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/static/vendor/fontawesome/css/all.min.css">
+  <link rel="stylesheet" href="/static/css/icons.css">
   <link rel="stylesheet" href="/static/css/common.css">
-  <link rel="stylesheet" href="/static/css/subpage.css">
-  <link rel="stylesheet" href="/static/css/hi3861.css">
-  <link rel="stylesheet" href="/static/css/project-layout.css">
   <link rel="stylesheet" href="/static/css/portfolio.css">
+  <link rel="stylesheet" href="/static/css/project-stories.css">
 </head>
-<body class="portfolio page-hi">
-  <!-- 导航栏组件 -->
-  <div id="site-navbar"></div>
-  <script src="/static/js/navbar.js"></script>
-
+<body class="portfolio page-hi work-view">
+  <!-- site-navigation -->
+  <div id="site-navbar" tabindex="-1">
+    <a class="home-skip" href="#main-content">Aller au contenu</a>
+    <nav class="navbar is-visible home-nav" id="navbar" aria-label="Navigation principale">
+      <div class="home-nav-inner">
+        <a class="home-wordmark" href="/fr/index.html">Ray Chen<span aria-hidden="true">.</span></a>
+        <button class="home-menu-button" id="home-menu-button" type="button" aria-label="Menu" aria-expanded="false" aria-controls="home-nav-links">
+          <span class="home-menu-icon" aria-hidden="true"></span>
+        </button>
+        <ul class="home-nav-links" id="home-nav-links">
+          <li><a href="/fr/index.html">Accueil</a></li>
+          <li><a href="/fr/index.html#about">À propos de moi</a></li>
+          <li><a href="/fr/index.html#projects" class="is-active" aria-current="location">Projets</a></li>
+          <li><a href="/fr/index.html#gallery">Galerie et vie</a></li>
+          <li><a href="/fr/index.html#contact" class="home-nav-contact">Me contacter</a></li>
+          <li class="mobile-tools" hidden>
+            <div class="fab-tools">
+              <button type="button" class="fab-btn fab-refresh"><i class="fas fa-rotate-right" aria-hidden="true"></i><span class="fab-tooltip">Actualiser la page</span></button>
+              <button type="button" class="fab-btn fab-top is-hidden" id="homeBackTop" inert>
+                <i class="fas fa-arrow-up" aria-hidden="true"></i><span class="fab-tooltip">Retour en haut</span>
+                <svg class="fab-progress" viewBox="0 0 36 36" aria-hidden="true"><circle class="fab-progress-bar" cx="18" cy="18" r="16" pathLength="100"/></svg>
+              </button>
+            </div>
+          </li>
+        </ul>
+        <div class="home-languages" role="group" aria-label="Langue">
+          <a href="/projects/Hi3861.html" lang="zh-CN" hreflang="zh-CN" aria-label="中文">中文</a>
+          <a href="/en/projects/Hi3861.html" lang="en" hreflang="en" aria-label="EN · English">EN</a>
+          <a href="/fr/projects/Hi3861.html" lang="fr" hreflang="fr" aria-label="FR · Français" aria-current="page">FR</a>
+        </div>
+      </div>
+    </nav>
+    <div class="home-menu-scrim" id="home-menu-overlay" aria-hidden="true"></div>
+  </div>
+  <!-- /site-navigation -->
   <div id="particles-js" aria-hidden="true"></div>
 
-  <main class="page project-page hi-page pe-page">
+  <main class="page project-page work" id="main-content" tabindex="-1">
     <nav class="story-trail" aria-label="Fil d’Ariane">
       <a href="../index.html#projects"><span aria-hidden="true">←</span> Projets</a><span class="folio-number" aria-hidden="true">16 / 25</span>
     </nav>
-
-    <header class="story-hero with-media" data-title="short">
+    <header class="story-hero with-media" data-size="short">
       <div class="story-copy">
-      <div class="hi-hero-badge"></div>
-      <h1>Hi3861</h1>
-      <p class="hi-hero-desc">Projet embarqué Hi3861 basé sur OpenHarmony, avec modules feu tricolore, lumière colorée, surveillance environnementale et commandes AT.</p>
-      <div class="hi-hero-actions">
-        <a class="button" href="https://github.com/Rayawa/Hi3861-Embbed" target="_blank" rel="noopener">Ouvrir le dépôt GitHub</a>
-        <a class="button-outline" href="Hi3861-readme.html">Ouvrir le README</a>
+        <h1>Hi3861</h1>
+        <p class="work-intro">Une même carte Hi3861 anime un feu tricolore miniature, une lampe qui change de couleur en rythme ou un afficheur de température et d’humidité. J’ai regroupé mes expériences sous OpenHarmony en quatre séries. Dans la dernière, l’ordinateur envoie un calcul à la carte et reçoit sa réponse.</p>
+        <div class="work-links work-actions">
+          <a href="Hi3861-readme.html">Lire le README complet</a>
+          <a href="#modules">Voir les quatre modules</a>
+          <a href="https://github.com/Rayawa/Hi3861-Embbed" target="_blank" rel="noopener">Code sur GitHub<span aria-hidden="true">↗</span></a>
+        </div>
       </div>
-
-    </div>
-      <figure class="story-visual"><img src="/static/resources/main_page/openharmony.png" alt="" decoding="async"></figure>
+      <figure class="work-image work-fit">
+        <img src="/static/resources/main_page/openharmony.png" width="367" height="207" alt="OpenHarmony" decoding="async" fetchpriority="high">
+      </figure>
     </header>
-    <div class="hi-overview-grid">
-        <article class="hi-overview-card">
-          <div class="hi-overview-index">01</div>
-          <h2>Carte Feu</h2>
-          <p>Contrôle LED et bouton S3.</p>
-        </article>
-        <article class="hi-overview-card">
-          <div class="hi-overview-index">02</div>
-          <h2>Carte Couleur</h2>
-          <p>Synchronisation son lumière et capteurs.</p>
-        </article>
-        <article class="hi-overview-card">
-          <div class="hi-overview-index">03</div>
-          <h2>Carte Environnement</h2>
-          <p>Mesure, affichage OLED, alarme.</p>
-        </article>
-        <article class="hi-overview-card">
-          <div class="hi-overview-index">04</div>
-          <h2>Commandes AT</h2>
-          <p>Commande AT personnalisée.</p>
-        </article>
-      </div>
 
-    <section class="project-brief" aria-label="Le projet en bref">
-
-      <h2>Le projet en bref</h2>
-      <p>Ce projet organise les exercices embarqués OpenHarmony sur Hi3861 en quatre parcours : machine à états de feu de circulation, éclairage coordonné au buzzer, acquisition de données environnementales et commandes AT personnalisées. Chaque parcours commence par la commande d’un périphérique unique, puis le combine à d’autres modules. Les quatre scénarios couvrent ensemble l’entrée, le traitement et la sortie.</p>
-      <ul>
-      <li><strong>Quatre parcours</strong><span>Trafic, éclairage, environnement et commandes AT, du contrôle ponctuel à la coordination multitâche.</span></li>
-      <li><strong>Scénarios exécutables seuls</strong><span>Chaque parcours est un scénario complet et démontrable, dont le résultat s’observe directement.</span></li>
-      <li><strong>Sources consultables</strong><span>Chaque parcours correspond à ses propres fichiers de programme, et le README est consultable en ligne.</span></li>
-      </ul>
-    </section>
-    <section class="project-guide" aria-label="À propos de ce projet">
-      <h2>À propos de ce projet</h2>
-      <div class="project-guide-grid">
-      <article><h3>Ce qu’il traite</h3><p>En apprentissage embarqué, il est courant de maîtriser chaque périphérique séparément sans savoir les organiser en un système complet. Ce projet range GPIO, PWM, capteurs et communication série en un parcours de quatre scénarios exécutables indépendamment, classés par difficulté.</p></article>
-      <article><h3>Contenu des quatre parcours</h3><p>Le feu de circulation utilise une machine à états pour alterner les signaux et détecter les klaxons interdits ; le parcours d’éclairage génère des effets lumineux par PWM et les coordonne à un buzzer ; la surveillance environnementale échantillonne température, humidité et luminosité via ADC et I²C et les affiche sur un OLED ; le parcours AT étend le port série en une interface de commandes personnalisable.</p></article>
-      <article><h3>Ce qu’il utilise</h3><p>Une carte Hi3861 avec OpenHarmony LiteOS-M, développée en C, couvrant GPIO, PWM, ADC, I²C et un écran OLED, ainsi que la communication série UART.</p></article>
-      <article><h3>Comment le consulter</h3><p>Choisir une carte en suivant l’ordre des modules de cette page, vérifier le brochage et les périphériques, puis ouvrir le README correspondant pour l’arborescence des sources et les étapes de compilation. Une page de lecture du README complet est également fournie ; reproduire les résultats physiques exige la carte et les composants correspondants.</p></article>
-      </div>
-    </section>
-    <nav class="pe-toc" aria-label="Navigation par chapitre">
-      <div class="pe-toc-inner">
-        <a class="pe-toc-pill" href="#modules">Structure</a>
-        <a class="pe-toc-pill" href="#mod-1"><b>01</b> Feu tricolore</a>
-        <a class="pe-toc-pill" href="#mod-2"><b>02</b> Éclairage RVB</a>
-        <a class="pe-toc-pill" href="#mod-3"><b>03</b> Environnement</a>
-        <a class="pe-toc-pill" href="#mod-4"><b>04</b> Commandes AT</a>
-        <a class="pe-toc-pill" href="#build">Compilation</a>
-      </div>
-    </nav>
-
-    <section class="hi-panel" id="modules" data-reading-anchor>
-      <div class="hi-panel-head">
-        <h2>Structure du projet</h2>
-        <p>Organisation modulaire.</p>
-      </div>
-      <pre class="hi-tree">Hi3861
-rayawa
-hello
-traffic_light
-colorful_light
-environment
-at_command</pre>
+    <section class="work-section" id="modules" data-reading-anchor>
+      <span class="work-alias" id="build"></span>
+      <h2>Structure du projet</h2>
+      <p>Un feu tricolore change de couleur à intervalles réguliers. Un éclairage musical suit le rythme. Une veilleuse de couloir attend que quelqu’un passe dans l’obscurité. Ces expériences partent toutes du même geste, allumer une LED, mais chacune répond à un signal différent.</p>
+      <p>Les quatre séries utilisent la même carte Hi3861. Les trois premières emploient des cartes d’extension pour produire de la lumière, du son ou des mesures à l’écran. Dans la quatrième, un ordinateur envoie un message à la carte par une liaison série et reçoit sa réponse.</p>
+      <p>Chaque série comprend de petits programmes indépendants et une expérience qui les réunit. Sur la carte des feux, on peut par exemple essayer séparément le cycle automatique et la lecture du bouton avant de les associer pour commander le feu à la main.</p>
     </section>
 
-    <section class="hi-module hi-module-traffic" id="mod-1" data-reading-anchor>
-      <div class="hi-module-head">
-        <span class="hi-module-index">01</span>
-        <div>
-          <h2>Module 1 ｜ Carte Feu</h2>
-          <p>GPIO et bouton.</p>
-        </div>
-      </div>
-      <div class="hi-module-grid">
-        <article class="hi-card">
-          <h3>Matériel</h3>
-          <div><ul><li>LED tricolore et bouton S3</li></ul></div>
-        </article>
-        <article class="hi-card">
-          <h3>Projets</h3>
-          <div><ol><li>light.c</li><li>traffic.c</li><li>ability.c</li><li>button.c</li><li>control.c</li></ol></div>
-        </article>
-      </div>
-      <article class="hi-card hi-path-card">
-        <h3>Parcours</h3>
-        <p>light.c → traffic.c → ability.c → button.c → control.c</p>
-      </article>
+    <section class="work-section" id="mod-1" data-reading-anchor>
+      <h2>Carte Feu</h2>
+      <p>Le premier programme se limite à allumer et éteindre les trois LED. En mode automatique, le feu passe du rouge au vert, puis au jaune, avant de revenir au rouge. La carte mémorise la couleur en cours pour choisir la suivante.</p>
+      <p>Le bouton S3 permet de passer du mode automatique au mode manuel. Les feux rendent visible un petit problème mécanique. Au moment où l’on appuie, les contacts du bouton peuvent rebondir et produire plusieurs signaux. La carte filtre ces rebonds pour éviter qu’une seule pression en mode manuel fasse sauter une couleur.</p>
     </section>
 
-    <section class="hi-module hi-module-colorful" id="mod-2" data-reading-anchor>
-      <div class="hi-module-head">
-        <span class="hi-module-index">02</span>
-        <div>
-          <h2>Module 2 ｜ Carte Couleur</h2>
-          <p>Audio lumière et détection.</p>
-        </div>
-      </div>
-      <div class="hi-module-grid">
-        <article class="hi-card">
-          <h3>Matériel</h3>
-          <div><ul><li>LED RGB buzzer PIR photo résistance</li></ul></div>
-        </article>
-        <article class="hi-card">
-          <h3>Projets</h3>
-          <div><ol><li>beep.c</li><li>music.c</li><li>led.c</li><li>human_sensor.c</li><li>photosensitive.c</li><li>human_sensor_light.c</li></ol></div>
-        </article>
-      </div>
-      <article class="hi-card hi-path-card">
-        <h3>Parcours</h3>
-        <p>beep.c → music.c → led.c → human_sensor.c → photosensitive.c → human_sensor_light.c</p>
-      </article>
+    <section class="work-section" id="mod-2" data-reading-anchor>
+      <h2>Carte Couleur</h2>
+      <p>La deuxième carte se prête à deux expériences. Dans la première, la fréquence du signal envoyé au buzzer détermine la hauteur du son. Une succession de notes de différentes durées forme une mélodie. Les trois LED changent d’intensité et de combinaison en rythme avec les notes.</p>
+      <p>Dans la seconde expérience, une photorésistance mesure la luminosité et un capteur infrarouge détecte les mouvements. En plein jour, on peut passer devant la veilleuse sans l’allumer. Dans le noir, le couloir vide reste éteint. Dès que quelqu’un passe, la lampe s’allume. Une temporisation laisse le temps de traverser le couloir avant qu’elle ne s’éteigne.</p>
     </section>
 
-    <section class="hi-module hi-module-environment" id="mod-3" data-reading-anchor>
-      <div class="hi-module-head">
-        <span class="hi-module-index">03</span>
-        <div>
-          <h2>Module 3 ｜ Carte Environnement</h2>
-          <p>Capteurs et affichage OLED.</p>
-        </div>
-      </div>
-      <div class="hi-module-grid">
-        <article class="hi-card">
-          <h3>Matériel</h3>
-          <div><ul><li>MQ 2 AHT20 OLED capteur de flamme</li></ul></div>
-        </article>
-        <article class="hi-card">
-          <h3>Projets</h3>
-          <div><ol><li>mq2_demo.c</li><li>aht20.c/.h</li><li>aht20_demo.c</li><li>oled_ssd1306.c/.h</li><li>oled_demo.c</li><li>enrionment_demo.c</li></ol></div>
-        </article>
-      </div>
-      <article class="hi-card">
-        <h3>Fonctions</h3>
-        <div><ul><li>I2C partagé</li><li>ADC</li><li>Affichage temps réel</li><li>Alerte seuil</li></ul></div>
-      </article>
+    <section class="work-section" id="mod-3" data-reading-anchor>
+      <h2>Carte Environnement</h2>
+      <p>Un écran OLED de 128 × 64 pixels affiche la température, l’humidité relative et la mesure d’un capteur de gaz combustibles. La démonstration de l’écran propose plusieurs pages de texte et de graphiques. Une fois les capteurs raccordés, les mesures sont actualisées régulièrement sur la carte elle-même.</p>
+      <p>Les mesures empruntent deux chemins. Le capteur AHT20 transmet la température et l’humidité sous forme numérique. Comme il partage deux fils de communication avec l’écran, la carte lit le capteur puis envoie les données à afficher. Le MQ-2 produit un signal électrique qui varie avec la concentration de gaz. La carte le convertit en nombre. Dans l’expérience complète, le buzzer signale tout dépassement d’un seuil prédéfini.</p>
     </section>
 
-    <section class="hi-module hi-module-at" id="mod-4" data-reading-anchor>
-      <div class="hi-module-head">
-        <span class="hi-module-index">04</span>
-        <div>
-          <h2>Module 4 ｜ Commandes AT</h2>
-          <p>Commande personnalisée et retour série.</p>
-        </div>
+    <section class="work-section" id="mod-4" data-reading-anchor>
+      <h2>Commandes AT</h2>
+      <p>Dans les premières expériences, l’ordinateur sert surtout à lire les messages de la carte. Ici, il prend l’initiative. Une petite calculatrice ajoutée aux commandes série d’OpenHarmony accepte deux entiers et renvoie quatre résultats en une seule réponse.</p>
+      <div class="work-example">
+        <h3>Un essai avec 12 et 3</h3>
+        <p>L’ordinateur envoie <strong>AT+CALC=12,3</strong>. Le terminal affiche une somme de 15, une différence de 9, un produit de 36 et un quotient de 4, puis OK. En inversant les deux nombres, la somme et le produit restent identiques, mais la différence passe de 9 à −9.</p>
       </div>
-      <div class="hi-module-grid">
-        <article class="hi-card">
-          <h3>Projet</h3>
-          <div><ol><li>cal.c avec AT+CALC</li></ol></div>
-        </article>
-        <article class="hi-card">
-          <h3>Exemple</h3>
-          <div><div class="hi-snippet">AT+CALC=12,3</div></div>
-        </article>
-      </div>
+      <p>La carte doit aussi traiter les demandes impossibles à calculer. Elle vérifie qu’elle a reçu deux entiers et contrôle le second avant toute division pour éviter de diviser par zéro. Cet échange très court montre comment elle interprète une demande, contrôle les données et répond.</p>
     </section>
 
-    <section class="hi-panel hi-panel-double" id="build" data-reading-anchor>
-      <article class="hi-card">
-        <h2>Flux de compilation</h2>
-        <div><ol><li>Sélection du module</li><li>Sélection du fichier</li><li>hb build</li><li>Flash HiBurn</li><li>Vérification série</li></ol></div>
-      </article>
-      <article class="hi-card">
-        <h2>Pile technique</h2>
-        <div><ul><li>GPIO PWM I2C ADC</li><li>OpenHarmony CMSIS RTOS2 HiAT</li><li>GN Ninja hb</li></ul></div>
-      </article>
-    </section>
+    <p class="work-note">Les expériences portant sur les lumières, les capteurs et l’écran nécessitent le matériel correspondant. Le guide indique les composants, les branchements et les fichiers sources de chaque expérience.</p>
+
     <nav class="bottombar project-navigation" aria-label="Parcourir les projets">
       <a class="story-neighbor" rel="prev" href="SchoolPapers.html">
         <span>← Projet précédent</span>
@@ -303,10 +171,60 @@ at_command</pre>
     </nav>
   </main>
 
-  <div id="site-footer"></div>
-<script src="/static/js/footer.js"></script>
+  <!-- site-directory -->
+  <footer class="footer" id="site-footer">
+    <div class="container">
+      <div class="footer-content">
+        <div>
+          <a href="/fr/index.html" class="footer-logo">Ray Chen</a>
+          <p class="footer-description">Ray汐 · 清霁Ray · Rayawa</p>
+          <div class="footer-social">
+            <a href="https://github.com/Rayawa" target="_blank" rel="noopener" class="footer-social-link" aria-label="GitHub" title="GitHub"><i class="fab fa-github" aria-hidden="true"></i></a>
+            <a href="https://space.bilibili.com/3546835039815692" target="_blank" rel="noopener" class="footer-social-link" aria-label="Bilibili (Rayawa)" title="Bilibili (Rayawa)"><i class="fab fa-bilibili" aria-hidden="true"></i></a>
+            <a href="https://space.bilibili.com/524181098" target="_blank" rel="noopener" class="footer-social-link" aria-label="Bilibili (Ray汐)" title="Bilibili (Ray汐)"><i class="fab fa-bilibili" aria-hidden="true"></i></a>
+            <a href="https://www.xiaohongshu.com/user/profile/67468e02000000001d02f990" target="_blank" rel="noopener" class="footer-social-link" aria-label="Xiaohongshu" title="Xiaohongshu"><i class="fas fa-camera" aria-hidden="true"></i></a>
+          </div>
+        </div>
+        <div>
+          <h2 class="footer-heading">Projets</h2>
+          <ul class="footer-links">
+            <li><a href="/fr/projects/Dashboard.html">Dashboard · Marché des applications</a></li>
+            <li><a href="/fr/projects/AstraPlusCar.html">AstraPlus Voiture intelligente</a></li>
+            <li><a href="/fr/projects/WeakSignal.html">Mesure de signaux faibles</a></li>
+            <li><a href="/fr/projects/ElvaCos.html">ElvaCos · Organisation cosplay</a></li>
+            <li><a href="/fr/projects/QiZhi01.html">QiZhi01</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2 class="footer-heading">Vie</h2>
+          <ul class="footer-links">
+            <li><a href="/fr/index.html#gallery">Photographie</a></li>
+            <li><a href="/fr/life/piano.html">Piano</a></li>
+            <li><a href="/fr/life/books.html">Livres</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-actions">
+        <a href="/fr/thanks.html">Crédits</a>
+        <div class="home-footer-langs" role="group" aria-label="Langue">
+          <a href="/projects/Hi3861.html" lang="zh-CN" hreflang="zh-CN" aria-label="中文">中文</a>
+          <a href="/en/projects/Hi3861.html" lang="en" hreflang="en" aria-label="EN · English">EN</a>
+          <a href="/fr/projects/Hi3861.html" lang="fr" hreflang="fr" aria-label="FR · Français" aria-current="page">FR</a>
+        </div>
+        <button class="footer-share" type="button" hidden data-share="Partager la page" data-copy="Copier le lien" data-copied="Lien copié" data-manual="Sélectionnez et copiez ce lien">
+          <i class="fas fa-link" aria-hidden="true"></i> <span>Copier le lien</span>
+        </button>
+        <a href="#site-navbar" class="footer-top">Retour en haut <span aria-hidden="true">↑</span></a>
+      </div>
+      <div class="share-result" role="status"></div>
+      <div class="copyright">
+        <p>© 2026 Ray Chen. Tous droits réservés.</p>
+        <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener" class="icp-link">京ICP备2025153453号</a>
+      </div>
+    </div>
+  </footer>
+  <!-- /site-directory -->
   <script src="/static/vendor/particles.js/particles.min.js"></script>
-<script src="/static/js/common.js?v=20261226"></script>
-  <script src="/static/js/chapters.js"></script>
+  <script src="/static/js/common.js?v=20261230"></script>
 </body>
 </html>

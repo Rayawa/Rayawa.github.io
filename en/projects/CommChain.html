@@ -13,41 +13,6 @@
   <meta name="application-name" content="Ray Chen’s Portfolio">
   <meta name="theme-color" content="#090a0b">
   <meta name="color-scheme" content="dark">
-  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
-  <script>addEventListener('pagereveal', function revealRoute(event) {
-    const transition = event.viewTransition;
-    if (!transition) return;
-    const motion = matchMedia('(prefers-reduced-motion: reduce)');
-    const page = url => new URL(url).pathname.replace(/^\/(en|fr)\//, '/').replace(/\/index\.html$/, '/');
-    const to = page(location.href);
-    function skip() {
-        // Skipping before the snapshot intentionally rejects ready, not finished.
-        transition.ready.catch(error => {
-            if (error.name !== 'AbortError') throw error;
-        });
-        transition.skipTransition();
-    }
-    // A deep article link can still be positioning its sticky chapter bar.
-    // Let the browser expose the actual target and its controls immediately.
-    if (motion.matches || (location.hash && to !== '/')) {
-        skip();
-        return;
-    }
-    const activation = window.navigation?.activation;
-    if (!activation?.from?.url) return;
-    const from = page(activation.from.url);
-    const root = document.documentElement;
-    if (from === to) root.dataset.route = 'translate';
-    else if (to === '/') root.dataset.route = 'return';
-    else if (from === '/') root.dataset.route = 'enter';
-    else root.dataset.route = activation.from.index > activation.entry.index ? 'previous' : 'next';
-    const update = () => { if (motion.matches) skip(); };
-    motion.addEventListener('change', update);
-    transition.finished.then(() => {
-        motion.removeEventListener('change', update);
-        delete root.dataset.route;
-    });
-});</script>
 
   <link rel="canonical" href="https://rayawa.top/en/projects/CommChain.html">
   <link rel="alternate" hreflang="zh-CN" href="https://rayawa.top/projects/CommChain.html">
@@ -80,6 +45,10 @@
   <meta name="twitter:description" content="Follow a message through a C# simulator, from Huffman coding and modulation to channel simulation, demodulation and recovery of the original text.">
   <meta name="twitter:image" content="https://rayawa.top/static/resources/social/en/CommChain.jpg">
   <meta name="twitter:image:alt" content="Digital Communication Simulator in C# — An illuminated bridge at night">
+  <link rel="image_src" href="https://rayawa.top/static/resources/social/en/CommChain.jpg">
+  <meta name="thumbnail" content="https://rayawa.top/static/resources/social/en/CommChain.jpg">
+  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+  <script src="/static/js/route.js" async blocking="render"></script>
 
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"WebPage","@id":"https://rayawa.top/en/projects/CommChain.html#webpage","url":"https://rayawa.top/en/projects/CommChain.html","name":"Digital Communication Simulator in C# | Ray Chen","description":"Follow a message through a C# simulator, from Huffman coding and modulation to channel simulation, demodulation and recovery of the original text.","inLanguage":"en","isPartOf":{"@type":"WebSite","@id":"https://rayawa.top/#website","name":"Ray Chen's Website","url":"https://rayawa.top/"},"author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://rayawa.top/static/resources/social/en/CommChain.jpg","width":1200,"height":630,"encodingFormat":"image/jpeg","caption":"Digital Communication Simulator in C# — An illuminated bridge at night"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://rayawa.top/en/"},{"@type":"ListItem","position":2,"name":"Digital Communication Simulator in C#","item":"https://rayawa.top/en/projects/CommChain.html"}]}}
@@ -87,59 +56,140 @@
   <!-- /site-meta -->
 
   <link rel="preload" as="font" href="/static/vendor/inter/inter-latin-wght-normal.woff2" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/static/vendor/fontawesome/css/all.min.css">
+  <link rel="stylesheet" href="/static/css/icons.css">
   <link rel="stylesheet" href="/static/css/common.css">
-  <link rel="stylesheet" href="/static/css/subpage.css">
-  <link rel="stylesheet" href="/static/css/project-showcase.css">
-  <link rel="stylesheet" href="/static/css/project-layout.css">
   <link rel="stylesheet" href="/static/css/portfolio.css">
+  <link rel="stylesheet" href="/static/css/project-stories.css">
 </head>
-<body class="portfolio page-commchain">
-  <div id="site-navbar"></div>
-  <script src="/static/js/navbar.js"></script>
+<body class="portfolio page-commchain work-view">
+  <!-- site-navigation -->
+  <div id="site-navbar" tabindex="-1">
+    <a class="home-skip" href="#main-content">Skip to content</a>
+    <nav class="navbar is-visible home-nav" id="navbar" aria-label="Main navigation">
+      <div class="home-nav-inner">
+        <a class="home-wordmark" href="/en/index.html">Ray Chen<span aria-hidden="true">.</span></a>
+        <button class="home-menu-button" id="home-menu-button" type="button" aria-label="Menu" aria-expanded="false" aria-controls="home-nav-links">
+          <span class="home-menu-icon" aria-hidden="true"></span>
+        </button>
+        <ul class="home-nav-links" id="home-nav-links">
+          <li><a href="/en/index.html">Home</a></li>
+          <li><a href="/en/index.html#about">About Me</a></li>
+          <li><a href="/en/index.html#projects" class="is-active" aria-current="location">Projects</a></li>
+          <li><a href="/en/index.html#gallery">Gallery &amp; Life</a></li>
+          <li><a href="/en/index.html#contact" class="home-nav-contact">Contact Me</a></li>
+          <li class="mobile-tools" hidden>
+            <div class="fab-tools">
+              <button type="button" class="fab-btn fab-refresh"><i class="fas fa-rotate-right" aria-hidden="true"></i><span class="fab-tooltip">Refresh page</span></button>
+              <button type="button" class="fab-btn fab-top is-hidden" id="homeBackTop" inert>
+                <i class="fas fa-arrow-up" aria-hidden="true"></i><span class="fab-tooltip">Back to top</span>
+                <svg class="fab-progress" viewBox="0 0 36 36" aria-hidden="true"><circle class="fab-progress-bar" cx="18" cy="18" r="16" pathLength="100"/></svg>
+              </button>
+            </div>
+          </li>
+        </ul>
+        <div class="home-languages" role="group" aria-label="Language">
+          <a href="/projects/CommChain.html" lang="zh-CN" hreflang="zh-CN" aria-label="中文">中文</a>
+          <a href="/en/projects/CommChain.html" lang="en" hreflang="en" aria-label="EN · English" aria-current="page">EN</a>
+          <a href="/fr/projects/CommChain.html" lang="fr" hreflang="fr" aria-label="FR · Français">FR</a>
+        </div>
+      </div>
+    </nav>
+    <div class="home-menu-scrim" id="home-menu-overlay" aria-hidden="true"></div>
+  </div>
+  <!-- /site-navigation -->
   <div id="particles-js" aria-hidden="true"></div>
-  <main class="page project-page pe-page">
+
+  <main class="page project-page work" id="main-content" tabindex="-1">
     <nav class="story-trail" aria-label="Breadcrumb">
       <a href="../index.html#projects"><span aria-hidden="true">←</span> Projects</a><span class="folio-number" aria-hidden="true">22 / 25</span>
     </nav>
-
-    <header class="story-hero text-only" data-title="long">
+    <header class="story-hero text-only" data-size="xl">
       <div class="story-copy">
-
-      <span class="project-category">School Project</span>
-      <h1>Digital Communication System Simulator in C#</h1>
-      <p>A C# programming course project. A console menu demonstrates text coding, modulation, channel transfer and demodulation, either individually or together from input text to the recovered result.</p>
-    </div>
+        <h1>Digital Communication System Simulator in C#</h1>
+        <p class="work-intro">Type a sentence, add a little noise and see what arrives. This digital communications simulator runs both ends on one computer. It shows the route, how many bits changed along the way and which errors the receiver could correct.</p>
+      </div>
     </header>
 
-    <section class="ps-section" id="pipeline" data-reading-anchor>
-      <div class="ps-section-head">
-        <h2>Stages covered</h2>
-        <p>Each link runs on its own so its input and output can be examined.</p>
-      </div>
-      <div class="ps-grid-3">
-        <article class="ps-card"><span class="ps-card-icon"><i class="fas fa-file-zipper"></i></span><h3>Source coding</h3><p>Implements Huffman coding: character frequencies are counted, a prefix code table is built, the compression ratio is computed, and decoding is verified to restore the original text.</p></article>
-        <article class="ps-card"><span class="ps-card-icon"><i class="fas fa-link"></i></span><h3>Custom data structures</h3><p>A hand-written linked-list queue, with enqueue and dequeue traced alongside the changing count, plus exception handling verified for dequeuing an empty queue.</p></article>
-        <article class="ps-card"><span class="ps-card-icon"><i class="fas fa-wave-square"></i></span><h3>Signal modulation</h3><p>Maps a binary sequence onto a transmittable signal form, the core stage of the whole chain.</p></article>
-        <article class="ps-card"><span class="ps-card-icon"><i class="fas fa-tower-broadcast"></i></span><h3>Channel simulation</h3><p>Models how the signal travels through the channel, bridging modulation and demodulation.</p></article>
-        <article class="ps-card"><span class="ps-card-icon"><i class="fas fa-arrow-rotate-left"></i></span><h3>Demodulation and recovery</h3><p>Recovers the binary sequence from the received signal and turns it back into text, checked against the original input.</p></article>
-        <article class="ps-card"><span class="ps-card-icon"><i class="fas fa-flask-vial"></i></span><h3>Reproducible tests</h3><p>Tests use fixed random seeds to compare inputs and outputs across the communication steps.</p></article>
-      </div>
-    </section>
-
-    <section class="ps-section">
-      <div class="ps-section-head">
-        <h2>Why the plain base class library</h2>
-        <p>The project deliberately limits its dependencies so that every stage stays visible in the code rather than hidden behind a framework.</p>
-      </div>
-      <div class="ps-grid-3">
-        <article class="ps-card"><span class="ps-card-icon"><i class="fas fa-cubes"></i></span><h3>Zero third-party dependencies</h3><p>No NuGet package is pulled in beyond xUnit for the test project, so cloning the repository and installing the .NET SDK is enough to run it.</p></article>
-        <article class="ps-card"><span class="ps-card-icon"><i class="fas fa-book-open"></i></span><h3>Principles in plain sight</h3><p>Encoding, modulation and demodulation are all implemented inside the project and can be read alongside the course notes.</p></article>
-        <article class="ps-card"><span class="ps-card-icon"><i class="fas fa-terminal"></i></span><h3>Console interaction</h3><p>Demo entries are chosen by menu number, with no graphical interface needed and identical behaviour on macOS, Windows and Linux.</p></article>
+    <section class="work-section" id="pipeline" data-reading-anchor>
+      <h2>Stages covered</h2>
+      <p>The sender wants a short message. The receiver needs extra clues to tell if it was damaged. Why would the program shrink a sequence of bits, then immediately add more? Following the same message through the simulator makes the trade-off visible.</p>
+      <p>Each stage can run separately so you can inspect its input and output, or you can send a message through the entire chain.</p>
+      <div class="work-grid">
+        <article>
+          <h3>Source coding</h3>
+          <p>The program counts characters, builds a Huffman code table and compares the number of bits before and after compression.</p>
+        </article>
+        <article>
+          <h3>Routing and modulation</h3>
+          <p>It finds a shortest route and turns the bit stream into a signal. The console shows changes in amplitude and frequency.</p>
+        </article>
+        <article>
+          <h3>Recovery</h3>
+          <p>Change a bit during transmission to see the receiver locate and correct the error, then compare the decoded message with the original.</p>
+        </article>
       </div>
     </section>
 
-    <section class="ps-section"><div class="ps-section-head"><h2>Course demonstration</h2></div><p class="ps-note">Implemented with the C# / .NET 10 base libraries, with xUnit for tests. Demonstrates communication steps without connecting real transmitting or receiving hardware.</p></section>
+    <section class="work-section" id="message" data-reading-anchor>
+      <h2>Six letters through the encoder</h2>
+      <p>Take AAAABC as a small example. For the first step, count just the message itself, leaving headers and the code table aside.</p>
+      <div class="work-rows">
+        <article>
+          <h3>Shorten the text</h3>
+          <p>A appears four times, B and C once each. Assign 0 to A and 10 and 11 to B and C. The message AAAABC becomes 00001011, just eight bits for the text.</p>
+        </article>
+        <article>
+          <h3>Send the key to reading it</h3>
+          <p>The bits alone do not tell the receiver which letter 0 means. A separate frame carries the code table and the exact length. Including that overhead, a short message can take more room than the original.</p>
+        </article>
+        <article>
+          <h3>Add a little redundancy</h3>
+          <p>Noise might turn a 0 into a 1. Here three check bits accompany every four data bits. Those clues locate an isolated error in that group of seven. The eight bits above would now travel as two groups, 14 bits in all.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="work-section" id="workbench" data-reading-anchor>
+      <h2>Three noise levels</h2>
+      <p>These results come from three complete runs of the simulator.</p>
+      <div class="work-rows">
+        <article>
+          <h3>Level 0 · No errors</h3>
+          <p>No bit errors were detected. The recovered text matched the input exactly.</p>
+        </article>
+        <article>
+          <h3>Level 1 · Mild noise</h3>
+          <p>Hamming correction repaired six single-bit errors. All frames passed verification and the original text was recovered.</p>
+        </article>
+        <article>
+          <h3>Level 2 · Heavy noise</h3>
+          <p>Multiple errors in the same block exceeded the code’s correction capacity. The receiver detected and discarded two damaged frames.</p>
+        </article>
+      </div>
+      <div class="work-example">
+        <h3>Why six errors can be easier than two</h3>
+        <p>Location matters. One bad bit in each of six different groups can be corrected group by group. Two in the same group leave too few clues. A further check covers each whole frame. In the third run it flagged and discarded two frames. A frame can contain many groups of bits.</p>
+      </div>
+    </section>
+
+    <section class="work-section" id="run" data-reading-anchor>
+      <h2>Reading the rest of a run</h2>
+      <p>These figures come from the program’s recorded error-free run, separate from the six-letter illustration.</p>
+      <div class="pe-table-wrap work-data">
+        <table class="pe-table" data-stack>
+          <thead><tr><th scope="col">Output</th><th scope="col">Meaning</th></tr></thead>
+          <tbody>
+            <tr><td><strong>61.4%</strong></td><td>The reported Huffman compression ratio describes only the coding stage. Framing and correction add bits later.</td></tr>
+            <tr><td><strong>META × 1 · DATA × 3</strong></td><td>One frame carries the code table and length. Three carry text. The receiver needs both kinds to recover the message.</td></tr>
+            <tr><td><strong>0 → 2 → 5 → 7</strong></td><td>The message leaves node 0, passes through 2 and 5 and reaches 7. The total cost of 11 is the lowest among the available routes.</td></tr>
+            <tr><td><strong>BER = 0.0000</strong></td><td>No bits flipped in this run. Four unrelated packets were filtered out. The final text matched the input character by character.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <p class="work-note">The entire demonstration runs in software on one computer.</p>
+
     <nav class="bottombar project-navigation" aria-label="Browse projects">
       <a class="story-neighbor" rel="prev" href="CarRent.html">
         <span>← Previous project</span>
@@ -152,9 +202,61 @@
       </a>
     </nav>
   </main>
-  <div id="site-footer"></div>
-  <script src="/static/js/footer.js"></script>
+
+  <!-- site-directory -->
+  <footer class="footer" id="site-footer">
+    <div class="container">
+      <div class="footer-content">
+        <div>
+          <a href="/en/index.html" class="footer-logo">Ray Chen</a>
+          <p class="footer-description">Ray汐 · 清霁Ray · Rayawa</p>
+          <div class="footer-social">
+            <a href="https://github.com/Rayawa" target="_blank" rel="noopener" class="footer-social-link" aria-label="GitHub" title="GitHub"><i class="fab fa-github" aria-hidden="true"></i></a>
+            <a href="https://space.bilibili.com/3546835039815692" target="_blank" rel="noopener" class="footer-social-link" aria-label="Bilibili (Rayawa)" title="Bilibili (Rayawa)"><i class="fab fa-bilibili" aria-hidden="true"></i></a>
+            <a href="https://space.bilibili.com/524181098" target="_blank" rel="noopener" class="footer-social-link" aria-label="Bilibili (Ray汐)" title="Bilibili (Ray汐)"><i class="fab fa-bilibili" aria-hidden="true"></i></a>
+            <a href="https://www.xiaohongshu.com/user/profile/67468e02000000001d02f990" target="_blank" rel="noopener" class="footer-social-link" aria-label="Xiaohongshu" title="Xiaohongshu"><i class="fas fa-camera" aria-hidden="true"></i></a>
+          </div>
+        </div>
+        <div>
+          <h2 class="footer-heading">Projects</h2>
+          <ul class="footer-links">
+            <li><a href="/en/projects/Dashboard.html">Dashboard · App Market</a></li>
+            <li><a href="/en/projects/AstraPlusCar.html">AstraPlus Smart Vehicle</a></li>
+            <li><a href="/en/projects/WeakSignal.html">Weak Signal Measurement</a></li>
+            <li><a href="/en/projects/ElvaCos.html">ElvaCos · Cosplay Planner</a></li>
+            <li><a href="/en/projects/QiZhi01.html">QiZhi01</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2 class="footer-heading">Life</h2>
+          <ul class="footer-links">
+            <li><a href="/en/index.html#gallery">Photography</a></li>
+            <li><a href="/en/life/piano.html">Piano</a></li>
+            <li><a href="/en/life/books.html">Books</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-actions">
+        <a href="/en/thanks.html">Credits</a>
+        <div class="home-footer-langs" role="group" aria-label="Language">
+          <a href="/projects/CommChain.html" lang="zh-CN" hreflang="zh-CN" aria-label="中文">中文</a>
+          <a href="/en/projects/CommChain.html" lang="en" hreflang="en" aria-label="EN · English" aria-current="page">EN</a>
+          <a href="/fr/projects/CommChain.html" lang="fr" hreflang="fr" aria-label="FR · Français">FR</a>
+        </div>
+        <button class="footer-share" type="button" hidden data-share="Share this page" data-copy="Copy link" data-copied="Link copied" data-manual="Select and copy this link">
+          <i class="fas fa-link" aria-hidden="true"></i> <span>Copy link</span>
+        </button>
+        <a href="#site-navbar" class="footer-top">Back to top <span aria-hidden="true">↑</span></a>
+      </div>
+      <div class="share-result" role="status"></div>
+      <div class="copyright">
+        <p>© 2026 Ray Chen. All Rights Reserved.</p>
+        <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener" class="icp-link">京ICP备2025153453号</a>
+      </div>
+    </div>
+  </footer>
+  <!-- /site-directory -->
   <script src="/static/vendor/particles.js/particles.min.js"></script>
-  <script src="/static/js/common.js?v=20261226"></script>
+  <script src="/static/js/common.js?v=20261230"></script>
 </body>
 </html>

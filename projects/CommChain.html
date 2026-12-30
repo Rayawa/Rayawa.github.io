@@ -13,41 +13,6 @@
   <meta name="application-name" content="Ray Chen 的个人网站">
   <meta name="theme-color" content="#090a0b">
   <meta name="color-scheme" content="dark">
-  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
-  <script>addEventListener('pagereveal', function revealRoute(event) {
-    const transition = event.viewTransition;
-    if (!transition) return;
-    const motion = matchMedia('(prefers-reduced-motion: reduce)');
-    const page = url => new URL(url).pathname.replace(/^\/(en|fr)\//, '/').replace(/\/index\.html$/, '/');
-    const to = page(location.href);
-    function skip() {
-        // Skipping before the snapshot intentionally rejects ready, not finished.
-        transition.ready.catch(error => {
-            if (error.name !== 'AbortError') throw error;
-        });
-        transition.skipTransition();
-    }
-    // A deep article link can still be positioning its sticky chapter bar.
-    // Let the browser expose the actual target and its controls immediately.
-    if (motion.matches || (location.hash && to !== '/')) {
-        skip();
-        return;
-    }
-    const activation = window.navigation?.activation;
-    if (!activation?.from?.url) return;
-    const from = page(activation.from.url);
-    const root = document.documentElement;
-    if (from === to) root.dataset.route = 'translate';
-    else if (to === '/') root.dataset.route = 'return';
-    else if (from === '/') root.dataset.route = 'enter';
-    else root.dataset.route = activation.from.index > activation.entry.index ? 'previous' : 'next';
-    const update = () => { if (motion.matches) skip(); };
-    motion.addEventListener('change', update);
-    transition.finished.then(() => {
-        motion.removeEventListener('change', update);
-        delete root.dataset.route;
-    });
-});</script>
 
   <link rel="canonical" href="https://rayawa.top/projects/CommChain.html">
   <link rel="alternate" hreflang="zh-CN" href="https://rayawa.top/projects/CommChain.html">
@@ -80,6 +45,10 @@
   <meta name="twitter:description" content="一句文字如何在模拟信道中传输？这个 C# 课程项目用霍夫曼编码、路由选择、噪声测试和终端波形展示数字通信的各个阶段。">
   <meta name="twitter:image" content="https://rayawa.top/static/resources/social/zh/CommChain.jpg">
   <meta name="twitter:image:alt" content="基于 C# 的数字通信系统模拟器 — 夜色中灯光勾勒出桥梁">
+  <link rel="image_src" href="https://rayawa.top/static/resources/social/zh/CommChain.jpg">
+  <meta name="thumbnail" content="https://rayawa.top/static/resources/social/zh/CommChain.jpg">
+  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+  <script src="/static/js/route.js" async blocking="render"></script>
 
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"WebPage","@id":"https://rayawa.top/projects/CommChain.html#webpage","url":"https://rayawa.top/projects/CommChain.html","name":"基于 C# 的数字通信系统模拟器 | Ray Chen","description":"一句文字如何在模拟信道中传输？这个 C# 课程项目用霍夫曼编码、路由选择、噪声测试和终端波形展示数字通信的各个阶段。","inLanguage":"zh-CN","isPartOf":{"@type":"WebSite","@id":"https://rayawa.top/#website","name":"Ray Chen's Website","url":"https://rayawa.top/"},"author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://rayawa.top/static/resources/social/zh/CommChain.jpg","width":1200,"height":630,"encodingFormat":"image/jpeg","caption":"基于 C# 的数字通信系统模拟器 — 夜色中灯光勾勒出桥梁"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://rayawa.top/"},{"@type":"ListItem","position":2,"name":"基于 C# 的数字通信系统模拟器","item":"https://rayawa.top/projects/CommChain.html"}]}}
@@ -87,19 +56,50 @@
   <!-- /site-meta -->
 
   <link rel="preload" as="font" href="/static/vendor/inter/inter-latin-wght-normal.woff2" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/static/vendor/fontawesome/css/all.min.css">
+  <link rel="stylesheet" href="/static/css/icons.css">
   <link rel="stylesheet" href="/static/css/common.css">
-  <link rel="stylesheet" href="/static/css/subpage.css">
-  <link rel="stylesheet" href="/static/css/project-layout.css">
-  <link rel="stylesheet" href="/static/css/project-editorial.css">
   <link rel="stylesheet" href="/static/css/portfolio.css">
+  <link rel="stylesheet" href="/static/css/project-stories.css">
 </head>
-<body class="project-editorial portfolio page-commchain">
-  <div id="site-navbar"></div>
-  <script src="/static/js/navbar.js"></script>
+<body class="portfolio page-commchain work-view">
+  <!-- site-navigation -->
+  <div id="site-navbar" tabindex="-1">
+    <a class="home-skip" href="#main-content">跳到主要内容</a>
+    <nav class="navbar is-visible home-nav" id="navbar" aria-label="主导航">
+      <div class="home-nav-inner">
+        <a class="home-wordmark" href="/index.html">Ray Chen<span aria-hidden="true">.</span></a>
+        <button class="home-menu-button" id="home-menu-button" type="button" aria-label="菜单" aria-expanded="false" aria-controls="home-nav-links">
+          <span class="home-menu-icon" aria-hidden="true"></span>
+        </button>
+        <ul class="home-nav-links" id="home-nav-links">
+          <li><a href="/index.html">首页</a></li>
+          <li><a href="/index.html#about">关于我</a></li>
+          <li><a href="/index.html#projects" class="is-active" aria-current="location">项目</a></li>
+          <li><a href="/index.html#gallery">摄影与生活</a></li>
+          <li><a href="/index.html#contact" class="home-nav-contact">联系我</a></li>
+          <li class="mobile-tools" hidden>
+            <div class="fab-tools">
+              <button type="button" class="fab-btn fab-refresh"><i class="fas fa-rotate-right" aria-hidden="true"></i><span class="fab-tooltip">刷新页面</span></button>
+              <button type="button" class="fab-btn fab-top is-hidden" id="homeBackTop" inert>
+                <i class="fas fa-arrow-up" aria-hidden="true"></i><span class="fab-tooltip">返回顶部</span>
+                <svg class="fab-progress" viewBox="0 0 36 36" aria-hidden="true"><circle class="fab-progress-bar" cx="18" cy="18" r="16" pathLength="100"/></svg>
+              </button>
+            </div>
+          </li>
+        </ul>
+        <div class="home-languages" role="group" aria-label="切换语言">
+          <a href="/projects/CommChain.html" lang="zh-CN" hreflang="zh-CN" aria-label="中文" aria-current="page">中文</a>
+          <a href="/en/projects/CommChain.html" lang="en" hreflang="en" aria-label="EN · English">EN</a>
+          <a href="/fr/projects/CommChain.html" lang="fr" hreflang="fr" aria-label="FR · Français">FR</a>
+        </div>
+      </div>
+    </nav>
+    <div class="home-menu-scrim" id="home-menu-overlay" aria-hidden="true"></div>
+  </div>
+  <!-- /site-navigation -->
   <div id="particles-js" aria-hidden="true"></div>
 
-  <main class="page project-page pe-page">
+  <main class="page project-page work" id="main-content" tabindex="-1">
     <nav class="pe-breadcrumb story-trail" aria-label="面包屑导航">
       <a href="../index.html#projects">项目</a>
       <span>/</span>
@@ -107,136 +107,92 @@
       <span>/</span>
       <span>CommChain</span>
     <span class="folio-number" aria-hidden="true">22 / 25</span></nav>
-
-    <header class="story-hero text-only" data-title="mid">
-      <div class="pe-hero-main story-copy">
-        <span class="pe-category-label">C# / .NET 10 · 通信工程实践项目</span>
+    <header class="story-hero text-only" data-size="long">
+      <div class="story-copy">
         <h1>基于 C# 的数字通信系统模拟器</h1>
-        <p class="pe-lead">把课本里的抽象通信原理，变成屏幕上一步步看得见的信号旅程。输入一句文字，就能亲眼看着它被霍夫曼压缩、打上校验帧、穿过最短路由与模拟噪声信道，最终在另一端准确无误地还原回来。</p>
+        <p class="work-intro">输入一句话，给传输过程加一点干扰，看看接收端最后读到了什么。这个数字通信模拟器把发送和接收放在同一台电脑上，能看到消息走过哪条路、途中错了几位，以及哪些错误能在收信时修好。</p>
       </div>
     </header>
 
-    <section class="pe-overview-bar" aria-label="技术栈与标签纵览">
-      <div class="pe-tag-list">
-        <span class="pe-tag is-key">C# / .NET 10</span>
-        <span class="pe-tag is-key">零第三方依赖</span>
-        <span class="pe-tag">Huffman · CRC-8</span>
-        <span class="pe-tag">Hamming (7,4)</span>
-        <span class="pe-tag">Dijkstra / Floyd</span>
-        <span class="pe-tag">ASK / FSK</span>
-        <span class="pe-tag">xUnit (50+ 用例)</span>
-      </div>
-      <span class="pe-meta-summary">dotnet run --project src/CommChain.App</span>
-    </section>
-
-    <section class="pe-section" id="workbench">
-      <div class="pe-section-head">
-        <h2>把通信原理变成看得见的信号旅程</h2>
-        <p class="pe-section-intro">不依赖任何第三方算法包，左侧看它能带你做什么实验，右侧直接切换三档信道误码仿真输出对照。</p>
-      </div>
-
-      <div class="pe-split">
-        <div class="pe-stack-list">
-          <div class="pe-stack-item">
-            <h3>从文本到比特的压缩之旅</h3>
-            <p>输入一段话即可自动统计字频、画出前缀码表并算出相对 8-bit 定长编码节省的比特率，让熵编码不再停留在公式纸面上。</p>
-          </div>
-          <div class="pe-stack-item">
-            <h3>亲手制造错码，看纠错与校验接力</h3>
-            <p>既能用 CRC-8 揪出被篡改的数据包，也能给 7 位汉明码手动翻转任意一比特，亲眼看着接收端算出校验子把错误原地掰正。</p>
-          </div>
-          <div class="pe-stack-item">
-            <h3>看得见的路由路径与 ASCII 波形</h3>
-            <p>从拓扑配置文件自动规划出最短传输路径，并直接把 0/1 比特流调制后的 ASK 振幅与 FSK 频率波动在控制台画出来。</p>
-          </div>
-          <div class="pe-stack-item">
-            <h3>三档噪声压测，结果可复现</h3>
-            <p>一键启动全链路仿真，从零干扰、单错自愈到高频双错触发 CRC 丢帧保护全过程清晰呈现；50 多项固定种子单测保证每次验证稳妥一致。</p>
-          </div>
-        </div>
-
-        <div class="pe-terminal" data-pe-terminal>
-          <div class="pe-terminal-head">
-            <div style="display:flex; align-items:center; gap:0.9rem;">
-              <div class="pe-dots"><span></span><span></span><span></span></div>
-              <span class="pe-terminal-title" data-terminal-title>dotnet run — 档位 0 (无差错)</span>
-            </div>
-            <div class="pe-tabs" role="tablist" aria-label="错误档位切换">
-              <button type="button" class="pe-tab is-active" role="tab" aria-selected="true" data-target="tier0">档位 0</button>
-              <button type="button" class="pe-tab" role="tab" aria-selected="false" data-target="tier1">档位 1</button>
-              <button type="button" class="pe-tab" role="tab" aria-selected="false" data-target="tier2">档位 2</button>
-            </div>
-          </div>
-
-          <pre class="pe-terminal-body pe-terminal-pane is-active" data-pane="tier0" data-title="dotnet run — 档位 0 (无差错)">$ dotnet run --project src/CommChain.App
-<span class="pe-t-dim">&gt; 菜单 [8] 完整链路 | 错误档位: 0 (无差错)</span>
-
-[Stage 2] 霍夫曼压缩率 61.4% (META × 1, DATA × 3)
-[Stage 4] Dijkstra 路由: 0 -&gt; 2 -&gt; 5 -&gt; 7 (总权重 11)
-[Stage 6] 物理信道: BER = 0.0000，噪声包过滤 4 个
-[Stage 7] 汉明纠错: 0   CRC 丢帧: 0
-
-<span class="pe-t-ok">[验证通过] 还原文本与原输入 100% 一致</span></pre>
-
-          <pre class="pe-terminal-body pe-terminal-pane" data-pane="tier1" data-title="dotnet run — 档位 1 (少量可纠)">$ dotnet run --project src/CommChain.App
-<span class="pe-t-dim">&gt; 菜单 [8] 完整链路 | 错误档位: 1 (少量可纠)</span>
-
-[Stage 6] 信道注入单比特翻转 (每 7-bit 块 ≤ 1 bit)
-[Stage 7] <span class="pe-t-accent">汉明码 (7,4) 算出校验子 → 修复 6 处单错</span>
-[Stage 7] CRC-8 校验全部通过（失败帧: 0）
-
-<span class="pe-t-ok">[验证通过] 汉明码 100% 自愈，文本无损恢复</span></pre>
-
-          <pre class="pe-terminal-body pe-terminal-pane" data-pane="tier2" data-title="dotnet run — 档位 2 (高频超限)">$ dotnet run --project src/CommChain.App
-<span class="pe-t-dim">&gt; 菜单 [8] 完整链路 | 错误档位: 2 (高频超限)</span>
-
-[Stage 6] 信道高频干扰：部分块出现 ≥2 bit 连续翻转
-[Stage 7] <span class="pe-t-warn">汉明纠错超限失效 → 残余误码透传至链路层</span>
-[Stage 7] <span class="pe-t-err">CRC-8 兜底触发：检出 2 个坏帧并主动丢弃</span>
-
-<span class="pe-t-warn">[校验兜底生效] 宁可丢帧也不输出被篡改的错误文本</span></pre>
-        </div>
+    <section class="work-section" id="pipeline" data-reading-anchor>
+      <h2>九阶段端到端通信链路</h2>
+      <p>发一条消息时，发送端想让它尽量短，接收端又需要一些额外的线索，才能看出中途有没有传错。这两个目标放在一起，为什么程序刚把一串数字压短，随后又要给它补上好几位？用同一句话跑一遍，就能看清每一步换来了什么。</p>
+      <p>编码、组帧、选路、调制、传输和接收等环节可以分开运行，也可以连起来完成一次通信。</p>
+      <div class="work-grid">
+        <article>
+          <h3>文本编码</h3>
+          <p>统计输入文字中每个字符出现的次数，生成霍夫曼码表，比较压缩前后要传送的比特数。</p>
+        </article>
+        <article>
+          <h3>路由与波形</h3>
+          <p>算出数据经过的最短路径，再把比特流调制成信号。控制台里的波形能看出振幅和频率的变化。</p>
+        </article>
+        <article>
+          <h3>纠错与还原</h3>
+          <p>在传输途中改变一个比特，观察接收端怎样定位并修正错误。最后把还原出的文字和原文逐字对照。</p>
+        </article>
       </div>
     </section>
 
-    <section class="pe-section" id="pipeline" data-reading-anchor>
-      <div class="pe-section-head">
-        <h2>九阶段端到端通信链路</h2>
-        <p class="pe-section-intro">在完整链路模式下，原始文本会沿着类似 OSI 分层的结构依次穿越下面五个关键处理层。</p>
-      </div>
-
-      <div class="pe-pipeline">
-        <div class="pe-pipe-step">
-          <span class="pe-pipe-layer">表示层 · Stage 2</span>
-          <span class="pe-pipe-name">霍夫曼信源编码</span>
-          <span class="pe-pipe-detail">统计字符频次后建树生成前缀码，压缩比特流并将码表与有效位长打进 META 帧一并发送。</span>
-        </div>
-        <div class="pe-pipe-step">
-          <span class="pe-pipe-layer">链路层 · Stage 3</span>
-          <span class="pe-pipe-name">组帧与 CRC-8 (0x07)</span>
-          <span class="pe-pipe-detail">封装帧头 [type / source / dest / seq / len] 与载荷，尾部附加 CRC-8 校验字节形成 META 与 DATA 帧。</span>
-        </div>
-        <div class="pe-pipe-step">
-          <span class="pe-pipe-layer">网络层 · Stage 4</span>
-          <span class="pe-pipe-name">队列分流与 Dijkstra 路由</span>
-          <span class="pe-pipe-detail">将业务帧和随机背景噪声包混合入队，再按目的 ID 分流并依据拓扑文件计算最短路径。</span>
-        </div>
-        <div class="pe-pipe-step">
-          <span class="pe-pipe-layer">物理层 · Stage 5–6</span>
-          <span class="pe-pipe-name">汉明码 (7,4) + ASK/FSK</span>
-          <span class="pe-pipe-detail">每 4 位数据编为 7 位汉明码字，经 FSK 或 ASK 调制后送入信道并按所选档位注入比特翻转干扰。</span>
-        </div>
-        <div class="pe-pipe-step">
-          <span class="pe-pipe-layer">接收端 · Stage 7–9</span>
-          <span class="pe-pipe-name">纠错、拆帧与还原校验</span>
-          <span class="pe-pipe-detail">解调并利用校验子修复单比特错，由 CRC-8 过滤双错坏帧与噪声包，最后解码文本并打印压缩率、BER 与纠错统计。</span>
-        </div>
+    <section class="work-section" id="message" data-reading-anchor>
+      <h2>用六个字母看懂压缩和纠错</h2>
+      <p>拿 AAAABC 做个便于手算的例子。这里先把正文从帧头、码表等附加信息里单独拿出来看。</p>
+      <div class="work-rows">
+        <article>
+          <h3>先压短</h3>
+          <p>A 出现了四次，B 和 C 各出现一次。可以把短码 0 分给 A，把 10 和 11 分给另外两个字母。这样 AAAABC 就写成了 00001011，示例里的正文只用 8 位。</p>
+        </article>
+        <article>
+          <h3>把读法一起寄出</h3>
+          <p>只收到 00001011，很难猜出 0 代表哪个字母。程序把码表和有效长度放进一份说明，正文另外分装。连同这些说明一起算，短消息未必会省下空间。</p>
+        </article>
+        <article>
+          <h3>再加一点冗余</h3>
+          <p>信道里可能把 0 传成 1。这里每 4 位数据配 3 位校验信息，合起来 7 位。接收端能用多出的线索找出这组里哪一位出了错。如果只看前面的 8 位正文，分成两组后就有了 14 位。</p>
+        </article>
       </div>
     </section>
 
-    <aside class="pe-footnote">
-      说明：纯软件数字通信教学仿真程序，不连接真实射频或串口硬件；测试项目基于 xUnit 与固定随机种子 42 编写了 50 余项可复现用例。
-    </aside>
+    <section class="work-section" id="workbench" data-reading-anchor>
+      <h2>三档噪声下的接收结果</h2>
+      <p>下面是程序中三次完整链路仿真的输出。</p>
+      <div class="work-rows">
+        <article>
+          <h3>档位 0 · 无差错</h3>
+          <p>未检测到误码，接收端还原的文字与原文完全一致。</p>
+        </article>
+        <article>
+          <h3>档位 1 · 少量干扰</h3>
+          <p>汉明码修正了 6 处单比特错误。所有数据帧通过校验，文本完整恢复。</p>
+        </article>
+        <article>
+          <h3>档位 2 · 高频干扰</h3>
+          <p>部分数据块中有多个比特出错，超过了纠错能力。校验时检测出 2 个坏帧，接收端将它们丢弃。</p>
+        </article>
+      </div>
+      <div class="work-example">
+        <h3>为什么六处错误能修好，两处却可能丢数据？</h3>
+        <p>关键在于错误落在哪里。6 个小组各错 1 位，接收端可以逐组修回来。同一组里连错 2 位，原来的线索就不够了。接收端还会对整帧做一次检查。在第三次仿真里，这道检查发现有两帧对不上，便舍弃了它们。两帧和两位是不同单位，一帧可以包含许多组数据。</p>
+      </div>
+    </section>
+
+    <section class="work-section" id="run" data-reading-anchor>
+      <h2>一次完整仿真里还能看到什么</h2>
+      <p>再看程序自带的无差错演示。这里用的是那次运行的原始记录，输入比刚才的六个字母长。</p>
+      <div class="pe-table-wrap work-data">
+        <table class="pe-table" data-stack>
+          <thead><tr><th scope="col">控制台输出</th><th scope="col">怎样读</th></tr></thead>
+          <tbody>
+            <tr><td><strong>61.4%</strong></td><td>程序给出的霍夫曼压缩率，只描述编码时的变化。后面的组帧和纠错还会增加要传输的位数。</td></tr>
+            <tr><td><strong>META × 1 · DATA × 3</strong></td><td>一帧放码表与长度，三帧运送正文。接收端要把这些信息重新合在一起才能读出原文。</td></tr>
+            <tr><td><strong>0 → 2 → 5 → 7</strong></td><td>消息从 0 号节点出发，经 2 号和 5 号抵达 7 号。这条路径的总权重是 11，表示沿途各段代价加起来最小。</td></tr>
+            <tr><td><strong>BER = 0.0000</strong></td><td>这一趟没有比特传错。程序还筛掉了 4 个混在队列里的背景包，最后逐字核对，收发两端的文本完全一致。</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <p class="work-note">这是数字通信教学用的软件仿真，所有环节都在电脑上完成。</p>
 
     <nav class="bottombar project-navigation" aria-label="浏览项目">
       <a class="story-neighbor" rel="prev" href="CarRent.html">
@@ -251,10 +207,60 @@
     </nav>
   </main>
 
-  <div id="site-footer"></div>
-  <script src="/static/js/footer.js"></script>
+  <!-- site-directory -->
+  <footer class="footer" id="site-footer">
+    <div class="container">
+      <div class="footer-content">
+        <div>
+          <a href="/index.html" class="footer-logo">Ray Chen</a>
+          <p class="footer-description">Ray汐 · 清霁Ray · Rayawa</p>
+          <div class="footer-social">
+            <a href="https://github.com/Rayawa" target="_blank" rel="noopener" class="footer-social-link" aria-label="GitHub" title="GitHub"><i class="fab fa-github" aria-hidden="true"></i></a>
+            <a href="https://space.bilibili.com/3546835039815692" target="_blank" rel="noopener" class="footer-social-link" aria-label="Bilibili (Rayawa)" title="Bilibili (Rayawa)"><i class="fab fa-bilibili" aria-hidden="true"></i></a>
+            <a href="https://space.bilibili.com/524181098" target="_blank" rel="noopener" class="footer-social-link" aria-label="Bilibili (Ray汐)" title="Bilibili (Ray汐)"><i class="fab fa-bilibili" aria-hidden="true"></i></a>
+            <a href="https://www.xiaohongshu.com/user/profile/67468e02000000001d02f990" target="_blank" rel="noopener" class="footer-social-link" aria-label="Xiaohongshu" title="Xiaohongshu"><i class="fas fa-camera" aria-hidden="true"></i></a>
+          </div>
+        </div>
+        <div>
+          <h2 class="footer-heading">项目</h2>
+          <ul class="footer-links">
+            <li><a href="/projects/Dashboard.html">华为应用市场看板</a></li>
+            <li><a href="/projects/AstraPlusCar.html">AstraPlus智能小车</a></li>
+            <li><a href="/projects/WeakSignal.html">光杠杆微弱电信号测量</a></li>
+            <li><a href="/projects/ElvaCos.html">绮秀 ElvaCos</a></li>
+            <li><a href="/projects/QiZhi01.html">QiZhi01</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2 class="footer-heading">生活</h2>
+          <ul class="footer-links">
+            <li><a href="/index.html#gallery">摄影与生活</a></li>
+            <li><a href="/life/piano.html">钢琴</a></li>
+            <li><a href="/life/books.html">书单</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-actions">
+        <a href="/thanks.html">致谢</a>
+        <div class="home-footer-langs" role="group" aria-label="切换语言">
+          <a href="/projects/CommChain.html" lang="zh-CN" hreflang="zh-CN" aria-label="中文" aria-current="page">中文</a>
+          <a href="/en/projects/CommChain.html" lang="en" hreflang="en" aria-label="EN · English">EN</a>
+          <a href="/fr/projects/CommChain.html" lang="fr" hreflang="fr" aria-label="FR · Français">FR</a>
+        </div>
+        <button class="footer-share" type="button" hidden data-share="分享本页" data-copy="复制链接" data-copied="链接已复制" data-manual="请选择并复制下方链接">
+          <i class="fas fa-link" aria-hidden="true"></i> <span>复制链接</span>
+        </button>
+        <a href="#site-navbar" class="footer-top">返回顶部 <span aria-hidden="true">↑</span></a>
+      </div>
+      <div class="share-result" role="status"></div>
+      <div class="copyright">
+        <p>© 2026 Ray Chen. All Rights Reserved.</p>
+        <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener" class="icp-link">京ICP备2025153453号</a>
+      </div>
+    </div>
+  </footer>
+  <!-- /site-directory -->
   <script src="/static/vendor/particles.js/particles.min.js"></script>
-  <script src="/static/js/common.js?v=20261226"></script>
-  <script src="/static/js/project-editorial.js"></script>
+  <script src="/static/js/common.js?v=20261230"></script>
 </body>
 </html>

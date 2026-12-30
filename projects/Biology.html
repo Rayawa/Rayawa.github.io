@@ -13,41 +13,6 @@
   <meta name="application-name" content="Ray Chen 的个人网站">
   <meta name="theme-color" content="#090a0b">
   <meta name="color-scheme" content="dark">
-  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
-  <script>addEventListener('pagereveal', function revealRoute(event) {
-    const transition = event.viewTransition;
-    if (!transition) return;
-    const motion = matchMedia('(prefers-reduced-motion: reduce)');
-    const page = url => new URL(url).pathname.replace(/^\/(en|fr)\//, '/').replace(/\/index\.html$/, '/');
-    const to = page(location.href);
-    function skip() {
-        // Skipping before the snapshot intentionally rejects ready, not finished.
-        transition.ready.catch(error => {
-            if (error.name !== 'AbortError') throw error;
-        });
-        transition.skipTransition();
-    }
-    // A deep article link can still be positioning its sticky chapter bar.
-    // Let the browser expose the actual target and its controls immediately.
-    if (motion.matches || (location.hash && to !== '/')) {
-        skip();
-        return;
-    }
-    const activation = window.navigation?.activation;
-    if (!activation?.from?.url) return;
-    const from = page(activation.from.url);
-    const root = document.documentElement;
-    if (from === to) root.dataset.route = 'translate';
-    else if (to === '/') root.dataset.route = 'return';
-    else if (from === '/') root.dataset.route = 'enter';
-    else root.dataset.route = activation.from.index > activation.entry.index ? 'previous' : 'next';
-    const update = () => { if (motion.matches) skip(); };
-    motion.addEventListener('change', update);
-    transition.finished.then(() => {
-        motion.removeEventListener('change', update);
-        delete root.dataset.route;
-    });
-});</script>
 
   <link rel="canonical" href="https://rayawa.top/projects/Biology.html">
   <link rel="alternate" hreflang="zh-CN" href="https://rayawa.top/projects/Biology.html">
@@ -80,6 +45,10 @@
   <meta name="twitter:description" content="Ray Chen 的生物学学习档案，收录高中阶段的实验记录、蛋白质相关猜想、碳同化综述和交互式教学作品。">
   <meta name="twitter:image" content="https://rayawa.top/static/resources/social/zh/Biology.jpg">
   <meta name="twitter:image:alt" content="生物学项目 — 阳光照在绿叶上">
+  <link rel="image_src" href="https://rayawa.top/static/resources/social/zh/Biology.jpg">
+  <meta name="thumbnail" content="https://rayawa.top/static/resources/social/zh/Biology.jpg">
+  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+  <script src="/static/js/route.js" async blocking="render"></script>
 
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"CollectionPage","@id":"https://rayawa.top/projects/Biology.html#webpage","url":"https://rayawa.top/projects/Biology.html","name":"生物学项目 | Ray Chen","description":"Ray Chen 的生物学学习档案，收录高中阶段的实验记录、蛋白质相关猜想、碳同化综述和交互式教学作品。","inLanguage":"zh-CN","isPartOf":{"@type":"WebSite","@id":"https://rayawa.top/#website","name":"Ray Chen's Website","url":"https://rayawa.top/"},"author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://rayawa.top/static/resources/social/zh/Biology.jpg","width":1200,"height":630,"encodingFormat":"image/jpeg","caption":"生物学项目 — 阳光照在绿叶上"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://rayawa.top/"},{"@type":"ListItem","position":2,"name":"生物学项目","item":"https://rayawa.top/projects/Biology.html"}]}}
@@ -87,19 +56,50 @@
   <!-- /site-meta -->
 
   <link rel="preload" as="font" href="/static/vendor/inter/inter-latin-wght-normal.woff2" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/static/vendor/fontawesome/css/all.min.css">
+  <link rel="stylesheet" href="/static/css/icons.css">
   <link rel="stylesheet" href="/static/css/common.css">
-  <link rel="stylesheet" href="/static/css/subpage.css">
-  <link rel="stylesheet" href="/static/css/project-layout.css">
-  <link rel="stylesheet" href="/static/css/project-editorial.css">
   <link rel="stylesheet" href="/static/css/portfolio.css">
+  <link rel="stylesheet" href="/static/css/project-stories.css">
 </head>
-<body class="project-editorial portfolio page-biology">
-  <div id="site-navbar"></div>
-  <script src="/static/js/navbar.js"></script>
+<body class="portfolio page-biology work-view">
+  <!-- site-navigation -->
+  <div id="site-navbar" tabindex="-1">
+    <a class="home-skip" href="#main-content">跳到主要内容</a>
+    <nav class="navbar is-visible home-nav" id="navbar" aria-label="主导航">
+      <div class="home-nav-inner">
+        <a class="home-wordmark" href="/index.html">Ray Chen<span aria-hidden="true">.</span></a>
+        <button class="home-menu-button" id="home-menu-button" type="button" aria-label="菜单" aria-expanded="false" aria-controls="home-nav-links">
+          <span class="home-menu-icon" aria-hidden="true"></span>
+        </button>
+        <ul class="home-nav-links" id="home-nav-links">
+          <li><a href="/index.html">首页</a></li>
+          <li><a href="/index.html#about">关于我</a></li>
+          <li><a href="/index.html#projects" class="is-active" aria-current="location">项目</a></li>
+          <li><a href="/index.html#gallery">摄影与生活</a></li>
+          <li><a href="/index.html#contact" class="home-nav-contact">联系我</a></li>
+          <li class="mobile-tools" hidden>
+            <div class="fab-tools">
+              <button type="button" class="fab-btn fab-refresh"><i class="fas fa-rotate-right" aria-hidden="true"></i><span class="fab-tooltip">刷新页面</span></button>
+              <button type="button" class="fab-btn fab-top is-hidden" id="homeBackTop" inert>
+                <i class="fas fa-arrow-up" aria-hidden="true"></i><span class="fab-tooltip">返回顶部</span>
+                <svg class="fab-progress" viewBox="0 0 36 36" aria-hidden="true"><circle class="fab-progress-bar" cx="18" cy="18" r="16" pathLength="100"/></svg>
+              </button>
+            </div>
+          </li>
+        </ul>
+        <div class="home-languages" role="group" aria-label="切换语言">
+          <a href="/projects/Biology.html" lang="zh-CN" hreflang="zh-CN" aria-label="中文" aria-current="page">中文</a>
+          <a href="/en/projects/Biology.html" lang="en" hreflang="en" aria-label="EN · English">EN</a>
+          <a href="/fr/projects/Biology.html" lang="fr" hreflang="fr" aria-label="FR · Français">FR</a>
+        </div>
+      </div>
+    </nav>
+    <div class="home-menu-scrim" id="home-menu-overlay" aria-hidden="true"></div>
+  </div>
+  <!-- /site-navigation -->
   <div id="particles-js" aria-hidden="true"></div>
 
-  <main class="page project-page pe-page">
+  <main class="page project-page work" id="main-content" tabindex="-1">
     <nav class="pe-breadcrumb story-trail" aria-label="面包屑导航">
       <a href="../index.html#projects">项目</a>
       <span>/</span>
@@ -107,162 +107,84 @@
       <span>/</span>
       <span>生物学项目</span>
     <span class="folio-number" aria-hidden="true">08 / 25</span></nav>
-
-    <header class="story-hero with-media" data-title="short">
-      <div class="pe-hero-main story-copy">
-        <span class="pe-category-label">分子生物学 · 实验记录 · 交互教学</span>
+    <header class="story-hero with-media" data-size="short">
+      <div class="story-copy">
         <h1>生物学项目</h1>
-        <p class="pe-lead">汇集生物学方向的实验实践与独立探索：包含一次亲手做完并完整留档的课堂 PCR 扩增实验、三篇围绕分子机制与微生物现象撰写的研究文稿，以及一个可拖拽操作的农杆菌转化法交互网页。</p>
-
-        <div class="pe-links-stack">
-          <div class="pe-actions">
-            <a class="pe-btn is-primary" href="gene.html">进入农杆菌模拟网页 <i class="fas fa-arrow-right"></i></a>
-            <a class="pe-btn" href="#pcr">PCR 实验记录</a>
-            <a class="pe-btn" href="#papers">论文书架</a>
-          </div>
+        <p class="work-intro">这些是我从高中生物课上留下来的记录。有一次，原本不起眼的平板变成了橙色，我把这个意外写进了观察笔记。另一些问题来自课本，比如光合作用的示意图里只画了一根箭头，二氧化碳里的碳是怎么一步步变成糖的一部分的？这里收着当时的报告、文稿和课堂演示。</p>
+        <div class="work-links work-actions">
+          <a href="#papers">论文书架</a>
+          <a href="gene.html">进入农杆菌模拟网页</a>
         </div>
       </div>
-      <figure class="story-visual"><img src="/static/resources/main_page/bio.webp" alt="" decoding="async"></figure>
+      <figure class="work-image work-notebook">
+        <img src="/static/resources/bio/saccharomyces.jpg" alt="四只带有手写编号和日期的培养皿" width="1000" height="1000" decoding="async">
+        <figcaption>生物学观察记录，2024 年 3 月。</figcaption>
+      </figure>
     </header>
 
-    <section class="pe-overview-bar" aria-label="研究内容与标签纵览">
-      <div class="pe-tag-list">
-        <span class="pe-tag is-key">PCR 分子实验</span>
-        <span class="pe-tag is-key">朊病毒与遗传物质</span>
-        <span class="pe-tag">C3 卡尔文循环</span>
-        <span class="pe-tag">酿酒酵母对照实验</span>
-        <span class="pe-tag">农杆菌转化交互实验室</span>
+    <section class="work-section" id="pcr" data-reading-anchor>
+      <h2>PCR 实验项目</h2>
+      <p>这是我们高中第一次把 PCR 带进生物课堂时留下的一组作业。课本上的“扩增”只有两个字，说的是让一小段 DNA 的副本多到可以被观察到。课前写下的设想和课后整理的报告，对我来说是这堂课的两个时间点。</p>
+      <p>把两份文件放在一起，能看出写作时关注的东西变了。前一份里写的是想弄明白的问题和预期，后一份里留下了当时的观察、图片和解释。现在回头看，最有意思的是找出哪些话在课前只是猜测，哪些有课堂记录可以支持。</p>
+      <div class="work-links">
+        <a href="/static/resources/bio/pcr_design.pdf" target="_blank" rel="noopener">实验设计方案 · PDF<span aria-hidden="true">↗</span></a>
+        <a href="/static/resources/bio/pcr_report.pdf" target="_blank" rel="noopener">最终实验报告 · PDF<span aria-hidden="true">↗</span></a>
       </div>
-      <span class="pe-meta-summary">1 项课堂实验 · 3 篇文稿（含 PDF 原文）· 1 个交互模拟网页</span>
     </section>
 
-    <section class="pe-section" id="pcr">
-      <div class="pe-section-head">
-        <h2>PCR 实验项目</h2>
-        <p class="pe-section-intro">在高中首届开创 PCR 实验，将分子生物学基础操作引入高中生物课堂；通过预实验与模板量梯度测试，摸索适合课堂实操的试剂剂量与反应参数。</p>
-      </div>
-
-      <div class="pe-split">
-        <figure class="pe-figure">
-          <img src="../static/resources/bio/pcr.jpg" alt="PCR 凝胶电泳结果" fetchpriority="high">
-          <figcaption>凝胶电泳结果显示清晰条带，目的基因扩增成功；与标准样对比长度约 600 bp，符合实验预期。</figcaption>
-        </figure>
-
-        <div class="pe-stack-list">
-          <div class="pe-stack-item">
-            <h3>实验设计方案</h3>
-            <p>梳理完整的 PCR 课堂实验流程，涵盖引物设计思路、变性-退火-延伸温度循环参数设置及反应体系优化，便于在中学实验室条件下稳定复现。</p>
-            <div class="pe-pub-actions" style="margin-top:0.85rem;">
-              <a class="pe-btn" href="../static/resources/bio/pcr_design.pdf" target="_blank" rel="noopener"><i class="fas fa-file-pdf"></i> 查看实验设计 (PDF)</a>
-            </div>
+    <section class="work-section" id="papers" data-reading-anchor>
+      <h2>论文书架</h2>
+      <p>三篇文章里，第一篇是一份猜想，后两篇还保留着草稿状态。下方是原稿中的摘要页和当时的记录。</p>
+      <div class="work-paper-view biology-text" id="prion">
+        <div>
+          <h3>关于蛋白质在极特殊极特殊生物中作为遗传物质的猜想</h3>
+          <p class="study-date">文章 · 2024.06.23</p>
+          <p>课本用一张图概括遗传信息在 DNA、RNA 和蛋白质之间的关系。读到关于蛋白质构象的材料时，我们好奇，传递一种形状和传递一段遗传信息，究竟差在哪里？这成了我和同学合写这篇文章的起点。</p>
+          <p>文章沿着“遗传物质要具备什么特点”展开。题目里保留了写作时的猜想，文末也留着没有解决的疑问。这是一篇学生时期的假说讨论，不能把题目的设想当作已验证的发现。</p>
+          <div class="work-links">
+            <a href="/static/resources/bio/prion.pdf" target="_blank" rel="noopener">阅读原稿 · PDF<span aria-hidden="true">↗</span></a>
           </div>
-
-          <div class="pe-stack-item">
-            <h3>最终实验报告</h3>
-            <p>汇总实际操作记录、梯度对比数据与电泳条带分析结论，完整验证实验设计的可行性与课堂重现稳定性。</p>
-            <div class="pe-pub-actions" style="margin-top:0.85rem;">
-              <a class="pe-btn is-primary" href="../static/resources/bio/pcr_report.pdf" target="_blank" rel="noopener"><i class="fas fa-file-pdf"></i> 阅读实验报告 (PDF)</a>
-            </div>
+        </div>
+        <figure>
+          <a href="/static/resources/bio/prion.pdf#page=1" target="_blank" rel="noopener"><img src="/static/resources/bio/essay-abstract.webp" loading="lazy" width="951" height="1092" decoding="async" alt="原文摘要 · PDF 第 1 页"></a>
+          <figcaption>原文摘要 · PDF 第 1 页</figcaption>
+        </figure>
+      </div>
+      <div class="work-paper-view biology-text" id="c3">
+        <div>
+          <h3>C3 植物卡尔文循环分子生物学研究</h3>
+          <p class="study-date">草稿 · 2024.06.08</p>
+          <p>课本的循环图总是绕回原点，那植物用来合成糖的碳从哪里出来？写这篇研究性学习文稿时，我试着把图上的几条箭头放大，画出箭头两侧分子的结构。</p>
+          <p>有的含碳分子继续留在循环里，让下一轮还能进行。有的会离开，成为合成糖的原料。文稿里既有完整的循环图，也有局部的分子图，可以把这两种去向对照着看。</p>
+          <figure class="study-figure"><img src="/static/resources/bio/c3.png" alt="C3 植物光合作用论文示意图" loading="lazy" width="856" height="288" decoding="async"><figcaption>原稿插图节选 · 糖分子的结构变化</figcaption>
+          </figure>
+          <div class="work-links">
+            <a href="/static/resources/bio/c3.pdf" target="_blank" rel="noopener">阅读原稿 · PDF<span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+        <figure>
+          <a href="/static/resources/bio/c3.pdf#page=2" target="_blank" rel="noopener"><img src="/static/resources/bio/calvin-abstract.webp" loading="lazy" width="951" height="1344" decoding="async" alt="原文摘要 · PDF 第 2 页"></a>
+          <figcaption>原文摘要 · PDF 第 2 页</figcaption>
+        </figure>
+      </div>
+      <div class="biology-text study-observation" id="saccharomyces">
+        <div>
+          <h3>酵母菌实验中平板变橙原因的分析与验证</h3>
+          <p class="study-date">草稿 · 2026.03.08</p>
+          <p>开头照片里那几只写着日期和编号的平板，来自这段观察记录。最先引起注意的是颜色。照片能留住当时看到的橙色，却不能单凭颜色告诉我它是什么、为什么会出现。</p>
+          <p>我把观察和解释分开写，给后来补记的想法留下位置。这里的日期是文稿的记录日期，和照片上的日期不同。文章仍在整理，原稿中保留了还没有定论的部分。</p>
+          <div class="work-links">
+            <a href="/static/resources/bio/saccharomyces.pdf" target="_blank" rel="noopener">阅读原稿 · PDF<span aria-hidden="true">↗</span></a>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="pe-section" id="papers">
-      <div class="pe-section-head">
-        <h2>论文书架</h2>
-        <p class="pe-section-intro">围绕遗传机制、碳同化过程与微生物异常显色展开的思考与实证记录，收录已定稿文章与持续修订中的文稿。</p>
-      </div>
-
-      <div class="pe-pub-grid is-single">
-        <article class="pe-pub-card has-media">
-          <div class="pe-pub-thumb">
-            <img src="../static/resources/bio/prion.jpeg" alt="朊病毒蛋白论文插图" loading="lazy">
-          </div>
-          <div class="pe-pub-body">
-            <div class="pe-pub-head">
-              <span class="pe-tag is-key">已成篇</span>
-              <span class="pe-pub-date">2024.6.23</span>
-            </div>
-            <h3>关于蛋白质在极特殊极特殊生物中作为遗传物质的猜想</h3>
-            <p class="pe-pub-abstract">基于朊病毒的自我复制特性与逆转录机制，探讨蛋白质作为原始遗传载体的可能性，并以“中心法则”在极端情形下的边界作为讨论对象。</p>
-            <dl class="pe-dl">
-              <div class="pe-dl-row"><dt>研究问题</dt><dd>蛋白质能否像 DNA、RNA 一样，成为极特殊生物的遗传物质？</dd></div>
-              <div class="pe-dl-row"><dt>研究方法</dt><dd>理论分析：逐一检验同位素标记、密度梯度离心、减法原理与序列测定四种经典证明思路在逆转录病毒上是否成立，并结合蛋白质与病毒溯源假说展开论证。</dd></div>
-              <div class="pe-dl-row"><dt>核心结论</dt><dd>提出假说认为逆转录酶参与遗传信息传递时依然离不开 RNA，同时推测蛋白质可能在非生物向生物过渡阶段充当过类遗传载体；文中亦明确指出该议题在学界尚存争议。</dd></div>
-            </dl>
-            <div class="pe-pub-actions">
-              <a class="pe-btn is-primary" href="../static/resources/bio/prion.pdf" target="_blank" rel="noopener"><i class="fas fa-book-open"></i> 阅读论文 (PDF)</a>
-            </div>
-          </div>
-        </article>
-      </div>
-
-      <div class="pe-pub-grid">
-        <article class="pe-pub-card has-media-top">
-          <div class="pe-pub-thumb">
-            <img src="../static/resources/bio/c3.png" alt="C3 植物光合作用论文示意图" loading="lazy">
-          </div>
-          <div class="pe-pub-body">
-            <div class="pe-pub-head">
-              <span class="pe-tag">草稿</span>
-              <span class="pe-pub-date">2024.6.8</span>
-            </div>
-            <h3>C3 植物卡尔文循环分子生物学研究</h3>
-            <p class="pe-pub-abstract">从分子生物学视角逐步拆解卡尔文循环这一核心碳固定路径，针对关键催化反应绘制分子结构变化示意图，分析糖类产物的生成去向。</p>
-            <dl class="pe-dl">
-              <div class="pe-dl-row"><dt>研究问题</dt><dd>卡尔文循环（光合作用暗反应）每一步具体如何转化，糖类产物又是如何生成的？</dd></div>
-              <div class="pe-dl-row"><dt>研究方法</dt><dd>文献梳理配合分子结构绘图，按反应序列还原碳同化历程并标注关键中间产物。</dd></div>
-              <div class="pe-dl-row"><dt>阶段产出</dt><dd>将复杂碳同化途径梳理为清晰可对照的流程图解，供后续学习引用；文稿仍在持续修订。</dd></div>
-            </dl>
-            <div class="pe-pub-actions">
-              <a class="pe-btn" href="../static/resources/bio/c3.pdf" target="_blank" rel="noopener"><i class="fas fa-file-pdf"></i> 查看草稿 (PDF)</a>
-            </div>
-          </div>
-        </article>
-
-        <article class="pe-pub-card has-media-top">
-          <div class="pe-pub-thumb">
-            <img src="../static/resources/bio/saccharomyces.jpg" alt="酿酒酵母橙色平板实验" loading="lazy">
-          </div>
-          <div class="pe-pub-body">
-            <div class="pe-pub-head">
-              <span class="pe-tag">草稿</span>
-              <span class="pe-pub-date">2026.03.08</span>
-            </div>
-            <h3>酵母菌实验中平板变橙原因的分析与验证</h3>
-            <p class="pe-pub-abstract">针对微生物培养中偶发的培养基异常变橙现象，设计控制变量对比实验逐一排查致色来源，沉淀实验室误差排查与质量控制方法。</p>
-            <dl class="pe-dl">
-              <div class="pe-dl-row"><dt>实验现象</dt><dd>酵母菌初期生长出正常的乳白色菌落，随后菌落表面逐渐出现橙色并蔓延至整块培养基。</dd></div>
-              <div class="pe-dl-row"><dt>排查方法</dt><dd>梳理生长条件变化、突变、代谢外泌物与杂菌污染四类诱因，设计更换菌种、分批稀释、大小容器、密封与否及划线涂布等多组对照实验。</dd></div>
-              <div class="pe-dl-row"><dt>当前进展</dt><dd>已基本排除酵母自身代谢产物单独导致整板显色的可能（浓度与络合效应均不足），杂菌污染方向的对比排查仍在进行中。</dd></div>
-            </dl>
-            <div class="pe-pub-actions">
-              <a class="pe-btn" href="../static/resources/bio/saccharomyces.pdf" target="_blank" rel="noopener"><i class="fas fa-file-pdf"></i> 查看草稿 (PDF)</a>
-            </div>
-          </div>
-        </article>
-      </div>
-    </section>
-
-    <section class="pe-section" id="interactive">
-      <div class="pe-section-head">
-        <h2>交互式基因工程教学网页</h2>
-        <p class="pe-section-intro">将原本停留在课本插图中的农杆菌转化步骤拆解为网页交互体验，按实验流程一步步动手操作。</p>
-      </div>
-
-      <div class="pe-split">
-        <figure class="pe-figure">
-          <img src="../static/resources/bio/agrobacterium.jpg" alt="农杆菌转化示意图" loading="lazy">
-          <figcaption>农杆菌 Ti 质粒 T-DNA 转移与棉花受体转化示意</figcaption>
-        </figure>
-        <div class="pe-prose">
-          <h3>用拖拽操作走完农杆菌转化全流程</h3>
-          <p>网页将“提取苏云金芽孢杆菌（Bt）目的基因 → 酶切连接构建表达载体 → 导入农杆菌与棉花细胞 → 检测与抗虫鉴定”做成四阶段交互实验台，误操作时会弹出分子机制提示，把抽象的课本概念转化为可动手验证的过程。</p>
-          <div class="pe-actions" style="margin-top:1.2rem;">
-            <a class="pe-btn is-primary" href="gene.html">进入模拟网页 <i class="fas fa-arrow-right"></i></a>
-          </div>
-        </div>
+    <section class="work-section" id="interactive" data-reading-anchor>
+      <h2>交互式基因工程教学网页</h2>
+      <p>最后这份作品是给课堂演示用的。书上的插图挤在一页里，初看很容易把不同图形的关系看混。我把其中的图示元素做成可拖动的对象，让讲解的人可以停在某一幅画面，指着图里的变化说明它代表的概念。</p>
+      <div class="work-links">
+        <a href="gene.html">进入模拟网页</a>
       </div>
     </section>
 
@@ -279,9 +201,60 @@
     </nav>
   </main>
 
-  <div id="site-footer"></div>
-  <script src="/static/js/footer.js"></script>
+  <!-- site-directory -->
+  <footer class="footer" id="site-footer">
+    <div class="container">
+      <div class="footer-content">
+        <div>
+          <a href="/index.html" class="footer-logo">Ray Chen</a>
+          <p class="footer-description">Ray汐 · 清霁Ray · Rayawa</p>
+          <div class="footer-social">
+            <a href="https://github.com/Rayawa" target="_blank" rel="noopener" class="footer-social-link" aria-label="GitHub" title="GitHub"><i class="fab fa-github" aria-hidden="true"></i></a>
+            <a href="https://space.bilibili.com/3546835039815692" target="_blank" rel="noopener" class="footer-social-link" aria-label="Bilibili (Rayawa)" title="Bilibili (Rayawa)"><i class="fab fa-bilibili" aria-hidden="true"></i></a>
+            <a href="https://space.bilibili.com/524181098" target="_blank" rel="noopener" class="footer-social-link" aria-label="Bilibili (Ray汐)" title="Bilibili (Ray汐)"><i class="fab fa-bilibili" aria-hidden="true"></i></a>
+            <a href="https://www.xiaohongshu.com/user/profile/67468e02000000001d02f990" target="_blank" rel="noopener" class="footer-social-link" aria-label="Xiaohongshu" title="Xiaohongshu"><i class="fas fa-camera" aria-hidden="true"></i></a>
+          </div>
+        </div>
+        <div>
+          <h2 class="footer-heading">项目</h2>
+          <ul class="footer-links">
+            <li><a href="/projects/Dashboard.html">华为应用市场看板</a></li>
+            <li><a href="/projects/AstraPlusCar.html">AstraPlus智能小车</a></li>
+            <li><a href="/projects/WeakSignal.html">光杠杆微弱电信号测量</a></li>
+            <li><a href="/projects/ElvaCos.html">绮秀 ElvaCos</a></li>
+            <li><a href="/projects/QiZhi01.html">QiZhi01</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2 class="footer-heading">生活</h2>
+          <ul class="footer-links">
+            <li><a href="/index.html#gallery">摄影与生活</a></li>
+            <li><a href="/life/piano.html">钢琴</a></li>
+            <li><a href="/life/books.html">书单</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-actions">
+        <a href="/thanks.html">致谢</a>
+        <div class="home-footer-langs" role="group" aria-label="切换语言">
+          <a href="/projects/Biology.html" lang="zh-CN" hreflang="zh-CN" aria-label="中文" aria-current="page">中文</a>
+          <a href="/en/projects/Biology.html" lang="en" hreflang="en" aria-label="EN · English">EN</a>
+          <a href="/fr/projects/Biology.html" lang="fr" hreflang="fr" aria-label="FR · Français">FR</a>
+        </div>
+        <button class="footer-share" type="button" hidden data-share="分享本页" data-copy="复制链接" data-copied="链接已复制" data-manual="请选择并复制下方链接">
+          <i class="fas fa-link" aria-hidden="true"></i> <span>复制链接</span>
+        </button>
+        <a href="#site-navbar" class="footer-top">返回顶部 <span aria-hidden="true">↑</span></a>
+      </div>
+      <div class="share-result" role="status"></div>
+      <div class="copyright">
+        <p>© 2026 Ray Chen. All Rights Reserved.</p>
+        <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener" class="icp-link">京ICP备2025153453号</a>
+      </div>
+    </div>
+  </footer>
+  <!-- /site-directory -->
   <script src="/static/vendor/particles.js/particles.min.js"></script>
-  <script src="/static/js/common.js?v=20261226"></script>
+  <script src="/static/js/common.js?v=20261230"></script>
 </body>
 </html>

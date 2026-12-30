@@ -1,0 +1,154 @@
+/* The calculator follows the same margins and typography as project articles. */
+.page-idv .project-tool-intro { width: 100%; margin: 0 0 2.5rem; }
+.page-idv .project-tool-intro h1 { text-wrap: balance; }
+.planner {
+    --planner-gap: clamp(1rem, 2.5vw, 2.25rem);
+    color: var(--home-ink-body);
+    font-size: 1rem;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.55;
+}
+.planner section {
+    min-width: 0;
+    border-top: 1px solid var(--home-line-strong);
+    padding-block: var(--planner-gap);
+}
+.planner h2 {
+    font-size: clamp(1.3rem, 1.8vw, 1.65rem);
+    color: var(--home-white);
+    letter-spacing: -.035em;
+    margin: 0 0 1rem;
+    line-height: 1.25;
+}
+.planner :is(button, input) {
+    min-width: 0;
+    min-height: 46px;
+    border: 1px solid var(--home-line-strong);
+    border-radius: .4rem;
+    background: var(--home-surface);
+    color: var(--home-white);
+    padding: .65rem .85rem;
+    font: inherit;
+    line-height: 1.35;
+    transition: border-color .2s, background-color .2s;
+}
+.planner input { display: block; width: 100%; font-size: 1rem; }
+.planner button { min-width: 46px; cursor: pointer; font-weight: 600; }
+.planner button:hover { border-color: var(--home-accent); }
+.planner :is(button, input):focus-visible { outline: 2px solid var(--home-accent); outline-offset: 3px; }
+.planner input[aria-invalid="true"] { border-color: #ed9c90; }
+.planner :is(strong, #currentPointsDisplay, #historyCount) { color: var(--home-accent); }
+.planner ol { list-style: none; }
+.planner-settings, .planner-stats, .planner-log {
+    display: grid;
+    gap: var(--planner-gap);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.planner label { display: block; min-width: 0; font-size: .94rem; }
+.planner label input { margin-top: .45rem; }
+#season-status, #storage-status, #notification, .rank-rule {
+    margin-top: .65rem;
+    font-size: .9rem;
+    color: var(--home-muted);
+}
+#season-status { min-height: 1.55em; }
+.planner-settings:has([aria-invalid="true"]) + #season-status, #notification.is-error { color: #ffb4a6; }
+.planner-stats {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1px;
+    background: var(--home-line);
+    margin-bottom: 1.4rem;
+}
+.planner-stats > div {
+    padding: clamp(.85rem, 1.6vw, 1.55rem);
+    background: var(--home-surface);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+.planner-stats dt { font-size: .9rem; }
+.planner-stats dd {
+    margin-top: .75rem;
+    font-weight: 600;
+    color: var(--home-white);
+    font-size: clamp(1.6rem, 2.8vw, 2.8rem);
+    line-height: 1.1;
+    letter-spacing: -.045em;
+    overflow-wrap: anywhere;
+}
+.planner-row, .history-item { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .5rem .8rem; }
+.planner-row > * { min-width: 0; overflow-wrap: anywhere; }
+.planner-row span { color: var(--home-muted); font-size: .92rem; }
+.planner-track { height: 5px; background: #253036; margin: .85rem 0; overflow: hidden; }
+.planner-track > div {
+    height: 100%;
+    background: var(--home-accent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform .32s var(--ease-out);
+}
+.planner-log { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#adjust-form { margin-top: 1rem; }
+#manualPointsDisplay { font-size: 1.6rem; overflow-wrap: anywhere; }
+.planner-controls { display: grid; align-items: stretch; grid-template-columns: auto minmax(4rem, 1fr) auto auto; gap: .5rem; margin-top: .5rem; }
+#applyAdjustBtn { background: var(--home-accent); color: var(--home-black); border-color: transparent; }
+#applyAdjustBtn:hover { background: var(--home-white); }
+#negate { font-size: 1.25rem; }
+#notification { min-height: 1.6em; color: var(--home-accent); }
+#notificationIcon.fa { margin-right: .5em; }
+#historyCount { margin-left: .35rem; font-size: 1rem; }
+#historyList { max-height: 16rem; overflow-y: auto; padding: .4rem; margin: .5rem -.4rem 0; }
+#emptyHistoryMessage { padding: 1.5rem 0; }
+#emptyHistoryMessage span { display: block; color: var(--home-muted); font-size: .92rem; }
+.history-item { align-items: center; padding: .35rem 0; border-bottom: 1px solid var(--home-line); }
+.history-item time { color: var(--home-muted); font-size: .87rem; }
+.history-item span { margin-left: auto; }
+.history-item :is(strong, span) { overflow-wrap: anywhere; }
+.history-item button { background: transparent; color: var(--home-muted); border-color: transparent; }
+.history-item button:hover { color: var(--home-white); }
+.rank-ladder {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(5.5rem, 1fr));
+    gap: .5rem;
+    padding: 1rem 0;
+    margin-bottom: .75rem;
+}
+.rank-node {
+    display: grid;
+    justify-items: center;
+    gap: .2rem;
+    padding: .7rem 0;
+    font-size: .8rem;
+    color: var(--home-muted);
+    border: 1px solid transparent;
+    background: var(--home-surface);
+    border-radius: .4rem;
+}
+.rank-circle { font-size: 1.2rem; font-weight: 650; color: var(--home-white); }
+.rank-stars { color: #e9c383; font-size: .85rem; letter-spacing: -.04em; }
+.rank-node[aria-current] { border-color: var(--home-accent); color: var(--home-white); background: #172422; }
+.completed-rank-node .rank-circle { color: var(--home-accent); }
+#resetBtn { margin-block: 0 1rem; }
+@media (max-width: 1060px) {
+    .planner-controls { grid-template-columns: auto minmax(0, 1fr) auto; }
+    .planner-controls input { grid-column: 2 / -1; }
+    #applyAdjustBtn { grid-column: 1 / 3; }
+    .rank-ladder { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+    .page-idv .project-tool-intro { margin-bottom: 1.75rem; }
+    .planner-settings, .planner-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .planner-settings label:last-child { grid-column: 1 / -1; }
+    .planner-log { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    .rank-ladder { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .planner-row h2 { margin-bottom: 0; }
+}
+@media (max-width: 510px) {
+    .planner-settings { grid-template-columns: minmax(0, 1fr); }
+    .rank-ladder { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .rank-node { font-size: .72rem; }
+    .rank-stars { font-size: .78rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .planner-track > div, .planner :is(button, input) { transition: none; }
+}

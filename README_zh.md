@@ -38,14 +38,14 @@
 - 航拍首屏、品牌打字与加载进度
 - 项目内页统一图文、题注与章节目录
 - 悬浮工具按钮：回到顶部（带滚动进度环）与页面刷新
-- 分类筛选与可展开的项目简介
+- 支持分类筛选、滚动预览和完整图文网格
 - 暗色主题设计，护眼舒适
-- 原生滚动，支持减弱动态效果，浏览器支持时使用跨文档过渡
+- 首页按板块阅读，自述、项目和相册可先读到末尾，联系和页脚使用自由滚动。支持减弱动画和跨文档过渡。
 
 ### 📊 内容模块
 1. **个人简介** - 基本信息、当前专注、技术栈与领域、部分成就
-2. **项目展示** — 14 个主要项目与 11 项课程和个人创作，默认显示 6 个精选项目。
-3. **摄影与生活** — 14 张精选、9 张沿途摄影，以及钢琴、书单、绘画等兴趣
+2. **项目展示** — 默认列出全部 25 项，含 14 个主要项目和 11 个课程与个人作品，可筛选 6 个精选项目。
+3. **摄影与生活** — 一个相册收录 12 张摄影作品，另有钢琴、书单等兴趣。
 4. **联系方式** - GitHub / 小红书 / B站等社交链接
 5. **致谢页** (`thanks.html`) 与 **404 页** (`404.html`)
 
@@ -126,6 +126,7 @@ Rayawa.github.io/
     │   ├── app-projects.css        # 绮秀、Loci 与复扫雷展示样式
     │   ├── markdown-page.css       # Markdown 渲染页样式
     │   ├── home.css                # 首页
+    │   ├── overview.css            # 整屏简介、照片和统计栏
     │   ├── work.css                # 项目图文目录、预览和网格布局
     │   ├── portfolio.css           # 内页共用主题
     │   ├── project-editorial.css   # 项目文章
@@ -134,7 +135,6 @@ Rayawa.github.io/
     │   ├── astracar.css            # AstraPlusCar 项目样式
     │   ├── gene.css                # 基因工程项目样式
     │   ├── hi3861.css              # Hi3861 项目样式
-    │   ├── hi3861-readme.css       # Hi3861 说明页样式
     │   ├── rockpaperscissors.css   # 石头剪刀布项目样式
     │   ├── signal.css              # 微弱电信号项目样式
     │   ├── smartshed.css           # 智慧大棚项目样式
@@ -146,16 +146,17 @@ Rayawa.github.io/
     │
     ├── js/                     # JavaScript 文件
     │   ├── common.js               # 通用脚本（粒子背景、悬浮工具、页面转场与滚动揭示）
-    │   ├── navbar.js               # 导航栏动态注入（含多语言切换）
-    │   ├── footer.js               # 页脚动态注入
-    │   ├── index.js                # 首屏、联系表单与摄影过渡
-    │   ├── home.js                 # 个人介绍、项目筛选和相册
+    │   ├── route.js                # 跨文档转场
+    │   ├── work.js                 # 项目筛选、预览和视图切换
+    │   ├── index.js                # 联系表单
+    │   ├── home.js                 # 板块滚动、阅读位置与相册
     │   ├── chapters.js             # 长文目录与窄屏章节选择
     │   ├── project-editorial.js    # 项目互动视图
     │   ├── gene.js                 # 基因工程交互实验室逻辑
     │   ├── xxh.js                  # XXH 测试逻辑
     │   ├── signal-lightbox.js      # 信号项目图片灯箱（键盘/前后切换）
-    │   └── hi3861-readme.js        # 拉取并渲染 OpenHarmony README.md
+    │   ├── idv.js                  # 积分计算器和本地历史
+    │   └── project-video.js        # 项目视频和减弱动画
     │
     └── resources/              # 资源文件
         ├── cn.svg / uk.svg / fr.svg  # 语言切换旗帜图标
@@ -172,17 +173,17 @@ Rayawa.github.io/
         └── spm/                      # Sweet Potato Mod 素材
 ```
 
-> 站点共 **82 个 HTML 页面**（中文 28 + 英文 27 + 法文 27），其中项目页每种语言 23 个。
+> 站点共有 **83 份 HTML**。27 组三语页面各含 23 个项目页，另有独立 3D 查看器和 404 页。站点地图收录 82 个地址。
 
 ## 🛠️ 技术栈
 
 - **前端**：HTML5, CSS3, JavaScript (ES6+)，无框架、无构建步骤
 - **架构**：多语言静态化架构，取消运行时动态 i18n
-- 全站导航和页脚样式共用，内页由脚本生成导航
+- 导航、页脚和手册在维护时写入静态 HTML，关闭 JavaScript 仍可使用。
 - 本地 Font Awesome 6.4.0 和内联 SVG
 - 本地 Inter、Noto Sans SC 和 Noto Serif SC 字体子集，保留系统字体回退
 - **动效**：CSS3 过渡与动画、particles.js 粒子背景
-- **交互增强**：`marked` 渲染 Markdown、图片灯箱、交互式实验模拟
+- 手册维护使用 `marked`，相册支持灯箱，互动实验可以直接操作。
 - **部署**：GitHub Actions + GitHub Pages 自动构建发布
 
 ## 🚦 快速开始
@@ -194,8 +195,7 @@ Rayawa.github.io/
    cd Rayawa.github.io
    ```
 
-2. 本地预览（**推荐用 HTTP 服务器**，`common.js` 等使用绝对路径 `/static/...`，
-   且 `hi3861-readme.js` 通过 `fetch` 读取 Markdown，`file://` 协议下会失败）：
+2. 请用本地 HTTP 服务器预览，以正确加载 `/static/...` 等根路径资源。
    ```bash
    python3 -m http.server 8000
    # 或
@@ -219,18 +219,16 @@ Rayawa.github.io/
    - 英文页面：`en/` 目录下
    - 法文页面：`fr/` 目录下
 
-2. 引入公共导航栏与页脚（**不再有独立的组件 HTML 文件**）：
+2. 在三语页面保留下面的 HTML 注释。公共模板会根据当前路径生成对应语言的导航、页脚和语言链接。
    ```html
-   <div id="site-navbar"></div>
-   <script src="/static/js/navbar.js"></script>
-   ...
-   <div id="site-footer"></div>
-   <script src="/static/js/footer.js"></script>
+   <!-- site-navigation -->
+   <!-- /site-navigation -->
+   <main id="main-content" tabindex="-1">...</main>
+   <!-- site-directory -->
+   <!-- /site-directory -->
    ```
-   `navbar.js` / `footer.js` 会根据 `document.documentElement.lang` 与当前路径自动
-   计算语言前缀和相对层级，无需手工维护链接。
 
-3. 保留元数据标记，填写各语言标题、摘要与关键词，然后按[维护说明](docs/site-maintenance.md)生成分享信息。
+3. 在 `<head>` 中保留 `<!-- site-meta -->` 和 `<!-- /site-meta -->`，填写标题、摘要与关键词，按[维护说明](docs/site-maintenance.md)更新分享图，然后运行 `node _tools/metadata.cjs` 和 `node --test tests/*.cjs`。
 
 4. 添加页面特定样式（如果需要）
    - 在 `static/css/` 目录下创建新的 CSS 文件
@@ -262,19 +260,19 @@ Rayawa.github.io/
 ### 1. 现代化多语言架构
 - **静态化翻译**：取消动态 i18n，直接填入文本，提升加载速度
 - **目录分离**：每种语言独立目录，结构一一镜像，易于维护
-- **路径自愈**：导航栏与页脚脚本自动推导相对层级，跨语言链接不再易错
+- `_tools/layout.cjs` 生成跨语言导航、返回路径和页脚。
 - **SEO 对齐**：三语版本通过 `hreflang` 互相声明，避免重复内容降权
 
 ### 2. 组件化设计
-- **公共导航栏**：`static/js/navbar.js` 统一注入，含语言切换与移动端菜单
-- **公共页脚**：`static/js/footer.js` 统一注入，三语文案集中维护
+- `static/js/common.js` 控制移动菜单、语言切换定位与页脚分享。
+- `_tools/handbook.cjs` 根据同一份 Markdown 生成中文手册和三语章节索引。
 - **样式模块化**：`common.css` / `subpage.css` 提供基础层，各页面样式独立成文件
 - **脚本组织**：JavaScript 按页面功能分离，避免代码臃肿
 
 ### 3. 性能优化
-- **零本地构建**：无打包、无编译步骤，推送即发布；Pages 侧仅执行静态托管构建
-- **资源预取**：首页对重点项目页使用 `<link rel="prefetch">`
-- **按需加载**：灯箱、Markdown 渲染等重逻辑仅在对应页面引入
+- 静态 HTML 可以直接预览，使用本地维护工具同步重复内容。
+- 首屏按语言选择本地字体子集，封面提供多种尺寸。
+- 文章页按需加载交互脚本，手册正文随首份 HTML 返回。
 - **移动端适配**：小屏下自动降低粒子数量等特效开销
 - **编码规范**：UTF-8 编码，确保多语言显示正确
 
@@ -322,7 +320,7 @@ Rayawa.github.io/
 ### 贡献注意事项
 - **多语言同步**：修改功能时需同步更新所有语言版本
 - **路径处理**：注意相对路径在不同目录下的正确性
-- **组件更新**：修改 `navbar.js` / `footer.js` 时需测试所有使用页面
+- 调整 `_tools/layout.cjs` 时，重新生成三语静态页并运行导航检查。
 - **编码规范**：使用 UTF-8 编码，确保多语言兼容
 - **本地验证**：提交前用 `python3 -m http.server` 实际浏览受影响页面
 

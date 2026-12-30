@@ -13,41 +13,6 @@
   <meta name="application-name" content="Ray Chen’s Portfolio">
   <meta name="theme-color" content="#090a0b">
   <meta name="color-scheme" content="dark">
-  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
-  <script>addEventListener('pagereveal', function revealRoute(event) {
-    const transition = event.viewTransition;
-    if (!transition) return;
-    const motion = matchMedia('(prefers-reduced-motion: reduce)');
-    const page = url => new URL(url).pathname.replace(/^\/(en|fr)\//, '/').replace(/\/index\.html$/, '/');
-    const to = page(location.href);
-    function skip() {
-        // Skipping before the snapshot intentionally rejects ready, not finished.
-        transition.ready.catch(error => {
-            if (error.name !== 'AbortError') throw error;
-        });
-        transition.skipTransition();
-    }
-    // A deep article link can still be positioning its sticky chapter bar.
-    // Let the browser expose the actual target and its controls immediately.
-    if (motion.matches || (location.hash && to !== '/')) {
-        skip();
-        return;
-    }
-    const activation = window.navigation?.activation;
-    if (!activation?.from?.url) return;
-    const from = page(activation.from.url);
-    const root = document.documentElement;
-    if (from === to) root.dataset.route = 'translate';
-    else if (to === '/') root.dataset.route = 'return';
-    else if (from === '/') root.dataset.route = 'enter';
-    else root.dataset.route = activation.from.index > activation.entry.index ? 'previous' : 'next';
-    const update = () => { if (motion.matches) skip(); };
-    motion.addEventListener('change', update);
-    transition.finished.then(() => {
-        motion.removeEventListener('change', update);
-        delete root.dataset.route;
-    });
-});</script>
 
   <link rel="canonical" href="https://rayawa.top/en/projects/CarRent.html">
   <link rel="alternate" hreflang="zh-CN" href="https://rayawa.top/projects/CarRent.html">
@@ -80,6 +45,10 @@
   <meta name="twitter:description" content="A C++11 car rental system built with singly linked lists. Explore the console interface, vehicle records, rentals, returns, charts and activity logs.">
   <meta name="twitter:image" content="https://rayawa.top/static/resources/social/en/CarRent.jpg">
   <meta name="twitter:image:alt" content="Car Rental System in C++11 — A road through a golden forest">
+  <link rel="image_src" href="https://rayawa.top/static/resources/social/en/CarRent.jpg">
+  <meta name="thumbnail" content="https://rayawa.top/static/resources/social/en/CarRent.jpg">
+  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+  <script src="/static/js/route.js" async blocking="render"></script>
 
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"WebPage","@id":"https://rayawa.top/en/projects/CarRent.html#webpage","url":"https://rayawa.top/en/projects/CarRent.html","name":"Car Rental System in C++11 | Ray Chen","description":"A C++11 car rental system built with singly linked lists. Explore the console interface, vehicle records, rentals, returns, charts and activity logs.","inLanguage":"en","isPartOf":{"@type":"WebSite","@id":"https://rayawa.top/#website","name":"Ray Chen's Website","url":"https://rayawa.top/"},"author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://rayawa.top/static/resources/social/en/CarRent.jpg","width":1200,"height":630,"encodingFormat":"image/jpeg","caption":"Car Rental System in C++11 — A road through a golden forest"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://rayawa.top/en/"},{"@type":"ListItem","position":2,"name":"Car Rental System in C++11","item":"https://rayawa.top/en/projects/CarRent.html"}]}}
@@ -87,62 +56,120 @@
   <!-- /site-meta -->
 
   <link rel="preload" as="font" href="/static/vendor/inter/inter-latin-wght-normal.woff2" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/static/vendor/fontawesome/css/all.min.css">
+  <link rel="stylesheet" href="/static/css/icons.css">
   <link rel="stylesheet" href="/static/css/common.css">
-  <link rel="stylesheet" href="/static/css/subpage.css">
-  <link rel="stylesheet" href="/static/css/project-showcase.css">
-  <link rel="stylesheet" href="/static/css/project-layout.css">
   <link rel="stylesheet" href="/static/css/portfolio.css">
+  <link rel="stylesheet" href="/static/css/project-stories.css">
 </head>
-<body class="portfolio page-carrent">
-  <div id="site-navbar"></div>
-  <script src="/static/js/navbar.js"></script>
+<body class="portfolio page-carrent work-view">
+  <!-- site-navigation -->
+  <div id="site-navbar" tabindex="-1">
+    <a class="home-skip" href="#main-content">Skip to content</a>
+    <nav class="navbar is-visible home-nav" id="navbar" aria-label="Main navigation">
+      <div class="home-nav-inner">
+        <a class="home-wordmark" href="/en/index.html">Ray Chen<span aria-hidden="true">.</span></a>
+        <button class="home-menu-button" id="home-menu-button" type="button" aria-label="Menu" aria-expanded="false" aria-controls="home-nav-links">
+          <span class="home-menu-icon" aria-hidden="true"></span>
+        </button>
+        <ul class="home-nav-links" id="home-nav-links">
+          <li><a href="/en/index.html">Home</a></li>
+          <li><a href="/en/index.html#about">About Me</a></li>
+          <li><a href="/en/index.html#projects" class="is-active" aria-current="location">Projects</a></li>
+          <li><a href="/en/index.html#gallery">Gallery &amp; Life</a></li>
+          <li><a href="/en/index.html#contact" class="home-nav-contact">Contact Me</a></li>
+          <li class="mobile-tools" hidden>
+            <div class="fab-tools">
+              <button type="button" class="fab-btn fab-refresh"><i class="fas fa-rotate-right" aria-hidden="true"></i><span class="fab-tooltip">Refresh page</span></button>
+              <button type="button" class="fab-btn fab-top is-hidden" id="homeBackTop" inert>
+                <i class="fas fa-arrow-up" aria-hidden="true"></i><span class="fab-tooltip">Back to top</span>
+                <svg class="fab-progress" viewBox="0 0 36 36" aria-hidden="true"><circle class="fab-progress-bar" cx="18" cy="18" r="16" pathLength="100"/></svg>
+              </button>
+            </div>
+          </li>
+        </ul>
+        <div class="home-languages" role="group" aria-label="Language">
+          <a href="/projects/CarRent.html" lang="zh-CN" hreflang="zh-CN" aria-label="中文">中文</a>
+          <a href="/en/projects/CarRent.html" lang="en" hreflang="en" aria-label="EN · English" aria-current="page">EN</a>
+          <a href="/fr/projects/CarRent.html" lang="fr" hreflang="fr" aria-label="FR · Français">FR</a>
+        </div>
+      </div>
+    </nav>
+    <div class="home-menu-scrim" id="home-menu-overlay" aria-hidden="true"></div>
+  </div>
+  <!-- /site-navigation -->
   <div id="particles-js" aria-hidden="true"></div>
-  <main class="page project-page pe-page">
+
+  <main class="page project-page work" id="main-content" tabindex="-1">
     <nav class="story-trail" aria-label="Breadcrumb">
       <a href="../index.html#projects"><span aria-hidden="true">←</span> Projects</a><span class="folio-number" aria-hidden="true">21 / 25</span>
     </nav>
-
-    <header class="story-hero text-only" data-title="mid">
+    <header class="story-hero text-only" data-size="long">
       <div class="story-copy">
-
-      <span class="project-category">School Project</span>
-      <h1>Linked-List Car Rental Management System</h1>
-      <p>A C++11 data-structures course project. Manage vehicles, customers, rentals and returns in a console, using hand-written singly linked lists and binary files, with text charts and an operation log.</p>
-    </div>
+        <h1>Linked-List Car Rental Management System</h1>
+        <p class="work-intro">A terminal program for a car rental desk. Look up the cars available today, issue a rental slip, then settle the hire and return the deposit. At the end of the month, the same program shows the fleet by make and the busiest rental periods.</p>
+      </div>
     </header>
 
-    <section class="ps-section" id="features" data-reading-anchor>
-      <div class="ps-section-head">
-        <h2>Seven functional modules</h2>
-        <p>From data maintenance to business transactions, statistics and system administration, the modules are tied together by shared linked-list data.</p>
-      </div>
-      <div class="ps-grid-3">
-        <article class="ps-card"><span class="ps-card-icon"><i class="fas fa-car"></i></span><h3>Vehicle records</h3><p>Create, edit, delete and view vehicle records, maintaining the base data for rentable cars.</p></article>
-        <article class="ps-card"><span class="ps-card-icon"><i class="fas fa-user"></i></span><h3>Rental customers</h3><p>Maintain renter information that later rental and return transactions refer back to.</p></article>
-        <article class="ps-card"><span class="ps-card-icon"><i class="fas fa-file-signature"></i></span><h3>Renting and returning</h3><p>Handle rental and return transactions, validating vehicle status and updating both sides of the record.</p></article>
-        <article class="ps-card"><span class="ps-card-icon"><i class="fas fa-magnifying-glass"></i></span><h3>Information queries</h3><p>Categorical queries and fuzzy search locate records quickly by vehicle, customer or transaction criteria.</p></article>
-        <article class="ps-card"><span class="ps-card-icon"><i class="fas fa-chart-column"></i></span><h3>Statistics</h3><p>Group and summarise by dimension, rendered as ASCII bar charts so the distribution of the data is visible at a glance.</p></article>
-        <article class="ps-card"><span class="ps-card-icon"><i class="fas fa-gear"></i></span><h3>System settings</h3><p>Password and login handling, report export, the operation log and data clearing round out administration.</p></article>
-      </div>
-    </section>
-
-    <section class="ps-section" id="architecture" data-reading-anchor>
-      <div class="ps-section-head">
-        <h2>Two deliberate implementation choices</h2>
-        <p>The project makes conscious trade-offs around data structures and persistence.</p>
-      </div>
-      <div class="ps-grid-3">
-        <article class="ps-card"><span class="ps-card-icon"><i class="fas fa-link"></i></span><h3>Singly linked lists throughout</h3><p>Every node is allocated with new and released with delete; insertion, removal and traversal are all written by hand as a complete exercise in list and pointer work.</p></article>
-        <article class="ps-card"><span class="ps-card-icon"><i class="fas fa-hard-drive"></i></span><h3>Binary file persistence</h3><p>Data is written to file in a custom binary layout and restored in the same layout on read, sidestepping the cost and ambiguity of text parsing.</p></article>
-        <article class="ps-card"><span class="ps-card-icon"><i class="fas fa-shield-halved"></i></span><h3>Input validation and fault tolerance</h3><p>Dates, identifiers and duplicate records are checked so that invalid input cannot corrupt the list structure or the statistics.</p></article>
-        <article class="ps-card"><span class="ps-card-icon"><i class="fas fa-file-code"></i></span><h3>Single translation unit</h3><p>The core logic sits in one cpp file with submodules pulled in through #include, making it easy to read line by line during coursework review.</p></article>
-        <article class="ps-card"><span class="ps-card-icon"><i class="fas fa-chart-simple"></i></span><h3>ASCII visualisation</h3><p>Bar charts are drawn with plain characters rather than a graphics library, so statistics still render in a pure command-line environment.</p></article>
-        <article class="ps-card"><span class="ps-card-icon"><i class="fas fa-clock-rotate-left"></i></span><h3>Operation log</h3><p>Key actions leave a trail, making data changes easy to trace.</p></article>
+    <section class="work-section" id="features" data-reading-anchor>
+      <h2>Managing a rental office</h2>
+      <p>A customer wants to know which cars are available today and what three days would cost. At the counter you can narrow the list by make, model and colour, then keep only available cars. The chosen vehicle supplies the rate and deposit. On return, the same booking is used for settlement.</p>
+      <div class="work-rows">
+        <article>
+          <h3>Vehicles and customers</h3>
+          <p>Keep vehicle and customer records together, including registration numbers, daily rates and deposits. The system flags duplicate registration and ID numbers.</p>
+        </article>
+        <article>
+          <h3>Rentals and returns</h3>
+          <p>Select an available car and print the rental slip. When the car comes back, the program calculates rent from the actual return date and updates the booking and vehicle records.</p>
+        </article>
+        <article>
+          <h3>Search and statistics</h3>
+          <p>Filter by make, model, colour, status or date, or search by keyword. Text charts show fleet composition, driving experience and monthly trends. Reports can be exported.</p>
+        </article>
       </div>
     </section>
 
-    <section class="ps-section"><div class="ps-section-head"><h2>Course project</h2></div><p class="ps-note">A local console course project with file storage. Concurrent access and online multi-user operation are outside its scope.</p></section>
+    <section class="work-section" id="terminal-demo" data-reading-anchor>
+      <h2>A return receipt</h2>
+      <div class="rental-example">
+        <p>Order 1019 began on 10 July. The car was due back on the 13th and returned on the 15th. The first three days cost ¥320 each. The extra two days were charged at twice the daily rate, and the deposit was returned separately.</p>
+        <table><tbody>
+            <tr><th scope="row">Agreed rental</th><td>3 days × ¥320</td><td>¥960</td></tr>
+            <tr><th scope="row">Late return</th><td>2 days × ¥640</td><td>¥1,280</td></tr>
+            <tr><th scope="row">Deposit</th><td>Returned in full</td><td>¥2,000</td></tr>
+            <tr><th scope="row">Total rent</th><td></td><td>¥2,240</td></tr>
+          </tbody></table>
+      </div>
+      <div class="work-example">
+        <h3>What if the car had arrived on the 13th?</h3>
+        <p>Returning on time would have cost ¥960. The two extra days add ¥1,280, bringing the final charge to ¥2,240. The deposit was collected separately at pickup and returned in full. It neither increases nor reduces that total.</p>
+      </div>
+    </section>
+
+    <section class="work-section" id="fleet" data-reading-anchor>
+      <h2>The fleet at a glance</h2>
+      <div class="rental-example"><div><p>The sample store has 12 vehicles, eight customers and 19 rental records, four still active. Registered cars and cars available today are counted separately, so staff can answer an availability question without opening each booking.</p>
+          <p>In the terminal, each bar is a row of hash marks. The largest count gets 30 positions and the rest scale with it. Two Toyotas take up half the width of four BYDs. The monthly view uses the same idea to show busier periods.</p></div>
+        <figure class="work-fleet">
+          <figcaption>Example fleet by make · 12 vehicles</figcaption>
+          <ul>
+            <li><span>BYD</span><meter min="0" max="4" value="4" aria-label="BYD">4</meter><span>4</span></li>
+            <li><span>Porsche</span><meter min="0" max="4" value="3" aria-label="Porsche">3</meter><span>3</span></li>
+            <li><span>Mercedes</span><meter min="0" max="4" value="3" aria-label="Mercedes">3</meter><span>3</span></li>
+            <li><span>Toyota</span><meter min="0" max="4" value="2" aria-label="Toyota">2</meter><span>2</span></li>
+          </ul>
+        </figure>
+      </div>
+    </section>
+
+    <section class="work-section" id="architecture" data-reading-anchor>
+      <h2>One car, many rentals</h2>
+      <p>This was the problem behind my linked-list exercise. Cars go out again and customers come back. Overwriting the previous booking would erase the history needed at month end. The program keeps three linked lists, one for vehicles, one for customers and one for individual rentals.</p>
+      <p>Closing booking 1019 makes the car available again. The previous dates and charge stay on the rental record. All three lists reload from local files on the next start. The return log for 15 July also records the time, booking number and amount paid.</p>
+    </section>
+
+    <p class="work-note">Vehicles, customers and orders are stored locally for one user. The repository is private.</p>
+
     <nav class="bottombar project-navigation" aria-label="Browse projects">
       <a class="story-neighbor" rel="prev" href="PetSnap.html">
         <span>← Previous project</span>
@@ -155,9 +182,61 @@
       </a>
     </nav>
   </main>
-  <div id="site-footer"></div>
-  <script src="/static/js/footer.js"></script>
+
+  <!-- site-directory -->
+  <footer class="footer" id="site-footer">
+    <div class="container">
+      <div class="footer-content">
+        <div>
+          <a href="/en/index.html" class="footer-logo">Ray Chen</a>
+          <p class="footer-description">Ray汐 · 清霁Ray · Rayawa</p>
+          <div class="footer-social">
+            <a href="https://github.com/Rayawa" target="_blank" rel="noopener" class="footer-social-link" aria-label="GitHub" title="GitHub"><i class="fab fa-github" aria-hidden="true"></i></a>
+            <a href="https://space.bilibili.com/3546835039815692" target="_blank" rel="noopener" class="footer-social-link" aria-label="Bilibili (Rayawa)" title="Bilibili (Rayawa)"><i class="fab fa-bilibili" aria-hidden="true"></i></a>
+            <a href="https://space.bilibili.com/524181098" target="_blank" rel="noopener" class="footer-social-link" aria-label="Bilibili (Ray汐)" title="Bilibili (Ray汐)"><i class="fab fa-bilibili" aria-hidden="true"></i></a>
+            <a href="https://www.xiaohongshu.com/user/profile/67468e02000000001d02f990" target="_blank" rel="noopener" class="footer-social-link" aria-label="Xiaohongshu" title="Xiaohongshu"><i class="fas fa-camera" aria-hidden="true"></i></a>
+          </div>
+        </div>
+        <div>
+          <h2 class="footer-heading">Projects</h2>
+          <ul class="footer-links">
+            <li><a href="/en/projects/Dashboard.html">Dashboard · App Market</a></li>
+            <li><a href="/en/projects/AstraPlusCar.html">AstraPlus Smart Vehicle</a></li>
+            <li><a href="/en/projects/WeakSignal.html">Weak Signal Measurement</a></li>
+            <li><a href="/en/projects/ElvaCos.html">ElvaCos · Cosplay Planner</a></li>
+            <li><a href="/en/projects/QiZhi01.html">QiZhi01</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2 class="footer-heading">Life</h2>
+          <ul class="footer-links">
+            <li><a href="/en/index.html#gallery">Photography</a></li>
+            <li><a href="/en/life/piano.html">Piano</a></li>
+            <li><a href="/en/life/books.html">Books</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-actions">
+        <a href="/en/thanks.html">Credits</a>
+        <div class="home-footer-langs" role="group" aria-label="Language">
+          <a href="/projects/CarRent.html" lang="zh-CN" hreflang="zh-CN" aria-label="中文">中文</a>
+          <a href="/en/projects/CarRent.html" lang="en" hreflang="en" aria-label="EN · English" aria-current="page">EN</a>
+          <a href="/fr/projects/CarRent.html" lang="fr" hreflang="fr" aria-label="FR · Français">FR</a>
+        </div>
+        <button class="footer-share" type="button" hidden data-share="Share this page" data-copy="Copy link" data-copied="Link copied" data-manual="Select and copy this link">
+          <i class="fas fa-link" aria-hidden="true"></i> <span>Copy link</span>
+        </button>
+        <a href="#site-navbar" class="footer-top">Back to top <span aria-hidden="true">↑</span></a>
+      </div>
+      <div class="share-result" role="status"></div>
+      <div class="copyright">
+        <p>© 2026 Ray Chen. All Rights Reserved.</p>
+        <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener" class="icp-link">京ICP备2025153453号</a>
+      </div>
+    </div>
+  </footer>
+  <!-- /site-directory -->
   <script src="/static/vendor/particles.js/particles.min.js"></script>
-  <script src="/static/js/common.js?v=20261226"></script>
+  <script src="/static/js/common.js?v=20261230"></script>
 </body>
 </html>

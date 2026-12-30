@@ -13,41 +13,6 @@
   <meta name="application-name" content="Ray Chen 的个人网站">
   <meta name="theme-color" content="#090a0b">
   <meta name="color-scheme" content="dark">
-  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
-  <script>addEventListener('pagereveal', function revealRoute(event) {
-    const transition = event.viewTransition;
-    if (!transition) return;
-    const motion = matchMedia('(prefers-reduced-motion: reduce)');
-    const page = url => new URL(url).pathname.replace(/^\/(en|fr)\//, '/').replace(/\/index\.html$/, '/');
-    const to = page(location.href);
-    function skip() {
-        // Skipping before the snapshot intentionally rejects ready, not finished.
-        transition.ready.catch(error => {
-            if (error.name !== 'AbortError') throw error;
-        });
-        transition.skipTransition();
-    }
-    // A deep article link can still be positioning its sticky chapter bar.
-    // Let the browser expose the actual target and its controls immediately.
-    if (motion.matches || (location.hash && to !== '/')) {
-        skip();
-        return;
-    }
-    const activation = window.navigation?.activation;
-    if (!activation?.from?.url) return;
-    const from = page(activation.from.url);
-    const root = document.documentElement;
-    if (from === to) root.dataset.route = 'translate';
-    else if (to === '/') root.dataset.route = 'return';
-    else if (from === '/') root.dataset.route = 'enter';
-    else root.dataset.route = activation.from.index > activation.entry.index ? 'previous' : 'next';
-    const update = () => { if (motion.matches) skip(); };
-    motion.addEventListener('change', update);
-    transition.finished.then(() => {
-        motion.removeEventListener('change', update);
-        delete root.dataset.route;
-    });
-});</script>
 
   <link rel="canonical" href="https://rayawa.top/projects/Hi3861-readme.html">
   <link rel="alternate" hreflang="zh-CN" href="https://rayawa.top/projects/Hi3861-readme.html">
@@ -82,6 +47,10 @@
   <meta name="twitter:description" content="Hi3861 开发手册收录工程结构、红绿灯、炫彩灯、环境监测和自定义 AT 指令，附 OpenHarmony 编译、烧录和快速开始说明。">
   <meta name="twitter:image" content="https://rayawa.top/static/resources/social/zh/Hi3861-readme.jpg">
   <meta name="twitter:image:alt" content="Hi3861 · 开发手册与 README — 中文开发手册的六个章节标题">
+  <link rel="image_src" href="https://rayawa.top/static/resources/social/zh/Hi3861-readme.jpg">
+  <meta name="thumbnail" content="https://rayawa.top/static/resources/social/zh/Hi3861-readme.jpg">
+  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+  <script src="/static/js/route.js" async blocking="render"></script>
 
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"WebPage","@id":"https://rayawa.top/projects/Hi3861-readme.html#webpage","url":"https://rayawa.top/projects/Hi3861-readme.html","name":"Hi3861 · 开发手册与 README | Ray Chen","description":"Hi3861 开发手册收录工程结构、红绿灯、炫彩灯、环境监测和自定义 AT 指令，附 OpenHarmony 编译、烧录和快速开始说明。","inLanguage":"zh-CN","isPartOf":{"@type":"WebSite","@id":"https://rayawa.top/#website","name":"Ray Chen's Website","url":"https://rayawa.top/"},"author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://rayawa.top/static/resources/social/zh/Hi3861-readme.jpg","width":1200,"height":630,"encodingFormat":"image/jpeg","caption":"Hi3861 · 开发手册与 README — 中文开发手册的六个章节标题"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://rayawa.top/"},{"@type":"ListItem","position":2,"name":"Hi3861","item":"https://rayawa.top/projects/Hi3861.html"},{"@type":"ListItem","position":3,"name":"Hi3861 · 开发手册与 README","item":"https://rayawa.top/projects/Hi3861-readme.html"}]},"mainEntity":{"@type":"TechArticle","headline":"Hi3861 · 开发手册与 README","image":"https://rayawa.top/static/resources/social/zh/Hi3861-readme.jpg","description":"Hi3861 开发手册收录工程结构、红绿灯、炫彩灯、环境监测和自定义 AT 指令，附 OpenHarmony 编译、烧录和快速开始说明。","author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"inLanguage":"zh-CN","mainEntityOfPage":"https://rayawa.top/projects/Hi3861-readme.html"}}
@@ -89,21 +58,53 @@
   <!-- /site-meta -->
 
   <link rel="preload" as="font" href="/static/vendor/inter/inter-latin-wght-normal.woff2" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/static/vendor/fontawesome/css/all.min.css">
+  <link rel="stylesheet" href="/static/css/icons.css">
   <link rel="stylesheet" href="/static/css/common.css">
   <link rel="stylesheet" href="/static/css/subpage.css">
   <link rel="stylesheet" href="/static/css/markdown-page.css">
-  <link rel="stylesheet" href="/static/css/hi3861-readme.css">
   <link rel="stylesheet" href="/static/css/project-layout.css">
   <link rel="stylesheet" href="/static/css/project-editorial.css">
   <link rel="stylesheet" href="/static/css/portfolio.css">
 </head>
 <body class="project-editorial portfolio page-hi3861-readme">
-  <div id="site-navbar"></div>
-  <script src="/static/js/navbar.js"></script>
+  <!-- site-navigation -->
+  <div id="site-navbar" tabindex="-1">
+    <a class="home-skip" href="#main-content">跳到主要内容</a>
+    <nav class="navbar is-visible home-nav" id="navbar" aria-label="主导航">
+      <div class="home-nav-inner">
+        <a class="home-wordmark" href="/index.html">Ray Chen<span aria-hidden="true">.</span></a>
+        <button class="home-menu-button" id="home-menu-button" type="button" aria-label="菜单" aria-expanded="false" aria-controls="home-nav-links">
+          <span class="home-menu-icon" aria-hidden="true"></span>
+        </button>
+        <ul class="home-nav-links" id="home-nav-links">
+          <li><a href="/index.html">首页</a></li>
+          <li><a href="/index.html#about">关于我</a></li>
+          <li><a href="/index.html#projects" class="is-active" aria-current="location">项目</a></li>
+          <li><a href="/index.html#gallery">摄影与生活</a></li>
+          <li><a href="/index.html#contact" class="home-nav-contact">联系我</a></li>
+          <li class="mobile-tools" hidden>
+            <div class="fab-tools">
+              <button type="button" class="fab-btn fab-refresh"><i class="fas fa-rotate-right" aria-hidden="true"></i><span class="fab-tooltip">刷新页面</span></button>
+              <button type="button" class="fab-btn fab-top is-hidden" id="homeBackTop" inert>
+                <i class="fas fa-arrow-up" aria-hidden="true"></i><span class="fab-tooltip">返回顶部</span>
+                <svg class="fab-progress" viewBox="0 0 36 36" aria-hidden="true"><circle class="fab-progress-bar" cx="18" cy="18" r="16" pathLength="100"/></svg>
+              </button>
+            </div>
+          </li>
+        </ul>
+        <div class="home-languages" role="group" aria-label="切换语言">
+          <a href="/projects/Hi3861-readme.html" lang="zh-CN" hreflang="zh-CN" aria-label="中文" aria-current="page">中文</a>
+          <a href="/en/projects/Hi3861-readme.html" lang="en" hreflang="en" aria-label="EN · English">EN</a>
+          <a href="/fr/projects/Hi3861-readme.html" lang="fr" hreflang="fr" aria-label="FR · Français">FR</a>
+        </div>
+      </div>
+    </nav>
+    <div class="home-menu-scrim" id="home-menu-overlay" aria-hidden="true"></div>
+  </div>
+  <!-- /site-navigation -->
   <div id="particles-js" aria-hidden="true"></div>
 
-  <main class="page project-page pe-page md-page">
+  <main class="page project-page pe-page md-page" id="main-content" tabindex="-1">
     <nav class="pe-breadcrumb story-trail" aria-label="面包屑导航">
       <a href="../index.html#projects">项目</a>
       <span>/</span>
@@ -131,19 +132,412 @@
       </div>
     </header>
 
+  <!-- site-handbook -->
+  <nav class="pe-toc" aria-label="章节导航">
+      <div class="pe-toc-inner">
+        <a class="pe-toc-pill" href="#structure"><b>01</b> 项目结构</a>
+        <a class="pe-toc-pill" href="#modules"><b>02</b> 四大开发模块详解</a>
+        <a class="pe-toc-pill" href="#build"><b>03</b> 编译与使用指南</a>
+        <a class="pe-toc-pill" href="#stack"><b>04</b> 技术栈</a>
+        <a class="pe-toc-pill" href="#quick-start"><b>05</b> 快速开始</a>
+        <a class="pe-toc-pill" href="#conventions"><b>06</b> 开发规范</a>
+      </div>
+    </nav>
     <section class="pe-md-shell">
-      <article id="mdContainer" class="markdown-body"></article>
+      <article id="mdContainer" class="markdown-body" lang="zh-CN">
+<p class="md-title">Hi3861 OpenHarmony 嵌入式开发项目</p>
+<p>基于华为海思 Hi3861 开发板的 OpenHarmony 嵌入式开发实践项目，包含四个完整的开发模块：红绿灯板开发、炫彩灯板开发、环境监测板开发和 AT 指令开发。</p>
+<h2 id="structure" data-reading-anchor tabindex="-1">📁 项目结构</h2>
+<pre><code>Hi3861/
+├── rayawa/                         # 核心开发模块
+│   ├── hello/                      # 基础示例
+│   │   ├── BUILD.gn                # 编译配置
+│   │   └── hello.c                 # Hello World 程序
+│   │
+│   ├── traffic_light/              # 模块一：红绿灯板开发
+│   │   ├── BUILD.gn                # 编译配置（一次只能激活一个文件）
+│   │   ├── light.c                 # 红黄绿三色灯基础控制
+│   │   ├── traffic.c               # 交通灯系统（自动时序）
+│   │   ├── ability.c               # 多线程并发开发
+│   │   ├── button.c                # S3 按钮开发
+│   │   └── control.c               # 按钮控制红绿灯（综合项目）
+│   │
+│   ├── colorful_light/             # 模块二：炫彩灯板开发
+│   │   ├── BUILD.gn                # 编译配置
+│   │   ├── beep.c                  # 蜂鸣器控制
+│   │   ├── music.c                 # 蜂鸣器音乐播放
+│   │   ├── led.c                   # 混合音乐与三色灯（音乐可视化）
+│   │   ├── human_sensor.c          # 人体红外热释电传感器
+│   │   ├── photosensitive.c        # 光敏电阻开发
+│   │   └── human_sensor_light.c    # 夜晚人体感应灯（综合项目）
+│   │
+│   ├── environment/                # 模块三：环境监测板开发
+│   │   ├── BUILD.gn                # 编译配置
+│   │   ├── mq2_demo.c              # MQ-2 燃气传感器开发
+│   │   ├── aht20.c/.h              # AHT20 温湿度传感器驱动
+│   │   ├── aht20_demo.c            # AHT20 传感器演示
+│   │   ├── oled_ssd1306.c/.h       # OLED 显示屏驱动
+│   │   ├── oled_fonts.h            # OLED 字体库
+│   │   ├── oled_demo.c             # OLED 显示演示
+│   │   └── enrionment_demo.c       # 综合环境监测系统
+│   │
+│   └── at_command/                 # 模块四：AT 指令开发
+│       ├── BUILD.gn                # 编译配置
+│       └── cal.c                   # 自定义 AT+CALC 指令
+│
+├── demolink/                        # 基础链接示例
+├── iothardware/                     # IoT 硬件示例
+├── samgr/                           # 系统服务管理
+└── startup/                         # 启动配置
+</code></pre>
+<h2 id="modules" data-reading-anchor tabindex="-1">🎯 四大开发模块详解</h2>
+<h3><strong>模块一：红绿灯板开发</strong> 🚦</h3>
+<h4><strong>硬件配置</strong></h4>
+<ul>
+<li><strong>三色 LED</strong>：GPIO_10（红）、GPIO_11（绿）、GPIO_12（黄）</li>
+<li><strong>控制按钮</strong>：GPIO_8（S3 按钮）</li>
+</ul>
+<h4><strong>开发项目</strong></h4>
+<ol>
+<li><p><strong><code>light.c</code></strong> - 基础灯控制</p>
+<ul>
+<li>单个 LED 开关控制</li>
+<li>三色灯组合控制</li>
+<li>延时和闪烁效果</li>
+</ul>
+</li>
+<li><p><strong><code>traffic.c</code></strong> - 交通灯系统</p>
+<ul>
+<li>标准交通灯时序：红→绿→黄→红</li>
+<li>自动循环控制</li>
+<li>CMSIS-RTOS2 任务调度</li>
+</ul>
+</li>
+<li><p><strong><code>ability.c</code></strong> - 多线程并发</p>
+<ul>
+<li>OpenHarmony 多任务处理</li>
+<li>并行任务执行演示</li>
+<li>任务间同步机制</li>
+</ul>
+</li>
+<li><p><strong><code>button.c</code></strong> - S3 按钮开发</p>
+<ul>
+<li>GPIO 输入检测</li>
+<li>按键消抖处理</li>
+<li>中断和轮询模式</li>
+</ul>
+</li>
+<li><p><strong><code>control.c</code></strong> - 按钮控制红绿灯（<strong>综合项目</strong>）</p>
+<ul>
+<li>按钮切换交通灯状态</li>
+<li>手动/自动模式切换</li>
+<li>状态机设计</li>
+</ul>
+</li>
+</ol>
+<h4><strong>学习路径</strong></h4>
+<pre><code>light.c（基础） → traffic.c（系统） → ability.c（并发） → button.c（交互） → control.c（综合）
+</code></pre>
+<h3><strong>模块二：炫彩灯板开发</strong> 🎨</h3>
+<h4><strong>硬件配置</strong></h4>
+<ul>
+<li><strong>三色 LED</strong>：PWM1（红）、PWM2（绿）、PWM3（黄）</li>
+<li><strong>蜂鸣器</strong>：PWM0</li>
+<li><strong>人体传感器</strong>：ADC 通道3</li>
+<li><strong>光敏电阻</strong>：ADC 输入</li>
+</ul>
+<h4><strong>开发项目</strong></h4>
+<ol>
+<li><p><strong><code>beep.c</code></strong> - 蜂鸣器控制</p>
+<ul>
+<li>PWM 频率控制</li>
+<li>不同音调生成</li>
+<li>警报音效</li>
+</ul>
+</li>
+<li><p><strong><code>music.c</code></strong> - 蜂鸣器音乐播放</p>
+<ul>
+<li>预定义旋律播放</li>
+<li>节奏和音调控制</li>
+<li>多首歌曲支持</li>
+</ul>
+</li>
+<li><p><strong><code>led.c</code></strong> - 混合音乐与三色灯（<strong>音乐可视化</strong>）</p>
+<ul>
+<li><strong>核心项目</strong>：音乐节奏可视化</li>
+<li>LED 随音乐节奏变化</li>
+<li>多模式灯光效果</li>
+<li>PWM 调光控制</li>
+</ul>
+</li>
+<li><p><strong><code>human_sensor.c</code></strong> - 人体红外传感器</p>
+<ul>
+<li>人体运动检测</li>
+<li>ADC 数据采集</li>
+<li>灵敏度调节</li>
+</ul>
+</li>
+<li><p><strong><code>photosensitive.c</code></strong> - 光敏电阻</p>
+<ul>
+<li>环境光强度检测</li>
+<li>自动亮度调节</li>
+<li>日夜判断</li>
+</ul>
+</li>
+<li><p><strong><code>human_sensor_light.c</code></strong> - 夜晚人体感应灯（<strong>综合项目</strong>）</p>
+<ul>
+<li>夜晚检测到人体时自动开灯</li>
+<li>光敏+人体双传感器融合</li>
+<li>节能延时关闭</li>
+</ul>
+</li>
+</ol>
+<h4><strong>学习路径</strong></h4>
+<pre><code>beep.c（声音） → music.c（音乐） → led.c（可视化） → human_sensor.c（感知） → photosensitive.c（环境） → human_sensor_light.c（智能）
+</code></pre>
+<h3><strong>模块三：环境监测板开发</strong> 🌡️</h3>
+<h4><strong>硬件配置</strong></h4>
+<ul>
+<li><strong>MQ-2 燃气传感器</strong>：ADC 通道5</li>
+<li><strong>AHT20 温湿度传感器</strong>：I2C 通信</li>
+<li><strong>OLED 显示屏</strong>：SSD1306，I2C</li>
+<li><strong>蜂鸣器报警</strong>：PWM0</li>
+</ul>
+<h4><strong>开发项目</strong></h4>
+<ol>
+<li><p><strong><code>mq2_demo.c</code></strong> - 燃气传感器</p>
+<ul>
+<li>可燃气体浓度检测</li>
+<li>ADC 数据采集和转换</li>
+<li>浓度阈值报警</li>
+</ul>
+</li>
+<li><p><strong><code>aht20.c/.h</code></strong> - 温湿度传感器驱动</p>
+<ul>
+<li>I2C 通信协议实现</li>
+<li>高精度测量：温度 ±0.3°C，湿度 ±2%</li>
+<li>数据校准算法</li>
+</ul>
+</li>
+<li><p><strong><code>oled_ssd1306.c/.h</code></strong> - OLED 显示驱动</p>
+<ul>
+<li>128×64 像素显示控制</li>
+<li>字体渲染和图形绘制</li>
+<li>帧缓冲管理</li>
+</ul>
+</li>
+<li><p><strong><code>oled_demo.c</code></strong> - OLED 显示演示</p>
+<ul>
+<li>温湿度实时显示</li>
+<li>数据图表绘制</li>
+<li>多页面界面</li>
+</ul>
+</li>
+<li><p><strong><code>enrionment_demo.c</code></strong> - 综合环境监测系统（<strong>核心项目</strong>）</p>
+<ul>
+<li><strong>多传感器数据融合</strong>：温湿度 + 燃气浓度</li>
+<li><strong>实时显示</strong>：OLED 显示所有环境参数</li>
+<li><strong>智能报警</strong>：参数超阈值时蜂鸣器报警</li>
+<li><strong>数据刷新</strong>：定时更新显示</li>
+</ul>
+</li>
+</ol>
+<h4><strong>技术特性</strong></h4>
+<ul>
+<li><strong>I2C 通信</strong>：AHT20 + OLED 共享 I2C 总线</li>
+<li><strong>ADC 采集</strong>：MQ-2 模拟信号数字化</li>
+<li><strong>实时显示</strong>：OLED 刷新率优化</li>
+<li><strong>阈值管理</strong>：可配置报警阈值</li>
+</ul>
+<h3><strong>模块四：AT 指令开发</strong> 📡</h3>
+<h4><strong>开发项目</strong></h4>
+<ol>
+<li><strong><code>cal.c</code></strong> - 自定义 AT+CALC 指令<ul>
+<li><strong>指令格式</strong>：<code>AT+CALC=a,b</code></li>
+<li><strong>功能</strong>：四则运算计算器</li>
+<li><strong>输出</strong>：和、差、积、商</li>
+</ul>
+</li>
+</ol>
+<h4><strong>功能特性</strong></h4>
+<ul>
+<li><strong>参数验证</strong>：输入两个整数参数</li>
+<li><strong>完整计算</strong>：同时返回四种运算结果</li>
+<li><strong>错误处理</strong>：除零保护机制</li>
+<li><strong>AT 框架集成</strong>：完全集成到 OpenHarmony AT 系统</li>
+</ul>
+<h4><strong>使用示例</strong></h4>
+<p>输入示例：</p>
+<pre><code>AT+CALC=12,3
+</code></pre>
+<p>输出示例：</p>
+<pre><code>+CALC:Sum=15
++CALC:Diff=9
++CALC:Prod=36
++CALC:Quot=4
+OK
+</code></pre>
+<h2 id="build" data-reading-anchor tabindex="-1">🛠️ 编译与使用指南</h2>
+<h3><strong>编译配置</strong></h3>
+<p>每个模块的 <code>BUILD.gn</code> 文件控制激活的文件：</p>
+<pre><code class="language-gn"># traffic_light/BUILD.gn 示例
+sources = [
+    &quot;light.c&quot;,    # 激活基础灯控制
+    # &quot;traffic.c&quot;,  # 注释其他文件
+    # &quot;ability.c&quot;,
+    # &quot;button.c&quot;,
+    # &quot;control.c&quot;,
+]
+</code></pre>
+<h3><strong>主编译配置</strong></h3>
+<pre><code class="language-gn"># rayawa/BUILD.gn - 控制激活的模块
+features = [
+    &quot;hello:hello&quot;,                    # 基础示例
+    &quot;traffic_light:traffic_light&quot;,    # 红绿灯模块
+    # &quot;colorful_light:colorful_light&quot;, # 注释不需要的模块
+    # &quot;environment:environment&quot;,
+    # &quot;at_command:at_command&quot;,
+]
+</code></pre>
+<h3><strong>开发流程</strong></h3>
+<ol>
+<li><strong>选择模块</strong>：编辑 <code>rayawa/BUILD.gn</code> 激活目标模块</li>
+<li><strong>选择文件</strong>：编辑模块内的 <code>BUILD.gn</code> 激活具体文件</li>
+<li><strong>编译</strong>：<code>hb build</code>（在 OpenHarmony 根目录）</li>
+<li><strong>烧录</strong>：使用 HiBurn 工具烧录固件</li>
+<li><strong>测试</strong>：串口终端（115200 波特率）查看输出</li>
+</ol>
+<h3><strong>串口调试</strong></h3>
+<ul>
+<li><strong>波特率</strong>：115200</li>
+<li><strong>数据位</strong>：8</li>
+<li><strong>停止位</strong>：1</li>
+<li><strong>校验位</strong>：无</li>
+<li><strong>流控制</strong>：无</li>
+</ul>
+<h2 id="stack" data-reading-anchor tabindex="-1">🔧 技术栈</h2>
+<h3><strong>硬件接口</strong></h3>
+<ul>
+<li><strong>GPIO</strong>：LED、按钮控制</li>
+<li><strong>PWM</strong>：蜂鸣器、LED 调光</li>
+<li><strong>I2C</strong>：AHT20、OLED 通信</li>
+<li><strong>ADC</strong>：MQ-2、人体传感器、光敏电阻</li>
+</ul>
+<h3><strong>软件框架</strong></h3>
+<ul>
+<li><strong>OpenHarmony</strong>：基础操作系统</li>
+<li><strong>CMSIS-RTOS2</strong>：实时任务调度</li>
+<li><strong>HiAT Framework</strong>：AT 命令处理</li>
+<li><strong>Driver Framework</strong>：硬件驱动抽象层</li>
+</ul>
+<h3><strong>开发工具链</strong></h3>
+<ul>
+<li><strong>编译系统</strong>：GN + Ninja</li>
+<li><strong>烧录工具</strong>：HiBurn</li>
+<li><strong>调试工具</strong>：IPOP</li>
+<li><strong>版本控制</strong>：Git</li>
+</ul>
+<h2 id="quick-start" data-reading-anchor tabindex="-1">🚀 快速开始</h2>
+<h3><strong>1. 环境准备</strong></h3>
+<pre><code class="language-bash"># 确保 OpenHarmony 开发环境已配置
+# Hi3861 开发板连接正常
+# 串口驱动安装完成
+</code></pre>
+<h3><strong>2. 编译第一个程序</strong></h3>
+<pre><code class="language-bash"># 激活 hello 模块
+cd rayawa
+# 编辑 BUILD.gn，只保留 &quot;hello:hello&quot;
+
+# 编译
+cd ../../  # 回到 OpenHarmony 根目录
+hb build
+
+# 烧录测试
+# 使用 HiBurn 烧录，串口查看 &quot;Hello OpenHarmony!&quot;
+</code></pre>
+<h3><strong>3. 进阶开发</strong></h3>
+<pre><code class="language-bash"># 切换到红绿灯模块
+# 1. 编辑 rayawa/BUILD.gn，激活 traffic_light
+# 2. 编辑 traffic_light/BUILD.gn，激活 light.c
+# 3. 重新编译烧录
+</code></pre>
+<h2 id="conventions" data-reading-anchor tabindex="-1">🤝 开发规范</h2>
+<h3><strong>代码规范</strong></h3>
+<ol>
+<li><strong>命名规范</strong>：驼峰命名法，硬件相关使用大写</li>
+<li><strong>注释要求</strong>：关键函数必须有功能说明</li>
+<li><strong>错误处理</strong>：所有硬件操作必须有错误检查</li>
+<li><strong>资源释放</strong>：动态分配的资源必须释放</li>
+</ol>
+<h3><strong>模块设计</strong></h3>
+<ol>
+<li><strong>单一职责</strong>：每个文件完成一个明确功能</li>
+<li><strong>接口清晰</strong>：模块间通过定义良好的接口通信</li>
+<li><strong>可配置性</strong>：通过 BUILD.gn 灵活配置</li>
+<li><strong>可测试性</strong>：支持单独测试每个功能</li>
+</ol>
+      </article>
     </section>
+  <!-- /site-handbook -->
 
     <div class="bottombar" style="margin-top:2.5rem;"><a href="../index.html#projects"><i class="fas fa-arrow-left"></i> 返回项目列表</a></div>
   </main>
 
-  <div id="site-footer"></div>
-  <script src="/static/vendor/marked/marked.min.js"></script>
-  <script src="/static/js/footer.js"></script>
+  <!-- site-directory -->
+  <footer class="footer" id="site-footer">
+    <div class="container">
+      <div class="footer-content">
+        <div>
+          <a href="/index.html" class="footer-logo">Ray Chen</a>
+          <p class="footer-description">Ray汐 · 清霁Ray · Rayawa</p>
+          <div class="footer-social">
+            <a href="https://github.com/Rayawa" target="_blank" rel="noopener" class="footer-social-link" aria-label="GitHub" title="GitHub"><i class="fab fa-github" aria-hidden="true"></i></a>
+            <a href="https://space.bilibili.com/3546835039815692" target="_blank" rel="noopener" class="footer-social-link" aria-label="Bilibili (Rayawa)" title="Bilibili (Rayawa)"><i class="fab fa-bilibili" aria-hidden="true"></i></a>
+            <a href="https://space.bilibili.com/524181098" target="_blank" rel="noopener" class="footer-social-link" aria-label="Bilibili (Ray汐)" title="Bilibili (Ray汐)"><i class="fab fa-bilibili" aria-hidden="true"></i></a>
+            <a href="https://www.xiaohongshu.com/user/profile/67468e02000000001d02f990" target="_blank" rel="noopener" class="footer-social-link" aria-label="Xiaohongshu" title="Xiaohongshu"><i class="fas fa-camera" aria-hidden="true"></i></a>
+          </div>
+        </div>
+        <div>
+          <h2 class="footer-heading">项目</h2>
+          <ul class="footer-links">
+            <li><a href="/projects/Dashboard.html">华为应用市场看板</a></li>
+            <li><a href="/projects/AstraPlusCar.html">AstraPlus智能小车</a></li>
+            <li><a href="/projects/WeakSignal.html">光杠杆微弱电信号测量</a></li>
+            <li><a href="/projects/ElvaCos.html">绮秀 ElvaCos</a></li>
+            <li><a href="/projects/QiZhi01.html">QiZhi01</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2 class="footer-heading">生活</h2>
+          <ul class="footer-links">
+            <li><a href="/index.html#gallery">摄影与生活</a></li>
+            <li><a href="/life/piano.html">钢琴</a></li>
+            <li><a href="/life/books.html">书单</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-actions">
+        <a href="/thanks.html">致谢</a>
+        <div class="home-footer-langs" role="group" aria-label="切换语言">
+          <a href="/projects/Hi3861-readme.html" lang="zh-CN" hreflang="zh-CN" aria-label="中文" aria-current="page">中文</a>
+          <a href="/en/projects/Hi3861-readme.html" lang="en" hreflang="en" aria-label="EN · English">EN</a>
+          <a href="/fr/projects/Hi3861-readme.html" lang="fr" hreflang="fr" aria-label="FR · Français">FR</a>
+        </div>
+        <button class="footer-share" type="button" hidden data-share="分享本页" data-copy="复制链接" data-copied="链接已复制" data-manual="请选择并复制下方链接">
+          <i class="fas fa-link" aria-hidden="true"></i> <span>复制链接</span>
+        </button>
+        <a href="#site-navbar" class="footer-top">返回顶部 <span aria-hidden="true">↑</span></a>
+      </div>
+      <div class="share-result" role="status"></div>
+      <div class="copyright">
+        <p>© 2026 Ray Chen. All Rights Reserved.</p>
+        <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener" class="icp-link">京ICP备2025153453号</a>
+      </div>
+    </div>
+  </footer>
+  <!-- /site-directory -->
   <script src="/static/vendor/particles.js/particles.min.js"></script>
   <script src="/static/js/chapters.js"></script>
-  <script src="/static/js/hi3861-readme.js"></script>
-  <script src="/static/js/common.js?v=20261226"></script>
+  <script src="/static/js/common.js?v=20261230"></script>
 </body>
 </html>

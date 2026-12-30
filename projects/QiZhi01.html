@@ -13,41 +13,6 @@
   <meta name="application-name" content="Ray Chen 的个人网站">
   <meta name="theme-color" content="#090a0b">
   <meta name="color-scheme" content="dark">
-  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
-  <script>addEventListener('pagereveal', function revealRoute(event) {
-    const transition = event.viewTransition;
-    if (!transition) return;
-    const motion = matchMedia('(prefers-reduced-motion: reduce)');
-    const page = url => new URL(url).pathname.replace(/^\/(en|fr)\//, '/').replace(/\/index\.html$/, '/');
-    const to = page(location.href);
-    function skip() {
-        // Skipping before the snapshot intentionally rejects ready, not finished.
-        transition.ready.catch(error => {
-            if (error.name !== 'AbortError') throw error;
-        });
-        transition.skipTransition();
-    }
-    // A deep article link can still be positioning its sticky chapter bar.
-    // Let the browser expose the actual target and its controls immediately.
-    if (motion.matches || (location.hash && to !== '/')) {
-        skip();
-        return;
-    }
-    const activation = window.navigation?.activation;
-    if (!activation?.from?.url) return;
-    const from = page(activation.from.url);
-    const root = document.documentElement;
-    if (from === to) root.dataset.route = 'translate';
-    else if (to === '/') root.dataset.route = 'return';
-    else if (from === '/') root.dataset.route = 'enter';
-    else root.dataset.route = activation.from.index > activation.entry.index ? 'previous' : 'next';
-    const update = () => { if (motion.matches) skip(); };
-    motion.addEventListener('change', update);
-    transition.finished.then(() => {
-        motion.removeEventListener('change', update);
-        delete root.dataset.route;
-    });
-});</script>
 
   <link rel="canonical" href="https://rayawa.top/projects/QiZhi01.html">
   <link rel="alternate" hreflang="zh-CN" href="https://rayawa.top/projects/QiZhi01.html">
@@ -82,6 +47,10 @@
   <meta name="twitter:description" content="启智 01 的系统移植与端侧推理项目，记录在昇腾 310B 上适配 OpenHarmony 5.0.3、部署模型和开发胸片图像分析原型的过程。">
   <meta name="twitter:image" content="https://rayawa.top/static/resources/social/zh/QiZhi01.jpg">
   <meta name="twitter:image:alt" content="启智 01 · OpenHarmony 移植与胸片分析原型 — 肺部与处理器示意图">
+  <link rel="image_src" href="https://rayawa.top/static/resources/social/zh/QiZhi01.jpg">
+  <meta name="thumbnail" content="https://rayawa.top/static/resources/social/zh/QiZhi01.jpg">
+  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+  <script src="/static/js/route.js" async blocking="render"></script>
 
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"WebPage","@id":"https://rayawa.top/projects/QiZhi01.html#webpage","url":"https://rayawa.top/projects/QiZhi01.html","name":"启智 01 · OpenHarmony 移植与胸片分析原型 | Ray Chen","description":"启智 01 的系统移植与端侧推理项目，记录在昇腾 310B 上适配 OpenHarmony 5.0.3、部署模型和开发胸片图像分析原型的过程。","inLanguage":"zh-CN","isPartOf":{"@type":"WebSite","@id":"https://rayawa.top/#website","name":"Ray Chen's Website","url":"https://rayawa.top/"},"author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://rayawa.top/static/resources/social/zh/QiZhi01.jpg","width":1200,"height":630,"encodingFormat":"image/jpeg","caption":"启智 01 · OpenHarmony 移植与胸片分析原型 — 肺部与处理器示意图"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://rayawa.top/"},{"@type":"ListItem","position":2,"name":"启智 01 · OpenHarmony 移植与胸片分析原型","item":"https://rayawa.top/projects/QiZhi01.html"}]},"mainEntity":{"@type":"TechArticle","headline":"启智 01 · OpenHarmony 移植与胸片分析原型","image":"https://rayawa.top/static/resources/social/zh/QiZhi01.jpg","description":"启智 01 的系统移植与端侧推理项目，记录在昇腾 310B 上适配 OpenHarmony 5.0.3、部署模型和开发胸片图像分析原型的过程。","author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"inLanguage":"zh-CN","mainEntityOfPage":"https://rayawa.top/projects/QiZhi01.html"}}
@@ -89,19 +58,50 @@
   <!-- /site-meta -->
 
   <link rel="preload" as="font" href="/static/vendor/inter/inter-latin-wght-normal.woff2" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/static/vendor/fontawesome/css/all.min.css">
+  <link rel="stylesheet" href="/static/css/icons.css">
   <link rel="stylesheet" href="/static/css/common.css">
-  <link rel="stylesheet" href="/static/css/subpage.css">
-  <link rel="stylesheet" href="/static/css/project-layout.css">
-  <link rel="stylesheet" href="/static/css/project-editorial.css">
   <link rel="stylesheet" href="/static/css/portfolio.css">
+  <link rel="stylesheet" href="/static/css/project-stories.css">
 </head>
-<body class="project-editorial portfolio page-qizhi">
-  <div id="site-navbar"></div>
-  <script src="/static/js/navbar.js"></script>
+<body class="portfolio page-qizhi work-view">
+  <!-- site-navigation -->
+  <div id="site-navbar" tabindex="-1">
+    <a class="home-skip" href="#main-content">跳到主要内容</a>
+    <nav class="navbar is-visible home-nav" id="navbar" aria-label="主导航">
+      <div class="home-nav-inner">
+        <a class="home-wordmark" href="/index.html">Ray Chen<span aria-hidden="true">.</span></a>
+        <button class="home-menu-button" id="home-menu-button" type="button" aria-label="菜单" aria-expanded="false" aria-controls="home-nav-links">
+          <span class="home-menu-icon" aria-hidden="true"></span>
+        </button>
+        <ul class="home-nav-links" id="home-nav-links">
+          <li><a href="/index.html">首页</a></li>
+          <li><a href="/index.html#about">关于我</a></li>
+          <li><a href="/index.html#projects" class="is-active" aria-current="location">项目</a></li>
+          <li><a href="/index.html#gallery">摄影与生活</a></li>
+          <li><a href="/index.html#contact" class="home-nav-contact">联系我</a></li>
+          <li class="mobile-tools" hidden>
+            <div class="fab-tools">
+              <button type="button" class="fab-btn fab-refresh"><i class="fas fa-rotate-right" aria-hidden="true"></i><span class="fab-tooltip">刷新页面</span></button>
+              <button type="button" class="fab-btn fab-top is-hidden" id="homeBackTop" inert>
+                <i class="fas fa-arrow-up" aria-hidden="true"></i><span class="fab-tooltip">返回顶部</span>
+                <svg class="fab-progress" viewBox="0 0 36 36" aria-hidden="true"><circle class="fab-progress-bar" cx="18" cy="18" r="16" pathLength="100"/></svg>
+              </button>
+            </div>
+          </li>
+        </ul>
+        <div class="home-languages" role="group" aria-label="切换语言">
+          <a href="/projects/QiZhi01.html" lang="zh-CN" hreflang="zh-CN" aria-label="中文" aria-current="page">中文</a>
+          <a href="/en/projects/QiZhi01.html" lang="en" hreflang="en" aria-label="EN · English">EN</a>
+          <a href="/fr/projects/QiZhi01.html" lang="fr" hreflang="fr" aria-label="FR · Français">FR</a>
+        </div>
+      </div>
+    </nav>
+    <div class="home-menu-scrim" id="home-menu-overlay" aria-hidden="true"></div>
+  </div>
+  <!-- /site-navigation -->
   <div id="particles-js" aria-hidden="true"></div>
 
-  <main class="page project-page pe-page">
+  <main class="page project-page work" id="main-content" tabindex="-1">
     <nav class="pe-breadcrumb story-trail" aria-label="面包屑导航">
       <a href="../index.html#projects">项目</a>
       <span>/</span>
@@ -109,218 +109,67 @@
       <span>/</span>
       <span>启智01 肺炎病灶检测</span>
     <span class="folio-number" aria-hidden="true">05 / 25</span></nav>
-
-    <header class="story-hero with-media" data-title="long">
-      <div class="pe-hero-main story-copy">
-        <span class="pe-category-label">昇腾 AI 全栈 · OpenHarmony 系统移植</span>
+    <header class="story-hero with-media" data-size="long">
+      <div class="story-copy">
         <h1>基于启智01与开源鸿蒙5.0.3的肺炎病灶检测</h1>
-        <p class="pe-hero-sub">在昇腾 310B 硬件上完成 OpenHarmony 系统适配，并跑通端侧 NPU 视觉推理</p>
-        <p class="pe-lead">在启智01（华为昇腾 310B）开发板上移植 OpenHarmony 5.0.3，并使用 ArkTS 编写胸部 X 光片辅助分析应用。系统底层打通内核、GPU/NPU 驱动及构建工具链；上层同时验证了 MindSpore Lite（CPU）与 CANN ACL（NPU）两条推理通路。</p>
-
-        <div class="pe-links-stack">
-          <div class="pe-actions">
-            <a class="pe-btn is-primary" href="#porting">系统移植适配</a>
-            <a class="pe-btn" href="#xray-app">Ascend X-Ray Expert</a>
-          </div>
-          <div class="pe-repo-row">
-            <span class="pe-repo-label">GitHub 源码：</span>
-            <a class="pe-repo-link" href="https://github.com/Rayawa/QiZhi01-HarmonyOS" target="_blank" rel="noopener"><i class="fab fa-github"></i> 应用源码</a>
-            <a class="pe-repo-link" href="https://github.com/Rayawa/QiZhi01-OpenHarmony" target="_blank" rel="noopener"><i class="fab fa-github"></i> 系统适配源码</a>
-          </div>
+        <p class="work-intro">在实验室的启智01 开发板上打开 Ascend X-Ray Expert，从相册里选一张示例胸片，就能看到模型标出的位置、统计图表和历史记录。为了让这个教学原型离线运行，我把 OpenHarmony 5.0.3 移植到了板上，并让应用用上了昇腾 310B 的专用计算单元。</p>
+        <div class="work-links work-actions">
+          <a href="https://github.com/Rayawa/QiZhi01-HarmonyOS" target="_blank" rel="noopener">应用源码<span aria-hidden="true">↗</span></a>
+          <a href="https://github.com/Rayawa/QiZhi01-OpenHarmony" target="_blank" rel="noopener">系统适配源码<span aria-hidden="true">↗</span></a>
         </div>
       </div>
-      <figure class="story-visual"><img src="/static/resources/main_page/ascend310.webp" alt="" decoding="async"></figure>
+      <figure class="work-image">
+        <img src="/static/resources/main_page/ascend310.webp" alt="昇腾 310B 胸片分析项目插画" decoding="async" width="1024" height="1024">
+        <figcaption>项目插画。胸片分析应用仅用于教学和板端推理演示，不用于临床诊断。</figcaption>
+      </figure>
     </header>
 
-    <section class="pe-overview-bar" aria-label="技术栈与标签纵览">
-      <div class="pe-tag-list">
-        <span class="pe-tag is-key">昇腾 310B (NPU)</span>
-        <span class="pe-tag is-key">OpenHarmony 5.0.3 (API15)</span>
-        <span class="pe-tag is-key">Linux 5.10 / Panfrost</span>
-        <span class="pe-tag is-key">CANN ACL / MindSpore Lite</span>
-        <span class="pe-tag">ArkTS / ArkUI</span>
-        <span class="pe-tag">YOLOv5s</span>
-        <span class="pe-tag">NAPI / C++ / CMake</span>
-        <span class="pe-tag">MindIE Qwen3-0.6B</span>
-      </div>
-      <span class="pe-meta-summary">从内核适配到端侧 NPU 推理的四层全栈实践</span>
+    <section class="work-section" id="background" data-reading-anchor>
+      <h2>项目背景与四层架构</h2>
+      <p>实验室的启智01 开发套件原本只提供 Linux 开发环境。板上除了处理日常任务的 CPU、负责绘制画面的 GPU，还有一块专门做神经网络计算的处理器，简称 NPU。我想试试把开源鸿蒙装上去以后，能不能在自己写的应用里调用这块 NPU。</p>
+      <p>为此，我选了一项能直接看到计算结果的任务。给目标检测模型 YOLOv5s 一张图片，它会返回一组矩形框、类别和分数。用训练好的模型对新图片做这样的计算，叫作推理。选择胸片作为演示样本，还有一个考虑，整个过程可以在本机完成，图片不必上传到云端。</p>
+      <p>一次选图会用到四层工作。最上面是用户操作的应用，下面是 OpenHarmony 提供的显示等标准接口。再往下，系统内核中的驱动负责和板上的硬件通信。能把桌面显示出来只完成了其中一部分，还得让应用把图片交给加速器，并把算出的坐标准确地画回屏幕。</p>
     </section>
 
-    <nav class="pe-toc" aria-label="章节导航">
-      <div class="pe-toc-inner">
-        <a class="pe-toc-pill" href="#background"><b>01</b> 背景与架构</a>
-        <a class="pe-toc-pill" href="#porting"><b>02</b> 系统移植</a>
-        <a class="pe-toc-pill" href="#xray-app"><b>03</b> 应用</a>
-        <a class="pe-toc-pill" href="#summary"><b>04</b> 要点总结</a>
+    <section class="work-section" id="xray-app" data-reading-anchor>
+      <h2>Ascend X-Ray Expert 应用</h2>
+      <p>应用通过系统相册读取本地图片。模型要求输入的图像是 640 × 640 像素，原片却可能是长方形。为了保留画面比例，我先把长边缩放到 640 像素，短边空出的部分用黑边补齐，再把像素值换算到模型需要的数值范围。</p>
+      <div class="work-example">
+        <h3>把检测框画回原图</h3>
+        <p>假设选中一张宽高比为 4∶3 的横图，缩放后画面占 640 × 480 像素，上下黑边合计 160 像素。模型返回的坐标包含了这些黑边。绘制结果时，需要扣掉上边留出的距离，再按原来的缩放比例还原位置。漏掉这一步，框就会偏离它在原图中对应的区域。</p>
       </div>
-    </nav>
-
-    <section class="pe-section" id="background" data-reading-anchor>
-      <div class="pe-section-head">
-        <h2>项目背景与四层架构</h2>
-        <p class="pe-section-intro">从一块仅提供原厂 Linux SDK 的昇腾 310B 套件出发，将开源鸿蒙系统与应用推理完整衔接在一起。</p>
-      </div>
-
-      <div class="pe-card-box pe-prose" style="margin-bottom:1.25rem;">
-        <p>实验室配有一块搭载华为昇腾 310B NPU 的启智01 开发者套件。为了在板卡上运行 OpenHarmony 操作系统并切实调用板载 NPU 算力，项目拆分为上下两条工作线：底层完成 OpenHarmony 5.0.3 面向昇腾 310B 的系统移植，上层以 ArkTS 构建 Ascend X-Ray Expert 应用——读入胸部 X 光影像后运行 YOLOv5s 模型识别肺炎、结核等病变区域，并分别验证了 CPU（MindSpore Lite）与 NPU（CANN ACL）双推理通路。</p>
-      </div>
-
-      <div class="pe-ribbon" aria-label="从硬件到应用的四层全栈架构">
-        <div class="pe-ribbon-node">硬件层 · 昇腾 310B<small>ARM CPU + Mali GPU + NPU 加速器</small></div>
-        <span class="pe-ribbon-arrow"><i class="fas fa-arrow-right"></i></span>
-        <div class="pe-ribbon-node">内核与驱动 · Linux 5.10<small>panfrost + svm + 20+ .ko 模块</small></div>
-        <span class="pe-ribbon-arrow"><i class="fas fa-arrow-right"></i></span>
-        <div class="pe-ribbon-node">HAL 层 · OpenHarmony 5.0.3<small>Display Composer VDI / Gralloc / Audio / V4L2</small></div>
-        <span class="pe-ribbon-arrow"><i class="fas fa-arrow-right"></i></span>
-        <div class="pe-ribbon-node">应用层 · ArkUI + ArkTS<small>Ascend X-Ray Expert (NPU + CPU)</small></div>
-      </div>
+      <p>同一片区域常会出现好几个相近的候选框。程序先去掉分数太低的框，再比较剩下的框重叠了多少。当多个框高度重合时，优先保留得分较高的一个。模型使用五个类别标签，分别是细菌性肺炎、病毒性肺炎、患病（其他）、健康和结核病。这里的分数只表示模型对自己这次预测的把握程度。</p>
+      <p>结果页分成三栏。左栏把筛选后的框叠在原图上，方便核对位置。中栏用图表汇总识别结果，右栏保留历史记录。连续试几张样片时，既能查看这一张的标记，也能翻看之前的输出。</p>
     </section>
 
-    <section class="pe-section" id="porting" data-reading-anchor>
-      <div class="pe-section-head">
-        <h2>OpenHarmony 系统移植</h2>
-        <p class="pe-section-intro">昇腾 310B 的硬件架构与 OpenHarmony 官方默认支持开发板差异较大，需从内核驱动、HAL 接口及构建工具链逐一适配打通。</p>
+    <section class="work-section" id="engines" data-reading-anchor>
+      <h2>双引擎协同对比验证</h2>
+      <p>我为同一个目标检测任务写了两套运行方式。输入都是处理好的图片，最后都要交给界面显示。区别在于图片送到哪一块处理器、应用怎么把它调起来。</p>
+      <div class="work-grid">
+        <article>
+          <h3>通用处理器 CPU</h3>
+          <p>系统自带的 MindSpore Lite 可以直接加载模型，使用两个 CPU 线程计算。图片缩放、像素转换和重复框筛选都用编写界面的 ArkTS 语言实现。这条路径让我可以在不调用昇腾加速器的情况下检查整套选图和显示流程。</p>
+        </article>
+        <article>
+          <h3>昇腾 310B 的 NPU</h3>
+          <p>这一路要用昇腾提供的 CANN 运行环境。我写了一个 C++ 模块，负责准备加速器、加载为它转换好的离线模型并运行计算。界面只需调用初始化和推理两个接口，就能拿到这一张图的结果。</p>
+        </article>
       </div>
-
-      <div class="pe-features" style="margin-bottom:1.75rem;">
-        <div class="pe-feature">
-          <h3>GPU 图形渲染</h3>
-          <p>引入面向 Mali GPU 的开源 Panfrost 驱动并搭配 GBM Gralloc，按照 OpenHarmony Display Composer VDI 规范实现 HAL 适配层，使桌面图形系统稳定运行。</p>
-        </div>
-        <div class="pe-feature">
-          <h3>HDMI 输出与双屏显示</h3>
-          <p>打通 DRM/KMS 显示链路下的 HDMI 输出与双屏异显能力，梳理并解决 framebuffer 分配管理及 VSync 帧同步底层细节。</p>
-        </div>
-        <div class="pe-feature">
-          <h3>Camera 与音频子系统</h3>
-          <p>完成 USB 与 MIPI CSI 摄像头的 V4L2 驱动接入，并适配 ALSA 声卡与 HDMI 音频播放通路。</p>
-        </div>
-        <div class="pe-feature">
-          <h3>NPU 推理与端侧大模型</h3>
-          <p>部署板端 CANN 运行时与推理环境，在成功验证 YOLOv5 模型的同时，进一步在昇腾 310B 上跑通 MindIE Qwen3-0.6B 小尺寸语言模型。</p>
-        </div>
-      </div>
-
-      <div class="pe-ledger">
-        <div class="pe-ledger-row">
-          <span class="pe-ledger-num">01</span>
-          <span class="pe-ledger-title">主干补丁集成</span>
-          <span class="pe-ledger-desc">向 OpenHarmony 主干整理合并 43 个专项 patch，覆盖 GN + Ninja 构建体系、HDF 驱动框架、GPU 2D/3D、SELinux 策略、V4L2 相机、ALSA 音频、多屏显示、HDC 调试及电源管理。</span>
-        </div>
-        <div class="pe-ledger-row">
-          <span class="pe-ledger-num">02</span>
-          <span class="pe-ledger-title">内核驱动移植</span>
-          <span class="pe-ledger-desc">针对 Linux 5.10 交叉编译并移植 20 余个内核模块，涵盖 <code>panfrost.ko</code>（GPU）、<code>svm.ko</code>（NPU）、蓝牙/Wi-Fi 无线模组以及多款摄像头驱动。</span>
-        </div>
-        <div class="pe-ledger-row">
-          <span class="pe-ledger-num">03</span>
-          <span class="pe-ledger-title">基础工具链补齐</span>
-          <span class="pe-ledger-desc">针对系统内置 toybox 缺少 <code>awk</code>、<code>tr</code> 等指令导致 Ascend HDK 安装脚本报错的问题，独立交叉移植了完整版 <code>bash-5.1</code> 与 <code>busybox-1.36.1</code>。</span>
-        </div>
-        <div class="pe-ledger-row">
-          <span class="pe-ledger-num">04</span>
-          <span class="pe-ledger-title">自动化编译与制卡</span>
-          <span class="pe-ledger-desc">提供一键编译脚本 <code>build.sh</code>（自动拉取源码 → 合入 43 个 patch → 全量编译），以及制卡脚本 <code>formatSD310B.sh</code>（支持 Linux 直写 SD 卡或导出 BalenaEtcher 可用镜像）。</span>
-        </div>
-      </div>
+      <p>在这块启智01 上，两种方式都能返回检测结果。实际操作时，NPU 从开始计算到返回结果的等待时间明显更短。这个对比只涉及两种运行方式的响应速度，无法据此评价模型的医学准确性。</p>
     </section>
 
-    <section class="pe-section" id="xray-app" data-reading-anchor>
-      <div class="pe-section-head">
-        <h2>Ascend X-Ray Expert 应用</h2>
-        <p class="pe-section-intro">运行于 HarmonyOS 5.0.3 (API15) Stage 模型的胸部 X 光检查界面：医学影像具有高度隐私敏感性与即时反馈诉求，非常适合在边缘端 NPU 上就地完成推理。</p>
-      </div>
-
-      <div class="pe-card-box" style="margin-bottom:1.25rem;">
-        <h3>五分类目标检测</h3>
-        <p style="margin:0 0 0.85rem; font-size:0.9rem; line-height:1.7;">利用 YOLOv5s 对输入的胸部 X 光图片执行目标检测与置信度过滤，区分以下五类状况：</p>
-        <div class="pe-tag-list">
-          <span class="pe-tag is-key">细菌性肺炎</span>
-          <span class="pe-tag is-key">病毒性肺炎</span>
-          <span class="pe-tag">患病（其他）</span>
-          <span class="pe-tag is-key">健康</span>
-          <span class="pe-tag">结核病</span>
-        </div>
-      </div>
-
-      <div class="pe-contrast-pair" style="margin-bottom:1.5rem;">
-        <div class="pe-contrast-box">
-          <h3>MindSpore Lite (CPU 路径)</h3>
-          <p>调用 HarmonyOS 系统内置的 MindSpore Lite Kit 加载 <code>.ms</code> 模型权重，启用 2 线程 CPU 推理。图像预处理（RGBA 转 float 归一化）与后处理逻辑（NMS 非极大值抑制、IoU 重叠度计算）全部在 ArkTS 侧独立编写实现。</p>
-        </div>
-
-        <div class="pe-contrast-box">
-          <h3>CANN ACL (NPU 路径)</h3>
-          <p>C++ 底层通过 <code>dlopen</code> 动态加载 <code>libacl_runtime.so</code>，依次调用 <code>aclInit → aclrtSetDevice → aclrtCreateContext → aclrtCreateStream</code> 初始化硬件上下文，并以 <code>aclmdlLoadFromFile</code> 载入 <code>.om</code> 离线模型；最终借助 NAPI 向 ArkTS 页面暴露 <code>initYoloEngine</code> 与 <code>runYoloInference</code> 接口。</p>
-        </div>
-      </div>
-
-      <div class="pe-pipeline">
-        <div class="pe-pipe-step">
-          <span class="pe-pipe-layer">Step 01</span>
-          <span class="pe-pipe-name">选择影像</span>
-          <span class="pe-pipe-detail">通过系统 <code>PhotoViewPicker</code> 选取本地 X 光胸片，等比缩放至 640×640 并补齐 letterbox 黑边。</span>
-        </div>
-        <div class="pe-pipe-step">
-          <span class="pe-pipe-layer">Step 02</span>
-          <span class="pe-pipe-name">张量预处理</span>
-          <span class="pe-pipe-detail">将像素阵列由 RGBA 转换并归一化为 float32 输入张量，整理送入推理引擎。</span>
-        </div>
-        <div class="pe-pipe-step">
-          <span class="pe-pipe-layer">Step 03</span>
-          <span class="pe-pipe-name">双擎推理</span>
-          <span class="pe-pipe-detail">按需路由至 CANN ACL（NPU）或 MindSpore Lite（CPU）完成前向计算。</span>
-        </div>
-        <div class="pe-pipe-step">
-          <span class="pe-pipe-layer">Step 04</span>
-          <span class="pe-pipe-name">后处理筛选</span>
-          <span class="pe-pipe-detail">计算检测框 IoU 并执行 NMS 非极大值抑制，剔除置信度过低及重叠冗余框。</span>
-        </div>
-        <div class="pe-pipe-step">
-          <span class="pe-pipe-layer">Step 05</span>
-          <span class="pe-pipe-name">三栏可视化结果</span>
-          <span class="pe-pipe-detail">在 Canvas 上精确还原检测框，界面分为左栏原图对照、中栏统计图表与右栏历史记录。</span>
-        </div>
-      </div>
+    <section class="work-section" id="porting" data-reading-anchor>
+      <h2>OpenHarmony 系统移植</h2>
+      <p>为了让这套界面真的能在板子上显示，我需要解决两个问题。一是让板载图形处理器画出桌面，二是把画面按正确的时序送到显示器。前者用到了开源的 Panfrost 驱动，后者涉及每一帧画面的存放和刷新。完成适配后，板子可以从 HDMI 输出桌面，也可以让两块屏幕显示不同内容。</p>
+      <p>另一次卡住，是在安装昇腾开发工具时。安装脚本用到 awk、tr 等处理文本的命令，板上的精简系统恰好缺了它们。我在电脑上为这块板重新编译了 Bash 和 BusyBox，补齐脚本需要的工具，才得以继续安装和测试推理环境。</p>
+      <p>系统移植还包括 USB 和板载接口摄像头、声卡及 HDMI 音频输出。它们属于开发板的通用功能。胸片演示读的是相册里的文件，整个流程无需连接摄像头。</p>
     </section>
 
-    <section class="pe-section" id="summary" data-reading-anchor>
-      <div class="pe-section-head">
-        <h2>全栈工程要点总结</h2>
-        <p class="pe-section-intro">贯穿系统底软、NAPI 原生桥接、端侧 AI 加速与大模型试跑的工程沉淀。</p>
-      </div>
-
-      <div class="pe-features">
-        <div class="pe-feature">
-          <h3>系统层与应用层垂直打通</h3>
-          <p>完整走通从 Linux 内核模块编译、OpenHarmony HAL 接口实现到 ArkUI 应用上线的全链条工作。</p>
-        </div>
-        <div class="pe-feature">
-          <h3>双引擎协同对比验证</h3>
-          <p>同时落地的 MindSpore Lite（CPU）与 CANN ACL（NPU）通路均可正常输出，实际观测 NPU 推理时延显著优于 CPU。</p>
-        </div>
-        <div class="pe-feature">
-          <h3>隐私敏感场景适配</h3>
-          <p>胸部 X 光片辅助分析对数据安全与低延迟要求高，完全在板端 NPU 上离线推理无需依赖云端上传。</p>
-        </div>
-        <div class="pe-feature">
-          <h3>嵌入式大模型探索</h3>
-          <p>基于 MindIE 在昇腾 310B 板卡上验证运行了 Qwen3-0.6B 模型，确认轻量级语言模型在边缘 NPU 部署的可行性。</p>
-        </div>
-        <div class="pe-feature">
-          <h3>自动化脚本复现</h3>
-          <p>用 <code>build.sh</code> 整合源码获取、patch 合入与镜像编译步骤，大幅降低整套系统的构建复现成本。</p>
-        </div>
-        <div class="pe-feature">
-          <h3>NAPI 原生桥接</h3>
-          <p>借助 CMake 构建的 C++ NAPI 扩展层，令 ArkTS 前端能直接持有 NPU 模型实例并调用硬件加速。</p>
-        </div>
-      </div>
+    <section class="work-section" id="summary" data-reading-anchor>
+      <h2>全栈工程要点总结</h2>
+      <p>系统端的改动最终整理成了 43 个补丁，另外还为这块板移植了 20 多个内核模块。为了能在另一张空白存储卡上重新跑起系统，我把获取源码、合入补丁、编译镜像和写入存储卡的过程整理成脚本。应用和系统各有一个源码仓库，想看识别界面和模型调用可以直接从应用仓库读起。</p>
+      <p>在胸片演示之外，我还用同一块板单独跑通了 Qwen3-0.6B 小型语言模型。这是一次额外的硬件测试，胸片界面中的检测框和统计图仍然全部来自目标检测模型的输出。</p>
     </section>
-
-    <aside class="pe-footnote">
-      演示用途说明：页面涉及的胸片五分类模型与界面仅用于验证和演示昇腾 310B 板端推理链路，不用于任何临床医学诊断。
-    </aside>
 
     <nav class="bottombar project-navigation" aria-label="浏览项目">
       <a class="story-neighbor" rel="prev" href="ElvaCos.html">
@@ -335,10 +184,60 @@
     </nav>
   </main>
 
-  <div id="site-footer"></div>
-  <script src="/static/js/footer.js"></script>
+  <!-- site-directory -->
+  <footer class="footer" id="site-footer">
+    <div class="container">
+      <div class="footer-content">
+        <div>
+          <a href="/index.html" class="footer-logo">Ray Chen</a>
+          <p class="footer-description">Ray汐 · 清霁Ray · Rayawa</p>
+          <div class="footer-social">
+            <a href="https://github.com/Rayawa" target="_blank" rel="noopener" class="footer-social-link" aria-label="GitHub" title="GitHub"><i class="fab fa-github" aria-hidden="true"></i></a>
+            <a href="https://space.bilibili.com/3546835039815692" target="_blank" rel="noopener" class="footer-social-link" aria-label="Bilibili (Rayawa)" title="Bilibili (Rayawa)"><i class="fab fa-bilibili" aria-hidden="true"></i></a>
+            <a href="https://space.bilibili.com/524181098" target="_blank" rel="noopener" class="footer-social-link" aria-label="Bilibili (Ray汐)" title="Bilibili (Ray汐)"><i class="fab fa-bilibili" aria-hidden="true"></i></a>
+            <a href="https://www.xiaohongshu.com/user/profile/67468e02000000001d02f990" target="_blank" rel="noopener" class="footer-social-link" aria-label="Xiaohongshu" title="Xiaohongshu"><i class="fas fa-camera" aria-hidden="true"></i></a>
+          </div>
+        </div>
+        <div>
+          <h2 class="footer-heading">项目</h2>
+          <ul class="footer-links">
+            <li><a href="/projects/Dashboard.html">华为应用市场看板</a></li>
+            <li><a href="/projects/AstraPlusCar.html">AstraPlus智能小车</a></li>
+            <li><a href="/projects/WeakSignal.html">光杠杆微弱电信号测量</a></li>
+            <li><a href="/projects/ElvaCos.html">绮秀 ElvaCos</a></li>
+            <li><a href="/projects/QiZhi01.html">QiZhi01</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2 class="footer-heading">生活</h2>
+          <ul class="footer-links">
+            <li><a href="/index.html#gallery">摄影与生活</a></li>
+            <li><a href="/life/piano.html">钢琴</a></li>
+            <li><a href="/life/books.html">书单</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-actions">
+        <a href="/thanks.html">致谢</a>
+        <div class="home-footer-langs" role="group" aria-label="切换语言">
+          <a href="/projects/QiZhi01.html" lang="zh-CN" hreflang="zh-CN" aria-label="中文" aria-current="page">中文</a>
+          <a href="/en/projects/QiZhi01.html" lang="en" hreflang="en" aria-label="EN · English">EN</a>
+          <a href="/fr/projects/QiZhi01.html" lang="fr" hreflang="fr" aria-label="FR · Français">FR</a>
+        </div>
+        <button class="footer-share" type="button" hidden data-share="分享本页" data-copy="复制链接" data-copied="链接已复制" data-manual="请选择并复制下方链接">
+          <i class="fas fa-link" aria-hidden="true"></i> <span>复制链接</span>
+        </button>
+        <a href="#site-navbar" class="footer-top">返回顶部 <span aria-hidden="true">↑</span></a>
+      </div>
+      <div class="share-result" role="status"></div>
+      <div class="copyright">
+        <p>© 2026 Ray Chen. All Rights Reserved.</p>
+        <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener" class="icp-link">京ICP备2025153453号</a>
+      </div>
+    </div>
+  </footer>
+  <!-- /site-directory -->
   <script src="/static/vendor/particles.js/particles.min.js"></script>
-  <script src="/static/js/common.js?v=20261226"></script>
-  <script src="/static/js/chapters.js"></script>
+  <script src="/static/js/common.js?v=20261230"></script>
 </body>
 </html>

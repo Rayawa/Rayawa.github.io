@@ -13,41 +13,6 @@
   <meta name="application-name" content="Ray Chen 的个人网站">
   <meta name="theme-color" content="#090a0b">
   <meta name="color-scheme" content="dark">
-  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
-  <script>addEventListener('pagereveal', function revealRoute(event) {
-    const transition = event.viewTransition;
-    if (!transition) return;
-    const motion = matchMedia('(prefers-reduced-motion: reduce)');
-    const page = url => new URL(url).pathname.replace(/^\/(en|fr)\//, '/').replace(/\/index\.html$/, '/');
-    const to = page(location.href);
-    function skip() {
-        // Skipping before the snapshot intentionally rejects ready, not finished.
-        transition.ready.catch(error => {
-            if (error.name !== 'AbortError') throw error;
-        });
-        transition.skipTransition();
-    }
-    // A deep article link can still be positioning its sticky chapter bar.
-    // Let the browser expose the actual target and its controls immediately.
-    if (motion.matches || (location.hash && to !== '/')) {
-        skip();
-        return;
-    }
-    const activation = window.navigation?.activation;
-    if (!activation?.from?.url) return;
-    const from = page(activation.from.url);
-    const root = document.documentElement;
-    if (from === to) root.dataset.route = 'translate';
-    else if (to === '/') root.dataset.route = 'return';
-    else if (from === '/') root.dataset.route = 'enter';
-    else root.dataset.route = activation.from.index > activation.entry.index ? 'previous' : 'next';
-    const update = () => { if (motion.matches) skip(); };
-    motion.addEventListener('change', update);
-    transition.finished.then(() => {
-        motion.removeEventListener('change', update);
-        delete root.dataset.route;
-    });
-});</script>
 
   <link rel="canonical" href="https://rayawa.top/projects/RockPaperScissors.html">
   <link rel="alternate" hreflang="zh-CN" href="https://rayawa.top/projects/RockPaperScissors.html">
@@ -82,6 +47,10 @@
   <meta name="twitter:description" content="从 Python 基础练习、加州房价回归和学生数字行为分析，到 YOLO11n 石头剪刀布手势识别。这里收录了我的 2026 年暑期课程实践。">
   <meta name="twitter:image" content="https://rayawa.top/static/resources/social/zh/RockPaperScissors.jpg">
   <meta name="twitter:image:alt" content="石头剪刀布手势识别与 Python 课程实践 — 手势检测画面">
+  <link rel="image_src" href="https://rayawa.top/static/resources/social/zh/RockPaperScissors.jpg">
+  <meta name="thumbnail" content="https://rayawa.top/static/resources/social/zh/RockPaperScissors.jpg">
+  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+  <script src="/static/js/route.js" async blocking="render"></script>
 
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"WebPage","@id":"https://rayawa.top/projects/RockPaperScissors.html#webpage","url":"https://rayawa.top/projects/RockPaperScissors.html","name":"石头剪刀布手势识别与 Python 课程实践 | Ray Chen","description":"从 Python 基础练习、加州房价回归和学生数字行为分析，到 YOLO11n 石头剪刀布手势识别。这里收录了我的 2026 年暑期课程实践。","inLanguage":"zh-CN","isPartOf":{"@type":"WebSite","@id":"https://rayawa.top/#website","name":"Ray Chen's Website","url":"https://rayawa.top/"},"author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://rayawa.top/static/resources/social/zh/RockPaperScissors.jpg","width":1200,"height":630,"encodingFormat":"image/jpeg","caption":"石头剪刀布手势识别与 Python 课程实践 — 手势检测画面"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://rayawa.top/"},{"@type":"ListItem","position":2,"name":"石头剪刀布手势识别与 Python 课程实践","item":"https://rayawa.top/projects/RockPaperScissors.html"}]},"mainEntity":{"@type":"TechArticle","headline":"石头剪刀布手势识别与 Python 课程实践","image":"https://rayawa.top/static/resources/social/zh/RockPaperScissors.jpg","description":"从 Python 基础练习、加州房价回归和学生数字行为分析，到 YOLO11n 石头剪刀布手势识别。这里收录了我的 2026 年暑期课程实践。","author":{"@type":"Person","@id":"https://rayawa.top/#ray","name":"Ray Chen","url":"https://rayawa.top/"},"inLanguage":"zh-CN","mainEntityOfPage":"https://rayawa.top/projects/RockPaperScissors.html"}}
@@ -89,19 +58,50 @@
   <!-- /site-meta -->
 
   <link rel="preload" as="font" href="/static/vendor/inter/inter-latin-wght-normal.woff2" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/static/vendor/fontawesome/css/all.min.css">
+  <link rel="stylesheet" href="/static/css/icons.css">
   <link rel="stylesheet" href="/static/css/common.css">
-  <link rel="stylesheet" href="/static/css/subpage.css">
-  <link rel="stylesheet" href="/static/css/project-layout.css">
-  <link rel="stylesheet" href="/static/css/project-editorial.css">
   <link rel="stylesheet" href="/static/css/portfolio.css">
+  <link rel="stylesheet" href="/static/css/project-stories.css">
 </head>
-<body class="project-editorial portfolio page-rps">
-  <div id="site-navbar"></div>
-  <script src="/static/js/navbar.js"></script>
+<body class="portfolio page-rps work-view">
+  <!-- site-navigation -->
+  <div id="site-navbar" tabindex="-1">
+    <a class="home-skip" href="#main-content">跳到主要内容</a>
+    <nav class="navbar is-visible home-nav" id="navbar" aria-label="主导航">
+      <div class="home-nav-inner">
+        <a class="home-wordmark" href="/index.html">Ray Chen<span aria-hidden="true">.</span></a>
+        <button class="home-menu-button" id="home-menu-button" type="button" aria-label="菜单" aria-expanded="false" aria-controls="home-nav-links">
+          <span class="home-menu-icon" aria-hidden="true"></span>
+        </button>
+        <ul class="home-nav-links" id="home-nav-links">
+          <li><a href="/index.html">首页</a></li>
+          <li><a href="/index.html#about">关于我</a></li>
+          <li><a href="/index.html#projects" class="is-active" aria-current="location">项目</a></li>
+          <li><a href="/index.html#gallery">摄影与生活</a></li>
+          <li><a href="/index.html#contact" class="home-nav-contact">联系我</a></li>
+          <li class="mobile-tools" hidden>
+            <div class="fab-tools">
+              <button type="button" class="fab-btn fab-refresh"><i class="fas fa-rotate-right" aria-hidden="true"></i><span class="fab-tooltip">刷新页面</span></button>
+              <button type="button" class="fab-btn fab-top is-hidden" id="homeBackTop" inert>
+                <i class="fas fa-arrow-up" aria-hidden="true"></i><span class="fab-tooltip">返回顶部</span>
+                <svg class="fab-progress" viewBox="0 0 36 36" aria-hidden="true"><circle class="fab-progress-bar" cx="18" cy="18" r="16" pathLength="100"/></svg>
+              </button>
+            </div>
+          </li>
+        </ul>
+        <div class="home-languages" role="group" aria-label="切换语言">
+          <a href="/projects/RockPaperScissors.html" lang="zh-CN" hreflang="zh-CN" aria-label="中文" aria-current="page">中文</a>
+          <a href="/en/projects/RockPaperScissors.html" lang="en" hreflang="en" aria-label="EN · English">EN</a>
+          <a href="/fr/projects/RockPaperScissors.html" lang="fr" hreflang="fr" aria-label="FR · Français">FR</a>
+        </div>
+      </div>
+    </nav>
+    <div class="home-menu-scrim" id="home-menu-overlay" aria-hidden="true"></div>
+  </div>
+  <!-- /site-navigation -->
   <div id="particles-js" aria-hidden="true"></div>
 
-  <main class="page project-page pe-page">
+  <main class="page project-page work" id="main-content" tabindex="-1">
     <nav class="pe-breadcrumb story-trail" aria-label="面包屑导航">
       <a href="../index.html#projects">项目</a>
       <span>/</span>
@@ -109,311 +109,78 @@
       <span>/</span>
       <span>Rock Paper Scissors</span>
     <span class="folio-number" aria-hidden="true">12 / 25</span></nav>
-
-    <header class="story-hero with-media" data-title="long">
-      <div class="pe-hero-main story-copy">
-        <span class="pe-category-label">Python · 机器学习 · 深度学习</span>
+    <header class="story-hero with-media" data-size="mid">
+      <div class="story-copy">
         <h1>Rock Paper Scissors</h1>
-        <p class="pe-lead">2026 暑期 Python 课程实践合集，把“编程基础 → 结构化数据分析 → 计算机视觉检测”串成一条完整进阶路线：涵盖 14 项语法练习、加州房价随机森林回归、学生数字行为多模型分析，以及验证集 mAP50 达 0.940 的 YOLO11n 实时手势识别。</p>
-
-        <div class="pe-links-stack">
-          <div class="pe-actions">
-            <a class="pe-btn is-primary" href="#project3">YOLO11n 手势识别</a>
-            <a class="pe-btn" href="#stages">课程四阶段总览</a>
-          </div>
-          <div class="pe-repo-row">
-            <span class="pe-repo-label">GitHub 源码：</span>
-            <a class="pe-repo-link" href="https://github.com/Rayawa/RockPaperSissors" target="_blank" rel="noopener"><i class="fab fa-github"></i> Rayawa/RockPaperSissors</a>
-          </div>
+        <p class="work-intro">对着镜头握拳、伸出两根手指或摊开手掌，画面里就会出现标着“石头”“剪刀”或“布”的框。两个人同时出手，程序也能分开标出来。这是我在 2026 年暑期 Python 课上做的实时手势识别项目，下面保留了当时的演示录像和同一门课的其他练习。</p>
+        <div class="work-links work-actions">
+          <a href="#project3">YOLO11n 手势识别</a>
+          <a href="#stages">课程实践路线</a>
+          <a href="https://github.com/Rayawa/RockPaperSissors" target="_blank" rel="noopener">GitHub 源码<span aria-hidden="true">↗</span></a>
+          <a href="/static/resources/rps/rps.gif">原始 GIF · 23.6 MB</a>
         </div>
       </div>
-      <figure class="pe-figure story-visual">
-        <img src="../static/resources/rps/rps.gif" alt="YOLO11n 石头剪刀布实时手势检测演示" fetchpriority="high" decoding="async">
-        <figcaption>YOLO11n 石头 / 剪刀 / 布实时检测演示（毫秒级单帧推理）</figcaption>
+      <figure class="work-image">
+        <video class="project-demo" width="894" height="480" controls="" muted="" playsinline="" loop="" preload="none" poster="/static/resources/rps/poster.jpg" aria-label="YOLO11n 石头剪刀布实时手势检测演示">
+          <source src="/static/resources/rps/demo.mp4" type="video/mp4">
+          <source src="/static/resources/rps/demo.webm" type="video/webm">
+        </video>
+        <figcaption>YOLO11n 石头、剪刀、布实时检测演示</figcaption>
       </figure>
     </header>
 
-    <section class="pe-overview-bar" aria-label="技术栈与标签纵览">
-      <div class="pe-tag-list">
-        <span class="pe-tag is-key">Python</span>
-        <span class="pe-tag is-key">YOLO11n (2.58M)</span>
-        <span class="pe-tag is-key">PyTorch / Ultralytics</span>
-        <span class="pe-tag is-key">scikit-learn / Random Forest</span>
-        <span class="pe-tag">Pandas / Seaborn / Matplotlib</span>
-        <span class="pe-tag">OpenCV</span>
-        <span class="pe-tag">Roboflow</span>
-        <span class="pe-tag">CUDA (RTX 5060)</span>
-      </div>
-      <span class="pe-meta-summary">2026 暑期课程 · 4 个递进阶段 · 验证集 mAP50 = 0.940</span>
+    <section class="work-section" id="project3" data-reading-anchor>
+      <h2>YOLO11n 石头剪刀布手势识别</h2>
+      <p>录像封面里，镜头前只有一个拳头，蓝色方框上写着 Rock 0.84。换成下面这张画面，左边多了一只比剪刀的手，屏幕上就有了两个框，每个框都带着自己的名称和分数。这个课程项目做的是手势识别，演示到这里，观众已经能按游戏规则自己判断胜负。</p>
+      <p>程序可以处理一张照片，把标好的图片保存下来，也可以接入摄像头，一帧一帧地读入画面。手在移动，框的位置就会跟着变化。左上角的 FPS 显示当时预览窗口每秒更新多少帧，框上的小数则是模型对这一次识别的置信度。</p>
+      <figure>
+        <a href="/static/resources/main_page/rps.webp" target="_blank" rel="noopener"><img src="/static/resources/main_page/rps.webp" width="1200" height="563" alt="左手势为剪刀，右手势为石头" decoding="async" loading="lazy"></a>
+        <figcaption>左边是 Scissors 0.60，右边是 Rock 0.87。这一帧里，模型对拳头的判断更有把握。</figcaption>
+      </figure>
     </section>
 
-    <nav class="pe-toc" aria-label="章节导航">
-      <div class="pe-toc-inner">
-        <a class="pe-toc-pill" href="#stages">课程路线</a>
-        <a class="pe-toc-pill" href="#p1"><b>1</b> Python 基础</a>
-        <a class="pe-toc-pill" href="#p2-1"><b>2-1</b> 房价预测</a>
-        <a class="pe-toc-pill" href="#p2-2"><b>2-2</b> 学习表现</a>
-        <a class="pe-toc-pill" href="#project3"><b>3</b> 手势识别</a>
+    <section class="work-section" id="results" data-reading-anchor>
+      <h2>三种手势的识别结果</h2>
+      <p>同样一个拳头，靠近镜头会显得很大，手腕稍微一转，轮廓又变了。训练时把手势照片翻转、轻微旋转，调亮或调暗，有些还加了模糊和噪点，让模型能见到同一个动作在不同条件下的样子。</p>
+      <p>Roboflow 数据集里共有 15,874 张图。其中 14,966 张用于训练，另外留出 588 张在训练过程中检查表现，最后用剩下的 320 张做测试。评估时既看手势名称对不对，也看框有没有落在手上。</p>
+      <div class="pe-table-wrap work-data">
+        <table class="pe-table" data-stack>
+          <caption>YOLO11n 在两组留出图片上的检测表现（AP50）</caption>
+          <thead><tr><th scope="col">手势</th><th scope="col">验证集</th><th scope="col">测试集</th></tr></thead>
+          <tbody>
+            <tr><td><strong>石头</strong></td><td>0.943</td><td>0.951</td></tr>
+            <tr><td><strong>剪刀</strong></td><td>0.940</td><td>0.947</td></tr>
+            <tr><td><strong>布</strong></td><td>0.936</td><td>0.904</td></tr>
+            <tr><td><strong>三类平均</strong></td><td>0.940</td><td>0.934</td></tr>
+          </tbody>
+        </table>
       </div>
-    </nav>
-
-    <section class="pe-section" id="stages" data-reading-anchor>
-      <div class="pe-section-head">
-        <h2>课程实践路线</h2>
-        <p class="pe-section-intro">每个阶段均沉淀了独立的数据处理脚本、训练配置与可复核评估指标，点击下方卡片可跳至对应章节查看细节。</p>
-      </div>
-
-      <div class="pe-storyboard">
-        <a class="pe-story-step" href="#p1">
-          <span class="pe-story-num">Project 1</span>
-          <h3>Python 基础练习</h3>
-          <p>零第三方依赖完成 14 项基础题：数据类型、流程控制、函数封装与容器结构全覆盖。</p>
-        </a>
-        <a class="pe-story-step" href="#p2-1">
-          <span class="pe-story-num">Project 2-1</span>
-          <h3>加州房价预测</h3>
-          <p>随机森林回归拟合 20,640 条街区数据，R² = 0.8053，验证收入与区位的关键作用。</p>
-        </a>
-        <a class="pe-story-step" href="#p2-2">
-          <span class="pe-story-num">Project 2-2</span>
-          <h3>学生行为分析</h3>
-          <p>基于 Kaggle 数据集探讨学习时间、屏幕时间与 CGPA 关系，展开 EDA 与线性/树模型对比。</p>
-        </a>
-        <a class="pe-story-step" href="#project3">
-          <span class="pe-story-num">Project 3</span>
-          <h3>YOLO11n 手势识别</h3>
-          <p>15,874 张图像训练石头 / 剪刀 / 布三类目标检测，验证集 mAP50 = 0.940，推理耗时 &lt; 2.1ms。</p>
-        </a>
-      </div>
+      <p>表里是按一整组照片算出来的成绩。预测框与人工标注框的重叠面积要达到两者合并面积的一半，位置才算合格。再综合考虑多框出来和漏掉的手，得到每类手势的分数。测试时石头得分最高，布最低，三类平均值 mAP50 为 0.934。把这个数字和截图里的 0.87 放在一起看，一个反映整组表现，一个只说这一次出拳。</p>
     </section>
 
-    <section class="pe-section" id="p1" data-reading-anchor>
-      <div class="pe-section-head">
-        <h2>Project 1 · Python 程序设计基础</h2>
-        <p class="pe-section-intro">零第三方依赖的入门级语法训练，通过 14 个独立脚本打牢数值计算、逻辑分支与数据结构基础。</p>
-      </div>
-
-      <div class="pe-ledger">
-        <div class="pe-ledger-row">
-          <span class="pe-ledger-num">01</span>
-          <span class="pe-ledger-title">数据类型与输出</span>
-          <span class="pe-ledger-desc"><code>1.1.py</code> 正整数平方 · <code>1.2.py</code> 格式化输出录取信息 · <code>1.3.py</code> 直角三角形斜边长求解</span>
-        </div>
-        <div class="pe-ledger-row">
-          <span class="pe-ledger-num">02</span>
-          <span class="pe-ledger-title">运算符与表达式</span>
-          <span class="pe-ledger-desc"><code>2.1.py</code> 两点间欧几里得距离 · <code>2.2.py</code> 三位数各位立方和 · <code>2.3.py</code> 字母出现次数统计（不区分大小写）</span>
-        </div>
-        <div class="pe-ledger-row">
-          <span class="pe-ledger-num">03</span>
-          <span class="pe-ledger-title">流程控制与函数</span>
-          <span class="pe-ledger-desc"><code>3.1–3.2</code> 成绩等级与字符类型判断 · <code>4.1–4.2</code> 位数拆解与阶乘求和 · <code>5.1–5.2</code> 函数封装与数学计算 · <code>6.1–6.2</code> 列表推导式与字典映射</span>
-        </div>
-      </div>
+    <section class="work-section" id="stages" data-reading-anchor>
+      <h2>课程实践路线</h2>
+      <p>手势识别是这门暑期课的最后一个项目。回到最早的练习，程序处理的还是几个数字和一串字符。中间两份作业把问题换成了真实数据里的房价和成绩，开始要考虑哪些信息值得用，以及预测和实际能差多少。</p>
     </section>
 
-    <section class="pe-section" id="p2-1" data-reading-anchor>
-      <div class="pe-section-head">
-        <h2>Project 2-1 · 加州房价预测</h2>
-        <p class="pe-section-intro">使用 scikit-learn 随机森林回归（Random Forest Regressor）建模 California Housing 数据集，分析区域房价的影响权重。</p>
-      </div>
-
-      <div class="pe-split">
-        <div class="pe-stack-list">
-          <div class="pe-stack-item">
-            <h3>数据集概览</h3>
-            <p>采用 scikit-learn 内置的 California Housing 数据集，共计 20,640 条街区记录、8 个数值特征（含收入中位数 <code>MedInc</code>、房龄 <code>HouseAge</code>、平均房间数、人口、平均居住人数 <code>AveOccup</code> 及经纬度位置等），预测目标为房价中位数 <code>MedHouseVal</code>（单位 $100K）。</p>
-          </div>
-          <div class="pe-stack-item">
-            <h3>特征重要性 Top 4</h3>
-            <p>权重排序为 <code>MedInc</code>（收入中位数）&gt; <code>AveOccup</code>（平均居住人数）&gt; <code>Latitude / Longitude</code>（地理位置）&gt; <code>HouseAge</code>。收入水平是决定房价的最核心预测因子，地理坐标紧随其后反映区域级差。</p>
-          </div>
-        </div>
-
-        <div class="pe-table-wrap">
-          <table class="pe-table">
-            <thead>
-              <tr>
-                <th>回归评估指标</th>
-                <th>测试结果</th>
-                <th>指标说明</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><strong>MSE</strong></td>
-                <td><code>0.2552</code></td>
-                <td>均方误差</td>
-              </tr>
-              <tr>
-                <td><strong>RMSE</strong></td>
-                <td><code>0.5052</code></td>
-                <td>均方根误差（约对应 $50.5K 误差量级）</td>
-              </tr>
-              <tr>
-                <td><strong>R² Score</strong></td>
-                <td><span class="pe-status-pill">0.8053</span></td>
-                <td>决定系数（模型解释超过 80% 方差）</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
+    <section class="work-section" id="p1" data-reading-anchor>
+      <h2>Python 程序设计基础</h2>
+      <p>14 道基础题里，有一道要求统计某个字母出现的次数，大小写算同一个字母。拿 “Rock Paper Scissors” 试一遍，开头的大写 R、Paper 末尾和 Scissors 里的小写 r 合起来是 3 次。后面的练习又用到列表、字典和函数，可以把这样一段计数规则重复用在不同的输入上。</p>
     </section>
 
-    <section class="pe-section" id="p2-2" data-reading-anchor>
-      <div class="pe-section-head">
-        <h2>Project 2-2 · 学生数字行为与学习表现分析</h2>
-        <p class="pe-section-intro">基于 Kaggle 真实数据集探究生活习惯与学业成绩（CGPA）之间的关联，开展数据清洗、探索性可视化与线性回归 / 随机森林对比。</p>
-      </div>
-
-      <div class="pe-contrast-pair" style="margin-bottom:1.5rem;">
-        <div class="pe-contrast-box">
-          <h3>数据集定义与特征约定</h3>
-          <ul class="pe-list">
-            <li>数据源：Kaggle <strong>Student Lifestyle and Academic Performance</strong></li>
-            <li>原始涵盖 12 字段：<code>Age</code>、<code>Branch</code>、<code>Study_Hours</code>、<code>Sleep_Hours</code>、<code>Screen_Time</code>、<code>Gym</code>、<code>Diet</code>、<code>Attendance</code>、<code>Stress</code>、<code>Residence</code>、<code>Internal_Marks</code> 与 <code>CGPA</code></li>
-            <li>预测目标：<code>CGPA</code>（绩点，0~10 分制），建模时主动剔除 <code>Internal_Marks</code> 以避免数据泄漏</li>
-          </ul>
-        </div>
-
-        <div class="pe-contrast-box">
-          <h3>五步数据清洗流水线</h3>
-          <ol class="pe-list">
-            <li>核心字段筛选与重复样本去重</li>
-            <li>数值字段采用中位数填补缺失项</li>
-            <li>分类字段使用众数填充</li>
-            <li>按合理区间过滤年龄、学习时长等极端异常值</li>
-            <li>对分类变量执行 <code>drop_first</code> 独热编码</li>
-          </ol>
-        </div>
-      </div>
-
-      <div class="pe-ledger">
-        <div class="pe-ledger-row">
-          <span class="pe-ledger-num">EDA 1</span>
-          <span class="pe-ledger-title">屏幕时间分布特征</span>
-          <span class="pe-ledger-desc">可视化 6 张分析图表显示屏幕使用时长呈右偏态分布，多数学生每日屏幕时间集中在 3 至 8 小时区间。</span>
-        </div>
-        <div class="pe-ledger-row">
-          <span class="pe-ledger-num">EDA 2</span>
-          <span class="pe-ledger-title">学习时间与 CGPA 关系</span>
-          <span class="pe-ledger-desc">二者呈现明确正相关趋势，日均有效学习 6 至 8 小时的学生群体普遍获得更高的 CGPA 分布。</span>
-        </div>
-        <div class="pe-ledger-row">
-          <span class="pe-ledger-num">EDA 3</span>
-          <span class="pe-ledger-title">特征重要性 Top 3</span>
-          <span class="pe-ledger-desc">影响学业表现的前三大关键变量依次为：<strong>学习时间</strong> &gt; <strong>出勤率</strong> &gt; <strong>屏幕时间</strong>。</span>
-        </div>
-      </div>
+    <section class="work-section" id="p2-1" data-reading-anchor>
+      <h2>加州房价预测</h2>
+      <p>加州房价作业里，每一行代表一个街区，预测目标是这个街区的房价中位数。20,640 条记录各有 8 项信息，包含当地收入、房龄、平均房间数、居住人数和经纬度等。随机森林让许多棵决策树各自估价，再把结果取平均。</p>
+      <p>在这批数据里，模型最依赖的是收入中位数，其次是平均居住人数和地理位置。测试时能解释约八成的街区房价差异，但把误差换回美元，均方根误差仍有约 50,500 美元。拿它看不同街区的整体差异，比用它给某一套房子定价更贴近原来的任务。</p>
     </section>
 
-    <section class="pe-section" id="project3" data-reading-anchor>
-      <div class="pe-section-head">
-        <h2>Project 3 · YOLO11n 石头剪刀布手势识别</h2>
-        <p class="pe-section-intro">采用 Ultralytics YOLO11n 轻量级目标检测模型训练三类手势识别器，在验证集获得 0.940 mAP50，测试集获得 0.934 mAP50（复现需搭配课程源码及训练权重文件）。</p>
-      </div>
-
-      <div class="pe-contrast-pair" style="margin-bottom:1.5rem;">
-        <div class="pe-contrast-box">
-          <h3>Roboflow v11 数据集</h3>
-          <ul class="pe-list">
-            <li>名称：<strong>rock-paper-scissors-sxsw</strong>（总计 <code>15,874</code> 张图像）</li>
-            <li>划分：训练集 14,966 张 / 验证集 588 张 / 测试集 320 张</li>
-            <li>三类标签：Paper（布）、Rock（石头）、Scissors（剪刀）</li>
-            <li>统一输入尺寸：<code>640 × 640</code></li>
-          </ul>
-        </div>
-
-        <div class="pe-contrast-box">
-          <h3>离线数据增强（7×）</h3>
-          <p>对每张原始图片扩展生成 7 组增强样本以提升光照与视角鲁棒性：</p>
-          <ul class="pe-list">
-            <li>50% 概率水平翻转，±12° 随机旋转，±2° 随机剪切</li>
-            <li>±25% 亮度与曝光扰动</li>
-            <li>0~1.5px 高斯模糊与 1% 椒盐噪声注入</li>
-          </ul>
-        </div>
-      </div>
-
-      <div class="pe-split" style="margin-bottom:1.5rem;">
-        <div class="pe-table-wrap">
-          <table class="pe-table">
-            <thead>
-              <tr>
-                <th>训练配置项</th>
-                <th>参数值</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr><td><strong>基础网络</strong></td><td><code>YOLO11n</code> (2.58M params)</td></tr>
-              <tr><td><strong>训练轮数</strong></td><td>50 Epochs</td></tr>
-              <tr><td><strong>批大小 Batch</strong></td><td>16</td></tr>
-              <tr><td><strong>优化器</strong></td><td>AdamW</td></tr>
-              <tr><td><strong>总耗时</strong></td><td>约 3.07 小时</td></tr>
-              <tr><td><strong>训练硬件</strong></td><td>NVIDIA RTX 5060 (8GB)</td></tr>
-            </tbody>
-          </table>
-        </div>
-
-        <div class="pe-table-wrap">
-          <table class="pe-table">
-            <thead>
-              <tr>
-                <th>评估范围</th>
-                <th>mAP50</th>
-                <th>mAP50-95 / 指标明细</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><strong>验证集汇总</strong></td>
-                <td><span class="pe-status-pill">0.940</span></td>
-                <td>mAP50-95: <code>0.697</code> · P: <code>0.942</code> · R: <code>0.891</code> · 单帧 &lt; 2.1ms</td>
-              </tr>
-              <tr>
-                <td><strong>测试集汇总</strong></td>
-                <td><span class="pe-status-pill">0.934</span></td>
-                <td>mAP50-95: <code>0.693</code> · P: <code>0.898</code> · R: <code>0.920</code></td>
-              </tr>
-              <tr>
-                <td><strong>Paper（布）</strong></td>
-                <td>0.936 / 0.904</td>
-                <td>验证集 mAP50 0.936 · 测试集 mAP50 0.904</td>
-              </tr>
-              <tr>
-                <td><strong>Rock（石头）</strong></td>
-                <td>0.943 / 0.951</td>
-                <td>验证集 mAP50 0.943 · 测试集 mAP50 0.951</td>
-              </tr>
-              <tr>
-                <td><strong>Scissors（剪刀）</strong></td>
-                <td>0.940 / 0.947</td>
-                <td>验证集 mAP50 0.940 · 测试集 mAP50 0.947</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <div class="pe-ledger">
-        <div class="pe-ledger-row">
-          <span class="pe-ledger-num">CLI 1</span>
-          <span class="pe-ledger-title">单图推理 · predict.py</span>
-          <span class="pe-ledger-desc">对任意手势静态照片执行目标检测，将识别类别、置信度与边界框结果叠加绘出后存入输出目录。</span>
-        </div>
-        <div class="pe-ledger-row">
-          <span class="pe-ledger-num">CLI 2</span>
-          <span class="pe-ledger-title">实时摄像头 · detect.py</span>
-          <span class="pe-ledger-desc">调起系统摄像头以 1280×720 分辨率连续捕获，毫秒级完成单帧识别并在预览窗口叠加实时 FPS，按 Q 键安全退出。</span>
-        </div>
-        <div class="pe-ledger-row">
-          <span class="pe-ledger-num">CLI 3</span>
-          <span class="pe-ledger-title">验证评估 · evaluate.py / test.py</span>
-          <span class="pe-ledger-desc">封装验证集评估、测试集测试与 Roboflow 数据集拉取脚本，完整覆盖数据准备、训练调优到推理部署闭环。</span>
-        </div>
-      </div>
+    <section class="work-section" id="p2-2" data-reading-anchor>
+      <h2>学生数字行为与学习表现分析</h2>
+      <p>另一份作业用 Kaggle 上的学生生活习惯数据，比较学习时间、出勤率、屏幕时间和平均绩点之间的关系。原表还记录了平时成绩。如果把这项也交给模型，它就能借已有的分数去猜总成绩，很难看清生活习惯和成绩之间的联系。因此做线性回归和随机森林对比之前，先去掉了这一列。</p>
+      <p>六张分析图显示，大部分学生每天使用屏幕 3 到 8 小时。每天学习 6 到 8 小时的一组，绩点分布整体偏高。就这份样本而言，模型最看重的三个因素依次是学习时间、出勤率和屏幕时间。这些关联还不足以推断某位学生多学一小时就能提高多少分。</p>
     </section>
+
+    <p class="work-note">页首播放的是摄像头识别过程的录像。要在自己的电脑上识别手势，还需要课程源码、运行环境和训练好的模型权重。</p>
 
     <nav class="bottombar project-navigation" aria-label="浏览项目">
       <a class="story-neighbor" rel="prev" href="ComplexSweeper.html">
@@ -428,10 +195,61 @@
     </nav>
   </main>
 
-  <div id="site-footer"></div>
-  <script src="/static/js/footer.js"></script>
+  <!-- site-directory -->
+  <footer class="footer" id="site-footer">
+    <div class="container">
+      <div class="footer-content">
+        <div>
+          <a href="/index.html" class="footer-logo">Ray Chen</a>
+          <p class="footer-description">Ray汐 · 清霁Ray · Rayawa</p>
+          <div class="footer-social">
+            <a href="https://github.com/Rayawa" target="_blank" rel="noopener" class="footer-social-link" aria-label="GitHub" title="GitHub"><i class="fab fa-github" aria-hidden="true"></i></a>
+            <a href="https://space.bilibili.com/3546835039815692" target="_blank" rel="noopener" class="footer-social-link" aria-label="Bilibili (Rayawa)" title="Bilibili (Rayawa)"><i class="fab fa-bilibili" aria-hidden="true"></i></a>
+            <a href="https://space.bilibili.com/524181098" target="_blank" rel="noopener" class="footer-social-link" aria-label="Bilibili (Ray汐)" title="Bilibili (Ray汐)"><i class="fab fa-bilibili" aria-hidden="true"></i></a>
+            <a href="https://www.xiaohongshu.com/user/profile/67468e02000000001d02f990" target="_blank" rel="noopener" class="footer-social-link" aria-label="Xiaohongshu" title="Xiaohongshu"><i class="fas fa-camera" aria-hidden="true"></i></a>
+          </div>
+        </div>
+        <div>
+          <h2 class="footer-heading">项目</h2>
+          <ul class="footer-links">
+            <li><a href="/projects/Dashboard.html">华为应用市场看板</a></li>
+            <li><a href="/projects/AstraPlusCar.html">AstraPlus智能小车</a></li>
+            <li><a href="/projects/WeakSignal.html">光杠杆微弱电信号测量</a></li>
+            <li><a href="/projects/ElvaCos.html">绮秀 ElvaCos</a></li>
+            <li><a href="/projects/QiZhi01.html">QiZhi01</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2 class="footer-heading">生活</h2>
+          <ul class="footer-links">
+            <li><a href="/index.html#gallery">摄影与生活</a></li>
+            <li><a href="/life/piano.html">钢琴</a></li>
+            <li><a href="/life/books.html">书单</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-actions">
+        <a href="/thanks.html">致谢</a>
+        <div class="home-footer-langs" role="group" aria-label="切换语言">
+          <a href="/projects/RockPaperScissors.html" lang="zh-CN" hreflang="zh-CN" aria-label="中文" aria-current="page">中文</a>
+          <a href="/en/projects/RockPaperScissors.html" lang="en" hreflang="en" aria-label="EN · English">EN</a>
+          <a href="/fr/projects/RockPaperScissors.html" lang="fr" hreflang="fr" aria-label="FR · Français">FR</a>
+        </div>
+        <button class="footer-share" type="button" hidden data-share="分享本页" data-copy="复制链接" data-copied="链接已复制" data-manual="请选择并复制下方链接">
+          <i class="fas fa-link" aria-hidden="true"></i> <span>复制链接</span>
+        </button>
+        <a href="#site-navbar" class="footer-top">返回顶部 <span aria-hidden="true">↑</span></a>
+      </div>
+      <div class="share-result" role="status"></div>
+      <div class="copyright">
+        <p>© 2026 Ray Chen. All Rights Reserved.</p>
+        <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener" class="icp-link">京ICP备2025153453号</a>
+      </div>
+    </div>
+  </footer>
+  <!-- /site-directory -->
   <script src="/static/vendor/particles.js/particles.min.js"></script>
-  <script src="/static/js/common.js?v=20261226"></script>
-  <script src="/static/js/chapters.js"></script>
+  <script src="/static/js/common.js?v=20261230"></script>
+  <script src="/static/js/project-video.js"></script>
 </body>
 </html>
