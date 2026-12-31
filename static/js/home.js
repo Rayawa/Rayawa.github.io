@@ -214,10 +214,14 @@
         if (!stops.length) return;
         const menu = byId('home-nav-links');
         const viewer = document.querySelector('.gallery-lightbox');
-        let ranges, turn, gesture, touch, timer, touching = false;
+        let ranges, turn, gesture, touch, timer, snapTimer, touching = false, snapping = false;
+        let viewW = innerWidth, viewH = innerHeight;
 
         function nativeInput(e) {
             return viewer?.open || sectionInput.nativeInput(e);
+        }
+        function editingText() {
+            return Boolean(document.activeElement?.matches('input, textarea, [contenteditable]'));
         }
         function measure() {
             const y = scrollY;
@@ -232,7 +236,9 @@
                 return range;
             });
         }
-        const observer = window.ResizeObserver && new ResizeObserver(measure);
+        const observer = window.ResizeObserver && new ResizeObserver(() => {
+            if (innerWidth === viewW && innerHeight === viewH) measure();
+        });
         for (const section of sections) observer?.observe(section);
         observer?.observe(document.body);
         function route(y, sign) {
@@ -248,8 +254,9 @@
         function cancel() {
             if (turn) cancelAnimationFrame(turn.frame);
             turn = gesture = touch = null;
-            touching = false;
+            touching = snapping = false;
             clearTimeout(timer);
+            clearTimeout(snapTimer);
         }
         function move(from, to) {
             if (turn) cancelAnimationFrame(turn.frame);
@@ -367,20 +374,20 @@
         // Touch keeps native panning, momentum and zoom. Once scrolling comes
         // to rest across a chapter transition gap, smoothly finish or settle it.
         const passive = { passive: true };
-        const coarseTouch = matchMedia('(hover: none) and (pointer: coarse)');
         const hasScrollEnd = 'onscrollend' in window;
+        const reverseThreshold = 48;
         let lastScrollTime = 0;
 
         function snapTouch() {
             clearTimeout(timer);
             const state = touch;
             touch = null;
-            if (!state?.ended || !state.sign || motion.matches || window.visualViewport?.scale > 1 ||
-                viewer?.open || menu?.classList.contains('is-open') ||
-                document.activeElement?.matches('input, select, textarea, [contenteditable]')) return;
+            if (!state?.ended || motion.matches || window.visualViewport?.scale > 1 ||
+                viewer?.open || menu?.classList.contains('is-open') || editingText()) return;
             const y = scrollY;
-            const { start, sign } = state;
-            if ((y - start) * sign < 4) return;
+            const net = y - state.origin;
+            const sign = state.sign || Math.sign(net);
+            if (!sign || (!state.scrolled && Math.abs(net) < 4)) return;
             measure();
             const gap = ranges.find(({ end, next }) => y > end + 2 && y < next - 2);
             if (!gap) return;
@@ -390,7 +397,12 @@
             const target = into >= threshold
                 ? (sign > 0 ? gap.next : gap.end)
                 : (sign > 0 ? gap.end : gap.next);
-            if (Math.abs(target - y) > 1) scrollTo({ top: target, behavior: 'smooth' });
+            if (Math.abs(target - y) > 1) {
+                snapping = true;
+                clearTimeout(snapTimer);
+                snapTimer = setTimeout(() => { snapping = false; }, 180);
+                scrollTo({ top: target, behavior: 'smooth' });
+            }
         }
 
         function settle(fromScroll = false) {
@@ -405,21 +417,47 @@
         addEventListener('touchstart', e => {
             cancel();
             touching = true;
-            if (motion.matches || nativeInput(e) || e.touches.length !== 1 || e.target.closest?.('.gallery-track')) return;
-            touch = { y: e.touches[0].clientY, start: scrollY, sign: 0 };
+            if (motion.matches || nativeInput(e) || e.touches.length !== 1) return;
+            const point = e.touches[0];
+            touch = {
+                x0: point.clientX,
+                y0: point.clientY,
+                y: point.clientY,
+                revY: point.clientY,
+                origin: scrollY,
+                sign: 0,
+                scrolled: false,
+                gallery: Boolean(e.target.closest?.('.gallery-track'))
+            };
         }, passive);
         addEventListener('touchmove', e => {
             if (!touch || e.touches.length !== 1) return;
             const y = e.touches[0].clientY;
             if (Math.abs(touch.y - y) < 2) return;
-            const sign = Math.sign(touch.y - y);
-            if (touch.sign && sign !== touch.sign) touch.start = scrollY;
-            touch.sign = sign;
+            if (!touch.sign) {
+                touch.sign = Math.sign(touch.y - y);
+                touch.revY = y;
+            } else if (touch.sign > 0 ? y < touch.revY : y > touch.revY) {
+                touch.revY = y;
+            } else if (Math.abs(touch.revY - y) >= reverseThreshold) {
+                touch.sign = -touch.sign;
+                touch.revY = y;
+            }
             touch.y = y;
         }, passive);
         addEventListener('touchend', e => {
             touching = e.touches.length > 0;
-            if (touch?.sign) {
+            if (!touch) return;
+            const point = e.changedTouches[0];
+            if (touch.gallery && point) {
+                const dx = Math.abs(point.clientX - touch.x0);
+                const dy = Math.abs(point.clientY - touch.y0);
+                if (dx > 45 && dx > dy) {
+                    touch = null;
+                    return;
+                }
+            }
+            if (touch.sign || touch.scrolled || Math.abs(scrollY - touch.origin) >= 4) {
                 touch.ended = true;
                 settle();
             } else {
@@ -432,20 +470,29 @@
         addEventListener('scroll', () => {
             lastScrollY = scrollY;
             lastScrollTime = performance.now();
+            if (touch && Math.abs(scrollY - touch.origin) >= 4) touch.scrolled = true;
+            if (snapping) {
+                clearTimeout(snapTimer);
+                snapTimer = setTimeout(() => { snapping = false; }, 140);
+            }
             settle(true);
         }, passive);
         addEventListener('scrollend', () => {
+            snapping = false;
+            clearTimeout(snapTimer);
             if (touch?.ended) snapTouch();
         }, passive);
         // A resized full-height photograph changes every subsequent offset.
-        // Preserve an aligned edge on fine-pointer viewports; mobile toolbars
-        // resize height during normal touch scrolling and must not pull scrollY.
+        // Preserve an aligned chapter edge while at rest; never pull scrollY
+        // while a touch drag, momentum scroll or snap transition is active.
         addEventListener('resize', () => {
+            viewW = innerWidth;
+            viewH = innerHeight;
             if (!ranges) return; // No previous edge to preserve on the initial resize.
             const old = ranges;
             const y = lastScrollY;
-            const busy = turn || touching || touch?.sign || viewer?.open || menu?.classList.contains('is-open') ||
-                window.visualViewport?.scale > 1 || document.activeElement?.matches('input, select, textarea, [contenteditable]');
+            const busy = turn || touching || snapping || touch?.ended || touch?.sign || viewer?.open ||
+                menu?.classList.contains('is-open') || window.visualViewport?.scale > 1 || editingText();
             if (turn) cancelAnimationFrame(turn.frame);
             turn = gesture = null;
             if (!touching && !touch?.ended) {
@@ -453,11 +500,15 @@
                 clearTimeout(timer);
             }
             measure();
-            if (busy || coarseTouch.matches) return;
-            const index = old.findIndex(({ start, end }) => Math.abs(y - start) <= 1 || Math.abs(y - end) <= 1);
+            if (busy) return;
+            const index = old.findIndex(({ start, end }) => Math.abs(y - start) <= 2 || Math.abs(y - end) <= 2);
             if (index < 0) return;
-            const edge = Math.abs(y - old[index].start) <= 1 ? 'start' : 'end';
-            scrollTo({ top: ranges[index][edge], behavior: 'instant' });
+            const edge = Math.abs(y - old[index].start) <= 2 ? 'start' : 'end';
+            const target = ranges[index][edge];
+            if (Math.abs(target - scrollY) > 1) {
+                scrollTo({ top: target, behavior: 'instant' });
+                lastScrollY = scrollY;
+            }
         });
         addEventListener('pointerdown', e => {
             if (e.pointerType !== 'touch') cancel();
