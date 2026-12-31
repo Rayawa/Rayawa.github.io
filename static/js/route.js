@@ -19,9 +19,9 @@ function revealRoute(event) {
     function skip() {
         transition.skipTransition();
     }
-    // Fragments and history traversal restore their own scroll position.
-    // A snapshot here can obscure an already interactive destination.
-    if (motion.matches || location.hash || activation?.navigationType === 'traverse') {
+    // A snapshot would cover the homepage opening or a restored reading position.
+    if (motion.matches || location.hash || activation?.navigationType === 'traverse' ||
+        document.documentElement.classList.contains('is-opening')) {
         skip();
         return;
     }

@@ -334,11 +334,35 @@ function initNavbarScroll() {
     const top = document.getElementById('homeBackTop');
     const ring = top?.querySelector('.fab-progress-bar');
     const home = document.body.classList.contains('is-homepage');
+    const thumb = home && document.createElement('div');
     const short = matchMedia('(max-height: 520px)');
     const canHide = !document.querySelector('.pe-toc, .md-page');
     let last;
     let frame = 0;
     let end = 0;
+    let thumbTravel = 0;
+
+    // Keep mouse dragging on full-bleed pages. The document still owns scrolling.
+    if (thumb) {
+        thumb.className = 'home-scroll-thumb';
+        thumb.setAttribute('aria-hidden', 'true');
+        document.body.append(thumb);
+        let offset, hide;
+        thumb.addEventListener('pointerdown', event => {
+            if (event.button !== 0) return;
+            offset = event.clientY - thumb.getBoundingClientRect().top;
+            thumb.setPointerCapture(event.pointerId);
+        });
+        thumb.addEventListener('pointermove', event => {
+            if (!thumb.hasPointerCapture(event.pointerId)) return;
+            if (thumbTravel > 0) scrollTo({ top: (event.clientY - offset) * end / thumbTravel, behavior: 'instant' });
+        });
+        addEventListener('scroll', () => {
+            thumb.classList.add('is-scrolling');
+            clearTimeout(hide);
+            hide = setTimeout(() => thumb.classList.remove('is-scrolling'), 700);
+        }, { passive: true });
+    }
 
     function paint() {
         frame = 0;
@@ -348,6 +372,7 @@ function initNavbarScroll() {
         nav.classList.toggle('scrolled', y > 50);
         nav.classList.toggle('can-top', y > 0);
         line.style.transform = `scaleX(${progress})`;
+        if (thumb) thumb.style.transform = `translateY(${thumbTravel * progress}px)`;
         if (top) {
             const hidden = y <= (home ? innerHeight * .75 : 260);
             if (top.inert !== hidden) {
@@ -372,6 +397,11 @@ function initNavbarScroll() {
     }
     function measure() {
         end = Math.max(0, document.documentElement.scrollHeight - innerHeight);
+        if (thumb) {
+            const height = Math.max(32, innerHeight * innerHeight / (end + innerHeight));
+            thumb.style.height = height + 'px';
+            thumbTravel = innerHeight - height;
+        }
         schedule();
     }
     if (window.ResizeObserver) new ResizeObserver(measure).observe(document.body);

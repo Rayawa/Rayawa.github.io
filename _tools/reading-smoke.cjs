@@ -49,7 +49,7 @@ async function journey(browser, engine, { width, height, lang, next, open, filte
                 await document.fonts.ready;
                 for (let i = 0; i < 3; ++i) await new Promise(requestAnimationFrame);
             });
-            await page.waitForFunction(() => !document.documentElement.hasAttribute('data-route'));
+            await page.waitForSelector('html:not([data-route]):not(.is-opening)');
             assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), url);
         }
 
@@ -95,7 +95,7 @@ async function journey(browser, engine, { width, height, lang, next, open, filte
 
         const home = pathFor(lang) + 'index.html';
         await page.goto(home);
-        await page.waitForSelector('body.home-ready:not(.fonts-loading)');
+        await page.waitForSelector('html:not(.is-opening) body.home-ready:not(.fonts-loading)');
         await visitSection(lang, 'bridge-projects');
         await activate(page.locator('#bridge-projects .home-scroll-cue'));
         await at('projects');

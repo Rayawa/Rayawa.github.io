@@ -37,6 +37,7 @@
     let records = [];
     let points = 0;
     let canSave = true;
+    let savedHistory, savedPlan;
 
     function temporary() {
         canSave = false;
@@ -46,26 +47,62 @@
     function save(key, data) {
         if (!canSave) return;
         try {
-            localStorage.setItem(key, JSON.stringify(data));
+            const raw = JSON.stringify(data);
+            localStorage.setItem(key, raw);
+            if (key === historyKey) savedHistory = raw;
+            else savedPlan = raw;
         } catch {
             temporary();
         }
     }
 
     function restore() {
+        if (!canSave) return;
         try {
-            const list = JSON.parse(localStorage.getItem(historyKey) || '[]');
-            // Preserve the existing newest-first array and never replace unreadable records.
-            if (!Array.isArray(list) || !list.every(r => r && Number.isSafeInteger(r.adjustValue)
-                && Number.isFinite(Date.parse(r.timestamp)))) return temporary();
-            records = list;
-            const plan = JSON.parse(localStorage.getItem(planKey) || 'null');
-            if (Array.isArray(plan) && plan.length === settings.length) {
-                settings.forEach((input, i) => { input.value = plan[i]; });
+            const history = localStorage.getItem(historyKey) ?? '[]';
+            if (history !== savedHistory) {
+                const list = JSON.parse(history);
+                // Preserve the existing newest-first array and never replace unreadable records.
+                if (!Array.isArray(list) || !list.every(r => r && Number.isSafeInteger(r.adjustValue)
+                    && Number.isFinite(Date.parse(r.timestamp)))) return temporary();
+                records = list;
+                savedHistory = history;
+            }
+            const raw = localStorage.getItem(planKey) ?? 'null';
+            if (raw !== savedPlan) {
+                const plan = JSON.parse(raw);
+                if (plan === null || (Array.isArray(plan) && plan.length === settings.length)) {
+                    settings.forEach((input, i) => { input.value = plan ? plan[i] : input.defaultValue; });
+                }
+                savedPlan = raw;
             }
         } catch {
             temporary();
         }
+    }
+
+    function sync() {
+        const previous = records;
+        restore();
+        if (previous !== records) display();
+        else calculate();
+    }
+
+    // Storage events can arrive after a user action. Read again inside the
+    // same origin-wide lock as the write so concurrent tabs keep both edits.
+    async function editHistory(change) {
+        function apply() {
+            sync();
+            change();
+        }
+        if (canSave && navigator.locks) {
+            try {
+                return await navigator.locks.request(historyKey, apply);
+            } catch (error) {
+                if (error.name !== 'SecurityError') throw error;
+            }
+        }
+        apply();
     }
 
     function progress(id, value, max) {
@@ -179,7 +216,7 @@
         if (!delta) return notify(t.floor, true);
         const now = new Date();
         records.unshift({
-            id: now.getTime(), timestamp: now.toISOString(), adjustValue: delta,
+            id: crypto.randomUUID?.() ?? now.getTime(), timestamp: now.toISOString(), adjustValue: delta,
             note: delta > 0 ? t.gain : t.loss, ...(reset ? { reset: true } : {})
         });
         points += delta;
@@ -188,7 +225,7 @@
         updateSummary();
         persist(reset ? t.zero : `${t.saved} ${signed.format(delta)}`);
         $('historyList').scrollTop = 0;
-        if (!reset) amount.value = value > 0 ? '50' : '-30';
+        if (!reset && Number(amount.value) === value) amount.value = value > 0 ? '50' : '-30';
     }
 
     for (const input of settings) {
@@ -198,7 +235,8 @@
     }
     $('adjust-form').addEventListener('submit', event => {
         event.preventDefault();
-        adjust(Number(amount.value));
+        const value = Number(amount.value);
+        editHistory(() => adjust(value));
     });
     amount.addEventListener('input', () => amount.removeAttribute('aria-invalid'));
     $('negate').addEventListener('click', () => {
@@ -206,24 +244,47 @@
         amount.removeAttribute('aria-invalid');
         amount.focus();
     });
-    $('resetManualBtn').addEventListener('click', () => points ? adjust(-points, true) : notify(t.floor));
+    $('resetManualBtn').addEventListener('click', () => editHistory(() => points ? adjust(-points, true) : notify(t.floor)));
     $('historyList').addEventListener('click', event => {
         const button = event.target.closest('.delete-history-btn');
-        if (!button || !confirm(t.remove)) return;
+        if (!button) return;
         const index = Array.prototype.indexOf.call($('historyList').children, button.closest('li'));
-        records.splice(index, 1);
-        display();
-        persist(t.removed);
-        const next = $('historyList').children[Math.min(index, records.length - 1)];
-        (next?.querySelector('button') || amount).focus();
+        const record = records[index];
+        if (!confirm(t.remove)) return;
+        editHistory(() => {
+            // A new entry may have shifted every row while the dialog was open.
+            let current = records.indexOf(record);
+            if (current === -1) {
+                const matches = records.filter(r => r.id === record.id && r.timestamp === record.timestamp);
+                if (matches.length !== 1) return;
+                current = records.indexOf(matches[0]);
+            }
+            records.splice(current, 1);
+            display();
+            persist(t.removed);
+            const next = $('historyList').children[Math.min(current, records.length - 1)];
+            (next?.querySelector('button') || amount).focus();
+        });
     });
     $('resetBtn').addEventListener('click', () => {
+        const confirmed = savedHistory;
+        const plan = savedPlan;
         if (records.length && !confirm(t.reset)) return;
-        for (const input of [...settings, amount]) input.value = input.defaultValue;
-        records = [];
-        save(planKey, null);
-        display();
-        persist(t.cleared);
+        editHistory(() => {
+            // Never clear entries that were not yet visible at confirmation.
+            if (confirmed !== savedHistory || plan !== savedPlan) return;
+            for (const input of [...settings, amount]) input.value = input.defaultValue;
+            records = [];
+            save(planKey, null);
+            display();
+            persist(t.cleared);
+        });
+    });
+    addEventListener('storage', event => {
+        if (event.key === historyKey || event.key === planKey || event.key === null) sync();
+    });
+    addEventListener('pageshow', event => {
+        if (event.persisted) sync();
     });
     restore();
     display();

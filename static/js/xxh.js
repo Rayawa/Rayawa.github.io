@@ -38,6 +38,21 @@
         return keywords.find(([, terms]) => terms.some(term => normalized.includes(term.toLowerCase())))?.[0] ?? text;
     }
 
+    function textAnswer(input, text) {
+        // A ranking compares all three positions, even when the same words appear.
+        if (input.id === 'xxh-baseValue-0') {
+            const order = text.normalize('NFKC').toLowerCase().split(/\s*[>,、→]\s*/);
+            return order.length === 3 ? order.map(keyword).join('>') : text;
+        }
+        // Match explicit opposition before its embedded positive keyword.
+        if (input.id.startsWith('xxh-social-')) {
+            if (/不(?:太|怎么)?(?:支持|赞同|同意|认可|应该)/.test(text)) return '反对';
+            if (/\b(?:disagree|disapprove|(?:not|don['’]t) (?:support|agree|approve)|should(?:n['’]t| not))\b/i.test(text)) return 'oppose';
+            if (/\b(?:désaccord|pas (?:d['’]accord|pour))\b/i.test(text)) return 'opposé';
+        }
+        return keyword(text);
+    }
+
     // The counter, inline messages and submission all use the same validity rules.
     function read(field) {
         const input = field.querySelector('input');
@@ -49,7 +64,7 @@
             const text = input.value.trim();
             if (!text) return {error: config.required};
             if (text.length > input.maxLength) return {error: config.length};
-            return {value: keyword(text)};
+            return {value: textAnswer(input, text)};
         }
         if (field.dataset.type === 'num100') {
             const inputs = [...field.querySelectorAll('input')];

@@ -52,6 +52,7 @@ async function inspect() {
         const section = document.getElementById(id);
         const frame = box(section);
         check(Math.abs(frame.height - innerHeight) <= 2, id + ' is not one viewport');
+        check(Math.abs(frame.left) <= 1 && Math.abs(frame.right - innerWidth) <= 1, id + ' leaves a side gutter');
         if (id === 'home') {
             check(getComputedStyle(section.querySelector('h1')).fontFamily.includes('Inter') &&
                 getComputedStyle(section.querySelector('.home-motto-line')).fontStyle === 'italic', 'opening type changed');

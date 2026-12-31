@@ -38,7 +38,7 @@ async function check(browser) {
         }
         await page.goto(site);
         await page.evaluate(() => document.fonts.ready);
-        await page.waitForSelector('body.home-ready:not(.fonts-loading)');
+        await page.waitForSelector('html:not(.is-opening) body.home-ready:not(.fonts-loading)');
         await page.mouse.move(120, 390);
         await page.evaluate(() => {
             window.wheels = [];
@@ -232,6 +232,7 @@ async function check(browser) {
         await at(changed['bridge-gallery'].top, 'poster before translation');
         await page.click('.home-languages a[hreflang="en"]');
         await page.waitForURL('**/en/index.html#bridge-gallery');
+        await page.waitForSelector('html:not(.is-opening)');
         await page.evaluate(() => document.fonts.ready);
         const translated = await readEdges();
         await at(translated['bridge-gallery'].top, 'translated poster');

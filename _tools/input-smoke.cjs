@@ -8,6 +8,7 @@ async function keyboard(browser) {
     const errors = [];
     page.on('pageerror', e => errors.push(e.message));
     await page.goto(site);
+    await page.waitForSelector('html:not(.is-opening)');
     await page.evaluate(() => document.fonts.ready);
     assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).scrollSnapType), 'none');
     const y = () => page.evaluate(() => scrollY);
@@ -138,6 +139,7 @@ async function touch(browser) {
         await page.waitForTimeout(450);
     }
     await page.goto(site);
+    await page.waitForSelector('html:not(.is-opening)');
     await page.evaluate(() => document.fonts.ready);
     assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).scrollSnapType), 'none');
     // Small nudge on a full-screen poster settles back; a deliberate swipe completes the turn.

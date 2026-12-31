@@ -52,6 +52,7 @@ async function check(browser) {
             await page.goto(site + '?test=' + mode, {waitUntil: 'domcontentloaded'});
             await pending;
             if (wheel) {
+                await page.waitForSelector('html:not(.is-opening)');
                 await page.mouse.move(120, 400);
                 await page.mouse.wheel(0, 120);
                 await page.waitForFunction(() => Math.abs(scrollY - innerHeight) <= 1);

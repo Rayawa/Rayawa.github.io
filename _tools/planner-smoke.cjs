@@ -13,9 +13,11 @@ async function check(browser, timezoneId, width) {
         page.on('pageerror', error => errors.push(error.message));
         const visit = (prefix = '') => page.goto(site + prefix + 'projects/idv.html');
         const number = async selector => Number((await page.textContent(selector)).replace(/[\s,]/g, ''));
+        const settled = () => page.evaluate(() => navigator.locks?.request('idvRankHistory', () => {}));
         const submit = async delta => {
             await page.fill('#adjustInput', String(delta));
             await page.press('#adjustInput', 'Enter');
+            await settled();
         };
         const score = async (points, length) => {
             assert.equal(await number('#rankPointsDisplay'), points);
@@ -62,6 +64,7 @@ async function check(browser, timezoneId, width) {
         assert.equal(await page.textContent('#currentRankProgress'), '100%');
         await score(1300, 4);
         await page.click('#resetManualBtn');
+        await settled();
         await page.reload();
         await score(0, 5);
         await visit('fr/');
@@ -73,17 +76,20 @@ async function check(browser, timezoneId, width) {
         await score(0, 5);
         page.once('dialog', dialog => dialog.accept());
         await remove.click();
+        await settled();
         await score(1300, 4);
         assert.equal(await page.evaluate(() => document.activeElement.classList.contains('delete-history-btn')), true);
         await page.click('#negate');
         assert.equal(await page.inputValue('#adjustInput'), '-50');
         await page.click('#applyAdjustBtn');
+        await settled();
         await score(1250, 5);
         await visit('en/');
         await score(1250, 5);
         assert.equal(await page.textContent('#currentRankDisplay'), 'V-I');
         page.once('dialog', dialog => dialog.accept());
         await page.click('#resetBtn');
+        await settled();
         await page.reload();
         await score(0, 0);
         assert.equal(await page.inputValue('#targetPoints'), '1250');
@@ -115,8 +121,77 @@ async function check(browser, timezoneId, width) {
     }
 }
 
+async function checkSharedHistory(browser) {
+    const context = await localContext(browser, { reducedMotion: 'reduce' });
+    context.setDefaultTimeout(6000);
+    try {
+        // Simulate a background tab whose storage events have not run yet.
+        await context.addInitScript(() => {
+            addEventListener('storage', event => {
+                if (window.delaySync) event.stopImmediatePropagation();
+            });
+        });
+        const a = await context.newPage();
+        const b = await context.newPage();
+        const errors = [];
+        for (const page of [a, b]) page.on('pageerror', e => errors.push(e.message));
+        await Promise.all([a.goto(site + 'projects/idv.html'), b.goto(site + 'en/projects/idv.html')]);
+        const submit = (page, delta) => page.evaluate(value => {
+            document.getElementById('adjustInput').value = value;
+            document.getElementById('adjust-form').requestSubmit();
+        }, delta);
+        const score = (points, count, pages = [a, b]) => Promise.all(pages.map(page =>
+            page.waitForFunction(([points, count]) =>
+                Number(document.getElementById('currentPointsDisplay').textContent) === points &&
+                document.querySelectorAll('#historyList li').length === count, [points, count])));
+
+        await b.evaluate(() => { window.delaySync = true; });
+        await submit(a, 50);
+        await score(50, 1, [a]);
+        await submit(b, 30);
+        await score(80, 2);
+        await submit(a, 10);
+        await score(90, 3, [a]);
+        // B still sees +30 as the first row. Deletion must keep A's newer +10.
+        b.once('dialog', dialog => dialog.accept());
+        await b.locator('.delete-history-btn').first().click();
+        await score(60, 2);
+        await b.evaluate(() => { window.delaySync = false; });
+        const concurrent = await a.evaluate(() => Boolean(navigator.locks));
+        if (concurrent) {
+            await Promise.all([submit(a, 7), submit(b, 13)]);
+            await score(80, 4);
+        }
+        await a.click('#resetManualBtn');
+        await score(0, concurrent ? 5 : 3);
+        await b.reload();
+        assert.equal(await b.textContent('#currentPointsDisplay'), '0');
+        await b.fill('#targetPoints', '900');
+        await a.waitForFunction(() => document.getElementById('targetPoints').value === '900');
+        a.once('dialog', dialog => dialog.accept());
+        await a.click('#resetBtn');
+        await score(0, 0);
+        await b.waitForFunction(() => document.getElementById('targetPoints').value === '1250');
+        await submit(b, 42);
+        await score(42, 1);
+        // A stale reset cannot erase an entry that wasn't shown before confirmation.
+        await b.evaluate(() => { window.delaySync = true; });
+        await submit(a, 5);
+        await score(47, 2, [a]);
+        b.once('dialog', dialog => dialog.accept());
+        await b.click('#resetBtn');
+        await score(47, 2);
+        await a.reload();
+        await score(47, 2);
+        assert.deepEqual(errors, []);
+    } finally {
+        await context.close();
+    }
+}
+
 runChecks(async (browser, engine) => {
     await check(browser, 'Asia/Shanghai', 320);
     await check(browser, 'America/Los_Angeles', 1366);
+    await checkSharedHistory(browser);
     console.log(engine, 'planner passed');
 }).catch(error => { console.error(error); process.exitCode = 1; });

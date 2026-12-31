@@ -116,7 +116,8 @@ test('reduced-motion behavior matches 59e3aaa', () => {
 });
 
 function followHarness(script) {
-    const fn = script.slice(script.indexOf('function initParticlePointerFollow()'), script.indexOf('function initHeroParallax()'));
+    const start = script.indexOf('function initParticlePointerFollow()');
+    const fn = script.slice(start, script.indexOf('\nfunction ', start));
     const listeners = new Map();
     const layer = { style: {} };
     let frame;

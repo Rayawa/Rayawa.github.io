@@ -1,3 +1,5 @@
+const fs = require('node:fs');
+const path = require('node:path');
 const { handbook } = require('./handbook.cjs');
 const { quiz } = require('./quiz.cjs');
 const { planner } = require('./planner.cjs');
@@ -154,6 +156,11 @@ function layout(html, info, languages) {
         const stop = html.indexOf(end, index);
         if (index < 0 || stop < 0) throw new Error(`Missing ${slot} on ${info.file}`);
         html = html.slice(0, index + start.length) + '\n  ' + markup + '\n  ' + html.slice(stop);
+    }
+    if (info.name === 'index') {
+        const opening = fs.readFileSync(path.join(__dirname, 'opening.js'), 'utf8').trim();
+        const lines = opening.split(/\r?\n/).map(line => line && '    ' + line);
+        render('site-opening', `<script>\n${lines.join('\n')}\n  </script>`);
     }
     if (info.name === 'Hi3861-readme') render('site-handbook', handbook(info.lang.tag));
     if (info.name === 'xxh') render('compatibility-quiz', quiz(info.lang.tag));

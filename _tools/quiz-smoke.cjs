@@ -2,6 +2,21 @@
 const assert = require('node:assert/strict');
 const {site, localContext, runChecks} = require('./browser-site.cjs');
 
+const examples = {
+    '': {
+        order: '家庭>事业>自我成长', same: '家庭 ＞ 事业 ＞ 自我成长', reversed: '自我成长>事业>家庭',
+        yes: '支持', no: '不支持', against: '反对'
+    },
+    'fr/': {
+        order: 'famille>carrière>développement', same: 'Famille > carrière > développement personnel',
+        reversed: 'développement>carrière>famille', yes: 'accord', no: 'désaccord', against: 'contre'
+    },
+    'en/': {
+        order: 'family>career>self-growth', same: 'Family > job > self-growth',
+        reversed: 'self-growth>career>family', yes: 'agree', no: 'disagree', against: 'oppose'
+    }
+};
+
 async function check(browser, engine) {
     const context = await localContext(browser, {reducedMotion: 'reduce'});
     try {
@@ -24,26 +39,33 @@ async function check(browser, engine) {
                 questions: [...app.querySelectorAll('.xxh-q-text')].map(el => el.textContent)
             };
         });
-        const fill = (ratio, different) => page.evaluate(({ratio, different}) => {
+        const fill = (ratio, different, answers) => page.evaluate(({ratio, different, answers}) => {
             for (const group of document.querySelectorAll('.xxh-question')) {
                 const input = group.querySelector('input');
                 if (input.type === 'radio') {
                     group.querySelectorAll('input')[different ? 1 : 0].click();
                     continue;
                 }
-                input.value = input.type === 'text' ? (different ? 'xyz' : 'sample-answer')
+                if (answers && input.id === 'xxh-baseValue-0') input.value = answers[0];
+                else if (answers && input.id === 'xxh-social-0') input.value = answers[1];
+                else input.value = input.type === 'text' ? (different ? 'xyz' : 'sample-answer')
                     : group.dataset.type === 'num100' ? ratio : different ? 2 : 1;
                 input.dispatchEvent(new Event('input', {bubbles: true}));
             }
-        }, {ratio, different});
+        }, {ratio, different, answers});
 
         for (const [locale, width, height] of [['', 390, 844], ['fr/', 320, 568], ['en/', 1366, 800]]) {
             await page.setViewportSize({width, height});
             await page.goto(site + locale + 'projects/xxh.html');
             const seen = new Set();
-            for (const [random, ratio, different, score] of [
+            const {order, same, reversed, yes, no, against} = examples[locale];
+            for (const [random, ratio, different, score, firstAnswers, secondAnswers] of [
                 [.37, 0, false, 100], [.37, 10, false, 100], [.37, 11, false, 99.45],
-                [.37, 100, true, 0], [.99, 0, false, 100], [.01, 0, false, 100]
+                [.37, 100, true, 0], [.99, 0, false, 100], [.01, 0, false, 100],
+                // The ranking is worth 5 points. Each social question is worth 10/3.
+                [.99, 0, false, 95, [order, yes], [reversed, yes]],
+                [.99, 0, false, 96.67, [order, yes], [same, no]],
+                [.99, 0, false, 100, [order, no], [same, against]]
             ]) {
                 // Fix the draw, including runs with and without the optional split question.
                 await page.evaluate(value => { Math.random = () => value; }, random);
@@ -97,7 +119,7 @@ async function check(browser, engine) {
                     assert.equal((await state()).focus, 'INPUT');
                     assert.equal(await guarded(), true);
                 }
-                await fill(0, false);
+                await fill(0, false, firstAnswers);
                 assert.equal((await state()).count, 19);
                 await page.click('#xxh-jump');
                 assert.equal(await page.evaluate(() => document.activeElement.id), 'xxh-submit');
@@ -112,7 +134,7 @@ async function check(browser, engine) {
                 assert.equal(second.active, false);
                 assert.equal(second.count, 0);
                 assert.deepEqual(second.questions, start.questions);
-                await fill(ratio, different);
+                await fill(ratio, different, secondAnswers);
                 await page.click('#xxh-submit');
                 const result = await state();
                 assert.equal(result.focus, 'H1');
@@ -120,7 +142,7 @@ async function check(browser, engine) {
                 assert.equal(await page.locator('.xxh-detail-grid dd').count(), 9);
                 assert.equal(await page.locator('.xxh-dim-scores dd').count(), 3);
                 const actual = Number((await page.textContent('.xxh-score-num')).replace(',', '.'));
-                assert.equal(actual, score, locale + ' draw ' + random + ' gap ' + ratio);
+                assert.equal(actual, score, (locale || 'zh') + ' draw ' + random + ' gap ' + ratio + ' expected ' + score);
                 assert.equal(await guarded(), false);
                 assert.ok(await page.evaluate(() => ![document.body.innerHTML, JSON.stringify(localStorage),
                     JSON.stringify(sessionStorage), location.href].some(s => s.includes('sample-answer'))));
@@ -145,7 +167,7 @@ async function check(browser, engine) {
     } finally {
         await plain.close();
     }
-    console.log(engine, '18 two-person runs across three languages, privacy, scoring, keyboard and script fallback passed');
+    console.log(engine, '27 two-person runs across three languages, privacy, scoring, keyboard and script fallback passed');
 }
 
 runChecks(check).catch(error => {

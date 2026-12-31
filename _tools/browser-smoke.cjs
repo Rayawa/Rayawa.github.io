@@ -2,6 +2,52 @@
 const assert = require('node:assert/strict');
 const { site, localContext, runChecks } = require('./browser-site.cjs');
 
+// Hold the form/particle script until the entire opening has played. Click the
+// coordinates directly, since locator.click() waits for the cover to disappear.
+async function checkOpeningInput(browser, touch) {
+    const context = await localContext(browser, {
+        viewport: touch ? { width: 390, height: 844 } : { width: 1340, height: 820 },
+        hasTouch: touch, reducedMotion: 'no-preference'
+    });
+    let release;
+    const gate = new Promise(resolve => { release = resolve; });
+    try {
+        const page = await context.newPage();
+        page.setDefaultTimeout(6000);
+        await page.route('**/static/js/index.js*', async route => {
+            await gate;
+            await route.fallback();
+        });
+        await page.addInitScript(() => {
+            window.played = [];
+            document.addEventListener('animationend', event => window.played.push(event.animationName));
+        });
+        await page.goto(site, { waitUntil: 'domcontentloaded' });
+        await page.waitForSelector('.is-opening .home-opening');
+        const language = page.locator('.home-languages [hreflang="en"]');
+        const box = await language.boundingBox();
+        const x = box.x + box.width / 2, y = box.y + box.height / 2;
+        if (touch) await page.touchscreen.tap(x, y);
+        else {
+            await page.mouse.click(x, y);
+            await page.keyboard.press('Escape');
+            await page.keyboard.press('PageDown');
+            await page.mouse.wheel(0, 140);
+        }
+        await page.waitForSelector('html:not(.is-opening) #home.is-stage-entered');
+        assert.equal(page.url(), site);
+        assert.equal(await page.evaluate(() => scrollY), 0);
+        assert.ok(await page.evaluate(() => window.played.includes('opening-line') && window.played.includes('opening-exit')));
+        release();
+        await page.waitForLoadState('load');
+        await language.click();
+        await page.waitForURL('**/en/index.html');
+    } finally {
+        release();
+        await context.close();
+    }
+}
+
 async function check(browser, reduced) {
     const context = await localContext(browser, {
         viewport: { width: 1340, height: 820 },
@@ -13,6 +59,20 @@ async function check(browser, reduced) {
     page.on('pageerror', err => errors.push(err.message));
     page.on('console', message => { if (message.type() === 'error') errors.push(message.location().url + ' ' + message.text()); });
     page.on('response', response => { if (response.status() >= 400) errors.push(response.url()); });
+
+    await page.addInitScript(() => {
+        window.openingCount = 0;
+        addEventListener('pagehide', () => { window.openingCount = 0; });
+        document.addEventListener('animationend', event => {
+            if (event.animationName === 'opening-line') window.openingCount++;
+        });
+    });
+
+    async function checkOpeningCount(count) {
+        await page.waitForSelector('body.home-ready');
+        await page.waitForSelector('.home-opening', { state: 'hidden' });
+        assert.equal(await page.evaluate(() => window.openingCount), reduced ? 0 : count, page.url());
+    }
 
     async function jump(id) {
         const cover = 'bridge-' + id;
@@ -32,6 +92,7 @@ async function check(browser, reduced) {
 
     try {
         await page.goto(site);
+        await checkOpeningCount(1);
         await page.waitForSelector('#home.is-stage-entered');
         assert.equal(await page.locator('#loadingScreen').count(), 0);
         await page.waitForSelector('body.home-ready:not(.fonts-loading)');
@@ -139,6 +200,7 @@ async function check(browser, reduced) {
         await item.click();
         await page.waitForURL('**/projects/CarRent.html');
         await page.goBack();
+        await checkOpeningCount(1);
         await page.waitForSelector('[data-project-tab=archive][aria-pressed=true]');
         // A transient correct offset before a late fragment jump is not a successful restoration.
         await page.waitForLoadState('load');
@@ -155,10 +217,31 @@ async function check(browser, reduced) {
 
         await page.click('.home-languages [hreflang="en"]');
         await page.waitForURL('**/en/index.html#projects');
+        await checkOpeningCount(1);
         assert.equal(await page.getAttribute('#projects', 'data-layout'), 'grid');
         assert.equal(await page.locator('#projects article:visible').count(), 11);
         assert.equal(await page.innerText('#home-photo-count'), '08 / 12');
         assert.equal(await page.locator('.home-gallery-actions .gallery-expand').count(), 1);
+
+        await page.click('.home-wordmark');
+        await page.waitForFunction(() => location.hash === '#home' && scrollY === 0);
+        await checkOpeningCount(1); // Returning to the top stays in the same document.
+        await page.reload();
+        await checkOpeningCount(0);
+
+        if (await page.evaluate(() => matchMedia('(any-pointer: fine) and (forced-colors: none)').matches)) {
+            const thumb = await page.locator('.home-scroll-thumb').boundingBox();
+            const { width, height } = page.viewportSize();
+            assert.equal(thumb.x + thumb.width, width);
+            await page.mouse.move(thumb.x + thumb.width / 2, thumb.y + thumb.height / 2);
+            await page.mouse.down();
+            await page.mouse.move(width - 40, height / 2, { steps: 6 });
+            await page.mouse.up();
+            await page.waitForFunction(() => Math.abs(scrollY / (document.documentElement.scrollHeight - innerHeight) - .5) < .01);
+            await page.click('#homeBackTop');
+            await page.waitForFunction(() => scrollY === 0);
+            await checkOpeningCount(0);
+        }
 
         await page.goto(site + 'projects/AstraPlusCar.html#modes');
         await page.locator('#harmonyos').evaluate(el => el.scrollIntoView({ behavior: 'instant' }));
@@ -187,6 +270,7 @@ async function check(browser, reduced) {
         await page.click('.home-menu-button');
         await page.click('.home-nav-links .is-active');
         await page.waitForURL('**/fr/index.html#projects');
+        await checkOpeningCount(1);
         await page.waitForFunction(() => {
             const y = document.querySelector('#projects-title').getBoundingClientRect().y;
             return y >= 55 && y < innerHeight / 2;
@@ -225,6 +309,8 @@ async function check(browser, reduced) {
 }
 
 runChecks(async (browser, engine) => {
+    await checkOpeningInput(browser, false);
+    await checkOpeningInput(browser, true);
     for (const reduced of [false, true]) {
         await check(browser, reduced);
         console.log(engine, browser.version(), reduced ? 'reduced' : 'normal', 'passed');
